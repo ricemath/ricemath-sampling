@@ -170,8 +170,10 @@ fn input_errors_name_the_argument() {
     named(alias_sample(&[], &[], 1, &mut draws), "threshold");
     named(alias_sample(&[1], &[], 1, &mut draws), "alias");
     named(alias_sample(&[1], &[0], 0, &mut draws), "total");
-    named(alias_sample(&[0, 0], &[7, 7], 1, &mut draws), "alias");
     assert_eq!(draws.0, 0);
+    // The alias index is checked after both draws, and only when it is the result.
+    named(alias_sample(&[0, 0], &[7, 7], 1, &mut draws), "alias");
+    assert_eq!(draws.0, 2);
     let (total, threshold, alias) = build(&[1]);
     let mut once = Count(0);
     assert_eq!(
