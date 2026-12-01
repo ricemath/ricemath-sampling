@@ -3,11 +3,11 @@ name = "ricemath-sampling"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Random samplers for f32 and f64 with stated tails and exact discrete methods: a uniform value with the full precision of the type near 0, inversion samplers with deep two-sided tails, a ziggurat normal with an exact tail, gamma and beta, an exact Bernoulli, an exact integer alias table, uniform subsets, plain and weighted reservoirs, stratified and Latin hypercube samples; a random source that the caller gives; no_std, no allocation."
+description = "Random sampling: normal, exponential, gamma, beta, Weibull random numbers, alias table, reservoir and Latin hypercube sampling for f32/f64; reproducible, no_std, bring your own RNG."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["random", "sampling", "ziggurat", "latin-hypercube", "no-std"]
-categories = ["science", "mathematics", "no-std"]
+keywords = ["random", "sampling", "distribution", "monte-carlo", "latin-hypercube"]
+categories = ["algorithms", "science", "mathematics", "simulation", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sampling-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
