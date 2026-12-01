@@ -129,43 +129,21 @@ fn frequencies_of_one_two_three_four() {
     }
 }
 
+/// Builds with slices of lengths `(t, a, k)` and expects `InvalidInput` named `name`.
+fn bad_build(weights: &[u64], lens: (usize, usize, usize), name: &str) {
+    let (mut t, mut a, mut k) = (vec![0; lens.0], vec![0; lens.1], vec![0; lens.2]);
+    named(&alias_build(weights, &mut t, &mut a, &mut k), name);
+}
+
 #[test]
 fn input_errors_name_the_argument() {
-    let mut threshold = [0_u64; 2];
-    let mut alias = [0_u32; 2];
-    let mut work = [0_u32; 2];
-    let mut short_t = [0_u64; 1];
-    let mut short_a = [0_u32; 1];
-    let mut short_w = [0_u32; 1];
-    let mut long_t = [0_u64; 3];
-    named(
-        &alias_build(&[], &mut threshold, &mut alias, &mut work),
-        "weights",
-    );
-    named(
-        &alias_build(&[0, 0], &mut threshold, &mut alias, &mut work),
-        "weights",
-    );
-    named(
-        &alias_build(&[u64::MAX, 1], &mut threshold, &mut alias, &mut work),
-        "weights",
-    );
-    named(
-        &alias_build(&[1, 2], &mut short_t, &mut alias, &mut work),
-        "threshold",
-    );
-    named(
-        &alias_build(&[1, 2], &mut long_t, &mut alias, &mut work),
-        "threshold",
-    );
-    named(
-        &alias_build(&[1, 2], &mut threshold, &mut short_a, &mut work),
-        "alias",
-    );
-    named(
-        &alias_build(&[1, 2], &mut threshold, &mut alias, &mut short_w),
-        "work",
-    );
+    bad_build(&[], (0, 0, 0), "weights");
+    bad_build(&[0, 0], (2, 2, 2), "weights");
+    bad_build(&[u64::MAX, 1], (2, 2, 2), "weights");
+    bad_build(&[1, 2], (1, 2, 2), "threshold");
+    bad_build(&[1, 2], (3, 2, 2), "threshold");
+    bad_build(&[1, 2], (2, 1, 2), "alias");
+    bad_build(&[1, 2], (2, 2, 1), "work");
     let mut draws = Count(0);
     named(&alias_sample(&[], &[], 1, &mut draws), "threshold");
     named(&alias_sample(&[1], &[], 1, &mut draws), "alias");

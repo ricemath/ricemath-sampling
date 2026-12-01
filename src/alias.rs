@@ -162,20 +162,13 @@ fn pair(
     }
 }
 
-fn seal(threshold: &mut [u64], alias: &mut [u32], index: usize, total: u64) {
-    write_u64(threshold, index, total);
-    write_u32(alias, index, as_u32(index));
-}
-
 fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64, counts: &Counts) {
     let n = work.len();
-    for k in 0..counts.large {
-        let index = as_usize(read_u32(work, n - counts.large + k));
-        seal(threshold, alias, index, total);
-    }
-    for k in 0..counts.small {
+    let large = (0..counts.large).map(|k| n - counts.large + k);
+    for k in large.chain(0..counts.small) {
         let index = as_usize(read_u32(work, k));
-        seal(threshold, alias, index, total);
+        write_u64(threshold, index, total);
+        write_u32(alias, index, as_u32(index));
     }
 }
 
