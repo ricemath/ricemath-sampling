@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uniform_integers
+module: uniform
+status: implemented
+row: seed
+functions: [uniform_below, shuffle]
+signatures: |
+  pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
+  pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), Error>
+summary: "an unbiased integer in [0, n) by multiply and reject, and a uniform random permutation (Fisher and Yates)"
+fixture: integers.tsv uniform_below
+formula: "uniform_below: m = x n (128 bits), reject while the low half is below 2^64 mod n, the high half; shuffle: for i from len - 1 down to 1, swap i and uniform_below(i + 1)"
+range_note: "n >= 1 (InvalidInput n); NoConvergence after BELOW_ROUND_LIMIT = 64 rejected words (probability below 2^-64)"
+citations:
+  - source: "Lemire, D. (2019), Fast random integer generation in an interval"
+    locator: "missing"
+    read: none
+  - source: "Fisher, R. A. and Yates, F. (1938); Durstenfeld, R. (1964), Algorithm 235"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer arithmetic of the same method (tools/oracle/methods.py), integers.tsv; route S: every sequence of draws of shuffling 4 items gives each of the 24 orders the same number of times"
+    test: tests/uniform.rs
+  - route: X
+    what: "none beyond the exact integers: the test generator is checked against its rows (splitmix64)"
+    test: tests/uniform.rs
+  - route: P
+    what: "range and a chi-square bound on 7 values; n = 0 is InvalidInput; a zero source ends with NoConvergence; the 6 orders of 3 items about equally often; a permutation of 100 items"
+    test: tests/uniform.rs
+types: [f32, f64]

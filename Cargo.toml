@@ -1,0 +1,66 @@
+[package]
+name = "ricemath-sampling"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Random samplers for f32 and f64 with stated tails and exact discrete methods: a uniform value with the full precision of the type near 0, inversion samplers with deep two-sided tails, a ziggurat normal with an exact tail, gamma and beta, an exact Bernoulli, an exact integer alias table, uniform subsets, plain and weighted reservoirs, stratified and Latin hypercube samples; a random source that the caller gives; no_std, no allocation."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["random", "sampling", "ziggurat", "latin-hypercube", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+repository = "https://github.com/ricemath/ricemath-sampling-rust"
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
+[lib]
+name = "ricemath_sampling"
+
+[features]
+default = ["std"]
+std = []
+
+# The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
+# results are bit-identical on every platform). No dev-dependency. No other ricemath crate
+# (PLAN.md, design point G1).
+[dependencies]
+libm = "0.2"
+
+[lints]
+workspace = true
+
+# A crate without a workspace of its own has an empty workspace table; the two tables below are
+# lint standard v1 (tools/lint/check_lints.py compares them).
+[workspace]
+
+[workspace.lints.rust]
+rust_2018_idioms = { level = "deny", priority = -1 }
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+unreachable_pub = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unused_qualifications = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+many_single_char_names = "allow"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+cognitive_complexity = "deny"
+dbg_macro = "deny"
+expect_used = "deny"
+float_cmp_const = "deny"
+indexing_slicing = "deny"
+lossy_float_literal = "deny"
+multiple_unsafe_ops_per_block = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+std_instead_of_core = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"

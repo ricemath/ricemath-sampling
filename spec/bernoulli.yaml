@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bernoulli
+module: bernoulli
+status: planned
+row: BERNOULLI-GEOMETRIC
+functions: [bernoulli, bernoulli_ratio, geometric]
+signatures: |
+  pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error>
+  pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &mut R) -> Result<bool, Error>
+  pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error>
+summary: "an exact Bernoulli trial of any float probability (word-by-word comparison of a uniform real number with the binary digits of p), an exact trial of a ratio of integers, and geometric samples by inversion of a fine uniform value"
+fixture: integers.tsv bernoulli
+formula: "bernoulli: the first word w_j that differs from the word P_j of p decides (w < P: true); bernoulli_ratio: uniform_below(denominator) < numerator; geometric: floor(ln U / ln_1p(-p)), U = uniform_fine"
+range_note: "p finite in [0, 1] (bernoulli) or in (0, 1] (geometric) (InvalidInput p); denominator >= 1, numerator <= denominator; NoValue when the geometric value is not below 2^64"
+citations:
+  - source: "Devroye, L. (1986), Non-Uniform Random Variate Generation (the geometric distribution by inversion; the comparison of binary expansions)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer arithmetic of the same word comparison (bernoulli, bernoulli_ratio), mpmath at 60 digits of the geometric inversion with the float floor checked (rows where it differs are not written); route S: (1 - p)^(g + 1) < U <= (1 - p)^g in mpmath, and frequency tests of 20000 trials"
+    test: tests/bernoulli.rs
+  - route: X
+    what: "none beyond the exact integers (a Bernoulli trial has no float value to compare)"
+    test: tests/bernoulli.rs
+  - route: P
+    what: "p = 0 and p = 1 draw nothing; the frequency of 10^5 trials of p = 1/3 within 5 standard deviations; bernoulli_ratio(1, 3) the same; the mean of geometric(0.25) samples near 3"
+    test: tests/bernoulli.rs
+types: [f32, f64]

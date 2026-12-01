@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-sampling"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Exact random sampling for f32 and f64 from a caller's random source: exact uniform values, inversion samplers with deep two-sided tails, a ziggurat normal sampler with an exact tail, the gamma family, exact Bernoulli trials, an exact alias table, subsets and reservoirs, stratified and Latin hypercube samples. no_std, no allocation."
