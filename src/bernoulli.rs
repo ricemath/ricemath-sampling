@@ -143,16 +143,23 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// remain, the trial is `false`. On average fewer than 1.1 words are drawn.
 /// `p >= 1` is `true` and `p <= 0` is `false`; neither draws a word.
 ///
+/// # Usage
+///
+/// Use it for one yes/no trial with a float probability `p` in `[0, 1]` (`f32` or `f64`).
+/// For a probability known as a ratio of integers use [`bernoulli_ratio`]: a float such as
+/// `1.0 / 3.0` is not exactly one third. For the wait until the first success use
+/// [`geometric`].
+/// Common mistake: passing a percentage (`30.0`) instead of a fraction (`0.3`).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `[0, 1]`.
 /// No word is drawn.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::bernoulli;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, bernoulli};
 /// struct Word(u64);
 /// impl RandomSource for Word { fn next_u64(&mut self) -> u64 { self.0 } }
 /// struct NoDraw;
@@ -160,7 +167,14 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// assert_eq!(bernoulli(0.5_f64, &mut Word(0)), Ok(true));
 /// assert_eq!(bernoulli(0.0_f64, &mut NoDraw), Ok(false));
 /// assert_eq!(bernoulli(1.0_f64, &mut NoDraw), Ok(true));
+/// assert_eq!(bernoulli(0.3_f64, &mut Word(u64::MAX)), Ok(false));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli_ratio`]: the same trial for a ratio of integers.
+/// - [`geometric`]: the number of failures before the first success.
+/// - [`binomial`]: the number of successes in `n` trials.
 pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error> {
     if !p.is_finite() || p < T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in [0, 1]"));
@@ -195,6 +209,14 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// One word is drawn for every accepted input, also when `numerator` is `0` or
 /// equal to `denominator`.
 ///
+/// # Usage
+///
+/// Use it when the probability is a ratio of counts, such as 1 in 6: the result is exact.
+/// `denominator` is at least 1 and `numerator` is in `0..=denominator` (both `u64`).
+/// For a float probability use [`bernoulli`]; for a choice among many weights use
+/// [`crate::alias_build`] and [`crate::alias_sample`].
+/// Common mistake: passing odds (successes to failures) instead of successes to all cases.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"denominator"` when `denominator` is `0`, and
@@ -202,16 +224,21 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// either error. [`Error::NoConvergence`] when [`uniform_below`] rejects its
 /// round limit of words.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::bernoulli_ratio;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, bernoulli_ratio};
 /// struct Zero;
 /// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// assert_eq!(bernoulli_ratio(1, 4, &mut Zero), Ok(true));
 /// assert_eq!(bernoulli_ratio(0, 4, &mut Zero), Ok(false));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli`]: the trial for a float probability.
+/// - [`crate::uniform_below`]: the integer draw that this trial compares.
+/// - [`crate::alias_sample`]: an exact choice among many integer weights.
 pub fn bernoulli_ratio<R: RandomSource>(
     numerator: u64,
     denominator: u64,
@@ -233,21 +260,38 @@ pub fn bernoulli_ratio<R: RandomSource>(
 /// `u.ln() / (-p).ln_1p()` and [`Float::floor_to_u64`]. The largest finite sample
 /// is about `708.4 / -ln(1 - p)` in `f64` and about `87.3 / -ln(1 - p)` in `f32`.
 ///
+/// # Usage
+///
+/// Use it to count the failures before the first success (the result starts at 0, so add 1
+/// for the number of trials). `p` is a probability in `(0, 1]`; `p = 0` is an error.
+/// For one trial use [`bernoulli`]; for a waiting time in continuous time use
+/// [`crate::exponential`]. In `f32` the largest sample is smaller than in `f64` (see above).
+/// Common mistake: a very small `p`, which can give [`Error::NoValue`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `(0, 1]`.
 /// No word is drawn. [`Error::NoValue`] when the floor is not an integer below
 /// `2^64` (a very small `p`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::geometric;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, geometric};
 /// struct NoDraw;
 /// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
 /// assert_eq!(geometric(1.0_f64, &mut NoDraw), Ok(0));
+/// // These words give U = 0.75, and floor(ln(0.75) / ln(0.9)) = 2.
+/// struct Top;
+/// impl RandomSource for Top { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// assert_eq!(geometric(0.1_f64, &mut Top), Ok(2));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli`]: one of the trials that this function counts.
+/// - [`crate::exponential`]: the continuous waiting time.
+/// - [`binomial`]: successes in a fixed number of trials.
 pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error> {
     if !p.is_finite() || p <= T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1]"));

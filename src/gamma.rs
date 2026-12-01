@@ -80,25 +80,39 @@ fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Err
 /// `exp(ln(u) / shape)` underflows; that finite value is returned. The normal factor
 /// reaches about 41 in `f64` and about 17 in `f32`. Overflow is not a sample.
 ///
+/// # Usage
+///
+/// Use it for a positive quantity with a `shape` and a `scale`, both finite and `> 0`.
+/// `scale` has the unit of the result; the mean is `shape * scale`. For `shape = 1` with a
+/// rate, use [`crate::exponential`]; for degrees of freedom use [`chi_squared`]. Prefer
+/// `f64` for far tails (the normal factor stops at about 17 in `f32`).
+/// Common mistakes: passing a rate (`1 / scale`) as `scale`; a shape below about 0.01 can give 0.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"shape"` or `"scale"` when an input check fails (no word
 /// is drawn). [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds, or from
 /// [`standard_normal`]. [`Error::NoValue`] when `scale * G(shape)` is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, gamma};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
 ///         0
 ///     }
 /// }
-/// let y = ricemath_sampling::gamma::gamma::<f64, _>(1.0, 1.0, &mut Zero).unwrap();
+/// let y = gamma::<f64, _>(1.0, 1.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), (1.0_f64 - 1.0 / 3.0).to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`chi_squared`]: the gamma with shape `k / 2` and scale 2.
+/// - [`beta`]: a ratio built from two gamma samples.
+/// - [`crate::exponential`]: shape 1, given by a rate.
 pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
     positive(scale, "scale")?;
@@ -113,27 +127,40 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 /// can underflow that gamma to `0`, so the ratio can be `0` or `1`. The factors reach
 /// the gamma tails (a normal of about 41 in `f64` and about 17 in `f32`).
 ///
+/// # Usage
+///
+/// Use it for an unknown fraction or probability: the result is in `[0, 1]`, with mean
+/// `a / (a + b)`. `a` and `b` are shapes without unit, finite and `> 0`. For an unbounded
+/// positive quantity use [`gamma`]. Prefer `f64` for far tails.
+/// Common mistakes: swapping `a` and `b` (the result mirrors to `1 - x`), or expecting
+/// values strictly inside `(0, 1)` for shapes below about 0.01.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"` or `"b"` when an input check fails (no word is drawn).
 /// [`Error::NoValue`] when `X + Y` is 0 or the ratio is not finite.
 /// [`Error::NoConvergence`] from the gamma loop or [`standard_normal`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, beta};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
 ///         0
 ///     }
 /// }
-/// let y = ricemath_sampling::gamma::beta::<f64, _>(2.0, 5.0, &mut Zero).unwrap();
+/// let y = beta::<f64, _>(2.0, 5.0, &mut Zero).unwrap();
 /// let x = 2.0_f64 - 1.0 / 3.0;
 /// let z = 5.0 - 1.0 / 3.0;
 /// assert_eq!(y.to_bits(), (x / (x + z)).to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`gamma`]: the two samples that make the ratio.
+/// - [`crate::bernoulli::binomial`]: counts of successes; it uses beta splits.
 pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error> {
     positive(a, "a")?;
     positive(b, "b")?;
@@ -155,25 +182,39 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 /// factor reaches about 41 in `f64` and about 17 in `f32`, and overflow is not a
 /// sample.
 ///
+/// # Usage
+///
+/// Use it for a sum of squares of standard normal values, such as a scaled sample variance.
+/// `degrees_of_freedom` is finite and `> 0` and need not be an integer; it is the mean of
+/// the result. For another scale use [`gamma`]; for a mean divided by
+/// an estimated spread use [`student_t`]. Prefer `f64` for far tails.
+/// Common mistake: passing the sample size `n` where `n - 1` degrees of freedom are meant.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"degrees_of_freedom"` when `k` is not finite and `> 0`
 /// (no word is drawn). [`Error::NoConvergence`] from the gamma loop or
 /// [`standard_normal`]. [`Error::NoValue`] when `2 G(k / 2)` is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, chi_squared};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
 ///         0
 ///     }
 /// }
-/// let y = ricemath_sampling::gamma::chi_squared::<f64, _>(2.0, &mut Zero).unwrap();
+/// let y = chi_squared::<f64, _>(2.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), (2.0_f64 * (1.0 - 1.0 / 3.0)).to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`gamma`]: the general form with any scale.
+/// - [`student_t`]: uses this quantity in its denominator.
+/// - [`crate::standard_normal`]: the values whose squares add up to it.
 pub fn chi_squared<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
     rng: &mut R,
@@ -190,25 +231,39 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 /// in `f64` and about 17 in `f32`; a small `V` makes a heavier tail. The quotient is
 /// the returned sample when it is finite.
 ///
+/// # Usage
+///
+/// Use it for a standardized mean with an estimated spread, or for noise with heavier tails
+/// than the normal. `degrees_of_freedom` is finite and `> 0`. The result is centred at 0 with
+/// no unit: shift and scale it yourself. For a known spread use [`crate::normal()`]; for the
+/// heaviest form (1 degree of freedom) see [`crate::cauchy`]. Prefer `f64` for far tails.
+/// Common mistake: expecting a mean when `degrees_of_freedom <= 1`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"degrees_of_freedom"` when `nu` is not finite and `> 0`
 /// (no word is drawn). [`Error::NoConvergence`] from [`standard_normal`] or the gamma
 /// loop. [`Error::NoValue`] when the quotient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, student_t};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
 ///         0
 ///     }
 /// }
-/// let y = ricemath_sampling::gamma::student_t::<f64, _>(5.0, &mut Zero).unwrap();
+/// let y = student_t::<f64, _>(5.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::standard_normal`]: the numerator, and the limit for large degrees of freedom.
+/// - [`chi_squared`]: the quantity in the denominator.
+/// - [`crate::cauchy`]: the 1-degree-of-freedom shape, by inversion.
 pub fn student_t<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
     rng: &mut R,
