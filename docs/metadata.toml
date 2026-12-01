@@ -1,0 +1,44 @@
+# Repository metadata, for use when the repository becomes public.
+
+description = "Random sampling in Rust: normal, exponential, gamma, beta, Weibull and other random numbers, exact Bernoulli trials, alias table, reservoir and Latin hypercube sampling for f32 and f64. Reproducible from your own random source, no_std, no allocation."
+
+topics = [
+    "rust",
+    "no-std",
+    "random-sampling",
+    "random-number-generation",
+    "probability-distributions",
+    "monte-carlo",
+    "simulation",
+    "statistics",
+    "normal-distribution",
+    "gamma-distribution",
+    "exponential-distribution",
+    "weibull-distribution",
+    "ziggurat",
+    "inverse-transform-sampling",
+    "alias-method",
+    "reservoir-sampling",
+    "weighted-sampling",
+    "latin-hypercube-sampling",
+    "stratified-sampling",
+    "fisher-yates",
+]
+
+search_phrases = [
+    "rust random sampling",
+    "rust normal distribution random numbers",
+    "generate gaussian random numbers in rust",
+    "ziggurat algorithm rust",
+    "rust exponential random variable",
+    "rust gamma and beta distribution sampling",
+    "weibull random number generator rust",
+    "alias method weighted random choice rust",
+    "reservoir sampling rust",
+    "weighted reservoir sampling rust",
+    "latin hypercube sampling rust",
+    "unbiased random integer in range rust",
+    "fisher yates shuffle rust",
+    "no_std random distributions",
+    "reproducible monte carlo sampling rust",
+]
