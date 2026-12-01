@@ -89,10 +89,22 @@ fn f32_values_stay_in_unit_interval_at_large_n() {
 
 #[test]
 fn invalid_inputs_name_the_argument() {
-    assert!(matches!(stratified::<f64, _>(&mut [], &mut rng::SplitMix64::new(0)), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        stratified::<f64, _>(&mut [], &mut rng::SplitMix64::new(0)),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     let mut out = [0.0_f64; 2];
     let mut perm = [0_u32; 2];
-    assert!(matches!(latin_hypercube(0, &mut out, &mut perm, &mut rng::SplitMix64::new(0)), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(latin_hypercube(2, &mut out[..1], &mut perm, &mut rng::SplitMix64::new(0)), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(latin_hypercube(2, &mut out, &mut perm[..1], &mut rng::SplitMix64::new(0)), Err(Error::InvalidInput { name: "perm", .. })));
+    assert!(matches!(
+        latin_hypercube(0, &mut out, &mut perm, &mut rng::SplitMix64::new(0)),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut out[..1], &mut perm, &mut rng::SplitMix64::new(0)),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut out, &mut perm[..1], &mut rng::SplitMix64::new(0)),
+        Err(Error::InvalidInput { name: "perm", .. })
+    ));
 }

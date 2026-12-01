@@ -28,9 +28,9 @@
 //! `<case>/s<seed>/i<index>`: one call with `SplitMix64::new(seed)`; the value is
 //! `out[index]`. Arguments: `n` (`stratified`), `n, d` (`latin_hypercube`).
 
-use crate::error::{Error, invalid};
+use crate::error::{invalid, Error};
 use crate::float::Float;
-use crate::uniform::{RandomSource, shuffle, uniform_open};
+use crate::uniform::{shuffle, uniform_open, RandomSource};
 
 /// Fills `out` with one sample in each of `out.len()` equal strata of `[0, 1)`.
 ///
@@ -102,7 +102,10 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
         return Err(invalid("n", "must be in 1..2^32"));
     }
     if out.len() < n || out.len() % n != 0 {
-        return Err(invalid("out", "length must be at least n and a multiple of n"));
+        return Err(invalid(
+            "out",
+            "length must be at least n and a multiple of n",
+        ));
     }
     if perm.len() != n {
         return Err(invalid("perm", "length must equal n"));
@@ -115,10 +118,12 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
             *p = u32::try_from(i).map_err(|_| invalid("n", "must be below 2^32"))?;
         }
         shuffle(perm, rng)?;
-        for i in 0..n {
+        for (i, &stratum) in perm.iter().enumerate() {
             let index = i * d + j;
             let u = uniform_open::<T>(rng.next_u64());
-            out[index] = (T::from_u32(perm[i]) + u) / denominator;
+            if let Some(value) = out.get_mut(index) {
+                *value = (T::from_u32(stratum) + u) / denominator;
+            }
         }
     }
     Ok(())
