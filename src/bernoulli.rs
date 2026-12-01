@@ -10,13 +10,13 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 
 /// Poisson count with finite `mean` in `[0, 2^MANTISSA_DIGITS)`.
 ///
-/// Draw gamma splits above 16, then count `-ln(uniform_fine)` arrivals.
-/// Zero draws nothing. Splits and arrivals each allow 1000 rounds.
+/// Gamma splits above 16, then `-ln(uniform_fine)` arrivals; 1000 rounds each.
+/// Zero draws nothing.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] before drawing for invalid mean; [`Error::NoConvergence`]
-/// at a round limit. Gamma and binomial errors propagate.
+/// [`Error::InvalidInput`] before drawing for invalid mean;
+/// [`Error::NoConvergence`] at a round limit. Split sampler errors propagate.
 ///
 /// # Examples
 ///
@@ -49,9 +49,7 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
         }
         let m = ((T::from_u32(7) * mean) / T::from_u32(8))
             .floor_to_u64()
-            .ok_or(Error::NoValue {
-                reason: "Poisson split is not an integer",
-            })?;
+            .unwrap_or(0); // Finite, positive, and below 2^M by the input check.
         let x = crate::gamma::gamma(exact_from_u64::<T>(m), T::ONE, rng)?;
         if x < mean {
             k += m;
@@ -83,11 +81,8 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 /// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// assert_eq!(binomial(100, 1.0_f64, &mut Zero), Ok(100));
 /// ```
-pub fn binomial<T: Float, R: RandomSource>(
-    mut n: u64,
-    mut p: T,
-    rng: &mut R,
-) -> Result<u64, Error> {
+pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error> {
+    let (mut n, mut p) = (n, p);
     if n >= (1_u64 << T::MANTISSA_DIGITS) {
         return Err(invalid("n", "must be below 2^MANTISSA_DIGITS"));
     }
