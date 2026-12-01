@@ -10,17 +10,15 @@ use ricemath_sampling::uniform::{RandomSource, uniform_below};
 
 #[test]
 fn choose_sorted_replays_integer_rows() {
-    let (rows, error_rows) = ints::replay_ints("choose_sorted", |_, args| {
+    let (rows, error_rows) = ints::replay_ints("choose_sorted", |variant, args| {
         let n = args[0].parse().expect("n is u64");
         let k = args[1].parse::<usize>().expect("k is usize");
         let mut out = vec![0; k];
-        let (mut source, _) = rng::seeded(args_variant_placeholder());
+        let (mut source, _) = rng::seeded(variant);
         choose_sorted(n, &mut out, &mut source).map(|()| out)
     });
     assert_eq!((rows, error_rows), (15, 1));
 }
-
-fn args_variant_placeholder() -> &'static str { "s1" }
 
 #[test]
 fn reservoir_offer_replays_integer_rows() {
