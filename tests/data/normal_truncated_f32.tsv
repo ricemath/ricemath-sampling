@@ -1,0 +1,2 @@
+# placeholder: run tools/oracle/gen_normal_truncated.py (needs mpmath, numpy, scipy; not available when this was written)
+function	variant	args	error	o	o_dec	scale	k	x
