@@ -219,7 +219,9 @@ fn latin_hypercube_and_stratified_sampling_block_1() {
     let edges = [0.0, 0.25, 0.5, 0.75, 1.0]; // strata edges for n = 4
     for k in 0..4 {
         assert!((edges[k]..edges[k + 1]).contains(&line[k])); // one value per stratum
-        let hits = points.chunks(2).filter(|p| (edges[k]..edges[k + 1]).contains(&p[0]));
+        let hits = points
+            .chunks(2)
+            .filter(|p| (edges[k]..edges[k + 1]).contains(&p[0]));
         assert_eq!(hits.count(), 1); // one point per stratum of coordinate 0
     }
     println!("line={line:?}, points={points:?}");
@@ -229,7 +231,8 @@ fn latin_hypercube_and_stratified_sampling_block_1() {
 #[test]
 fn guide_and_readme_links_resolve() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = vec![root.join("README.md")];    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+    let mut files = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         files.push(entry.unwrap().path());
     }
     for file in files {
