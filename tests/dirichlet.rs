@@ -70,13 +70,25 @@ fn replay<T: Float>(text: &str) {
 fn replay_data_files() {
     replay::<f64>(include_str!("data/dirichlet.tsv"));
     replay::<f32>(include_str!("data/dirichlet_f32.tsv"));
+    let r = common::replay::<f64, _>("chi_squared", |v, a| {
+        let (mut g, i) = rng::seeded(v);
+        let mut y = 0.0;
+        for _ in 0..=i {
+            y = ricemath_sampling::gamma::chi_squared(a[0], &mut g)?;
+        }
+        Ok(y)
+    });
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (65, 1, 64));
 }
 
 fn route_p<T: Float>() {
     let mean_near = |sum: f64, expect: f64, variance: f64| {
         let mean = sum / 1e4;
         let se = (variance / 1e4).sqrt();
-        assert!((mean - expect).abs() <= 4.0 * se, "mean {mean} not {expect}");
+        assert!(
+            (mean - expect).abs() <= 4.0 * se,
+            "mean {mean} not {expect}"
+        );
     };
     let alpha = [2, 5, 1, 10].map(T::from_u32);
     let mut g = rng::SplitMix64::new(7);
