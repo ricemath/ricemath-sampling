@@ -224,16 +224,21 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// either error. [`Error::NoConvergence`] when [`uniform_below`] rejects its
 /// round limit of words.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::bernoulli_ratio;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, bernoulli_ratio};
 /// struct Zero;
 /// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// assert_eq!(bernoulli_ratio(1, 4, &mut Zero), Ok(true));
 /// assert_eq!(bernoulli_ratio(0, 4, &mut Zero), Ok(false));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli`]: the trial for a float probability.
+/// - [`crate::uniform_below`]: the integer draw that this trial compares.
+/// - [`crate::alias_sample`]: an exact choice among many integer weights.
 pub fn bernoulli_ratio<R: RandomSource>(
     numerator: u64,
     denominator: u64,
@@ -255,21 +260,38 @@ pub fn bernoulli_ratio<R: RandomSource>(
 /// `u.ln() / (-p).ln_1p()` and [`Float::floor_to_u64`]. The largest finite sample
 /// is about `708.4 / -ln(1 - p)` in `f64` and about `87.3 / -ln(1 - p)` in `f32`.
 ///
+/// # Usage
+///
+/// Use it to count the failures before the first success (the result starts at 0, so add 1
+/// for the number of trials). `p` is a probability in `(0, 1]`; `p = 0` is an error.
+/// For one trial use [`bernoulli`]; for a waiting time in continuous time use
+/// [`crate::exponential`]. In `f32` the largest sample is smaller than in `f64` (see above).
+/// Common mistake: a very small `p`, which can give [`Error::NoValue`].
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `(0, 1]`.
 /// No word is drawn. [`Error::NoValue`] when the floor is not an integer below
 /// `2^64` (a very small `p`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::geometric;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, geometric};
 /// struct NoDraw;
 /// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
 /// assert_eq!(geometric(1.0_f64, &mut NoDraw), Ok(0));
+/// // These words give U = 0.75, and floor(ln(0.75) / ln(0.9)) = 2.
+/// struct Top;
+/// impl RandomSource for Top { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// assert_eq!(geometric(0.1_f64, &mut Top), Ok(2));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli`]: one of the trials that this function counts.
+/// - [`crate::exponential`]: the continuous waiting time.
+/// - [`binomial`]: successes in a fixed number of trials.
 pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error> {
     if !p.is_finite() || p <= T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1]"));
