@@ -4,3 +4,4 @@ Implement `gamma`, `beta`, `chi_squared` and `student_t` in `src/gamma.rs` from 
 
 - Minute 0: read AGENTS.md, PLAN.md, the gamma stub, `spec/gamma.yaml`, the normal sampler, and the oracle `gamma_std` so the draw order matches the fixtures.
 - Next: write `tests/gamma.rs` and confirm it fails, then implement the four functions and run `tools/gate.sh`.
+- 2026-12-01T09:58:12Z launcher: no commit for 60 s; 602 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md, tests/gamma.rs.
