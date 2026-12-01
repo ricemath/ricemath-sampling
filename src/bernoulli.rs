@@ -12,6 +12,12 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 ///
 /// Gamma splits then exponential arrivals; zero draws nothing. Each loop allows 1000 rounds.
 ///
+/// # Usage
+///
+/// Use it to count events in a fixed interval when `mean` is the expected count.
+/// `mean` is finite and at least `0`. For a fixed number of trials use [`binomial`].
+/// Common mistake: passing a rate per unit time without multiplying by the interval.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] before drawing for invalid mean;
@@ -25,6 +31,11 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 /// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// assert_eq!(poisson(0.0_f64, &mut Zero), Ok(0));
 /// ```
+///
+/// # See also
+///
+/// - [`binomial`]: the count of successes in a fixed number of trials.
+/// - [`geometric`]: the number of failures before the first success.
 pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u64, Error> {
     let limit = exact_from_u64::<T>(1_u64 << T::MANTISSA_DIGITS);
     if !mean.is_finite() || mean < T::ZERO || mean >= limit {
@@ -66,6 +77,12 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 ///
 /// Beta splits above 16, then exact [`bernoulli`] trials; endpoints draw nothing.
 ///
+/// # Usage
+///
+/// Use it to count successes in `n` independent trials with success probability `p`.
+/// `p` is finite and in `[0, 1]`. For one trial use [`bernoulli`].
+/// Common mistake: passing a percentage such as `30.0` instead of `0.3`.
+///
 /// # Errors
 ///
 /// Invalid inputs give [`Error::InvalidInput`] before any draw; beta errors propagate.
@@ -78,6 +95,11 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 /// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// assert_eq!(binomial(100, 1.0_f64, &mut Zero), Ok(100));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli`]: a single trial.
+/// - [`poisson`]: the count of events for a mean rate.
 pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error> {
     let (mut n, mut p) = (n, p);
     if n >= (1_u64 << T::MANTISSA_DIGITS) {
