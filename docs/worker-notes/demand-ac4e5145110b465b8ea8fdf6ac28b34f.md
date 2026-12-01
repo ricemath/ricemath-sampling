@@ -1,0 +1,4 @@
+Implement weighted reservoir in its assigned module, tests, and spec.
+Read the stub and helpers first; preserve draw order and input checks.
+Write replay and property tests before implementation, then run focused tests.
+Run project gate and record any fixture failure without editing fixture sources.
