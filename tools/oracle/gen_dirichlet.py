@@ -47,10 +47,12 @@ BAD = [("dirichlet", "empty", [], "alpha"), ("dirichlet", "zero", [1.0, 0.0], "a
        ("fisher_f", "inf", [math.inf, 1.0], "d1"), ("fisher_f", "nan", [1.0, math.nan], "d2"),
        ("fisher_f", "neg", [1.0, -1.0], "d2")]
 
-Pair = tuple[Any, Any]
+PROBS = [0.1, 0.5, 0.9]
+
+Pair = tuple["Num", "Num"]
 
 
-def dirichlet(s: Any, q: list) -> list[Pair]:  # noqa: ANN401
+def dirichlet(s: Sampler, q: list) -> list[Pair]:
     """Return (value, scale) of each component; scale is the size of the error terms."""
     gs = [s.gamma_std(a) for a in q]
     total, spread = s.a.c(0.0), s.a.c(0.0)
@@ -64,7 +66,7 @@ def dirichlet(s: Any, q: list) -> list[Pair]:  # noqa: ANN401
     return out
 
 
-def fisher_f(s: Any, q: list) -> list[Pair]:  # noqa: ANN401
+def fisher_f(s: Sampler, q: list) -> list[Pair]:
     """Return [(value, scale)] of one F sample (d1 drawn first)."""
     x, sx = s.chi_squared(q[0])
     y, sy = s.chi_squared(q[1])
@@ -76,14 +78,14 @@ def fisher_f(s: Any, q: list) -> list[Pair]:  # noqa: ANN401
 FUNCTIONS = {"dirichlet": dirichlet, "fisher_f": fisher_f}
 
 
-def draws(s: Any, fn: str, params: list[float], n: int) -> list[list[Pair]]:  # noqa: ANN401
+def draws(s: Sampler, fn: str, params: list[float], n: int) -> list[list[Pair]]:
     """Return the first n samples of one sampler."""
     q = [s.a.c(p) for p in params]
     with np.errstate(all="ignore"):
         return [FUNCTIONS[fn](s, q) for _ in range(n)]
 
 
-def rows(gen: Any, fn: str, typ: Any, case: str, raw: list[float]) -> list[tuple]:  # noqa: ANN401
+def rows(gen: Gen, fn: str, typ: Typ, case: str, raw: list[float]) -> list[tuple]:
     """Return (function, variant, params, o, scale, mirror error, x) of a case (G10)."""
     params = [typ.round(p) for p in raw]
     out = []
@@ -111,27 +113,26 @@ def rows(gen: Any, fn: str, typ: Any, case: str, raw: list[float]) -> list[tuple
     return out
 
 
-def check_distribution(gen: Any, name: str, xs: list[float], ts: list[float],  # noqa: ANN401
-                       beta: tuple[float, float, Any]) -> None:
+def check_distribution(gen: Gen, name: str, xs: list[float], ts: list[float],
+                       beta: tuple[float, float, list[float]]) -> None:
     """Route S (KS of ts against the mpmath beta cdf) and route X (scipy quantiles of xs).
 
-    `beta` is a and b of the beta law of ts, then the scipy distribution of xs.
+    `beta` is a and b of the beta law of ts, then the scipy quantiles of xs at PROBS.
     """
-    a, b, law = beta
+    a, b, quantiles = beta
     stat = float(shared.ks(ts, partial(mpmath.betainc, a, b, 0, regularized=True)))
     gen.notes.append(f"{name} {stat:.2f}")
     if stat > shared.KS_C:
         msg = f"route S fails: {name} {stat}"
         raise RuntimeError(msg)
-    for p in (0.1, 0.5, 0.9):
-        q = law.ppf(p)
+    for p, q in zip(PROBS, quantiles, strict=True):
         frac = sum(y <= q for y in xs) / len(xs)
         if abs(frac - p) > 4 * math.sqrt(p * (1 - p) / len(xs)):
             msg = f"route X fails: {name} p={p} fraction {frac}"
             raise RuntimeError(msg)
 
 
-def distribution_tests(gen: Any) -> None:  # noqa: ANN401
+def distribution_tests(gen: Gen) -> None:
     """Test the mirror marginals (beta) and the F samples."""
     with mpmath.workdps(20):
         for fn, cases in CASES:
@@ -145,17 +146,17 @@ def distribution_tests(gen: Any) -> None:  # noqa: ANN401
                         b = sum(q) - a
                         xs = [d[j] for d in sample]
                         check_distribution(gen, f"beta {case} j{j}", xs, xs,
-                                           (a, b, stats.beta(a, b)))
+                                           (a, b, stats.beta(a, b).ppf(PROBS)))
                 else:
                     d1, d2 = q
                     xs = [d[0] for d in sample]
                     # t is increasing in x, so the KS statistic of t is that of x.
                     ts = [d1 * mpmath.mpf(x) / (d1 * mpmath.mpf(x) + d2) for x in xs]
                     check_distribution(gen, f"F {case}", xs, ts,
-                                       (d1 / 2, d2 / 2, stats.f(d1, d2)))
+                                       (d1 / 2, d2 / 2, stats.f(d1, d2).ppf(PROBS)))
 
 
-def write(gen: Any, typ: Any, date: str) -> None:  # noqa: ANN401
+def write(gen: Gen, typ: Typ, date: str) -> None:
     """Write one data file."""
     found = [r for fn, cases in CASES for case, q in cases.items()
              for r in rows(gen, fn, typ, case, q)]
