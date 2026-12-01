@@ -6,3 +6,4 @@ Test-first run fails on the two absent sampler imports. The requested Python env
 - 2026-12-01T15:26:29Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-854ab47239a84e4bac15d2c8eb7f9ddd.md, src/bernoulli.rs, tests/data/poisson_binomial.tsv, tests/poisson_binomial.rs.
 Implemented splitting and independent oracle generator. Moment tests pass; generating typed replay rows with G10 decision filtering and scipy chi-square checks.
 Replay data generated offline with cached packages; scipy distribution checks passed. Checking focused replay and lint, then reducing the patch to the row line budget.
+Fixed generated n text to integer format and retained standard InvalidInput labels. Running complete gate after focused replay.
