@@ -241,3 +241,159 @@ pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Er
         reason: "normal_tail rejected every round",
     })
 }
+
+fn check_interval<T: Float>(lower: T, upper: T) -> Result<(), Error> {
+    if lower.is_nan() {
+        return Err(invalid("lower", "must not be NaN"));
+    }
+    if upper.is_nan() {
+        return Err(invalid("upper", "must not be NaN"));
+    }
+    if lower >= upper {
+        return Err(invalid("upper", "must be above lower"));
+    }
+    Ok(())
+}
+
+/// Accepts `z` in `[lo, lo + width]` by the uniform proposal; `log_ratio(z)` is the log of the
+/// acceptance probability.
+fn uniform_proposal<T: Float, R: RandomSource>(
+    lo: T,
+    hi: T,
+    log_ratio: impl Fn(T) -> T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    let width = hi - lo;
+    for _ in 0..ROUND_LIMIT {
+        let u = uniform_open::<T>(rng.next_u64());
+        let z = (lo + width * u).min(hi);
+        if uniform_fine::<T, R>(rng).ln() <= log_ratio(z) {
+            return Ok(z);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "normal_truncated rejected every round",
+    })
+}
+
+fn truncated_core<T: Float, R: RandomSource>(lo: T, hi: T, rng: &mut R) -> Result<T, Error> {
+    let width = hi - lo;
+    if lo >= T::ZERO {
+        if width <= T::ONE / lo.max(T::ONE) {
+            let lo2 = lo * lo;
+            return uniform_proposal(lo, hi, |z| (lo2 - z * z) * T::HALF, rng);
+        }
+        for _ in 0..ROUND_LIMIT {
+            let z = normal_tail(lo, rng)?;
+            if z <= hi {
+                return Ok(z);
+            }
+        }
+    } else if width >= (T::TWO * T::PI).sqrt() {
+        for _ in 0..ROUND_LIMIT {
+            let z = standard_normal::<T, R>(rng)?;
+            if z >= lo && z <= hi {
+                return Ok(z);
+            }
+        }
+    } else {
+        return uniform_proposal(lo, hi, |z| -(T::HALF * z) * z, rng);
+    }
+    Err(Error::NoConvergence {
+        reason: "normal_truncated rejected every round",
+    })
+}
+
+/// A standard normal sample conditioned on `lower <= x <= upper`, by rejection.
+///
+/// The ends may be infinite. When `upper <= 0` the interval is mirrored to
+/// `[-upper, -lower]` and the sample is negated. For `lower >= 0`: when
+/// `upper - lower <= 1 / max(lower, 1)`, each round draws `z = lower + (upper - lower) u`
+/// with `u` from [`uniform_open`] and accepts when `ln(v) <= (lower^2 - z^2) / 2`, `v` from
+/// [`uniform_fine`]; otherwise [`normal_tail`] at `lower` is drawn until `z <= upper`.
+/// For `lower < 0 < upper`: when `upper - lower >= sqrt(2 pi)`, [`standard_normal`] is
+/// drawn until it is in range; otherwise the uniform proposal accepts when
+/// `ln(v) <= -z^2 / 2`. The method follows Robert (1995); no text was read.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"lower"` or `"upper"` for a NaN end or `lower >= upper` (no word
+/// is drawn). [`Error::InvalidInput`] `"a"` from [`normal_tail`] when the mirrored lower end
+/// is above `2^32`. [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::normal::normal_truncated;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Half;
+/// impl RandomSource for Half {
+///     fn next_u64(&mut self) -> u64 {
+///         1_u64 << 63
+///     }
+/// }
+/// let y = normal_truncated::<f64, _>(-0.1, 0.1, &mut Half).unwrap();
+/// assert!((-0.1..=0.1).contains(&y));
+/// assert!(normal_truncated::<f64, _>(1.0, 1.0, &mut Half).is_err());
+/// ```
+pub fn normal_truncated<T: Float, R: RandomSource>(
+    lower: T,
+    upper: T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    check_interval(lower, upper)?;
+    if upper <= T::ZERO {
+        return Ok(-truncated_core(-upper, -lower, rng)?);
+    }
+    truncated_core(lower, upper, rng)
+}
+
+/// A normal sample with the given mean and standard deviation, conditioned on
+/// `lower <= x <= upper`.
+///
+/// The ends are standardised, `(end - mean) / std_dev`, and [`normal_truncated`] is drawn;
+/// the result is `mean + std_dev * z`, limited to `[lower, upper]`. `mean` must be finite and
+/// `std_dev` finite and above 0; both are checked first.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"mean"`, `"std_dev"`, `"lower"` or `"upper"` (no word is drawn).
+/// [`Error::NoValue`] when the result is not finite. The errors of [`normal_truncated`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::normal::normal_between;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Half;
+/// impl RandomSource for Half {
+///     fn next_u64(&mut self) -> u64 {
+///         1_u64 << 63
+///     }
+/// }
+/// let y = normal_between::<f64, _>(10.0, 2.0, 9.0, 11.0, &mut Half).unwrap();
+/// assert!((9.0..=11.0).contains(&y));
+/// ```
+pub fn normal_between<T: Float, R: RandomSource>(
+    mean: T,
+    std_dev: T,
+    lower: T,
+    upper: T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    if !mean.is_finite() {
+        return Err(invalid("mean", "must be finite"));
+    }
+    if !(std_dev.is_finite() && std_dev > T::ZERO) {
+        return Err(invalid("std_dev", "must be finite and above 0"));
+    }
+    let z = normal_truncated((lower - mean) / std_dev, (upper - mean) / std_dev, rng)?;
+    let y = (mean + std_dev * z).max(lower).min(upper);
+    if y.is_finite() {
+        Ok(y)
+    } else {
+        Err(Error::NoValue {
+            reason: "normal_between result is not finite",
+        })
+    }
+}
