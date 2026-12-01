@@ -1,0 +1,11 @@
+SAMPLING-GATE-LINT-STEP-STOPS-ON-A-LINT-FAULT: gate lint steps stop on a fault
+
+tools/gate.sh: the lint standard v1 step and the function docs step had two
+commands joined with &&, so a failed first command did not stop the script under
+set -e. Each is now two lines. No check removed; no lint table or baseline changed.
+
+Proof 1 (noqa comment added to tools/check_specs.py): tools/gate.sh exited 1 at
+step "lint standard v1" (check_lints: a noqa comment; ruff PGH004 and RUF100 fire).
+Proof 2 (comment removed): tools/gate.sh ends with GATE GREEN.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
