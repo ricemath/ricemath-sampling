@@ -21,7 +21,8 @@ The command exits 0. The file list below includes `tests/fixtures/` and `tools/`
 The task estimates fixtures at about 0.2 MB; their measured size here is 302,863
 bytes (about 0.30 MB). The owner decides whether to retain them in the package.
 The list also includes the required worker notes; review their inclusion before publishing.
-Cargo supplies `.cargo_vcs_info.json` and the normalized manifest's `Cargo.toml.orig`.
+Cargo supplies `.cargo_vcs_info.json`, normalizes `Cargo.toml`, and preserves the
+original manifest as `Cargo.toml.orig`.
 
 - `.cargo/config.toml`
 - `.cargo_vcs_info.json`
@@ -107,8 +108,9 @@ Cargo supplies `.cargo_vcs_info.json` and the normalized manifest's `Cargo.toml.
 - Route S for rejection samplers is statistical (4000 samples), not proof of every
   value; route O replays individual values.
 - No comparison with published tables has been made; source papers were not read.
-- The gate runs host tests without default features. The microcontroller build for
-  `thumbv7em-none-eabihf` runs only when the target is installed; check the gate result.
+- The gate passes host tests without default features and the microcontroller build
+  for `thumbv7em-none-eabihf` in this dry run. Future runs skip that build if the
+  target is not installed; the broader platform matrix remains open.
 - MSRV 1.85 is declared and checked by clippy's `incompatible_msrv` lint, but a build
   with the 1.85 toolchain has not been performed.
 - No CI workflow exists; adding one remains an owner step.
