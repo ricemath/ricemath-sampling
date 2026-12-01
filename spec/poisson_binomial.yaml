@@ -3,9 +3,7 @@ module: bernoulli
 status: implemented
 row: SAMPLING-POISSON-BINOMIAL-SPLITTING
 functions: [poisson, binomial]
-signatures: |
-  pub fn poisson<T: Float, R: RandomSource>(mean: T, rng: &mut R) -> Result<u64, Error>
-  pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error>
+signatures: "pub fn poisson<T: Float, R: RandomSource>(mean: T, rng: &mut R) -> Result<u64, Error>; pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error>"
 summary: "Poisson and binomial counts by gamma and beta splitting"
 fixture: ../data/poisson_binomial.tsv poisson
 formula: "Poisson: gamma splits then exponential arrivals; binomial: beta splits then Bernoulli trials"

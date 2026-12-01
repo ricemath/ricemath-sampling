@@ -5,7 +5,6 @@ mod common;
 mod rng;
 use ricemath_sampling::bernoulli::{binomial, poisson};
 use ricemath_sampling::{Error, Float, RandomSource};
-
 fn sample<T: Float>(name: &str, args: &[&str], rng: &mut impl RandomSource) -> Result<u64, Error> {
     if name == "poisson" {
         poisson(T::from_f64(args[0].parse().unwrap()), rng)
@@ -14,7 +13,6 @@ fn sample<T: Float>(name: &str, args: &[&str], rng: &mut impl RandomSource) -> R
         binomial(n, T::from_f64(args[1].parse().unwrap()), rng)
     }
 }
-
 #[test]
 fn replay() {
     let report = common::replay::<f64, _>("gamma", |v, a| {
@@ -57,7 +55,6 @@ fn replay() {
     }
     assert!(counts.iter().all(|&n| n >= 200));
 }
-
 #[test]
 fn moments_and_repeatability() {
     moments::<f32>();
@@ -88,7 +85,6 @@ fn moments<T: Float>() {
         );
     }
 }
-
 struct Word(Option<u64>);
 impl RandomSource for Word {
     fn next_u64(&mut self) -> u64 {
