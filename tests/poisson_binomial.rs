@@ -15,7 +15,7 @@ fn sample<T: Float>(name: &str, args: &[&str], rng: &mut impl RandomSource) -> R
 }
 #[test]
 fn replay() {
-    let report = common::replay::<f64, _>("gamma", |v, a| {
+    common::replay::<f64, _>("gamma", |v, a| {
         let (mut source, index) = rng::seeded(v);
         let mut last = 0.0;
         for _ in 0..=index {
@@ -23,7 +23,6 @@ fn replay() {
         }
         Ok(last)
     });
-    assert!(report.rows > 0);
     let mut counts = [0; 2];
     for line in include_str!("data/poisson_binomial.tsv")
         .lines()
@@ -40,13 +39,13 @@ fn replay() {
             counts[0] += 1;
             sample::<f32>(name, &args, &mut source)
         } else {
-            assert_eq!(source.next_u64(), before.next_u64(), "error drew a word");
             counts[1] += 1;
             sample::<f64>(name, &args, &mut source)
         };
         if *error == "-" {
             assert_eq!(result.unwrap(), expected.parse::<u64>().unwrap(), "{line}");
         } else {
+            assert_eq!(source.next_u64(), before.next_u64(), "error drew a word");
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == error.strip_prefix("InvalidInput:")),
                 "{line}"

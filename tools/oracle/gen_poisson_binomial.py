@@ -97,7 +97,6 @@ def main() -> None:
             """Build a sampler using type-rounded table entries."""
             return m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed),
                              [typ.round(x) for x in xs], [typ.round(f) for f in fs])
-
         cases = [("poisson", [v], "mean" if v >= 2**typ.m else "-")
                  for v in (0, 0.5, 3, 16, 16.5, 100, 1e4, 1e6, 2**30)]
         cases += [("binomial", [n, p], "-") for n in (0, 1, 16, 17, 100, 10**6)
