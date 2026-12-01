@@ -167,7 +167,7 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 0 } }
-/// let mut x = [0.0_f64; 4];
+/// let mut x = [0.0_f64; 8];
 /// jittered_grid(2, 2, &mut x, &mut Bits).unwrap();
 /// ```
 pub fn jittered_grid<T: Float, R: RandomSource>(
