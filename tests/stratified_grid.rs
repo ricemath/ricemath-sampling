@@ -69,6 +69,17 @@ fn replay<T: Float>(text: &str, function: &str) {
 
 #[test]
 fn fixtures_f64_and_f32() {
+    let base = common::replay::<f64, _>("stratified", |variant, args| {
+        let n = args[0]
+            .to_f64()
+            .to_string()
+            .parse::<usize>()
+            .unwrap_or_else(|e| panic!("bad n: {e}"));
+        let (mut source, index) = rng::seeded(variant);
+        let mut out = vec![0.0_f64; n];
+        ricemath_sampling::stratified::stratified(&mut out, &mut source).map(|()| out[index])
+    });
+    assert_eq!(base.rows, 30);
     replay::<f64>(
         include_str!("data/stratified_grid.tsv"),
         "latin_hypercube_centred",

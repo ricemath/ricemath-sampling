@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import importlib
 import pathlib
 import sys
@@ -23,11 +23,16 @@ SEEDS = (1, 2, 3, 5)
 
 
 def generate(typ: m.Typ, date: str) -> str:
-    rows = [f"# generator=gen_stratified_grid.py 1.0 python={sys.version.split()[0]} mpmath={mpmath.__version__} numpy={np.__version__} scipy={scipy.__version__} date={date} precision=60",
-            "# G9 bound: |y-o| <= k eps scale; scale=1; k=16", "function\tvariant\targs\terror\to\tscale\tk"]
+    """Return fixture rows for one floating point type."""
+    header = (
+        f"# generator=gen_stratified_grid.py 1.0 python={sys.version.split()[0]} "
+        f"mpmath={mpmath.__version__} numpy={np.__version__} scipy={scipy.__version__} "
+        f"date={date} precision=60"
+    )
+    rows = [header, "# G9 bound: |y-o| <= k eps scale; scale=1; k=16",
+            "function\tvariant\targs\terror\to\tscale\tk"]
     for case, args in CASES:
         for seed in SEEDS:
-            a = m.Arith("mp")
             rng = m.SplitMix64(seed)
             if case == "centred":
                 n, d = args
@@ -44,10 +49,11 @@ def generate(typ: m.Typ, date: str) -> str:
                 for p in range(k ** d):
                     for j in range(d):
                         digit = (p // (k ** (d - j - 1))) % k
-                        out.append((mpmath.mpf(digit) + mpmath.mpf(m.uniform_open_value(rng.next(), typ.m))) / k)
+                        u = mpmath.mpf(m.uniform_open_value(rng.next(), typ.m))
+                        out.append((mpmath.mpf(digit) + u) / k)
                 name = "jittered_grid"
             # Fixtures select an indexed result. Keep a bounded representative set per case.
-            picks = sorted(set((0, len(out) // 2, len(out) - 1)))
+            picks = sorted({0, len(out) // 2, len(out) - 1})
             for index in picks:
                 val = float(out[index])
                 rows.append(f"{name}\t{case}/s{seed}/i{index}\t{args[0]},{args[1]}\t-\t{val:.17g}\t1\t16")
@@ -57,8 +63,9 @@ def generate(typ: m.Typ, date: str) -> str:
 
 
 def main() -> None:
+    """Write the generated f64 and f32 fixtures."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=datetime.date.today().isoformat())
+    parser.add_argument("--date", default=dt.datetime.now(tz=dt.UTC).date().isoformat())
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "stratified_grid.tsv").write_text(generate(m.F64, args.date), encoding="utf-8")
