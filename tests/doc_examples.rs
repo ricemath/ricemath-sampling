@@ -46,6 +46,10 @@ fn guide_rust_blocks_match_runnable_tests() {
         ),
         include_str!("../docs/guide/normal-random-numbers-with-ziggurat.md"),
         include_str!("../docs/guide/gamma-beta-chi-squared-student-t-samples.md"),
+        include_str!("../docs/guide/bernoulli-binomial-poisson-geometric-samples.md"),
+        include_str!("../docs/guide/weighted-random-choice-with-alias-table.md"),
+        include_str!("../docs/guide/random-subsets-and-reservoir-sampling.md"),
+        include_str!("../docs/guide/latin-hypercube-and-stratified-sampling.md"),
     ] {
         assert!(page.contains("```rust\n"));
         for after in page.split("```rust\n").skip(1) {
