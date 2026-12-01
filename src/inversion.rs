@@ -258,17 +258,36 @@ pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -
 ///
 /// `location` must be finite; `scale` finite and positive. Both tails use `p`
 /// down to `2^-1023` (`f64`) or `2^-127` (`f32`) through the cotangent.
+///
+/// # Usage
+///
+/// Use it for very heavy tails, such as the ratio of two independent normal values or a
+/// resonance line shape. `location` is the median and `scale` the half width at half height,
+/// in the unit of the result; `location` is finite, `scale` finite and `> 0`. For tails with
+/// a mean use [`logistic`] or [`crate::student_t`]. Prefer `f64` for far tails.
+/// Common mistakes: averaging samples (there is no mean); passing the full width as `scale`.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid parameters before drawing;
-/// [`Error::NoValue`] if the result is not finite. Finite underflow is returned.
-/// # Example
+///
+/// Returns [`Error::InvalidInput`] `"location"` when it is not finite, or `"scale"` when it
+/// is not finite and positive, before drawing; [`Error::NoValue`] if the result is not
+/// finite. Finite underflow is returned.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, cauchy};
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x: f64 = ricemath_sampling::inversion::cauchy(0.0, 1.0, &mut Bits).unwrap();
-/// assert!(x.is_finite());
+/// // The upper tail with p = 3/8: 1 / tan(3 PI / 8) = sqrt(2) - 1.
+/// let x: f64 = cauchy(0.0, 1.0, &mut Bits).unwrap();
+/// assert!((x - (2.0_f64.sqrt() - 1.0)).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::student_t`]: heavy tails with a chosen number of degrees of freedom.
+/// - [`logistic`]: much lighter tails, with the same two parameters.
 pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
     location_scale(location, scale)?;
     let (upper, p) = tail::<T, _>(rng);
@@ -280,17 +299,36 @@ pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 ///
 /// `shape` and `scale` must be finite and positive. The upper-tail exponent
 /// reaches about `709.1 / shape` (`f64`) or `88.0 / shape` (`f32`).
+///
+/// # Usage
+///
+/// Use it for sizes with a power-law tail above a minimum (file sizes, claim amounts).
+/// `scale` is that minimum, in the unit of the result; `shape` is the tail index without
+/// unit; both are finite and `> 0`. For a lighter tail use [`exponential`] or [`weibull`].
+/// Prefer `f64`: a small `shape` overflows sooner in `f32`.
+/// Common mistakes: expecting values from 0 (they start at `scale`); a tiny `shape`.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid parameters before drawing;
-/// [`Error::NoValue`] if the result is not finite. Finite underflow is returned.
-/// # Example
+///
+/// Returns [`Error::InvalidInput`] `"shape"` or `"scale"` when that input is not finite and
+/// positive, before drawing; [`Error::NoValue`] if the result is not finite (a small
+/// `shape`). Finite underflow is returned.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, pareto};
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x: f64 = ricemath_sampling::inversion::pareto(2.0, 1.0, &mut Bits).unwrap();
-/// assert!(x.is_finite());
+/// // The upper tail with p = 3/8: x = scale * p^(-1 / shape).
+/// let x: f64 = pareto(2.0, 3.0, &mut Bits).unwrap();
+/// assert!((x - 3.0 / 0.375_f64.sqrt()).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`exponential`]: `ln(x / scale)` of a Pareto sample has this form.
+/// - [`weibull`]: another positive family, with a lighter tail.
 pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
     positive(scale, "scale")?;
