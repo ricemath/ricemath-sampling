@@ -20,8 +20,7 @@ fn replay_typed<T: Float>() -> (usize, usize) {
         let mut keys = vec![T::ZERO; k];
         let mut len = 0;
         for (item, weight) in weights.into_iter().enumerate() {
-            weighted_reservoir_offer(&mut items, &mut keys, &mut len,
-                u64::try_from(item).expect("item"), weight, &mut source)?;
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::try_from(item).expect("item"), weight, &mut source)?;
         }
         Ok(items[..len].to_vec())
     })
@@ -44,8 +43,7 @@ fn frequency_check<T: Float>() {
         let mut len = 0;
         for (i, weight) in weights.iter().enumerate() {
             let w = T::from_f64(*weight);
-            weighted_reservoir_offer(&mut items, &mut keys, &mut len,
-                u64::try_from(i).expect("index"), w, &mut source)
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::try_from(i).expect("index"), w, &mut source)
             .expect("valid offer");
         }
         let picked = usize::try_from(items[0]).expect("item index");
@@ -89,8 +87,7 @@ fn reservoir_fills_with_positive_unique_items() {
     let mut keys = [0.0_f64; 3];
     let mut len = 0;
     for (i, weight) in [0.0, 1.0, 0.0, 2.0, 3.0, 0.0].iter().enumerate() {
-        weighted_reservoir_offer(&mut items, &mut keys, &mut len,
-            u64::try_from(i).unwrap(), *weight, &mut source)
+        weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::try_from(i).unwrap(), *weight, &mut source)
         .unwrap();
         assert!(len <= 3);
         for a in 0..len {
