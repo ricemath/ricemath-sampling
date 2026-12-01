@@ -9,7 +9,7 @@ use crate::float::Float;
 use crate::uniform::{RandomSource, uniform_below, uniform_fine};
 
 /// The 64 digits of `sig * 2^(-frac_bits)` that start at place `64 * index`.
-const fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
+fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
     let covered = index.saturating_add(1).saturating_mul(64);
     let left = covered >= frac_bits;
     let shift = if left {
