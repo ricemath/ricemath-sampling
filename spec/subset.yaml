@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: subset
 module: subset
-status: planned
+status: implemented
 row: SUBSETS-AND-RESERVOIR
 functions: [choose_sorted, reservoir_offer]
 signatures: |
