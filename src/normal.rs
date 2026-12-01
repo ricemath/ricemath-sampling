@@ -69,16 +69,23 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
 /// The tail uses [`uniform_fine`], so a sample reaches about 41 in `f64` and about 17 in
 /// `f32`.
 ///
+/// # Usage
+///
+/// Use it for mean 0 and variance 1 values; for another mean or spread use [`normal`], and
+/// for values beyond a point use [`normal_tail`] instead of rejecting samples yourself.
+/// There are no parameters: only the random source, which must give 64 random bits.
+/// Prefer `f64` for far tails (`f32` reaches about 17).
+/// Common mistake: using a source that repeats one word, or gives only 32 random bits.
+///
 /// # Errors
 ///
 /// [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds, including a tail that
 /// itself does not accept.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::normal::standard_normal;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, standard_normal};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
@@ -88,6 +95,11 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
 /// let z = standard_normal::<f64, _>(&mut Zero).unwrap();
 /// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`normal`]: the same sample with a mean and a standard deviation.
+/// - [`normal_tail`]: only the values beyond a point `a >= 0`.
 pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error> {
     for _ in 0..ROUND_LIMIT {
         let word = rng.next_u64();
@@ -122,17 +134,24 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
 /// checked before any draw, `mean` first. A standard deviation of 0 still draws `z` and
 /// returns `mean`.
 ///
+/// # Usage
+///
+/// Use it for measurement noise and other bell-shaped values. `mean` (finite) and
+/// `standard_deviation` (finite, `>= 0`) have the unit of the result. For mean 0 and
+/// deviation 1 use [`standard_normal`]; for values beyond a point use [`normal_tail`].
+/// Prefer `f64` for far tails (the standard factor reaches about 17 in `f32`).
+/// Common mistake: passing the variance as `standard_deviation`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"mean"` or `"standard_deviation"` when an input check fails
 /// (no word is drawn). [`Error::NoValue`] when the affine result is not finite.
 /// [`Error::NoConvergence`] from [`standard_normal`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::normal::normal;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, normal};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
@@ -142,6 +161,12 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
 /// let y = normal::<f64, _>(2.0, 3.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`standard_normal`]: the value `z` that this function shifts and scales.
+/// - [`normal_tail`]: a standard value conditioned to be large.
+/// - [`crate::logistic`]: a similar shape with heavier tails.
 pub fn normal<T: Float, R: RandomSource>(
     mean: T,
     standard_deviation: T,
@@ -168,16 +193,23 @@ pub fn normal<T: Float, R: RandomSource>(
 ///
 /// `a` must be finite and in `0..=2^32`. The check runs before any draw.
 ///
+/// # Usage
+///
+/// Use it when you need only standard normal values above `a`, such as rare large errors.
+/// `a` is in standard deviations (no unit), in `0..=2^32`. For a mean `m` and deviation `s`,
+/// pass `a = (limit - m) / s` and return `m + s * x`. For all values use [`standard_normal`].
+/// In `f32` an accepted value reaches less far above `lam` (see above).
+/// Common mistakes: passing a limit in data units; a negative `a`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"a"` when `a` is not finite, is negative, or is above `2^32`
 /// (no word is drawn). [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::normal::normal_tail;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, normal_tail};
 /// struct Half;
 /// impl RandomSource for Half {
 ///     fn next_u64(&mut self) -> u64 {
@@ -187,6 +219,11 @@ pub fn normal<T: Float, R: RandomSource>(
 /// let y = normal_tail::<f64, _>(0.0, &mut Half).unwrap();
 /// assert!(y > 0.2 && y < 0.4);
 /// ```
+///
+/// # See also
+///
+/// - [`standard_normal`]: the whole distribution; it calls this for its tail.
+/// - [`normal`]: samples with a mean and a standard deviation.
 pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error> {
     check_a(a)?;
     let lam = (a + (a * a + T::from_u32(4)).sqrt()) * T::HALF;
