@@ -1,11 +1,7 @@
 //! An exact alias table (Walker; the linear set-up of Vose) from integer weights, in caller
 //! slices.
 //!
-//! Status: implemented. Row `ALIAS-TABLE` writes this module and its test file `tests/alias.rs`,
-//! and sets `status: implemented` in `spec/alias.yaml`.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Items (the spec file holds the formula, the input rules, the citations and the routes):
 //!
 //! ```text
 //! pub fn alias_build(weights: &[u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
@@ -54,21 +50,11 @@ struct Counts {
     large: usize,
 }
 
-fn read_u32(slice: &[u32], index: usize) -> u32 {
-    slice.get(index).copied().unwrap_or(0)
+fn read<T: Copy + Default>(slice: &[T], index: usize) -> T {
+    slice.get(index).copied().unwrap_or_default()
 }
 
-fn read_u64(slice: &[u64], index: usize) -> u64 {
-    slice.get(index).copied().unwrap_or(0)
-}
-
-fn write_u32(slice: &mut [u32], index: usize, value: u32) {
-    if let Some(slot) = slice.get_mut(index) {
-        *slot = value;
-    }
-}
-
-fn write_u64(slice: &mut [u64], index: usize, value: u64) {
+fn write<T>(slice: &mut [T], index: usize, value: T) {
     if let Some(slot) = slice.get_mut(index) {
         *slot = value;
     }
@@ -119,11 +105,11 @@ fn split(
         let area = u128::from(w) * n_wide;
         let index = as_u32(i);
         if area < width {
-            write_u32(work, counts.small, index);
-            write_u64(threshold, i, u64_from(area));
+            write(work, counts.small, index);
+            write(threshold, i, u64_from(area));
             counts.small += 1;
         } else {
-            write_u32(work, n - 1 - counts.large, index);
+            write(work, n - 1 - counts.large, index);
             counts.large += 1;
         }
     }
@@ -144,16 +130,16 @@ fn pair(
     let mut rest: Option<u128> = None;
     while counts.small > 0 && counts.large > 0 {
         counts.small -= 1;
-        let small = as_usize(read_u32(work, counts.small));
-        let large = as_usize(read_u32(work, n - counts.large));
-        let mut mass = rest.unwrap_or_else(|| u128::from(read_u64(weights, large)) * n_wide);
-        write_u32(alias, small, as_u32(large));
-        let deficit = u128::from(total - read_u64(threshold, small));
+        let small = as_usize(read(work, counts.small));
+        let large = as_usize(read(work, n - counts.large));
+        let mut mass = rest.unwrap_or_else(|| u128::from(read(weights, large)) * n_wide);
+        write(alias, small, as_u32(large));
+        let deficit = u128::from(total - read(threshold, small));
         mass -= deficit;
         if mass < width {
-            write_u64(threshold, large, u64_from(mass));
+            write(threshold, large, u64_from(mass));
             counts.large -= 1;
-            write_u32(work, counts.small, as_u32(large));
+            write(work, counts.small, as_u32(large));
             counts.small += 1;
             rest = None;
         } else {
@@ -166,9 +152,9 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
     let n = work.len();
     let large = (0..counts.large).map(|k| n - counts.large + k);
     for k in large.chain(0..counts.small) {
-        let index = as_usize(read_u32(work, k));
-        write_u64(threshold, index, total);
-        write_u32(alias, index, as_u32(index));
+        let index = as_usize(read(work, k));
+        write(threshold, index, total);
+        write(alias, index, as_u32(index));
     }
 }
 
@@ -281,10 +267,10 @@ pub fn alias_sample<R: RandomSource>(
     let i = uniform_below(n, rng)?;
     let r = uniform_below(total, rng)?;
     let index = usize::try_from(i).map_err(|_| invalid("threshold", "index does not fit"))?;
-    if r < read_u64(threshold, index) {
+    if r < read(threshold, index) {
         return Ok(index);
     }
-    let choice = as_usize(read_u32(alias, index));
+    let choice = as_usize(read(alias, index));
     if choice >= threshold.len() {
         return Err(invalid(
             "alias",
