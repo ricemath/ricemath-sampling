@@ -136,9 +136,13 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 ///
 /// Each coordinate uses a shuffled stratum and its midpoint `(2 * stratum + 1) / (2 * n)`.
 /// One shuffle is performed per coordinate; this method draws no uniform values.
+/// # Usage
+/// Use it for a space-filling design where each point sits at the middle of its stratum.
+/// `out` holds `n * d` values and `perm` holds `n` entries (scratch space).
+/// Common mistake: expecting random offsets inside a stratum; use [`latin_hypercube`] for those.
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `n`, `out` or `perm` for invalid lengths.
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_sampling::stratified::latin_hypercube_centred;
 /// use ricemath_sampling::uniform::RandomSource;

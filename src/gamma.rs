@@ -281,6 +281,10 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// Dirichlet sample: draw `g_i = gamma(alpha[i], 1)` in index order and divide by their sum.
 /// Components lie in `[0, 1]`, sum to 1 up to rounding, and can underflow to zero.
 /// Check nonempty `alpha`, finite positive components, then matching `out` length before draws.
+/// # Usage
+/// Use it to draw a random split into proportions, one per entry of `alpha`.
+/// `out` has the same length as `alpha`. For two parts use [`beta`].
+/// Common mistake: a zero entry in `alpha`; every entry must be above zero.
 /// # Errors
 /// [`Error::InvalidInput`] names `alpha` or `out`; no draw or output change occurs.
 /// [`Error::NoValue`] for a zero/nonfinite sum or nonfinite gamma; [`Error::NoConvergence`]
@@ -294,6 +298,9 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// ricemath_sampling::gamma::dirichlet(&[2.0, 2.0], &mut out, &mut Zero).unwrap();
 /// assert_eq!(out, [0.5, 0.5]);
 /// ```
+/// # See also
+/// - [`beta`]: the two-part case.
+/// - [`gamma`]: the draw behind each component.
 pub fn dirichlet<T: Float, R: RandomSource>(
     alpha: &[T],
     out: &mut [T],
@@ -326,6 +333,9 @@ pub fn dirichlet<T: Float, R: RandomSource>(
 /// Fisher F sample: `(chi_squared(d1) / d1) / (chi_squared(d2) / d2)`.
 /// The chi-squared of `d1` is drawn first. `d1` and `d2` must be finite and `> 0`,
 /// checked in that order before any draw. A finite sample is `>= 0`.
+/// # Usage
+/// Use it to draw a ratio of two scaled variances; `d1` and `d2` are the degrees of freedom.
+/// Common mistake: swapping `d1` and `d2`, which inverts the shape.
 /// # Errors
 /// [`Error::InvalidInput`] `"d1"` or `"d2"` when an input check fails (no word is drawn).
 /// [`Error::NoValue`] when a chi-squared or the quotient is not finite.
@@ -338,6 +348,9 @@ pub fn dirichlet<T: Float, R: RandomSource>(
 /// let y = ricemath_sampling::gamma::fisher_f::<f64, _>(4.0, 4.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 1.0_f64.to_bits());
 /// ```
+/// # See also
+/// - [`chi_squared`]: the draw behind each part.
+/// - [`beta`]: a related ratio of gamma draws.
 pub fn fisher_f<T: Float, R: RandomSource>(d1: T, d2: T, rng: &mut R) -> Result<T, Error> {
     positive(d1, "d1")?;
     positive(d2, "d2")?;
