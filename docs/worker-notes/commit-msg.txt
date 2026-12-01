@@ -1,9 +1,0 @@
-docs: how-to guide pages part 2 and guide index
-
-Add four task pages (Bernoulli and counts, alias table, subsets and
-reservoirs, Latin hypercube and stratified), docs/guide/index.md with a
-"Which function do I need?" map, one test per Rust block, and tests that
-every README and guide link resolves. All README task groups now have a
-page; no pages are left to write.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
