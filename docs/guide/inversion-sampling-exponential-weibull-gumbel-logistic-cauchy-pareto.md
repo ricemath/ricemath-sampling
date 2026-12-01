@@ -11,7 +11,6 @@ The counter only makes this example repeatable. Replace it with a source of inde
 
 ```rust
 use ricemath_sampling::{RandomSource, cauchy, exponential, gumbel, logistic, pareto, weibull};
-use std::io::Write;
 struct Counter(u64); // example only: use your own generator
 impl RandomSource for Counter {
     fn next_u64(&mut self) -> u64 {
@@ -28,11 +27,10 @@ let heavy: f64 = cauchy(10.0, 2.0, &mut rng).unwrap(); // location and scale: Pa
 let size: f64 = pareto(3.0, 1.0, &mut rng).unwrap(); // shape: unitless; scale: m
 assert!(wait >= 0.0 && life >= 0.0 && size >= 1.0);
 assert!(extreme.is_finite() && logit.is_finite() && heavy.is_finite());
-writeln!(std::io::stdout(), "wait={wait} s, life={life} s, Gumbel={extreme} Pa, logistic={logit} Pa, Cauchy={heavy} Pa, Pareto={size} m").unwrap();
+println!("wait={wait} s, life={life} s, Gumbel={extreme} Pa, logistic={logit} Pa, Cauchy={heavy} Pa, Pareto={size} m");
 ```
 
 ## Choose inputs and units
-
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | `rate`: exponential | Inverse output unit, e.g. 1/s | Finite, > 0 | `InvalidInput` |
@@ -42,7 +40,6 @@ writeln!(std::io::stdout(), "wait={wait} s, life={life} s, Gumbel={extreme} Pa, 
 | `rng` | none | Independent uniform 64-bit words | Quality is not checked |
 
 ## Handle errors and tail limits
-
 Inputs are checked in argument order before any draw. Match `Error::InvalidInput { name, .. }`
 to correct the named parameter. `Error::NoValue` means a nonfinite result: reconsider the units,
 parameters, or float type instead of using infinity as a sample. The example uses `f64`;
@@ -52,7 +49,6 @@ The side bit and `uniform_fine / 2` reach tail probabilities `2^-1023` (`f64`) a
 (`f32`). Avoid rebuilding an upper tail with `1 - u`; it loses small probabilities.
 
 ## Check accuracy
-
 [Reported](../validation-report.json) worst route O differences, in units of `eps * scale`:
 
 | Function | `f64` | `f32` |
@@ -69,7 +65,6 @@ at 60 digits; X uses scipy quantiles. These are fixture comparisons, not relativ
 for every input or checks of your source. See the [spec](../../spec/inversion.yaml).
 
 ## Related
-
 Use [uniform values](uniform-random-numbers-integers-and-shuffle.md) for bounded draws,
 [normal samples](normal-random-numbers-with-ziggurat.md) for Gaussian values, or
 [gamma samples](gamma-beta-chi-squared-student-t-samples.md) for another positive distribution.
