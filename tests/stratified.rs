@@ -7,9 +7,15 @@ mod rng;
 use ricemath_sampling::stratified::{latin_hypercube, stratified};
 use ricemath_sampling::{Error, Float};
 
+fn arg_usize<T: Float>(value: T) -> usize {
+    let text = value.to_f64().to_string();
+    let integer = text.parse::<u32>().unwrap_or(0);
+    usize::try_from(integer).unwrap_or(0)
+}
+
 fn replay_stratified<T: Float>() {
     let r = common::replay::<T, _>("stratified", |v, a| {
-        let n = usize::try_from(a[0].to_f64() as u64).unwrap_or(0);
+        let n = arg_usize(a[0]);
         let (mut source, index) = rng::seeded(v);
         let mut out = vec![T::ZERO; n];
         stratified(&mut out, &mut source).map(|()| out[index])
@@ -19,8 +25,8 @@ fn replay_stratified<T: Float>() {
 
 fn replay_latin<T: Float>() {
     let r = common::replay::<T, _>("latin_hypercube", |v, a| {
-        let n = usize::try_from(a[0].to_f64() as u64).unwrap_or(0);
-        let d = usize::try_from(a[1].to_f64() as u64).unwrap_or(0);
+        let n = arg_usize(a[0]);
+        let d = arg_usize(a[1]);
         let (mut source, index) = rng::seeded(v);
         let mut out = vec![T::ZERO; n * d];
         let mut perm = vec![0_u32; n];

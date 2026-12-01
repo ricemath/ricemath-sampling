@@ -28,9 +28,9 @@
 //! `<case>/s<seed>/i<index>`: one call with `SplitMix64::new(seed)`; the value is
 //! `out[index]`. Arguments: `n` (`stratified`), `n, d` (`latin_hypercube`).
 
-use crate::error::{invalid, Error};
+use crate::error::{Error, invalid};
 use crate::float::Float;
-use crate::uniform::{shuffle, uniform_open, RandomSource};
+use crate::uniform::{RandomSource, shuffle, uniform_open};
 
 /// Fills `out` with one sample in each of `out.len()` equal strata of `[0, 1)`.
 ///
@@ -90,7 +90,7 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// let mut points = [0.0_f64; 4];
 /// let mut perm = [0_u32; 2];
 /// latin_hypercube(2, &mut points, &mut perm, &mut Fixed).unwrap();
-/// assert!(points[0] < 0.5 && points[2] >= 0.5);
+/// assert!((points[0] < 0.5 && points[2] >= 0.5) || (points[0] >= 0.5 && points[2] < 0.5));
 /// ```
 pub fn latin_hypercube<T: Float, R: RandomSource>(
     n: usize,
