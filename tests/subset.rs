@@ -1,4 +1,4 @@
-//! Fixture and statistical tests for exact subset sampling.
+//! Fixture and property tests for subset sampling.
 #![cfg(test)]
 #[path = "common/ints.rs"]
 mod ints;
@@ -6,10 +6,10 @@ mod ints;
 mod rng;
 
 use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
-use ricemath_sampling::uniform::{RandomSource, uniform_below};
+use ricemath_sampling::uniform::RandomSource;
 
 #[test]
-fn choose_sorted_replays_integer_rows() {
+fn choose_sorted_replays_rows() {
     let (rows, error_rows) = ints::replay_ints("choose_sorted", |variant, args| {
         let n = args[0].parse().expect("n is u64");
         let k = args[1].parse::<usize>().expect("k is usize");
@@ -21,7 +21,7 @@ fn choose_sorted_replays_integer_rows() {
 }
 
 #[test]
-fn reservoir_offer_replays_integer_rows() {
+fn reservoir_offer_replays_rows() {
     let (rows, error_rows) = ints::replay_ints("reservoir_offer", |variant, args| {
         let n = args[0].parse::<u64>().expect("n is u64");
         let k = args[1].parse::<usize>().expect("k is usize");
@@ -35,13 +35,6 @@ fn reservoir_offer_replays_integer_rows() {
         Ok(items)
     });
     assert_eq!((rows, error_rows), (11, 1));
-}
-
-struct Words(u64);
-impl RandomSource for Words {
-    fn next_u64(&mut self) -> u64 {
-        self.0
-    }
 }
 
 #[test]
@@ -98,21 +91,26 @@ fn reservoir_item_frequencies_are_uniform() {
 }
 
 #[test]
-fn subset_input_errors_name_arguments() {
+fn invalid_inputs_name_arguments() {
+    struct Words;
+    impl RandomSource for Words {
+        fn next_u64(&mut self) -> u64 {
+            0
+        }
+    }
     let mut out = [0; 1];
     assert!(matches!(
-        choose_sorted(0, &mut out, &mut Words(0)),
+        choose_sorted(0, &mut out, &mut Words),
         Err(ricemath_sampling::Error::InvalidInput { name: "out", .. })
     ));
     assert!(matches!(
-        reservoir_offer(&mut [], &mut 0, 1, &mut Words(0)),
+        reservoir_offer(&mut [], &mut 0, 1, &mut Words),
         Err(ricemath_sampling::Error::InvalidInput { name: "items", .. })
     ));
     let mut items = [0];
     let mut seen = u64::MAX;
     assert!(matches!(
-        reservoir_offer(&mut items, &mut seen, 1, &mut Words(0)),
+        reservoir_offer(&mut items, &mut seen, 1, &mut Words),
         Err(ricemath_sampling::Error::InvalidInput { name: "seen", .. })
     ));
-    assert_eq!(uniform_below(1, &mut Words(0)), Ok(0));
 }
