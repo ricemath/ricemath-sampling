@@ -98,7 +98,7 @@ fn finite<T: Float>(value: T) -> Result<T, Error> {
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::exponential(1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::exponential(1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T, Error> {
@@ -119,7 +119,7 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::weibull(2.0, 1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::weibull(2.0, 1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
@@ -141,7 +141,7 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::gumbel(0.0, 1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::gumbel(0.0, 1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
@@ -163,7 +163,7 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::logistic(0.0, 1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::logistic(0.0, 1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
@@ -189,7 +189,7 @@ pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::cauchy(0.0, 1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::cauchy(0.0, 1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
@@ -211,7 +211,7 @@ pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 1 << 63 } }
-/// let x = ricemath_sampling::inversion::pareto(2.0, 1.0, &mut Bits).unwrap();
+/// let x: f64 = ricemath_sampling::inversion::pareto(2.0, 1.0, &mut Bits).unwrap();
 /// assert!(x.is_finite());
 /// ```
 pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
