@@ -5,3 +5,4 @@ Prove it with `tests/bernoulli.rs` (integer fixture replay plus route P). Set `s
 Tests are written first so they fail while the functions are missing. Then the methods, then `tools/gate.sh`.
 
 - Wrote `tests/bernoulli.rs` and will run `cargo test --offline --test bernoulli` expecting a compile failure (items missing).
+- 2026-12-01T07:59:40Z launcher: no commit for 60 s; 840 s elapsed. Files changed so far: docs/worker-notes/demand-a76c59ecee5a4324a4d6fbb95da337d0.md, tests/bernoulli.rs.
