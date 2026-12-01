@@ -1,0 +1,25 @@
+name: poisson_binomial
+module: bernoulli
+status: implemented
+row: SAMPLING-POISSON-BINOMIAL-SPLITTING
+functions: [poisson, binomial]
+signatures: "pub fn poisson<T: Float, R: RandomSource>(mean: T, rng: &mut R) -> Result<u64, Error>; pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error>"
+summary: "Poisson and binomial counts by gamma and beta splitting"
+fixture: ../data/poisson_binomial.tsv poisson
+formula: "Poisson: gamma splits then exponential arrivals; binomial: beta splits then Bernoulli trials"
+range_note: "mean finite in [0, 2^M); n < 2^M; p finite in [0,1]; M is the type precision; bounded arrival and gamma loops; endpoints draw nothing"
+citations:
+  - source: "Devroye (1986), Non-Uniform Random Variate Generation"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath splits and integer word comparison; G10 decision drops"
+    test: tests/poisson_binomial.rs
+  - route: X
+    what: "Typed numpy mirrors; route S chi-square against scipy distribution pmf"
+    test: tests/poisson_binomial.rs
+  - route: P
+    what: "20000 samples: mean and central second moment within 5 sigma; repeatability, support, endpoints and invalid inputs"
+    test: tests/poisson_binomial.rs
+types: [f32, f64]
