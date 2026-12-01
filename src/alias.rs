@@ -1,8 +1,8 @@
 //! An exact alias table (Walker; the linear set-up of Vose) from integer weights, in caller
 //! slices.
 //!
-//! Status: planned. Row `ALIAS-TABLE` writes this module and its test file `tests/alias.rs`,
-//! and sets `status: implemented` in `spec/alias.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `ALIAS-TABLE` writes this module and its test file `tests/alias.rs`,
+//! and sets `status: implemented` in `spec/alias.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
