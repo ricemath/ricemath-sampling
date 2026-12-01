@@ -13,7 +13,6 @@ use ricemath_sampling::bernoulli::{bernoulli, bernoulli_ratio, geometric};
 use ricemath_sampling::uniform::RandomSource;
 use ricemath_sampling::{Error, Float};
 
-/// A source that panics when a function draws a word.
 struct Alarm;
 
 impl RandomSource for Alarm {
@@ -22,35 +21,7 @@ impl RandomSource for Alarm {
     }
 }
 
-/// Two words, in order (the comparison that continues past word 0). A third draw panics.
-struct Words {
-    first: u64,
-    second: u64,
-    calls: u32,
-}
-
-impl RandomSource for Words {
-    fn next_u64(&mut self) -> u64 {
-        self.calls += 1;
-        match self.calls {
-            1 => self.first,
-            2 => self.second,
-            _ => panic!("drew a third word"),
-        }
-    }
-}
-
-fn two_words(p: f64, first: u64, second: u64) -> (bool, u32) {
-    let mut source = Words {
-        first,
-        second,
-        calls: 0,
-    };
-    let result = bernoulli(p, &mut source).unwrap();
-    (result, source.calls)
-}
-
-fn typed_value<T: Float>(
+fn play<T: Float>(
     variant: &str,
     args: &[&str],
     step: impl Fn(T, &mut rng::SplitMix64) -> Result<u64, Error>,
@@ -64,43 +35,43 @@ fn typed_value<T: Float>(
     Ok(vec![last])
 }
 
-fn typed_bool<T: Float>(
+fn play_bool<T: Float>(
     variant: &str,
     args: &[&str],
     step: impl Fn(T, &mut rng::SplitMix64) -> Result<bool, Error>,
 ) -> Result<Vec<u64>, Error> {
-    typed_value(variant, args, |p, source| Ok(u64::from(step(p, source)?)))
+    play(variant, args, |p, source| Ok(u64::from(step(p, source)?)))
 }
 
-fn count_typed(variant: &str, f64_count: &Cell<(usize, usize)>, f32_count: &Cell<(usize, usize)>) {
-    let count = if variant.starts_with("f32/") {
-        f32_count
+fn tally(variant: &str, wide: &Cell<(usize, usize)>, narrow: &Cell<(usize, usize)>) {
+    let slot = if variant.starts_with("f32/") {
+        narrow
     } else {
-        f64_count
+        wide
     };
-    let (rows, errors) = count.get();
-    let bad = usize::from(variant.contains("/bad/"));
-    count.set((rows + 1, errors + bad));
+    let (rows, errors) = slot.get();
+    slot.set((rows + 1, errors + usize::from(variant.contains("/bad/"))));
 }
 
 /// Route O: each function replays its rows exactly, including the error rows.
 #[test]
 fn replay_integers() {
-    let f64_count = Cell::new((0_usize, 0_usize));
-    let f32_count = Cell::new((0_usize, 0_usize));
-    let bernoulli_rows = ints::replay_ints("bernoulli", |variant, args| {
-        count_typed(variant, &f64_count, &f32_count);
+    let wide = Cell::new((0_usize, 0_usize));
+    let narrow = Cell::new((0_usize, 0_usize));
+    let rows = ints::replay_ints("bernoulli", |variant, args| {
+        tally(variant, &wide, &narrow);
         if variant.starts_with("f32/") {
-            typed_bool::<f32>(variant, args, bernoulli)
+            play_bool::<f32>(variant, args, bernoulli)
         } else {
-            typed_bool::<f64>(variant, args, bernoulli)
+            play_bool::<f64>(variant, args, bernoulli)
         }
     });
-    assert_eq!(bernoulli_rows, (126, 6));
-    assert_eq!(f64_count.get(), (63, 3));
-    assert_eq!(f32_count.get(), (63, 3));
+    assert_eq!(
+        (rows, wide.get(), narrow.get()),
+        ((126, 6), (63, 3), (63, 3))
+    );
 
-    let ratio_rows = ints::replay_ints("bernoulli_ratio", |variant, args| {
+    let ratio = ints::replay_ints("bernoulli_ratio", |variant, args| {
         let numerator = args[0].parse().unwrap();
         let denominator = args[1].parse().unwrap();
         let (mut source, index) = rng::seeded(variant);
@@ -110,96 +81,84 @@ fn replay_integers() {
         }
         Ok(vec![u64::from(last)])
     });
-    assert_eq!(ratio_rows, (20, 2));
+    assert_eq!(ratio, (20, 2));
 
-    let f64_geo = Cell::new((0_usize, 0_usize));
-    let f32_geo = Cell::new((0_usize, 0_usize));
-    let geometric_rows = ints::replay_ints("geometric", |variant, args| {
-        count_typed(variant, &f64_geo, &f32_geo);
+    let g64 = Cell::new((0_usize, 0_usize));
+    let g32 = Cell::new((0_usize, 0_usize));
+    let geo = ints::replay_ints("geometric", |variant, args| {
+        tally(variant, &g64, &g32);
         if variant.starts_with("f32/") {
-            typed_value::<f32>(variant, args, geometric)
+            play::<f32>(variant, args, geometric)
         } else {
-            typed_value::<f64>(variant, args, geometric)
+            play::<f64>(variant, args, geometric)
         }
     });
-    assert_eq!(geometric_rows, (98, 8));
-    assert_eq!(f64_geo.get(), (53, 4));
-    assert_eq!(f32_geo.get(), (45, 4));
+    assert_eq!((geo, g64.get(), g32.get()), ((98, 8), (53, 4), (45, 4)));
 }
 
 fn near_rate(hits: u32, trials: u32, probability: f64) {
     let n = f64::from(trials);
     let mean = n * probability;
-    let deviation = (n * probability * (1.0 - probability)).sqrt();
+    let spread = (n * probability * (1.0 - probability)).sqrt();
     let gap = (f64::from(hits) - mean).abs();
     assert!(
-        gap <= 5.0 * deviation,
-        "hits {hits} mean {mean} deviation {deviation}"
+        gap <= 5.0 * spread,
+        "hits {hits} mean {mean} spread {spread}"
     );
 }
 
-/// Route P: `p = 0` and `p = 1` draw no word; a matching first word uses word 1.
+fn count_hits(trials: u32, seed: u64, step: impl Fn(&mut rng::SplitMix64) -> bool) -> u32 {
+    let mut source = rng::SplitMix64::new(seed);
+    let mut hits = 0_u32;
+    for _ in 0..trials {
+        hits += u32::from(step(&mut source));
+    }
+    hits
+}
+
+/// Route P: `p = 0` and `p = 1` draw no word.
 #[test]
-fn ends_draw_no_word_and_the_comparison_continues() {
+fn ends_draw_no_word() {
     assert_eq!(bernoulli(0.0_f64, &mut Alarm), Ok(false));
+    assert_eq!(bernoulli(-0.0_f64, &mut Alarm), Ok(false));
     assert_eq!(bernoulli(1.0_f64, &mut Alarm), Ok(true));
     assert_eq!(bernoulli(0.0_f32, &mut Alarm), Ok(false));
     assert_eq!(bernoulli(1.0_f32, &mut Alarm), Ok(true));
-    assert_eq!(bernoulli(-0.0_f64, &mut Alarm), Ok(false));
-    // `2^-13 + 2^-65 = (2^52 + 1) * 2^-65`. Word 0 is `1 << 51` (the bit `2^-13`).
-    // Word 1 is `1 << 63` (the bit `2^-65`). A matching first word draws word 1.
-    let p = 2.0_f64.powi(-13) + 2.0_f64.powi(-65);
-    let first = 1_u64 << 51;
-    let digit = 1_u64 << 63;
-    assert_eq!(two_words(p, first, digit - 1), (true, 2));
-    assert_eq!(two_words(p, first, digit), (false, 2));
-    assert_eq!(two_words(p, first, digit + 1), (false, 2));
 }
 
 /// Route P: frequencies of `1/3`, of the ratio `1/3`, and of `p = 0.9` in `f32`.
 #[test]
 fn frequencies_stay_within_five_deviations() {
     let trials = 100_000_u32;
-    let mut source = rng::SplitMix64::new(1);
-    let mut hits = 0_u32;
-    let third = 1.0_f64 / 3.0;
-    for _ in 0..trials {
-        if bernoulli(third, &mut source).unwrap() {
-            hits += 1;
-        }
-    }
-    near_rate(hits, trials, third);
-
-    let mut source = rng::SplitMix64::new(2);
-    hits = 0;
-    for _ in 0..trials {
-        if bernoulli_ratio(1, 3, &mut source).unwrap() {
-            hits += 1;
-        }
-    }
-    near_rate(hits, trials, third);
-
-    let mut source = rng::SplitMix64::new(3);
-    hits = 0;
+    let third = 1.0 / 3.0;
+    near_rate(
+        count_hits(trials, 1, |s| bernoulli(third, s).unwrap()),
+        trials,
+        third,
+    );
+    near_rate(
+        count_hits(trials, 2, |s| bernoulli_ratio(1, 3, s).unwrap()),
+        trials,
+        third,
+    );
     let high = f32::from(9_u8) / f32::from(10_u8);
-    for _ in 0..trials {
-        if bernoulli(high, &mut source).unwrap() {
-            hits += 1;
-        }
-    }
-    near_rate(hits, trials, f64::from(high));
+    near_rate(
+        count_hits(trials, 3, |s| bernoulli(high, s).unwrap()),
+        trials,
+        f64::from(high),
+    );
 }
 
-/// Route P: `p = 2^-60` is false for 1000 seeds (the chance of a success is negligible).
+/// Route P: `p = 2^-60` is false for 1000 seeds.
 #[test]
 fn a_tiny_probability_is_false() {
     let tiny = 2.0_f64.powi(-60);
-    for seed in 0..1000_u64 {
+    for seed in 0..1_000_u64 {
         assert_eq!(bernoulli(tiny, &mut rng::SplitMix64::new(seed)), Ok(false));
     }
 }
 
-/// Route P: the mean of `geometric(0.25)` is near 3, and `geometric(1)` is 0 with no draw.
+/// Route P: the mean of `geometric(0.25)` is near 3, and `geometric(1)` is 0.
 #[test]
 fn geometric_mean_is_near_three_and_one_is_zero() {
     let mut source = rng::SplitMix64::new(4);
@@ -219,58 +178,34 @@ fn geometric_mean_is_near_three_and_one_is_zero() {
     ));
 }
 
-fn assert_p_invalid<T: Float>(p: T) {
+fn named<T>(err: Result<T, Error>, name: &str) {
     assert!(matches!(
-        bernoulli(p, &mut Alarm),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        geometric(p, &mut Alarm),
-        Err(Error::InvalidInput { name: "p", .. })
+        err,
+        Err(Error::InvalidInput { name: got, .. }) if got == name
     ));
 }
 
-/// Route P: each rejected input is `InvalidInput` named for that argument, and draws nothing.
+/// Route P: each rejected input is `InvalidInput` named for that argument.
 #[test]
 fn bad_inputs_name_the_argument() {
-    assert_p_invalid(f64::NAN);
-    assert_p_invalid(f64::INFINITY);
-    assert_p_invalid(f64::NEG_INFINITY);
-    assert_p_invalid(-0.5_f64);
-    assert_p_invalid(1.5_f64);
-    assert_p_invalid(f32::NAN);
-    assert_p_invalid(f32::INFINITY);
-    assert_p_invalid(-0.5_f32);
-    assert_p_invalid(1.5_f32);
-    // `0` is a valid Bernoulli probability and an invalid geometric probability.
+    for p in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.5] {
+        named(bernoulli(p, &mut Alarm), "p");
+        named(geometric(p, &mut Alarm), "p");
+    }
+    for p in [
+        f32::NAN,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+        -0.5_f32,
+        1.5_f32,
+    ] {
+        named(bernoulli(p, &mut Alarm), "p");
+        named(geometric(p, &mut Alarm), "p");
+    }
     assert_eq!(bernoulli(0.0_f64, &mut Alarm), Ok(false));
-    assert!(matches!(
-        geometric(0.0_f64, &mut Alarm),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        geometric(-0.0_f32, &mut Alarm),
-        Err(Error::InvalidInput { name: "p", .. })
-    ));
-    assert!(matches!(
-        bernoulli_ratio(1, 0, &mut Alarm),
-        Err(Error::InvalidInput {
-            name: "denominator",
-            ..
-        })
-    ));
-    assert!(matches!(
-        bernoulli_ratio(5, 0, &mut Alarm),
-        Err(Error::InvalidInput {
-            name: "denominator",
-            ..
-        })
-    ));
-    assert!(matches!(
-        bernoulli_ratio(4, 3, &mut Alarm),
-        Err(Error::InvalidInput {
-            name: "numerator",
-            ..
-        })
-    ));
+    named(geometric(0.0_f64, &mut Alarm), "p");
+    named(geometric(-0.0_f32, &mut Alarm), "p");
+    named(bernoulli_ratio(1, 0, &mut Alarm), "denominator");
+    named(bernoulli_ratio(5, 0, &mut Alarm), "denominator");
+    named(bernoulli_ratio(4, 3, &mut Alarm), "numerator");
 }

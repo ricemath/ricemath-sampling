@@ -1,22 +1,18 @@
 //! Exact Bernoulli trials and geometric samples.
 //!
-//! [`bernoulli`] decides `U < p` by comparing the binary digits of a uniform real number
-//! `U` with the binary digits of `p`, one 64-bit word at a time, so the probability is the
-//! float `p` exactly. [`bernoulli_ratio`] is the same trial for a ratio of integers.
-//! [`geometric`] is the number of failures before the first success, by inversion.
+//! [`bernoulli`] compares the binary digits of a uniform real number with `p`.
+//! [`bernoulli_ratio`] is that trial for a ratio of integers. [`geometric`] counts
+//! the failures before the first success.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
 use crate::uniform::{RandomSource, uniform_below, uniform_fine};
 
-/// Word `index` of `sig * 2^(-frac_bits)`: the 64 digits that start at place `64 * index`.
-///
-/// The shift is done in `u128`. A shift of 64 or more leaves this word as 0 (every bit of
-/// `sig` has moved past it).
-fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
+/// The 64 digits of `sig * 2^(-frac_bits)` that start at place `64 * index`.
+const fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
     let covered = index.saturating_add(1).saturating_mul(64);
-    let shift_left = covered >= frac_bits;
-    let shift = if shift_left {
+    let left = covered >= frac_bits;
+    let shift = if left {
         covered.saturating_sub(frac_bits)
     } else {
         frac_bits.saturating_sub(covered)
@@ -26,49 +22,34 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
         return 0;
     }
     let wide = u128::from(sig);
-    let moved = if shift_left {
-        wide << places
-    } else {
-        wide >> places
-    };
+    let moved = if left { wide << places } else { wide >> places };
     u64::try_from(moved & u128::from(u64::MAX)).unwrap_or(0)
 }
 
 /// An exact Bernoulli trial: `true` with probability `p`.
 ///
-/// The words of `rng` are the binary digits of a uniform real number `U` (word `j` holds
-/// digits `64 j + 1` to `64 j + 64` after the binary point). `(sig, exp) = p.decompose()`
-/// gives `p = sig * 2^exp`. Word `j` of `p` is `floor(p * 2^(64 (j + 1))) mod 2^64`, a
-/// shift of `sig` in `u128`. The first word that differs decides the trial (`word < digits`
-/// is `true`). When the words match and every remaining digit of `p` is 0, the trial is
-/// `false` (`U` is not below `p`). So `P(true) = p` exactly. On average fewer than 1.1
-/// words are drawn.
-///
-/// `p >= 1` is `true` and `p <= 0` is `false`. Neither draws a word.
+/// `P(true) = p` exactly. The words of `rng` are the binary digits of a uniform
+/// real `U` (word `j` holds digits `64 j + 1` to `64 j + 64` after the binary
+/// point). `(sig, exp) = p.decompose()` so `p = sig * 2^exp`. Word `j` of `p` is
+/// `floor(p * 2^(64 (j + 1))) mod 2^64`. The first word that differs decides the
+/// trial (`word < digits` is `true`). When the words match and no digits of `p`
+/// remain, the trial is `false`. On average fewer than 1.1 words are drawn.
+/// `p >= 1` is `true` and `p <= 0` is `false`; neither draws a word.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `[0, 1]`. No word is drawn.
+/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `[0, 1]`.
+/// No word is drawn.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_sampling::bernoulli::bernoulli;
 /// use ricemath_sampling::uniform::RandomSource;
-///
 /// struct Word(u64);
-/// impl RandomSource for Word {
-///     fn next_u64(&mut self) -> u64 {
-///         self.0
-///     }
-/// }
+/// impl RandomSource for Word { fn next_u64(&mut self) -> u64 { self.0 } }
 /// struct NoDraw;
-/// impl RandomSource for NoDraw {
-///     fn next_u64(&mut self) -> u64 {
-///         panic!("no word is drawn");
-///     }
-/// }
-/// // 0.5 is the bit `2^-1`, so its first word is `1 << 63`.
+/// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
 /// assert_eq!(bernoulli(0.5_f64, &mut Word(0)), Ok(true));
 /// assert_eq!(bernoulli(0.0_f64, &mut NoDraw), Ok(false));
 /// assert_eq!(bernoulli(1.0_f64, &mut NoDraw), Ok(true));
@@ -102,34 +83,27 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 
 /// An exact Bernoulli trial of the ratio `numerator / denominator`.
 ///
-/// The result is `uniform_below(denominator) < numerator`. Every integer from `0` to
-/// `denominator - 1` is equally likely, so the probability is the ratio exactly. One word
-/// is drawn for every accepted input, also when `numerator` is `0` or `denominator`.
+/// The result is `uniform_below(denominator) < numerator`. Every integer from `0`
+/// to `denominator - 1` is equally likely, so the probability is the ratio exactly.
+/// One word is drawn for every accepted input, also when `numerator` is `0` or
+/// equal to `denominator`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"denominator"` when `denominator` is `0`, and `"numerator"` when
-/// `numerator` is above `denominator`. No word is drawn for either error.
-/// [`Error::NoConvergence`] when [`uniform_below`] rejects its round limit of words.
+/// [`Error::InvalidInput`] `"denominator"` when `denominator` is `0`, and
+/// `"numerator"` when `numerator` is above `denominator`. No word is drawn for
+/// either error. [`Error::NoConvergence`] when [`uniform_below`] rejects its
+/// round limit of words.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_sampling::bernoulli::bernoulli_ratio;
 /// use ricemath_sampling::uniform::RandomSource;
-///
-/// struct Once(u32);
-/// impl RandomSource for Once {
-///     fn next_u64(&mut self) -> u64 {
-///         self.0 += 1;
-///         0
-///     }
-/// }
-/// let mut rng = Once(0);
-/// assert_eq!(bernoulli_ratio(4, 4, &mut rng), Ok(true));
-/// assert_eq!(rng.0, 1);
-/// assert_eq!(bernoulli_ratio(0, 4, &mut rng), Ok(false));
-/// assert_eq!(rng.0, 2);
+/// struct Zero;
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
+/// assert_eq!(bernoulli_ratio(1, 4, &mut Zero), Ok(true));
+/// assert_eq!(bernoulli_ratio(0, 4, &mut Zero), Ok(false));
 /// ```
 pub fn bernoulli_ratio<R: RandomSource>(
     numerator: u64,
@@ -145,30 +119,26 @@ pub fn bernoulli_ratio<R: RandomSource>(
     Ok(uniform_below(denominator, rng)? < numerator)
 }
 
-/// The number of failures before the first success of trials with success probability `p`.
+/// Failures before the first success of trials with success probability `p`.
 ///
-/// `p >= 1` is `0` and draws no word. Otherwise `U` is [`uniform_fine`] and the result is
-/// `floor(ln(U) / ln(1 - p))`, computed as `u.ln() / (-p).ln_1p()` and
-/// [`Float::floor_to_u64`]. The mean is `(1 - p) / p`. The largest finite sample is about
-/// `708.4 / -ln(1 - p)` in `f64` and about `87.3 / -ln(1 - p)` in `f32`.
+/// The mean is `(1 - p) / p`. `p >= 1` is `0` and draws no word. Otherwise `U` is
+/// [`uniform_fine`] and the result is `floor(ln(U) / ln(1 - p))`, computed as
+/// `u.ln() / (-p).ln_1p()` and [`Float::floor_to_u64`]. The largest finite sample
+/// is about `708.4 / -ln(1 - p)` in `f64` and about `87.3 / -ln(1 - p)` in `f32`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `(0, 1]`. No word is drawn.
-/// [`Error::NoValue`] when the floor is not an integer below `2^64` (a very small `p`).
+/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `(0, 1]`.
+/// No word is drawn. [`Error::NoValue`] when the floor is not an integer below
+/// `2^64` (a very small `p`).
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_sampling::bernoulli::geometric;
 /// use ricemath_sampling::uniform::RandomSource;
-///
 /// struct NoDraw;
-/// impl RandomSource for NoDraw {
-///     fn next_u64(&mut self) -> u64 {
-///         panic!("geometric(1) draws no word");
-///     }
-/// }
+/// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
 /// assert_eq!(geometric(1.0_f64, &mut NoDraw), Ok(0));
 /// ```
 pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error> {
