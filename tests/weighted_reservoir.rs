@@ -43,9 +43,9 @@ fn integer_fixtures_replay_for_f64_and_f32() {
 }
 
 fn frequency_check<T: Float>() {
+    const RUNS: u32 = 50_000;
     let weights = [1.0_f64, 2.0, 3.0, 4.0];
     let mut counts = [0_u32; 4];
-    const RUNS: u32 = 50_000;
     for seed in 0..RUNS {
         let mut source = rng::SplitMix64::new(u64::from(seed));
         let mut items = [0_u64; 1];
