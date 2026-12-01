@@ -189,8 +189,8 @@ fn named<T>(err: &Result<T, Error>, name: &str) {
 #[test]
 fn bad_inputs_name_the_argument() {
     for p in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.5, 1.5] {
-        named(bernoulli(p, &mut Alarm), "p");
-        named(geometric(p, &mut Alarm), "p");
+        named(&bernoulli(p, &mut Alarm), "p");
+        named(&geometric(p, &mut Alarm), "p");
     }
     for p in [
         f32::NAN,
@@ -199,13 +199,13 @@ fn bad_inputs_name_the_argument() {
         -0.5_f32,
         1.5_f32,
     ] {
-        named(bernoulli(p, &mut Alarm), "p");
-        named(geometric(p, &mut Alarm), "p");
+        named(&bernoulli(p, &mut Alarm), "p");
+        named(&geometric(p, &mut Alarm), "p");
     }
     assert_eq!(bernoulli(0.0_f64, &mut Alarm), Ok(false));
-    named(geometric(0.0_f64, &mut Alarm), "p");
-    named(geometric(-0.0_f32, &mut Alarm), "p");
-    named(bernoulli_ratio(1, 0, &mut Alarm), "denominator");
-    named(bernoulli_ratio(5, 0, &mut Alarm), "denominator");
-    named(bernoulli_ratio(4, 3, &mut Alarm), "numerator");
+    named(&geometric(0.0_f64, &mut Alarm), "p");
+    named(&geometric(-0.0_f32, &mut Alarm), "p");
+    named(&bernoulli_ratio(1, 0, &mut Alarm), "denominator");
+    named(&bernoulli_ratio(5, 0, &mut Alarm), "denominator");
+    named(&bernoulli_ratio(4, 3, &mut Alarm), "numerator");
 }
