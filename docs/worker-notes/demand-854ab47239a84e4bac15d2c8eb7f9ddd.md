@@ -3,3 +3,4 @@ Read repository design and existing float, gamma, and replay contracts first.
 Write and run a failing Rust test, then generate independent replay data.
 Validate replay, distribution properties, and the project gate without modifying protected files.
 Test-first run fails on the two absent sampler imports. The requested Python environment is absent; checking offline package caches.
+- 2026-12-01T15:26:29Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-854ab47239a84e4bac15d2c8eb7f9ddd.md, src/bernoulli.rs, tests/data/poisson_binomial.tsv, tests/poisson_binomial.rs.
