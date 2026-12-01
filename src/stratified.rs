@@ -75,7 +75,8 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 ///
 /// Returns [`Error::InvalidInput`] named `n` unless `1 <= n < 2^32`, named `out` unless its
 /// length is at least `n` and a multiple of `n`, or named `perm` unless its length is `n`.
-/// Propagates [`Error::NoConvergence`] from [`crate::uniform::shuffle`].
+/// Propagates [`Error::NoConvergence`] from [`shuffle`] if any index draw rejects
+/// [`crate::BELOW_ROUND_LIMIT`] consecutive words.
 ///
 /// # Examples
 ///

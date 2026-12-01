@@ -37,6 +37,7 @@ use crate::uniform::{RandomSource, uniform_below};
 
 /// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
 /// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
+///
 /// # Usage
 ///
 /// Use to choose `k = out.len()` distinct indices from a known population of size
@@ -46,15 +47,20 @@ use crate::uniform::{RandomSource, uniform_below};
 /// shuffled population values; use [`crate::shuffle`] to permute a slice.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] named `out` if `k > n`.
 /// Returns [`Error::NoConvergence`] if [`uniform_below`] rejects
 /// [`crate::BELOW_ROUND_LIMIT`] words for any draw.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_sampling::{choose_sorted, RandomSource};
 /// struct Max;
 /// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
-/// let mut out=[0;2]; choose_sorted(5,&mut out,&mut Max).unwrap(); assert_eq!(out,[3,4]);
+/// let mut out = [0; 2];
+/// choose_sorted(5, &mut out, &mut Max).unwrap();
+/// assert_eq!(out, [3, 4]);
 /// ```
 ///
 /// # See also
@@ -91,6 +97,7 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 /// Exact plain reservoir sampling (Algorithm R) offer; `items` nonempty, `seen` prior offers.
 /// Initial slots fill without draws; later offers draw below `seen + 1`. Every item has equal
 /// retention probability, with no tail truncation.
+///
 /// # Usage
 ///
 /// Use for a uniform sample of stream entries with `items.len() >= 1`; use
@@ -101,16 +108,21 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 /// do not read the remaining slots as samples or reset `seen` between offers.
 ///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] named `items` if empty or `seen` if `u64::MAX`.
 /// Returns [`Error::NoConvergence`] if [`uniform_below`] rejects
 /// [`crate::BELOW_ROUND_LIMIT`] words for a later offer.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_sampling::{reservoir_offer, RandomSource};
 /// struct Z;
 /// impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
-/// let (mut items,mut seen)=([0;1],0); reservoir_offer(&mut items,&mut seen,8,&mut Z).unwrap();
-/// assert_eq!(items,[8]);
+/// let (mut items, mut seen) = ([0; 1], 0);
+/// reservoir_offer(&mut items, &mut seen, 8, &mut Z).unwrap();
+/// assert_eq!(items, [8]);
+/// assert_eq!(seen, 1);
 /// ```
 ///
 /// # See also
