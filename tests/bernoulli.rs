@@ -22,17 +22,21 @@ impl RandomSource for Alarm {
     }
 }
 
-/// Words returned in order (the comparison that continues past word 0).
+/// Two words, in order (the comparison that continues past word 0).
 struct Words {
-    values: [u64; 2],
-    at: usize,
+    first: u64,
+    second: u64,
+    calls: u32,
 }
 
 impl RandomSource for Words {
     fn next_u64(&mut self) -> u64 {
-        let word = self.values[self.at];
-        self.at += 1;
-        word
+        self.calls += 1;
+        if self.calls == 1 {
+            self.first
+        } else {
+            self.second
+        }
     }
 }
 
@@ -134,26 +138,36 @@ fn ends_draw_no_word_and_the_comparison_continues() {
     assert_eq!(bernoulli(-0.0_f64, &mut Alarm), Ok(false));
     // `2^-13 = (1 << 52) * 2^-65`: word 0 is `1 << 51`, and word 1 is the same.
     let first = 1_u64 << 51;
+    let p = 2.0_f64.powi(-13);
     assert_eq!(
-        bernoulli(2.0_f64.powi(-13), &mut Words { values: [first, 0], at: 0 }),
+        bernoulli(
+            p,
+            &mut Words {
+                first,
+                second: first - 1,
+                calls: 0
+            }
+        ),
         Ok(true)
     );
     assert_eq!(
         bernoulli(
-            2.0_f64.powi(-13),
+            p,
             &mut Words {
-                values: [first, u64::MAX],
-                at: 0,
+                first,
+                second: first,
+                calls: 0
             }
         ),
         Ok(false)
     );
     assert_eq!(
         bernoulli(
-            2.0_f64.powi(-13),
+            p,
             &mut Words {
-                values: [first, first],
-                at: 0,
+                first,
+                second: first + 1,
+                calls: 0
             }
         ),
         Ok(false)
