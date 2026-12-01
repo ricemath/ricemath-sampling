@@ -1,9 +1,8 @@
 //! Uniform subsets: a sorted random subset of `[0, n)` (Floyd), and a plain reservoir of a
 //! stream (every item equally likely).
 //!
-//! Status: planned. Row `SUBSETS-AND-RESERVOIR` writes this module and its test file
-//! `tests/subset.rs`, and sets `status: implemented` in `spec/subset.yaml`. Nothing else is in
-//! this file yet.
+//! Status: implemented. Row `SUBSETS-AND-RESERVOIR` writes this module and its test file
+//! `tests/subset.rs`, and sets `status: implemented` in `spec/subset.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -32,3 +31,88 @@
 //! `SplitMix64::new(seed)`. `reservoir_offer`: variant `n<n>/k<k>/s<seed>`, arguments `n, k`:
 //! offer the items `0, 1, ..., n - 1` in order with one generator; the value is
 //! `items[..min(n, k)]` in storage order.
+
+use crate::error::{Error, invalid};
+use crate::uniform::{RandomSource, uniform_below};
+
+/// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
+/// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
+/// # Errors
+/// `InvalidInput` named `out` if `k > n`; also returns errors from `uniform_below`.
+/// # Example
+/// ```
+/// use ricemath_sampling::{subset::choose_sorted, uniform::RandomSource}; struct Max;
+/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
+/// let mut out=[0;2]; choose_sorted(5,&mut out,&mut Max).unwrap(); assert_eq!(out,[3,4]);
+/// ```
+pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
+    let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
+    if k > n {
+        return Err(invalid("out", "length must not exceed n"));
+    }
+    let (mut m, mut j) = (0, n - k);
+    while j < n {
+        let t = uniform_below(j + 1, rng)?;
+        let prefix = out.get(..m).unwrap_or(&[]);
+        let v = if prefix.binary_search(&t).is_ok() {
+            j
+        } else {
+            t
+        };
+        let p = prefix.binary_search(&v).unwrap_or_else(|p| p);
+        if let Some(w) = out.get_mut(p..m + 1) {
+            w.copy_within(0..m - p, 1);
+        }
+        if let Some(slot) = out.get_mut(p) {
+            *slot = v;
+        }
+        m += 1;
+        j += 1;
+    }
+    Ok(())
+}
+
+/// Exact plain reservoir sampling (Algorithm R) offer; `items` nonempty, `seen` prior offers.
+/// Initial slots fill without draws; later offers draw below `seen + 1`. Every item has equal
+/// retention probability, with no tail truncation.
+/// # Errors
+/// `InvalidInput` names `items` or `seen` for the invalid argument; also returns `uniform_below` errors.
+/// # Example
+/// ```
+/// use ricemath_sampling::{subset::reservoir_offer, uniform::RandomSource}; struct Z;
+/// impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
+/// let (mut items,mut seen)=([0;1],0); reservoir_offer(&mut items,&mut seen,8,&mut Z).unwrap();
+/// assert_eq!(items,[8]);
+/// ```
+pub fn reservoir_offer<R: RandomSource>(
+    items: &mut [u64],
+    seen: &mut u64,
+    item: u64,
+    rng: &mut R,
+) -> Result<(), Error> {
+    if items.is_empty() {
+        return Err(invalid("items", "must not be empty"));
+    }
+    if *seen == u64::MAX {
+        return Err(invalid("seen", "must be below u64::MAX"));
+    }
+    let k = u64::try_from(items.len()).unwrap_or(u64::MAX);
+    if *seen < k {
+        if let Ok(i) = usize::try_from(*seen) {
+            if let Some(slot) = items.get_mut(i) {
+                *slot = item;
+            }
+        }
+    } else {
+        let j = uniform_below(*seen + 1, rng)?;
+        if j < k {
+            if let Ok(i) = usize::try_from(j) {
+                if let Some(slot) = items.get_mut(i) {
+                    *slot = item;
+                }
+            }
+        }
+    }
+    *seen += 1;
+    Ok(())
+}
