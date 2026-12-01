@@ -18,9 +18,9 @@ fn sample<T: Float>(name: &str, args: &[&str], source: &mut impl RandomSource) -
 fn replay() {
     let mut counts = [0; 2];
     for line in include_str!("data/poisson_binomial.tsv").lines().filter(|s| !s.starts_with("#")) {
-        let fields: Vec<_> = line.split(t).collect();
+        let fields: Vec<_> = line.split('\t').collect();
         let [name, variant, args, error, expected] = fields.as_slice() else { panic!("bad row") };
-        let args: Vec<_> = args.split(,).collect();
+        let args: Vec<_> = args.split(',').collect();
         let (mut source, _) = rng::seeded(variant);
         let result = if variant.starts_with("f32/") {
             counts[0] += 1;
@@ -51,7 +51,7 @@ fn moments_and_repeatability() {
             let mut second = first.clone();
             let (mut sum, mut squares) = (0.0, 0.0);
             for _ in 0..20_000 {
-                let mut draw = |source: &mut rng::SplitMix64| {
+                let draw = |source: &mut rng::SplitMix64| {
                     if narrow { sample::<f32>(name, &args, source) } else { sample::<f64>(name, &args, source) }
                 };
                 let x = draw(&mut first).unwrap();

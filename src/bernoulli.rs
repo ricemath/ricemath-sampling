@@ -7,6 +7,105 @@
 use crate::error::{Error, invalid};
 use crate::float::Float;
 use crate::uniform::{RandomSource, uniform_below, uniform_fine};
+use crate::uniform::exact_from_u64;
+
+/// Poisson count with finite `mean` in `[0, 2^MANTISSA_DIGITS)`.
+///
+/// While mean exceeds 16, draw `X = gamma(floor(7 mean / 8), 1)`.
+/// If `X < mean`, accumulate the shape and subtract X; otherwise finish with
+/// a binomial split. Then count arrivals `-ln(uniform_fine)` through mean.
+/// Zero draws nothing. Each loop allows at most 1000 rounds.
+///
+/// # Errors
+///
+/// Invalid mean gives [`Error::InvalidInput`] before any draw. Rejection or
+/// arrival limits give [`Error::NoConvergence`]; gamma errors propagate.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::{bernoulli::poisson, RandomSource};
+/// struct Zero;
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
+/// assert_eq!(poisson(0.0_f64, &mut Zero), Ok(0));
+/// ```
+pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u64, Error> {
+    let limit = exact_from_u64::<T>(1_u64 << T::MANTISSA_DIGITS);
+    if !mean.is_finite() || mean < T::ZERO || mean >= limit {
+        return Err(invalid("mean", "must be finite and in [0, 2^MANTISSA_DIGITS)"));
+    }
+    let mut k = 0;
+    for _ in 0..1000 {
+        if mean <= T::from_u32(16) {
+            if mean <= T::ZERO { return Ok(k); }
+            let mut sum = T::ZERO;
+            for _ in 0..1000 {
+                sum = sum - uniform_fine::<T, R>(rng).ln();
+                if sum > mean { return Ok(k); }
+                k += 1;
+            }
+            break;
+        }
+        let m = ((T::from_u32(7) * mean) / T::from_u32(8)).floor_to_u64()
+            .ok_or(Error::NoValue { reason: "Poisson split is not an integer" })?;
+        let x = crate::gamma::gamma(exact_from_u64::<T>(m), T::ONE, rng)?;
+        if x < mean {
+            k += m;
+            mean = mean - x;
+        } else {
+            return Ok(k + binomial(m - 1, mean / x, rng)?);
+        }
+    }
+    Err(Error::NoConvergence { reason: "Poisson round limit reached" })
+}
+
+/// Binomial count of `n` trials with probability `p`.
+///
+/// While n exceeds 16, draw beta(a, b), with `a = n / 2 + 1`,
+/// `b = n + 1 - a`. X >= p retains a - 1 trials with p / X;
+/// otherwise add a and retain b - 1 trials with (p - X) / (1 - X).
+/// Finish with n exact [`bernoulli`] trials. Endpoints draw nothing.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for n >= 2^MANTISSA_DIGITS, then for nonfinite p
+/// or p outside [0, 1], before any draw. Beta errors propagate.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::{bernoulli::binomial, RandomSource};
+/// struct Zero;
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
+/// assert_eq!(binomial(100, 1.0_f64, &mut Zero), Ok(100));
+/// ```
+pub fn binomial<T: Float, R: RandomSource>(mut n: u64, mut p: T, rng: &mut R) -> Result<u64, Error> {
+    if n >= (1_u64 << T::MANTISSA_DIGITS) {
+        return Err(invalid("n", "must be below 2^MANTISSA_DIGITS"));
+    }
+    if !p.is_finite() || p < T::ZERO || p > T::ONE {
+        return Err(invalid("p", "must be finite and in [0, 1]"));
+    }
+    let mut k = 0;
+    loop {
+        if p <= T::ZERO || n == 0 { return Ok(k); }
+        if p >= T::ONE { return Ok(k + n); }
+        if n <= 16 { break; }
+        let a = n / 2 + 1;
+        let b = n + 1 - a;
+        let x = crate::gamma::beta(exact_from_u64::<T>(a), exact_from_u64::<T>(b), rng)?;
+        if x >= p {
+            n = a - 1;
+            p = p / x;
+        } else {
+            k += a;
+            n = b - 1;
+            p = (p - x) / (T::ONE - x);
+        }
+    }
+    for _ in 0..n { k += u64::from(bernoulli(p, rng)?); }
+    Ok(k)
+}
 
 /// The 64 digits of `sig * 2^(-frac_bits)` that start at place `64 * index`.
 fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
