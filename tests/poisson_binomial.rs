@@ -69,7 +69,7 @@ fn moments_and_repeatability() {
         for (name, args, mean, variance, fourth) in [
             ("poisson", vec!["3"], 3.0, 3.0, 30.0),
             ("poisson", vec!["100"], 100.0, 100.0, 30100.0),
-            ("binomial", vec!["16", "0.3"], 4.8, 3.36, 33.0048),
+            ("binomial", vec!["16", "0.3"], 4.8, 3.36, 32.9952),
             ("binomial", vec!["100", "0.3"], 30.0, 21.0, 1317.54),
         ] {
             let mut first = rng::SplitMix64::new(57);
@@ -90,40 +90,39 @@ fn moments_and_repeatability() {
                 squares += (x - mean) * (x - mean);
             }
             assert!((sum / 20_000.0 - mean).abs() < 5.0 * f64::sqrt(variance / 20_000.0));
+            let estimated_variance = squares / 20_000.0 - (sum / 20_000.0 - mean).powi(2);
             assert!(
-                (squares / 20_000.0 - variance).abs()
+                (estimated_variance - variance).abs()
                     < 5.0 * f64::sqrt((fourth - variance * variance) / 20_000.0)
             );
         }
     }
 }
 
-struct NoDraw;
-impl RandomSource for NoDraw {
+struct Word(Option<u64>);
+impl RandomSource for Word {
     fn next_u64(&mut self) -> u64 {
-        panic!("unexpected draw")
+        self.0.expect("unexpected draw")
     }
 }
 #[test]
 fn endpoints_and_checks() {
-    assert_eq!(poisson(0.0_f64, &mut NoDraw), Ok(0));
-    assert_eq!(binomial(100, 0.0_f32, &mut NoDraw), Ok(0));
-    assert_eq!(binomial(100, 1.0_f64, &mut NoDraw), Ok(100));
-    assert_eq!(binomial(0, 0.3_f64, &mut NoDraw), Ok(0));
+    let mut no_draw = Word(None);
+    assert_eq!(poisson(0.0_f64, &mut no_draw), Ok(0));
+    assert_eq!(binomial(100, 0.0_f32, &mut no_draw), Ok(0));
+    assert_eq!(binomial(100, 1.0_f64, &mut no_draw), Ok(100));
+    assert_eq!(binomial(0, 0.3_f64, &mut no_draw), Ok(0));
     for mean in [-1.0, f64::NAN, f64::INFINITY, 2.0_f64.powi(53)] {
-        assert!(matches!(
-            poisson(mean, &mut NoDraw),
-            Err(Error::InvalidInput { name: "mean", .. })
-        ));
+        invalid(poisson(mean, &mut no_draw), "mean");
     }
     for p in [-1.0, 2.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            binomial(0, p, &mut NoDraw),
-            Err(Error::InvalidInput { name: "p", .. })
-        ));
+        invalid(binomial(0, p, &mut no_draw), "p");
     }
-    assert!(matches!(
-        binomial(1 << 24, f32::NAN, &mut NoDraw),
-        Err(Error::InvalidInput { name: "n", .. })
-    ));
+    invalid(binomial(1 << 24, f32::NAN, &mut no_draw), "n");
+    let stalled = poisson(16.0_f64, &mut Word(Some(u64::MAX)));
+    assert!(matches!(stalled, Err(Error::NoConvergence { .. })));
+}
+
+fn invalid(result: Result<u64, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
 }
