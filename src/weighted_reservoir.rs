@@ -17,17 +17,27 @@ use crate::uniform::{RandomSource, uniform_fine};
 /// `T`; sufficiently small weights can produce a negative infinite key, which is retained
 /// only while the reservoir has free space.
 ///
+/// # Usage
+///
+/// Use for a stream sample without replacement with unequal relative weights;
+/// use [`crate::reservoir_offer`] for equal weights. `items` must be nonempty,
+/// `keys.len() == items.len()`, and `len <= items.len()`; start `len` at zero.
+/// `item` is a `u64` value or identifier; `weight` must be finite and nonnegative,
+/// with all weights on a common relative scale. Zero weight is ignored.
+/// Keep items, keys, and len together between calls; do not reset stored keys.
+/// Very small positive weights can overflow the key to negative infinity.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `items` when empty, `keys` when lengths differ,
 /// `len` when greater than the capacity, or `weight` when negative, NaN, or infinite.
 /// Checks occur in that order before any draw or output change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::weighted_reservoir_offer;
+/// use ricemath_sampling::RandomSource;
 /// struct Fixed;
 /// impl RandomSource for Fixed { fn next_u64(&mut self) -> u64 { 1 } }
 /// let mut items = [0_u64; 2];
@@ -37,6 +47,11 @@ use crate::uniform::{RandomSource, uniform_fine};
 /// assert_eq!(len, 1);
 /// assert_eq!(items[0], 7);
 /// ```
+///
+/// # See also
+///
+/// [`crate::reservoir_offer`] keeps a uniform sample without key storage.
+/// [`crate::choose_sorted`] selects uniform indices from a known population.
 pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
     items: &mut [u64],
     keys: &mut [T],

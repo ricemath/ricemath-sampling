@@ -55,14 +55,26 @@ fn digits<T: Float>() -> i32 {
 /// The smallest value is `2^-M` (`f64`: `2^-53`, `f32`: `2^-24`) and the largest is
 /// `1 - 2^-M`; the values are symmetric about 1/2. The low `65 - M` bits are not used.
 ///
-/// # Example
+/// # Usage
+///
+/// Use for a dimensionless value strictly between zero and one from any `u64`
+/// word. Use [`uniform_fine`] when values near zero matter, such as tail sampling.
+/// The grid stops at `2^-53` for `f64` and `2^-24` for `f32`; choose `f64` for
+/// finer spacing. Neither endpoint is returned. Do not use scaling and rounding
+/// of this value to choose an unbiased integer; use [`uniform_below`].
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::uniform_open;
-/// assert_eq!(uniform_open::<f64>(0), 2f64.powi(-53));
-/// assert_eq!(uniform_open::<f64>(1 << 63), 0.5 + 2f64.powi(-53));
-/// assert_eq!(uniform_open::<f32>(u64::MAX), 1.0 - 2f32.powi(-24));
+/// use ricemath_sampling::uniform_open;
+/// assert_eq!(uniform_open::<f64>(0).to_bits(), 2f64.powi(-53).to_bits());
+/// assert_eq!(uniform_open::<f32>(u64::MAX).to_bits(), (1.0 - 2f32.powi(-24)).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`uniform_fine`] reaches smaller positive probabilities.
+/// [`uniform_below`] returns unbiased integer indices.
 #[must_use]
 pub fn uniform_open<T: Float>(bits: u64) -> T {
     let m = T::MANTISSA_DIGITS;
@@ -83,10 +95,19 @@ pub fn uniform_open<T: Float>(bits: u64) -> T {
 /// the probability below it, at most `2^-1021` or `2^-125`), the largest is `1 - 2^-M`.
 /// Usually two words are drawn.
 ///
-/// # Example
+/// # Usage
+///
+/// Use for dimensionless probabilities near zero, especially in tail sampling;
+/// use [`uniform_open`] when one word and a bounded grid suffice.
+/// The caller supplies independent uniform words through [`RandomSource`].
+/// The smallest result is `f64::MIN_POSITIVE` or `f32::MIN_POSITIVE`; choose `f64`
+/// for deeper tails. This does not produce subnormals, zero, or one, and
+/// subtracting the result from one can round to one.
+///
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::{RandomSource, uniform_fine};
+/// use ricemath_sampling::{RandomSource, uniform_fine};
 /// struct Words([u64; 2], usize);
 /// impl RandomSource for Words {
 ///     fn next_u64(&mut self) -> u64 {
@@ -96,8 +117,13 @@ pub fn uniform_open<T: Float>(bits: u64) -> T {
 /// }
 /// // 3 leading zeros, then a significand word of zeros: 2^-4.
 /// let v: f64 = uniform_fine(&mut Words([1 << 60, 0], 0));
-/// assert_eq!(v, 0.0625);
+/// assert_eq!(v.to_bits(), 0.0625_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`uniform_open`] uses a single word on a bounded grid.
+/// [`crate::exponential`] transforms fine probabilities into exponential samples.
 pub fn uniform_fine<T: Float, R: RandomSource>(rng: &mut R) -> T {
     let m = T::MANTISSA_DIGITS;
     let cap = T::MIN_EXP.unsigned_abs();
@@ -133,15 +159,23 @@ fn halves(m: u128) -> (u64, u64) {
 /// `m`. Each of the `n` results has the probability `1/n` exactly. At least one word is
 /// drawn, also for `n = 1`.
 ///
+/// # Usage
+///
+/// Use for an unbiased dimensionless index with `1 <= n <= u64::MAX`; the upper
+/// bound is exclusive. Use [`shuffle`] to permute a whole slice instead.
+/// The source must supply independent uniform words. Even `n = 1` draws a word;
+/// `n = 0` is invalid. Avoid reducing a random word modulo `n`, which can bias
+/// indices when `n` does not divide the number of possible words.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"n"` for `n = 0` (no word is drawn);
 /// [`Error::NoConvergence`] after [`BELOW_ROUND_LIMIT`] rejected words.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::{RandomSource, uniform_below};
+/// use ricemath_sampling::{RandomSource, uniform_below};
 /// struct ThreeQuarters;
 /// impl RandomSource for ThreeQuarters {
 ///     fn next_u64(&mut self) -> u64 {
@@ -151,6 +185,11 @@ fn halves(m: u128) -> (u64, u64) {
 /// // 10 * 3/4 = 7.5: the high part is 7.
 /// assert_eq!(uniform_below(10, &mut ThreeQuarters), Ok(7));
 /// ```
+///
+/// # See also
+///
+/// [`uniform_open`] returns a floating point value in the open unit interval.
+/// [`shuffle`] applies integer draws to permute a slice.
 pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
@@ -178,14 +217,24 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
 /// `j`. So `len - 1` values are drawn (none for a length below 2). Each of the `len!` orders
 /// has the same probability.
 ///
+/// # Usage
+///
+/// Use to permute a caller's slice uniformly in place; values may have any units.
+/// Use [`crate::choose_sorted`] to select indices without replacement instead.
+/// Empty and single-item slices are valid and draw nothing; the length must fit
+/// in `u64`. Preserve a copy yourself if the original order is needed.
+/// The source must supply independent uniform words for an unbiased permutation.
+///
 /// # Errors
 ///
-/// [`Error::NoConvergence`] from [`uniform_below`]; the items are then partly shuffled.
+/// [`Error::InvalidInput`] named `items` if its length cannot fit in `u64`.
+/// [`Error::NoConvergence`] if [`uniform_below`] rejects [`BELOW_ROUND_LIMIT`]
+/// words for any draw; the items may then be partly shuffled.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::{RandomSource, shuffle};
+/// use ricemath_sampling::{RandomSource, shuffle};
 /// struct Half;
 /// impl RandomSource for Half {
 ///     fn next_u64(&mut self) -> u64 {
@@ -197,6 +246,11 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
 /// shuffle(&mut v, &mut Half).unwrap();
 /// assert_eq!(v, [1, 3, 2]);
 /// ```
+///
+/// # See also
+///
+/// [`uniform_below`] draws one unbiased index.
+/// [`crate::choose_sorted`] selects a sorted subset of population indices.
 pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), Error> {
     for i in (1..items.len()).rev() {
         let bound = u64::try_from(i + 1).map_err(|_| invalid("items", "too long"))?;

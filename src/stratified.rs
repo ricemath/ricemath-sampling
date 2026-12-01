@@ -15,21 +15,33 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// Values lie in their respective strata (subject to floating point rounding); the tails
 /// are bounded by the open uniform grid, so there is no tail beyond the strata.
 ///
+/// # Usage
+///
+/// Use for ordered, dimensionless samples covering the unit interval; use
+/// [`latin_hypercube`] for several coordinates. `out.len()` must be in `1..2^32`.
+/// An empty output is invalid. Stratum boundaries can round, so do not assume strict
+/// interior values after floating point arithmetic.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `out` when its length is zero or at least `2^32`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::stratified::stratified;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::stratified;
+/// use ricemath_sampling::RandomSource;
 /// struct Fixed;
 /// impl RandomSource for Fixed { fn next_u64(&mut self) -> u64 { 0 } }
 /// let mut values = [0.0_f64; 2];
 /// stratified(&mut values, &mut Fixed).unwrap();
 /// assert!(values[0] < 0.5 && values[1] >= 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`latin_hypercube`] stratifies every coordinate of multidimensional points.
+/// [`uniform_open`] supplies a single value without stratification.
 pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let n = out.len();
     if n == 0 || n >= 2_usize.pow(32) {
@@ -51,17 +63,25 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// `(perm[i] + U) / n` with `U = uniform_open`. This gives one value in each stratum per
 /// coordinate, subject to floating point rounding. The tails are bounded within the strata.
 ///
+/// # Usage
+///
+/// Use for `n` dimensionless points with stratification in every coordinate; use
+/// [`stratified`] for one ordered coordinate. Require `1 <= n < 2^32`,
+/// `out.len() >= n`, `out.len()` divisible by `n`, and `perm.len() == n`.
+/// The dimension is `out.len() / n`; output is point-major, not coordinate-major.
+/// Keep room for the permutation scratch slice; stratum boundaries can round.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `n` unless `1 <= n < 2^32`, named `out` unless its
 /// length is at least `n` and a multiple of `n`, or named `perm` unless its length is `n`.
 /// Propagates [`Error::NoConvergence`] from [`crate::uniform::shuffle`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::stratified::latin_hypercube;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::latin_hypercube;
+/// use ricemath_sampling::RandomSource;
 /// struct Fixed;
 /// impl RandomSource for Fixed { fn next_u64(&mut self) -> u64 { 0 } }
 /// let mut points = [0.0_f64; 4];
@@ -69,6 +89,11 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// latin_hypercube(2, &mut points, &mut perm, &mut Fixed).unwrap();
 /// assert!((points[0] < 0.5 && points[2] >= 0.5) || (points[0] >= 0.5 && points[2] < 0.5));
 /// ```
+///
+/// # See also
+///
+/// [`stratified`] fills one ordered coordinate without a permutation scratch slice.
+/// [`shuffle`] permutes an existing slice without adding within-stratum jitter.
 pub fn latin_hypercube<T: Float, R: RandomSource>(
     n: usize,
     out: &mut [T],
