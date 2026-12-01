@@ -213,5 +213,8 @@ pub fn student_t<T: Float, R: RandomSource>(
     positive(degrees_of_freedom, "degrees_of_freedom")?;
     let z = standard_normal::<T, R>(rng)?;
     let v = T::TWO * unit_gamma(T::HALF * degrees_of_freedom, rng)?;
-    finite_value(z / (v / degrees_of_freedom).sqrt(), "student_t result is not finite")
+    finite_value(
+        z / (v / degrees_of_freedom).sqrt(),
+        "student_t result is not finite",
+    )
 }
