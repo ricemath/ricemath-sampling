@@ -1,6 +1,7 @@
 //! Replay of `dirichlet` and `fisher_f` over `tests/data/` (route O, route X) and route P.
 #![cfg(test)]
 
+mod common;
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -121,7 +122,7 @@ fn errors<T: Float>() {
     let start = format!("{g:?}");
     let one = [T::ONE, T::ONE];
     let mut out = [T::ZERO; 2];
-    named(dirichlet(&[], &mut [], &mut g).err(), "alpha");
+    named(dirichlet::<T, _>(&[], &mut [], &mut g).err(), "alpha");
     named(dirichlet(&[], &mut out, &mut g).err(), "alpha");
     named(dirichlet(&[T::ONE, T::NAN], &mut [], &mut g).err(), "alpha");
     named(dirichlet(&one, &mut out[..1], &mut g).err(), "out");
