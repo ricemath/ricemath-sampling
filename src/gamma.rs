@@ -223,12 +223,8 @@ pub fn student_t<T: Float, R: RandomSource>(
     )
 }
 
-/// Dirichlet sample into `out`: `out[i] = g_i / s`.
-///
-/// `g_i` is `gamma(alpha[i], 1)`, drawn in index order, and `s` is the sum of the `g_i` in
-/// that order. A sample lies in `[0, 1]` and sums to 1 up to rounding. A small `alpha[i]`
-/// can underflow its component to `0`.
-///
+/// Dirichlet sample: draw `g_i = gamma(alpha[i], 1)` in index order and divide by their sum.
+/// Components lie in `[0, 1]`, sum to 1 up to rounding, and can underflow to zero.
 /// `alpha` must not be empty, each `alpha[i]` must be finite and `> 0`, and `out` must
 /// have the length of `alpha`, checked in that order before any draw.
 ///
@@ -244,11 +240,7 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// ```
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Zero;
-/// impl RandomSource for Zero {
-///     fn next_u64(&mut self) -> u64 {
-///         0
-///     }
-/// }
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// let mut out = [0.0_f64; 2];
 /// ricemath_sampling::gamma::dirichlet(&[2.0, 2.0], &mut out, &mut Zero).unwrap();
 /// assert_eq!(out, [0.5, 0.5]);
@@ -299,11 +291,7 @@ pub fn dirichlet<T: Float, R: RandomSource>(
 /// ```
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Zero;
-/// impl RandomSource for Zero {
-///     fn next_u64(&mut self) -> u64 {
-///         0
-///     }
-/// }
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
 /// let y = ricemath_sampling::gamma::fisher_f::<f64, _>(4.0, 4.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 1.0_f64.to_bits());
 /// ```
