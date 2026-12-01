@@ -119,11 +119,14 @@ def main() -> None:
                         dropped += 1
                         continue
                     value = str(o)
+                if name == "binomial":
+                    rounded[0] = int(rounded[0])
+                label = "-" if error == "-" else f"InvalidInput:{error}"
                 rows.append(f"{name}\t{typ.name}/s{seed}\t"
-                            + ",".join(map(str, rounded)) + f"\t{error}\t{value}")
+                            + ",".join(map(str, rounded)) + f"\t{label}\t{value}")
         for name, args, error in bad:
             rows.append(f"{name}\t{typ.name}/bad/s1\t"
-                        + ",".join(map(str, args)) + f"\t{error}\t-")
+                        + ",".join(map(str, args)) + f"\tInvalidInput:{error}\t-")
         for name, args in (("poisson", [3]), ("poisson", [100]),
                            ("binomial", [16, 0.3]), ("binomial", [100, 0.3])):
             source = sampler(typ.name, 89)
