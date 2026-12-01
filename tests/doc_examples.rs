@@ -1,6 +1,8 @@
 //! Every Rust code block of the documentation pages, one test per block (page and block name).
 #![cfg(test)]
 
+mod common;
+
 #[test]
 fn readme_quick_start() {
     use ricemath_sampling::{RandomSource, normal};
@@ -30,4 +32,28 @@ fn readme_errors() {
         result,
         Err(Error::InvalidInput { name: "rate", .. })
     ));
+}
+
+// Given each guide, when its Rust block changes, then its runnable test must change too.
+#[test]
+fn guide_rust_blocks_match_runnable_tests() {
+    let tests: String = include_str!("doc_examples.rs")
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    for page in [
+        include_str!("../docs/guide/uniform-random-numbers-integers-and-shuffle.md"),
+        include_str!("../docs/guide/inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md"),
+        include_str!("../docs/guide/normal-random-numbers-with-ziggurat.md"),
+        include_str!("../docs/guide/gamma-beta-chi-squared-student-t-samples.md"),
+    ] {
+        let mut blocks = 0;
+        for after in page.split("```rust\n").skip(1) {
+            let body = after.split("```").next().unwrap();
+            let body: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+            assert!(tests.contains(&body), "guide block needs a runnable test");
+            blocks += 1;
+        }
+        assert_eq!(blocks, 1);
+    }
 }
