@@ -9,3 +9,5 @@ Replay data generated offline with cached packages; scipy distribution checks pa
 Fixed generated n text to integer format and retained standard InvalidInput labels. Running complete gate after focused replay.
 Complete gate reached GATE GREEN. Added arrival-limit coverage and corrected the binomial fourth moment; trimming documentation and generator structure for the 400-line cap.
 Replay now verifies every error row consumes no random word. Broken constant source exercises NoConvergence. Consolidated generator error rows without changing protected generators.
+All focused tests pass, including exact replay and constant-source termination. Final gate rerun follows the line-budget cleanup; protected base files remain unchanged.
+Latest replay caught a generator regression after consolidating error cases. Investigating the independent oracle before final validation.
