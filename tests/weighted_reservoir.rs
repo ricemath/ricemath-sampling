@@ -6,25 +6,25 @@
 use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
 use ricemath_sampling::{Error, Float};
 
+fn replay_typed<T: Float>() -> (usize, usize) {
+    ints::replay_ints("weighted_reservoir_offer", |variant, args| {
+        let (mut source, _) = rng::seeded(variant);
+        let weights: Vec<T> = args.iter().map(|s| T::from_f64(s.parse().expect("weight"))).collect();
+        let k = variant.split('/').find_map(|p| p.strip_prefix('k')?.parse::<usize>().ok()).expect("k");
+        let mut items = vec![0_u64; k];
+        let mut keys = vec![T::ZERO; k];
+        let mut len = 0;
+        for (item, weight) in weights.into_iter().enumerate() {
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::try_from(item).expect("item"), weight, &mut source)?;
+        }
+        Ok(items[..len].to_vec())
+    })
+}
+
 #[test]
 fn integer_fixtures_replay_for_f64_and_f32() {
-    for (prefix, expected) in [("f64", (21, 1)), ("f32", (21, 1))] {
-        let got = ints::replay_ints("weighted_reservoir_offer", |variant, args| {
-            if !variant.starts_with(prefix) { return Ok(Vec::new()); }
-            let (mut source, _) = rng::seeded(variant);
-            let weights: Vec<f64> = args.iter().map(|s| s.parse().expect("weight")).collect();
-            let k = variant.split('/').find_map(|p| p.strip_prefix('k')?.parse::<usize>().ok()).expect("k");
-            let mut items = vec![0_u64; k];
-            let mut keys = vec![0.0_f64; k];
-            let mut len = 0;
-            for (item, weight) in weights.into_iter().enumerate() {
-                let w = if prefix == "f32" { f64::from(weight as f32) } else { weight };
-                weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::try_from(item).expect("item"), w, &mut source)?;
-            }
-            Ok(items[..len].to_vec())
-        });
-        assert_eq!(got, expected);
-    }
+    assert_eq!(replay_typed::<f64>(), (42, 2));
+    assert_eq!(replay_typed::<f32>(), (42, 2));
 }
 
 fn frequency_check<T: Float>() {
