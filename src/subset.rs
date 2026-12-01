@@ -51,11 +51,11 @@ use crate::uniform::{RandomSource, uniform_below};
 /// ```
 /// use ricemath_sampling::subset::choose_sorted;
 /// use ricemath_sampling::uniform::RandomSource;
-/// struct Zero;
-/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
+/// struct Max;
+/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
 /// let mut values = [0; 2];
-/// choose_sorted(5, &mut values, &mut Zero).unwrap();
-/// assert_eq!(values, [0, 1]);
+/// choose_sorted(5, &mut values, &mut Max).unwrap();
+/// assert_eq!(values, [3, 4]);
 /// ```
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
