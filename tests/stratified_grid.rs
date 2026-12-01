@@ -7,7 +7,7 @@ mod rng;
 use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centred};
 use ricemath_sampling::{Error, Float};
 
-fn number<T: Float>(s: &str) -> usize {
+fn number(s: &str) -> usize {
     s.parse::<usize>().unwrap_or_else(|e| panic!("bad integer {s:?}: {e}"))
 }
 
