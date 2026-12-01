@@ -145,6 +145,12 @@ fn errors<T: Float>() {
         named(fisher_f(T::ONE, bad, &mut g).err(), "d2");
     }
     assert_eq!(format!("{g:?}"), start, "an input error drew a word");
+    assert!(out.iter().all(|v| v.to_f64().to_bits() == 0));
+    let tiny = T::from_f64(1e-20);
+    assert!(matches!(
+        fisher_f(tiny, tiny, &mut g),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
