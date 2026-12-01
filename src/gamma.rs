@@ -245,19 +245,25 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 /// (no word is drawn). [`Error::NoConvergence`] from [`standard_normal`] or the gamma
 /// loop. [`Error::NoValue`] when the quotient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, student_t};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 {
 ///         0
 ///     }
 /// }
-/// let y = ricemath_sampling::gamma::student_t::<f64, _>(5.0, &mut Zero).unwrap();
+/// let y = student_t::<f64, _>(5.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::standard_normal`]: the numerator, and the limit for large degrees of freedom.
+/// - [`chi_squared`]: the quantity in the denominator.
+/// - [`crate::cauchy`]: the 1-degree-of-freedom shape, by inversion.
 pub fn student_t<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
     rng: &mut R,
