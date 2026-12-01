@@ -30,10 +30,20 @@ macro_rules! replay_test {
         }
     };
 }
-replay_test!(exponential_replay, exponential, [0], ((83, 3, 80), (83, 3, 80)));
+replay_test!(
+    exponential_replay,
+    exponential,
+    [0],
+    ((83, 3, 80), (83, 3, 80))
+);
 replay_test!(weibull_replay, weibull, [0, 1], ((82, 2, 80), (81, 2, 79)));
 replay_test!(gumbel_replay, gumbel, [0, 1], ((62, 2, 60), (62, 2, 60)));
-replay_test!(logistic_replay, logistic, [0, 1], ((62, 2, 60), (62, 2, 60)));
+replay_test!(
+    logistic_replay,
+    logistic,
+    [0, 1],
+    ((62, 2, 60), (62, 2, 60))
+);
 replay_test!(cauchy_replay, cauchy, [0, 1], ((61, 1, 60), (61, 1, 60)));
 replay_test!(pareto_replay, pareto, [0, 1], ((79, 9, 70), (76, 14, 62)));
 
@@ -55,14 +65,27 @@ fn properties<T: Float>() {
     let mut b = rng::SplitMix64::new(123);
     let (zero, one, two, three) = (T::ZERO, T::ONE, T::TWO, T::from_u32(3));
     for _ in 0..100 {
-        let x = [exponential(one, &mut a), weibull(two, three, &mut a),
-            gumbel(zero, one, &mut a), logistic(zero, one, &mut a),
-            cauchy(zero, one, &mut a), pareto(two, three, &mut a)];
-        let y = [exponential(one, &mut b), weibull(two, three, &mut b),
-            gumbel(zero, one, &mut b), logistic(zero, one, &mut b),
-            cauchy(zero, one, &mut b), pareto(two, three, &mut b)];
+        let x = [
+            exponential(one, &mut a),
+            weibull(two, three, &mut a),
+            gumbel(zero, one, &mut a),
+            logistic(zero, one, &mut a),
+            cauchy(zero, one, &mut a),
+            pareto(two, three, &mut a),
+        ];
+        let y = [
+            exponential(one, &mut b),
+            weibull(two, three, &mut b),
+            gumbel(zero, one, &mut b),
+            logistic(zero, one, &mut b),
+            cauchy(zero, one, &mut b),
+            pareto(two, three, &mut b),
+        ];
         for (left, right) in x.into_iter().zip(y) {
-            assert_eq!(left.unwrap().to_f64().to_bits(), right.unwrap().to_f64().to_bits());
+            assert_eq!(
+                left.unwrap().to_f64().to_bits(),
+                right.unwrap().to_f64().to_bits()
+            );
         }
         assert!(x[0].unwrap() > zero);
         assert!(x[1].unwrap() > zero);
@@ -70,7 +93,9 @@ fn properties<T: Float>() {
     }
     for side in [0, 1_u64 << 63] {
         for words in [vec![side, 1 << 5, 0], vec![side, 0, 1 << 63, 0]] {
-            let value = exponential(one, &mut Words(words.into_iter())).unwrap().to_f64();
+            let value = exponential(one, &mut Words(words.into_iter()))
+                .unwrap()
+                .to_f64();
             if side == 0 {
                 assert!(value > 0.0 && value < 1e-17);
             } else {
@@ -96,7 +121,10 @@ fn properties<T: Float>() {
 fn invalid_inputs<T: Float>() {
     macro_rules! invalid {
         ($result:expr, $name:literal) => {
-            assert!(matches!($result, Err(Error::InvalidInput { name: $name, .. })));
+            assert!(matches!(
+                $result,
+                Err(Error::InvalidInput { name: $name, .. })
+            ));
         };
     }
     let (zero, one) = (T::ZERO, T::ONE);
