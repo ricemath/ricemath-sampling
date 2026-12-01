@@ -131,7 +131,7 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ///
 /// Use it for an unknown fraction or probability: the result is in `[0, 1]`, with mean
 /// `a / (a + b)`. `a` and `b` are shapes without unit, finite and `> 0`. For an unbounded
-/// positive quantity use [`gamma`](crate::gamma::gamma). Prefer `f64` for far tails.
+/// positive quantity use [`gamma`]. Prefer `f64` for far tails.
 /// Common mistakes: swapping `a` and `b` (the result mirrors to `1 - x`), or expecting
 /// values strictly inside `(0, 1)` for shapes below about 0.01.
 ///
@@ -159,8 +159,8 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ///
 /// # See also
 ///
-/// - [`gamma`](crate::gamma::gamma): the two samples that make the ratio.
-/// - [`binomial`](crate::bernoulli::binomial): counts of successes; it uses beta splits.
+/// - [`gamma`]: the two samples that make the ratio.
+/// - [`crate::binomial`]: counts of successes; it uses beta splits.
 pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error> {
     positive(a, "a")?;
     positive(b, "b")?;
@@ -186,7 +186,7 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 ///
 /// Use it for a sum of squares of standard normal values, such as a scaled sample variance.
 /// `degrees_of_freedom` is finite and `> 0` and need not be an integer; it is the mean of
-/// the result. For another scale use [`gamma`](crate::gamma::gamma); for a mean divided by
+/// the result. For another scale use [`gamma`]; for a mean divided by
 /// an estimated spread use [`student_t`]. Prefer `f64` for far tails.
 /// Common mistake: passing the sample size `n` where `n - 1` degrees of freedom are meant.
 ///
@@ -212,7 +212,7 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 ///
 /// # See also
 ///
-/// - [`gamma`](crate::gamma::gamma): the general form with any scale.
+/// - [`gamma`]: the general form with any scale.
 /// - [`student_t`]: uses this quantity in its denominator.
 /// - [`crate::standard_normal`]: the values whose squares add up to it.
 pub fn chi_squared<T: Float, R: RandomSource>(
@@ -235,7 +235,7 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 ///
 /// Use it for a standardized mean with an estimated spread, or for noise with heavier tails
 /// than the normal. `degrees_of_freedom` is finite and `> 0`. The result is centred at 0 with
-/// no unit: shift and scale it yourself. For a known spread use [`normal`](crate::normal::normal); for the
+/// no unit: shift and scale it yourself. For a known spread use [`crate::normal`]; for the
 /// heaviest form (1 degree of freedom) see [`crate::cauchy`]. Prefer `f64` for far tails.
 /// Common mistake: expecting a mean when `degrees_of_freedom <= 1`.
 ///
