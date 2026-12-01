@@ -22,12 +22,15 @@ stratified(&mut line, &mut rng).unwrap();
 let mut points = [0.0_f64; 8]; // n = 4 points, d = 2 coordinates, point by point
 let mut perm = [0_u32; 4]; // scratch, length n
 latin_hypercube(4, &mut points, &mut perm, &mut rng).unwrap();
-assert!(line.iter().enumerate().all(|(i, v)| (i as f64 / 4.0..(i as f64 + 1.0) / 4.0).contains(v)));
-let mut strata = [0_usize; 4];
-for point in points.chunks(2) {
-    strata[(point[0] * 4.0) as usize] += 1;
+let edges = [0.0, 0.25, 0.5, 0.75, 1.0]; // strata edges for n = 4
+for k in 0..4 {
+    assert!((edges[k]..edges[k + 1]).contains(&line[k])); // one value per stratum
+    let in_stratum = points
+        .chunks(2)
+        .filter(|p| (edges[k]..edges[k + 1]).contains(&p[0]))
+        .count();
+    assert_eq!(in_stratum, 1); // one point per stratum of coordinate 0
 }
-assert_eq!(strata, [1, 1, 1, 1]); // one point in each stratum of coordinate 0
 println!("line={line:?}, points={points:?}");
 ```
 
