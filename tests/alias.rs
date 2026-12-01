@@ -122,7 +122,7 @@ fn frequencies_of_one_two_three_four() {
     let nf = f64::from(n);
     let weight_total = 10.0_f64;
     for (i, &c) in counts.iter().enumerate() {
-        let p = f64::from(weights[i]) / weight_total;
+        let p = f64::from(u32::try_from(weights[i]).unwrap()) / weight_total;
         let sd = (nf * p * (1.0 - p)).sqrt();
         let diff = (f64::from(c) - nf * p).abs();
         assert!(diff < 5.0 * sd, "index {i}: count {c}");
