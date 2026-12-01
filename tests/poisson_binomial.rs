@@ -36,7 +36,7 @@ fn replay() {
     let mut counts = [0; 2];
     for line in include_str!("data/poisson_binomial.tsv")
         .lines()
-        .filter(|s| !s.starts_with("#"))
+        .filter(|s| !s.starts_with('#'))
     {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, variant, args, error, expected] = fields.as_slice() else {
@@ -55,7 +55,7 @@ fn replay() {
             assert_eq!(result.unwrap(), expected.parse::<u64>().unwrap(), "{line}");
         } else {
             assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error),
+                matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == error.strip_prefix("InvalidInput:")),
                 "{line}"
             );
         }
