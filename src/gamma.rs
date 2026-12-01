@@ -1,10 +1,11 @@
-//! Gamma samples (Marsaglia and Tsang) and the samplers built on them: beta, chi-squared
-//! and Student t.
+//! Gamma samples (Marsaglia and Tsang) and the samplers built on them: beta, chi-squared,
+//! Student t, Dirichlet and Fisher F.
 //!
 //! [`gamma`] is `scale * G(shape)`. [`beta`] is `X / (X + Y)` with `X` drawn first.
 //! [`chi_squared`] is `2 G(k / 2)`. [`student_t`] draws a normal `Z` first, then
 //! `Z / sqrt(2 G(nu / 2) / nu)`. The order of the draws is the order in [`gamma`]: a
-//! fixture replays it word for word.
+//! fixture replays it word for word. [`dirichlet`] draws `G(alpha_i)` in index order and
+//! divides by the sum. [`fisher_f`] draws the chi-squared of `d1` first.
 
 use crate::error::invalid;
 use crate::normal::{ROUND_LIMIT, standard_normal};
