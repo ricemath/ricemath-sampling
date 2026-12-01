@@ -22,7 +22,7 @@ impl RandomSource for Alarm {
     }
 }
 
-/// Two words, in order (the comparison that continues past word 0).
+/// Two words, in order (the comparison that continues past word 0). A third draw panics.
 struct Words {
     first: u64,
     second: u64,
@@ -32,12 +32,22 @@ struct Words {
 impl RandomSource for Words {
     fn next_u64(&mut self) -> u64 {
         self.calls += 1;
-        if self.calls == 1 {
-            self.first
-        } else {
-            self.second
+        match self.calls {
+            1 => self.first,
+            2 => self.second,
+            _ => panic!("drew a third word"),
         }
     }
+}
+
+fn two_words(p: f64, first: u64, second: u64) -> (bool, u32) {
+    let mut source = Words {
+        first,
+        second,
+        calls: 0,
+    };
+    let result = bernoulli(p, &mut source).unwrap();
+    (result, source.calls)
 }
 
 fn typed_value<T: Float>(
@@ -136,42 +146,14 @@ fn ends_draw_no_word_and_the_comparison_continues() {
     assert_eq!(bernoulli(0.0_f32, &mut Alarm), Ok(false));
     assert_eq!(bernoulli(1.0_f32, &mut Alarm), Ok(true));
     assert_eq!(bernoulli(-0.0_f64, &mut Alarm), Ok(false));
-    // `2^-13 = (1 << 52) * 2^-65`: word 0 is `1 << 51`, and word 1 is the same.
+    // `2^-13 + 2^-65 = (2^52 + 1) * 2^-65`. Word 0 is `1 << 51` (the bit `2^-13`).
+    // Word 1 is `1 << 63` (the bit `2^-65`). A matching first word draws word 1.
+    let p = 2.0_f64.powi(-13) + 2.0_f64.powi(-65);
     let first = 1_u64 << 51;
-    let p = 2.0_f64.powi(-13);
-    assert_eq!(
-        bernoulli(
-            p,
-            &mut Words {
-                first,
-                second: first - 1,
-                calls: 0
-            }
-        ),
-        Ok(true)
-    );
-    assert_eq!(
-        bernoulli(
-            p,
-            &mut Words {
-                first,
-                second: first,
-                calls: 0
-            }
-        ),
-        Ok(false)
-    );
-    assert_eq!(
-        bernoulli(
-            p,
-            &mut Words {
-                first,
-                second: first + 1,
-                calls: 0
-            }
-        ),
-        Ok(false)
-    );
+    let digit = 1_u64 << 63;
+    assert_eq!(two_words(p, first, digit - 1), (true, 2));
+    assert_eq!(two_words(p, first, digit), (false, 2));
+    assert_eq!(two_words(p, first, digit + 1), (false, 2));
 }
 
 /// Route P: frequencies of `1/3`, of the ratio `1/3`, and of `p = 0.9` in `f32`.
