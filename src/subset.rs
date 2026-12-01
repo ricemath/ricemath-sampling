@@ -50,16 +50,27 @@ use crate::uniform::{uniform_below, RandomSource};
 /// ```
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
-    if k > n { return Err(invalid("out", "length must not exceed n")); }
+    if k > n {
+        return Err(invalid("out", "length must not exceed n"));
+    }
     let (mut m, mut j) = (0, n - k);
     while j < n {
         let t = uniform_below(j + 1, rng)?;
         let prefix = out.get(..m).unwrap_or(&[]);
-        let v = if prefix.binary_search(&t).is_ok() { j } else { t };
+        let v = if prefix.binary_search(&t).is_ok() {
+            j
+        } else {
+            t
+        };
         let p = prefix.binary_search(&v).unwrap_or_else(|p| p);
-        if let Some(w) = out.get_mut(p..m + 1) { w.copy_within(0..m - p, 1); }
-        if let Some(slot) = out.get_mut(p) { *slot = v; }
-        m += 1; j += 1;
+        if let Some(w) = out.get_mut(p..m + 1) {
+            w.copy_within(0..m - p, 1);
+        }
+        if let Some(slot) = out.get_mut(p) {
+            *slot = v;
+        }
+        m += 1;
+        j += 1;
     }
     Ok(())
 }
@@ -80,15 +91,34 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 /// reservoir_offer(&mut items, &mut seen, 8, &mut Z).unwrap();
 /// assert_eq!(items, [8]);
 /// ```
-pub fn reservoir_offer<R: RandomSource>(items: &mut [u64], seen: &mut u64, item: u64, rng: &mut R) -> Result<(), Error> {
-    if items.is_empty() { return Err(invalid("items", "must not be empty")); }
-    if *seen == u64::MAX { return Err(invalid("seen", "must be below u64::MAX")); }
+pub fn reservoir_offer<R: RandomSource>(
+    items: &mut [u64],
+    seen: &mut u64,
+    item: u64,
+    rng: &mut R,
+) -> Result<(), Error> {
+    if items.is_empty() {
+        return Err(invalid("items", "must not be empty"));
+    }
+    if *seen == u64::MAX {
+        return Err(invalid("seen", "must be below u64::MAX"));
+    }
     let k = u64::try_from(items.len()).unwrap_or(u64::MAX);
     if *seen < k {
-        if let Ok(i) = usize::try_from(*seen) { if let Some(slot) = items.get_mut(i) { *slot = item; } }
+        if let Ok(i) = usize::try_from(*seen) {
+            if let Some(slot) = items.get_mut(i) {
+                *slot = item;
+            }
+        }
     } else {
         let j = uniform_below(*seen + 1, rng)?;
-        if j < k { if let Ok(i) = usize::try_from(j) { if let Some(slot) = items.get_mut(i) { *slot = item; } } }
+        if j < k {
+            if let Ok(i) = usize::try_from(j) {
+                if let Some(slot) = items.get_mut(i) {
+                    *slot = item;
+                }
+            }
+        }
     }
     *seen += 1;
     Ok(())
