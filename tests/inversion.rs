@@ -118,30 +118,26 @@ fn properties<T: Float>() {
     assert!(c[10_000].abs() < 0.05);
 }
 
+fn invalid<T: Float>(result: Result<T, Error>, expected: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+}
+
 fn invalid_inputs<T: Float>() {
-    macro_rules! invalid {
-        ($result:expr, $name:literal) => {
-            assert!(matches!(
-                $result,
-                Err(Error::InvalidInput { name: $name, .. })
-            ));
-        };
-    }
     let (zero, one) = (T::ZERO, T::ONE);
     for bad in [zero, -one, T::NAN, T::INFINITY, -T::INFINITY] {
-        invalid!(exponential(bad, &mut Never), "rate");
-        invalid!(weibull(bad, zero, &mut Never), "shape");
-        invalid!(weibull(one, bad, &mut Never), "scale");
-        invalid!(pareto(bad, zero, &mut Never), "shape");
-        invalid!(pareto(one, bad, &mut Never), "scale");
-        invalid!(gumbel(zero, bad, &mut Never), "scale");
-        invalid!(logistic(zero, bad, &mut Never), "scale");
-        invalid!(cauchy(zero, bad, &mut Never), "scale");
+        invalid(exponential(bad, &mut Never), "rate");
+        invalid(weibull(bad, zero, &mut Never), "shape");
+        invalid(weibull(one, bad, &mut Never), "scale");
+        invalid(pareto(bad, zero, &mut Never), "shape");
+        invalid(pareto(one, bad, &mut Never), "scale");
+        invalid(gumbel(zero, bad, &mut Never), "scale");
+        invalid(logistic(zero, bad, &mut Never), "scale");
+        invalid(cauchy(zero, bad, &mut Never), "scale");
     }
     for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
-        invalid!(gumbel(bad, zero, &mut Never), "location");
-        invalid!(logistic(bad, zero, &mut Never), "location");
-        invalid!(cauchy(bad, zero, &mut Never), "location");
+        invalid(gumbel(bad, zero, &mut Never), "location");
+        invalid(logistic(bad, zero, &mut Never), "location");
+        invalid(cauchy(bad, zero, &mut Never), "location");
     }
 }
 
