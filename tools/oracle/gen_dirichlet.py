@@ -1,5 +1,6 @@
 """Generate Dirichlet/F replay data: O mpmath, S beta/F CDFs, X scipy quantiles."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import math
@@ -8,6 +9,7 @@ import sys
 from collections import Counter
 from functools import partial
 from typing import TYPE_CHECKING
+
 if TYPE_CHECKING:
     from gen_fixtures import Gen
     from methods import Sampler, Typ
