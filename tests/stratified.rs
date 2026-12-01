@@ -8,7 +8,12 @@ use ricemath_sampling::stratified::{latin_hypercube, stratified};
 use ricemath_sampling::{Error, Float};
 
 fn n<T: Float>(x: T) -> usize {
-    x.to_f64().to_string().parse::<u32>().ok().and_then(|v| usize::try_from(v).ok()).unwrap_or(0)
+    x.to_f64()
+        .to_string()
+        .parse::<u32>()
+        .ok()
+        .and_then(|v| usize::try_from(v).ok())
+        .unwrap_or(0)
 }
 
 fn replay<T: Float>() {
@@ -28,12 +33,17 @@ fn replay<T: Float>() {
 }
 
 #[test]
-fn fixtures() { replay::<f64>(); replay::<f32>(); }
+fn fixtures() {
+    replay::<f64>();
+    replay::<f32>();
+}
 
 fn check_strata<T: Float>(x: &[T], n: usize) {
     for i in 0..n {
-        let lo = T::from_u32(u32::try_from(i).unwrap_or(0)) / T::from_u32(u32::try_from(n).unwrap_or(1));
-        let hi = T::from_u32(u32::try_from(i + 1).unwrap_or(0)) / T::from_u32(u32::try_from(n).unwrap_or(1));
+        let lo =
+            T::from_u32(u32::try_from(i).unwrap_or(0)) / T::from_u32(u32::try_from(n).unwrap_or(1));
+        let hi = T::from_u32(u32::try_from(i + 1).unwrap_or(0))
+            / T::from_u32(u32::try_from(n).unwrap_or(1));
         assert_eq!(x.iter().filter(|&&v| v >= lo && v < hi).count(), 1);
     }
 }
@@ -48,11 +58,12 @@ fn strata_ranges_and_repeatability() {
             check_strata(&col, n);
             assert!(col.iter().all(|v| *v >= 0.0 && *v < 1.0));
         }
-        let mut a = vec![0.0_f64; n]; let mut b = a.clone();
+        let mut a = vec![0.0_f64; n];
+        let mut b = a.clone();
         stratified(&mut a, &mut rng::SplitMix64::new(9)).unwrap();
         stratified(&mut b, &mut rng::SplitMix64::new(9)).unwrap();
         check_strata(&a, n);
-        assert!(a.iter().zip(&b).all(|(a,b)| a.to_bits() == b.to_bits()));
+        assert!(a.iter().zip(&b).all(|(a, b)| a.to_bits() == b.to_bits()));
     }
     let mut x = vec![0.0_f32; 1 << 20];
     stratified(&mut x, &mut rng::SplitMix64::new(5)).unwrap();
@@ -62,8 +73,20 @@ fn strata_ranges_and_repeatability() {
 #[test]
 fn invalid_argument_names() {
     let (mut x, mut p, mut g) = ([0.0; 2], [0_u32; 2], rng::SplitMix64::new(0));
-    assert!(matches!(stratified::<f64, _>(&mut [], &mut g), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(latin_hypercube(0, &mut x, &mut p, &mut g), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(latin_hypercube(2, &mut x[..1], &mut p, &mut g), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(latin_hypercube(2, &mut x, &mut p[..1], &mut g), Err(Error::InvalidInput { name: "perm", .. })));
+    assert!(matches!(
+        stratified::<f64, _>(&mut [], &mut g),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(0, &mut x, &mut p, &mut g),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut x[..1], &mut p, &mut g),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut x, &mut p[..1], &mut g),
+        Err(Error::InvalidInput { name: "perm", .. })
+    ));
 }
