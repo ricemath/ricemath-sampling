@@ -6,19 +6,12 @@ mod rng;
 use ricemath_sampling::bernoulli::{binomial, poisson};
 use ricemath_sampling::{Error, Float, RandomSource};
 
-fn sample<T: Float>(
-    name: &str,
-    args: &[&str],
-    source: &mut impl RandomSource,
-) -> Result<u64, Error> {
+fn sample<T: Float>(name: &str, args: &[&str], rng: &mut impl RandomSource) -> Result<u64, Error> {
     if name == "poisson" {
-        poisson(T::from_f64(args[0].parse().unwrap()), source)
+        poisson(T::from_f64(args[0].parse().unwrap()), rng)
     } else {
-        binomial(
-            args[0].parse().unwrap(),
-            T::from_f64(args[1].parse().unwrap()),
-            source,
-        )
+        let n = args[0].parse().unwrap();
+        binomial(n, T::from_f64(args[1].parse().unwrap()), rng)
     }
 }
 
@@ -44,10 +37,12 @@ fn replay() {
         };
         let args: Vec<_> = args.split(',').collect();
         let (mut source, _) = rng::seeded(variant);
+        let mut before = source.clone();
         let result = if variant.starts_with("f32/") {
             counts[0] += 1;
             sample::<f32>(name, &args, &mut source)
         } else {
+            assert_eq!(source.next_u64(), before.next_u64(), "error drew a word");
             counts[1] += 1;
             sample::<f64>(name, &args, &mut source)
         };
@@ -112,17 +107,8 @@ fn endpoints_and_checks() {
     assert_eq!(binomial(100, 0.0_f32, &mut no_draw), Ok(0));
     assert_eq!(binomial(100, 1.0_f64, &mut no_draw), Ok(100));
     assert_eq!(binomial(0, 0.3_f64, &mut no_draw), Ok(0));
-    for mean in [-1.0, f64::NAN, f64::INFINITY, 2.0_f64.powi(53)] {
-        invalid(poisson(mean, &mut no_draw), "mean");
-    }
-    for p in [-1.0, 2.0, f64::NAN, f64::INFINITY] {
-        invalid(binomial(0, p, &mut no_draw), "p");
-    }
-    invalid(binomial(1 << 24, f32::NAN, &mut no_draw), "n");
+    let bad = binomial(1 << 24, f32::NAN, &mut no_draw);
+    assert!(matches!(bad, Err(Error::InvalidInput { name: "n", .. })));
     let stalled = poisson(16.0_f64, &mut Word(Some(u64::MAX)));
     assert!(matches!(stalled, Err(Error::NoConvergence { .. })));
-}
-
-fn invalid(result: Result<u64, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
 }

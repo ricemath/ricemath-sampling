@@ -98,15 +98,17 @@ def main() -> None:
             return m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed),
                              [typ.round(x) for x in xs], [typ.round(f) for f in fs])
 
-        cases = [("poisson", [v]) for v in (0, 0.5, 3, 16, 16.5, 100, 1e4, 1e6, 2**30)]
-        cases += [("binomial", [n, p]) for n in (0, 1, 16, 17, 100, 10**6)
+        cases = [("poisson", [v], "mean" if v >= 2**typ.m else "-")
+                 for v in (0, 0.5, 3, 16, 16.5, 100, 1e4, 1e6, 2**30)]
+        cases += [("binomial", [n, p], "-") for n in (0, 1, 16, 17, 100, 10**6)
                   for p in (0, 2**-60, 0.3, 0.5, 1)]
         bad = [("poisson", [v], "mean") for v in (-1, math.nan, math.inf, 2**typ.m)]
         bad += [("binomial", [2**typ.m, 0.5], "n")]
         bad += [("binomial", [0, v], "p") for v in (-1, 2, math.nan, math.inf)]
-        for name, args in cases:
+        for name, args, error in cases + bad:
             rounded = [typ.round(v) for v in args]
-            error = "mean" if name == "poisson" and rounded[0] >= 2**typ.m else "-"
+            if name == "binomial":
+                rounded[0] = int(rounded[0])
             for seed in (1, 2, 3, 5, 8, 13):
                 value = "-"
                 if error == "-":
@@ -119,14 +121,9 @@ def main() -> None:
                         dropped += 1
                         continue
                     value = str(o)
-                if name == "binomial":
-                    rounded[0] = int(rounded[0])
                 label = "-" if error == "-" else f"InvalidInput:{error}"
                 rows.append(f"{name}\t{typ.name}/s{seed}\t"
                             + ",".join(map(str, rounded)) + f"\t{label}\t{value}")
-        for name, args, error in bad:
-            rows.append(f"{name}\t{typ.name}/bad/s1\t"
-                        + ",".join(map(str, args)) + f"\tInvalidInput:{error}\t-")
         for name, args in (("poisson", [3]), ("poisson", [100]),
                            ("binomial", [16, 0.3]), ("binomial", [100, 0.3])):
             source = sampler(typ.name, 89)
