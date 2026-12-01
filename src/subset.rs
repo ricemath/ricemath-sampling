@@ -35,106 +35,60 @@
 use crate::error::{invalid, Error};
 use crate::uniform::{uniform_below, RandomSource};
 
-/// Choose a sorted, uniform `k`-subset of `[0, n)` using Floyd's exact method.
-///
-/// The output length is `k`; it must not exceed `n`. The method draws exactly `k` values
-/// with [`uniform_below`], then keeps the set in increasing order. Every subset has equal
-/// probability. Work is `O(k^2)` and uses no allocation.
+/// Choose exact uniform subset by Floyd's method; sorted output, `O(k^2)`, no allocation.
+/// Requires `out.len() <= n`; draws `k` values. Exact support reaches all of `[0, n)`.
 ///
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] with name `out` when `out.len() > n`, or propagates
-/// [`Error::NoConvergence`] from [`uniform_below`].
+/// `InvalidInput` named `out` if `k > n`; also returns errors from `uniform_below`.
 ///
 /// # Example
-///
 /// ```
-/// use ricemath_sampling::subset::choose_sorted;
-/// use ricemath_sampling::uniform::RandomSource;
-/// struct Max;
-/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
-/// let mut values = [0; 2];
-/// choose_sorted(5, &mut values, &mut Max).unwrap();
-/// assert_eq!(values, [3, 4]);
+/// use ricemath_sampling::{subset::choose_sorted, uniform::RandomSource};
+/// struct Z; impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut out = [0; 2]; choose_sorted(5, &mut out, &mut Z).unwrap();
+/// assert_eq!(out, [0, 1]);
 /// ```
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
-    if k > n {
-        return Err(invalid("out", "length must not exceed n"));
-    }
-    let mut m = 0_usize;
-    let mut j = n - k;
+    if k > n { return Err(invalid("out", "length must not exceed n")); }
+    let (mut m, mut j) = (0, n - k);
     while j < n {
         let t = uniform_below(j + 1, rng)?;
         let prefix = out.get(..m).unwrap_or(&[]);
-        let v = if prefix.binary_search(&t).is_ok() {
-            j
-        } else {
-            t
-        };
-        let pos = prefix.binary_search(&v).unwrap_or_else(|p| p);
-        if let Some(window) = out.get_mut(pos..m + 1) {
-            window.copy_within(0..m - pos, 1);
-        }
-        if let Some(slot) = out.get_mut(pos) {
-            *slot = v;
-        }
-        m += 1;
-        j += 1;
+        let v = if prefix.binary_search(&t).is_ok() { j } else { t };
+        let p = prefix.binary_search(&v).unwrap_or_else(|p| p);
+        if let Some(w) = out.get_mut(p..m + 1) { w.copy_within(0..m - p, 1); }
+        if let Some(slot) = out.get_mut(p) { *slot = v; }
+        m += 1; j += 1;
     }
     Ok(())
 }
 
-/// Offer one item to a plain reservoir of fixed size.
-///
-/// `items` must be nonempty and `seen` counts earlier offers. The first `k` offers fill
-/// the reservoir without draws; each later offer draws uniformly below `seen + 1` and
-/// replaces that slot when it is below `k`. Each item among `seen` offers has equal
-/// probability of retention.
+/// Offer one item to exact plain reservoir sampling (Algorithm R).
+/// `items` is nonempty; `seen` counts prior offers. Initial slots fill without draws.
+/// Later offers draw below `seen + 1`; each item has equal retention probability.
 ///
 /// # Errors
-///
-/// Returns [`Error::InvalidInput`] named `items` for an empty slice, or `seen` at
-/// `u64::MAX`; propagates [`Error::NoConvergence`] from [`uniform_below`].
+/// `InvalidInput` names `items` or `seen` for the corresponding invalid argument;
+/// also returns errors from `uniform_below`.
 ///
 /// # Example
-///
 /// ```
-/// use ricemath_sampling::subset::reservoir_offer;
-/// use ricemath_sampling::uniform::RandomSource;
-/// struct Zero;
-/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
-/// let mut items = [0; 2];
-/// let mut seen = 0;
-/// reservoir_offer(&mut items, &mut seen, 10, &mut Zero).unwrap();
-/// assert_eq!(items[0], 10);
+/// use ricemath_sampling::{subset::reservoir_offer, uniform::RandomSource};
+/// struct Z; impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
+/// let (mut items, mut seen) = ([0; 1], 0);
+/// reservoir_offer(&mut items, &mut seen, 8, &mut Z).unwrap();
+/// assert_eq!(items, [8]);
 /// ```
-pub fn reservoir_offer<R: RandomSource>(
-    items: &mut [u64],
-    seen: &mut u64,
-    item: u64,
-    rng: &mut R,
-) -> Result<(), Error> {
-    if items.is_empty() {
-        return Err(invalid("items", "must not be empty"));
-    }
-    if *seen == u64::MAX {
-        return Err(invalid("seen", "must be below u64::MAX"));
-    }
+pub fn reservoir_offer<R: RandomSource>(items: &mut [u64], seen: &mut u64, item: u64, rng: &mut R) -> Result<(), Error> {
+    if items.is_empty() { return Err(invalid("items", "must not be empty")); }
+    if *seen == u64::MAX { return Err(invalid("seen", "must be below u64::MAX")); }
     let k = u64::try_from(items.len()).unwrap_or(u64::MAX);
     if *seen < k {
-        let index = usize::try_from(*seen).unwrap_or(usize::MAX);
-        if let Some(slot) = items.get_mut(index) {
-            *slot = item;
-        }
+        if let Ok(i) = usize::try_from(*seen) { if let Some(slot) = items.get_mut(i) { *slot = item; } }
     } else {
         let j = uniform_below(*seen + 1, rng)?;
-        if j < k {
-            let index = usize::try_from(j).unwrap_or(usize::MAX);
-            if let Some(slot) = items.get_mut(index) {
-                *slot = item;
-            }
-        }
+        if j < k { if let Ok(i) = usize::try_from(j) { if let Some(slot) = items.get_mut(i) { *slot = item; } } }
     }
     *seen += 1;
     Ok(())
