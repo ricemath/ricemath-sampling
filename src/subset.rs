@@ -32,8 +32,8 @@
 //! offer the items `0, 1, ..., n - 1` in order with one generator; the value is
 //! `items[..min(n, k)]` in storage order.
 
-use crate::error::{invalid, Error};
-use crate::uniform::{uniform_below, RandomSource};
+use crate::error::{Error, invalid};
+use crate::uniform::{RandomSource, uniform_below};
 
 /// Choose exact uniform subset by Floyd's method; sorted output, `O(k^2)`, no allocation.
 /// Requires `out.len() <= n`; draws `k` values. Exact support reaches all of `[0, n)`.

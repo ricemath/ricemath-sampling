@@ -8,6 +8,13 @@ mod rng;
 use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
 use ricemath_sampling::uniform::RandomSource;
 
+struct Zero;
+impl RandomSource for Zero {
+    fn next_u64(&mut self) -> u64 {
+        0
+    }
+}
+
 #[test]
 fn replay_fixtures() {
     let a = ints::replay_ints("choose_sorted", |v, x| {
@@ -69,23 +76,21 @@ fn reservoir_frequencies_and_input_errors() {
         }
     }
     assert!(counts.into_iter().all(|c| (14_500..=15_500).contains(&c)));
-    struct Zero;
-    impl RandomSource for Zero {
-        fn next_u64(&mut self) -> u64 {
-            0
-        }
-    }
     let mut out = [0; 1];
+    let mut invalid_items = [];
+    let mut zero_seen = 0;
+    let mut full = [0];
+    let mut max_seen = u64::MAX;
     assert!(matches!(
         choose_sorted(0, &mut out, &mut Zero),
         Err(ricemath_sampling::Error::InvalidInput { name: "out", .. })
     ));
     assert!(matches!(
-        reservoir_offer(&mut [], &mut 0, 1, &mut Zero),
+        reservoir_offer(&mut invalid_items, &mut zero_seen, 1, &mut Zero),
         Err(ricemath_sampling::Error::InvalidInput { name: "items", .. })
     ));
     assert!(matches!(
-        reservoir_offer(&mut [0], &mut u64::MAX, 1, &mut Zero),
+        reservoir_offer(&mut full, &mut max_seen, 1, &mut Zero),
         Err(ricemath_sampling::Error::InvalidInput { name: "seen", .. })
     ));
 }
