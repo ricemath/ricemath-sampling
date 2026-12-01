@@ -1,120 +1,163 @@
-# ricemath-sampling
+# ricemath-sampling: random sampling in Rust
 
-Exact random sampling in Rust for `f32` and `f64`, from a random source that the caller gives: exact
-uniform values (also with the full precision of the type near 0), unbiased integers and shuffles;
-inversion samplers with two deep tails (exponential, Weibull, Gumbel, logistic, Cauchy, Pareto); normal
-samples by a ziggurat with an exact tail; gamma, beta, chi-squared and Student t samples; exact Bernoulli
-trials of any float probability and geometric samples; an exact alias table from integer weights; uniform
-subsets, reservoirs and weighted reservoirs; stratified and Latin hypercube samples. `no_std`, no
-allocation, no unsafe code, samples bit-identical on every platform (all transcendental math through
-`libm`).
+Generate random numbers from the normal (Gaussian), exponential, gamma, beta, Weibull and other
+distributions, and draw random subsets, weighted choices and Latin hypercube samples, in `f32` and `f64`,
+for engineers and scientists who need reproducible samples (inversion, Marsaglia and Tsang ziggurat and
+gamma, Walker and Vose alias table, reservoir sampling).
 
-## Status: release 0.1 ready for the owner
+You give the random bits: the crate has no random number generator of its own. A sample is fixed bit for
+bit by the 64-bit words of your source, on every platform. `no_std`, no allocation, no unsafe code, one
+dependency (`libm`).
 
-Release 0.1.0 implements all 27 functions below, with specs, fixtures, tests and a
-[validation report](docs/validation-report.json). Nothing is on crates.io yet;
-the crate keeps `publish = false`. The owner follows the
-[release checklist](docs/release-checklist-0.1.md) for the first publish.
+## What you can compute
 
-Every sample replays bit for bit, or within a bound stated in its row, from a SplitMix64 seed against an
-mpmath oracle at 60 digits (with an independent check of each method), against scipy or a numpy float64
-mirror, and by properties. The fixtures include tail probabilities near `2^-64` on both sides, so a sampler
-with a 53-bit uniform value or a `1 - u` form fails them.
+- [Uniform random numbers, unbiased integers and a shuffle](docs/guide/uniform-random-numbers-integers-and-shuffle.md)
+- [Exponential, Weibull, Gumbel, logistic, Cauchy and Pareto samples by inversion](docs/guide/inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md)
+- [Normal (Gaussian) random numbers and the normal tail, by ziggurat](docs/guide/normal-random-numbers-with-ziggurat.md)
+- [Gamma, beta, chi-squared and Student t samples](docs/guide/gamma-beta-chi-squared-student-t-samples.md)
+- [Bernoulli trials, geometric, Poisson and binomial counts](docs/guide/bernoulli-binomial-poisson-geometric-samples.md)
+- [Weighted random choice with an alias table](docs/guide/weighted-random-choice-with-alias-table.md)
+- [Random subsets, reservoir sampling and weighted reservoir sampling](docs/guide/random-subsets-and-reservoir-sampling.md)
+- [Latin hypercube and stratified sampling](docs/guide/latin-hypercube-and-stratified-sampling.md)
+
+## Install and draw a normal random number in Rust
+
+The package `ricemath-sampling` is not on crates.io yet (`publish = false`). Use a local copy of the
+repository:
+
+```toml
+[dependencies]
+ricemath-sampling = { path = "../ricemath-sampling" }
+```
+
+The most common task is a normal sample with a given mean and standard deviation. The counter below only
+makes the example repeatable. It is not a good random generator: use your own.
 
 ```rust
-use ricemath_sampling::{RandomSource, uniform_below, uniform_open};
-
-/// The caller's generator (here a plain counter, for the example only).
-struct Counter(u64);
+use ricemath_sampling::{RandomSource, normal};
+struct Counter(u64); // example only: use your own generator
 impl RandomSource for Counter {
     fn next_u64(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         self.0
     }
 }
-
 let mut rng = Counter(1);
-let die = uniform_below(6, &mut rng).unwrap() + 1; // 1 to 6, unbiased
-let u: f64 = uniform_open(rng.next_u64()); // in (0, 1), exact
-assert!((1..=6).contains(&die) && u > 0.0 && u < 1.0);
+let x: f64 = normal(10.0, 2.0, &mut rng).unwrap(); // mean 10, standard deviation 2
+assert!(x.is_finite());
 ```
 
+## Function index
 
-Draw normal samples and one index from integer weights with caller-owned storage:
+These are all the public functions at the crate root. `rng` is your `&mut` [`RandomSource`]. `T` is
+`f32` or `f64`. The crate is unit-neutral: "unit of x" means any unit you choose (m, s, Pa, ...), and
+"no unit" means a pure number. All functions except `uniform_open` and `uniform_fine` return a `Result`.
 
-```rust
-use ricemath_sampling::{RandomSource, alias_build, alias_sample, normal};
+[`RandomSource`]: src/uniform.rs
 
-// A small deterministic source for this example only, not a production generator.
-struct Counter(u64);
-impl RandomSource for Counter {
-    fn next_u64(&mut self) -> u64 {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        self.0
-    }
-}
-
-let mut rng = Counter(1);
-let samples: [f64; 2] = [
-    normal(0.0, 1.0, &mut rng).unwrap(),
-    normal(10.0, 2.0, &mut rng).unwrap(),
-];
-assert!(samples.iter().all(|x| x.is_finite()));
-
-let weights = [1_u64, 2, 3];
-let (mut threshold, mut alias, mut work) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
-let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-let index = alias_sample(&threshold, &alias, total, &mut rng).unwrap();
-assert!(index < weights.len()); // P(index = i) = weights[i] / total exactly
-```
-
-Units: the crate is unit-neutral. A location, a scale and a sample have the unit of the quantity; a rate
-has its inverse unit.
-
-The crate overlaps the Rust crate `rand_distr`; `PLAN.md` states the gap that this crate fills (stated
-tails and error, exact discrete methods, no allocation, fixtures, bindings). It does not depend on another
-ricemath crate.
-
-## Functions
-
-Summaries and ranges follow `spec/`. Agreement is the largest route O error
-across f64 and f32 in `docs/validation-report.json`, in units of `eps * scale`
-(the fixture bound is `k * eps * scale`), not a relative-error guarantee.
-Integer and Boolean outputs, including weighted-reservoir item lists, replay exactly.
-Inversion rows use a side bit and `p = uniform_fine / 2`: both tails reach
-`p = 2^-1023` (f64) or `2^-127` (f32). Invalid parameters give `InvalidInput`;
-rejection limits give `NoConvergence`.
-
-| Function | What it gives | Stated range and tails | Measured agreement |
+| Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `uniform_open` | Exact uniform value on the grid `(2 j + 1) 2^-M` | Any word; `(0, 1)`, endpoints `2^-M`, `1 - 2^-M` | 0.000e+00 |
-| `uniform_fine` | Exact uniform value with full precision near 0 | `[MIN_POSITIVE, 1)`; 2–18 words (f64), 2–4 (f32) | 0.000e+00 |
-| `uniform_below` | Unbiased integer by multiply and reject | `[0, n)`, `n >= 1`; at most 64 rejected words | exact |
-| `shuffle` | Uniform random permutation (Fisher and Yates) | Caller slice; each integer draw has the 64-word limit | exact |
-| `exponential` | Exponential by two-sided inversion | Finite rate > 0; deep tails; nonfinite result: `NoValue` | 3.746e-01 |
-| `weibull` | Weibull by two-sided inversion | Finite shape, scale > 0; deep tails; nonfinite: `NoValue` | 4.183e-01 |
-| `gumbel` | Gumbel by two-sided inversion | Finite location, scale > 0; deep tails; nonfinite: `NoValue` | 3.681e-01 |
-| `logistic` | Logistic by two-sided inversion | Finite location, scale > 0; deep tails; nonfinite: `NoValue` | 3.632e-01 |
-| `cauchy` | Cauchy by two-sided inversion | Finite location, scale > 0; deep tails; nonfinite: `NoValue` | 3.899e-01 |
-| `pareto` | Pareto by two-sided inversion | Finite shape, scale > 0; deep tails; nonfinite: `NoValue` | 4.768e-01 |
-| `standard_normal` | Standard normal by 256-layer ziggurat with exponential-rejection tail | Tails about 41 (f64), 17 (f32); 1000-round limit | 2.097e-01 |
-| `normal` | Normal with mean and standard deviation | Finite mean, finite standard deviation >= 0; nonfinite: `NoValue`; 1000-round limit | 2.288e-01 |
-| `normal_tail` | Normal tail beyond `a` by exponential rejection | `0 <= a <= 2^32`; 1000-round limit | 3.321e-01 |
-| `gamma` | Gamma by Marsaglia and Tsang; power boost below shape 1 | Finite shape, scale > 0; shape < ~0.01 can underflow to 0; nonfinite: `NoValue`; 1000 rounds | 3.543e-01 |
-| `beta` | Beta as `X / (X + Y)` from gamma samples | Finite a, b > 0; gamma underflow/nonfinite and round limits apply | 3.856e-01 |
-| `chi_squared` | Chi-squared as `2 G(k / 2)` | Finite degrees of freedom > 0; gamma underflow/nonfinite and round limits apply | 3.220e-01 |
-| `student_t` | Student t as `Z / sqrt(chi-squared / nu)` | Finite degrees of freedom > 0; nonfinite: `NoValue`; gamma/normal round limits apply | 4.847e-01 |
-| `bernoulli` | Exact float-probability trial by word comparison | Finite `p` in `[0, 1]`, including subnormals | exact |
-| `bernoulli_ratio` | Exact trial of an integer ratio | Denominator >= 1; numerator <= denominator | exact |
-| `geometric` | Geometric sample by fine-uniform inversion | Finite `p` in `(0, 1]`; result >= `2^64`: `NoValue` | exact |
-| `alias_build` | Exact integer-weight alias table, linear setup in caller slices | Nonempty weights; n < `2^32`; sum in `[1, 2^64)`; slices of length n | exact |
-| `alias_sample` | Alias-table index with two `uniform_below` calls | Nonempty table, equal slice lengths, total >= 1; valid aliases | exact |
-| `choose_sorted` | Sorted uniform k-subset of `[0, n)` with k draws (Floyd) | k <= n | exact |
-| `reservoir_offer` | One step of a plain stream reservoir (Algorithm R) | Nonempty items; seen < `u64::MAX` | exact |
-| `weighted_reservoir_offer` | Weighted reservoir step with keys `ln(U) / w` in caller slices | Nonempty items; equal key length; len <= k; finite weight >= 0; zero draws nothing | exact |
-| `stratified` | One sample in each of n strata of `[0, 1)` | `1 <= n < 2^32`; nonempty output | 3.398e-01 |
-| `latin_hypercube` | Samples of `[0, 1)^d`, each coordinate once per stratum | `1 <= n < 2^32`; nonempty output length multiple of n; perm length n | 4.327e-01 |
+| `uniform_open` | `T` in (0, 1), no unit | `bits`: one 64-bit word | Exact value on a grid; takes no `rng` |
+| `uniform_fine` | `T` in (0, 1), no unit | `rng` | Full precision of the type near 0 |
+| `uniform_below` | `u64` in [0, n), no unit | `n` (count, at least 1), `rng` | Unbiased integer, multiply and reject (Lemire) |
+| `shuffle` | permutes your slice in place | `items` (any type), `rng` | Fisher and Yates shuffle (Durstenfeld) |
+| `exponential` | `T`, inverse unit of `rate` | `rate` (> 0, for example 1/s), `rng` | Two-sided inversion |
+| `weibull` | `T`, unit of `scale` | `shape` (> 0, no unit), `scale` (> 0), `rng` | Two-sided inversion |
+| `gumbel` | `T`, unit of `location` | `location`, `scale` (> 0, same unit), `rng` | Two-sided inversion |
+| `logistic` | `T`, unit of `location` | `location`, `scale` (> 0, same unit), `rng` | Two-sided inversion |
+| `cauchy` | `T`, unit of `location` | `location`, `scale` (> 0, same unit), `rng` | Two-sided inversion |
+| `pareto` | `T`, unit of `scale` | `shape` (> 0, no unit), `scale` (> 0), `rng` | Two-sided inversion |
+| `standard_normal` | `T`, no unit (mean 0, variance 1) | `rng` | 256-layer ziggurat; tails reach about 41 (`f64`), 17 (`f32`) |
+| `normal` | `T`, unit of `mean` | `mean`, `standard_deviation` (>= 0, same unit), `rng` | Scaled `standard_normal` |
+| `normal_tail` | `T` > `a` side of a standard normal, no unit | `a` (0 to 2^32, no unit), `rng` | Exponential rejection (Robert) |
+| `gamma` | `T`, unit of `scale` | `shape` (> 0, no unit), `scale` (> 0), `rng` | Marsaglia and Tsang; a shape below about 0.01 can underflow to 0 |
+| `beta` | `T` in [0, 1], no unit | `a`, `b` (> 0, no unit), `rng` | `X / (X + Y)` from two gamma samples |
+| `chi_squared` | `T` >= 0, no unit | `degrees_of_freedom` (> 0), `rng` | Twice a gamma sample |
+| `student_t` | `T`, no unit | `degrees_of_freedom` (> 0), `rng` | Normal over root chi-squared |
+| `bernoulli` | `bool`, true with probability `p` | `p` (0 to 1, no unit), `rng` | Exact for any float `p` |
+| `bernoulli_ratio` | `bool`, true with probability numerator / denominator | `numerator`, `denominator` (counts), `rng` | Exact integer ratio |
+| `geometric` | `u64`, failures before the first success (count) | `p` (above 0, at most 1), `rng` | Inversion |
+| `alias_build` | `u64` total weight; fills the table | `weights` (integers), `threshold`, `alias`, `work` (your slices of equal length) | Alias method (Walker; Vose) |
+| `alias_sample` | `usize` index, probability weight / total | `threshold`, `alias`, `total`, `rng` | Weighted random choice |
+| `choose_sorted` | fills `out` with sorted distinct integers in [0, n) | `n` (count), `out` (its length is k), `rng` | Random k-subset, without replacement (Floyd) |
+| `reservoir_offer` | updates your reservoir | `items`, `seen` (start at 0), `item`, `rng` | Reservoir sampling, Algorithm R |
+| `weighted_reservoir_offer` | updates your reservoir | `items`, `keys`, `len`, `item`, `weight` (>= 0, any unit), `rng` | Weighted reservoir (Efraimidis and Spirakis) |
+| `stratified` | fills `out` with one value per stratum of [0, 1), no unit | `out` (its length is n), `rng` | Stratified sampling |
+| `latin_hypercube` | fills `out` with n points of [0, 1)^d, point by point, no unit | `n` (points), `out` (n × d), `perm` (length n), `rng` | Latin hypercube (McKay, Beckman and Conover) |
+
+Poisson and binomial counts are public as `poisson` and `binomial` in the module
+`ricemath_sampling::bernoulli`. They are not at the crate root.
+
+## Handle errors and input rules
+
+Functions return `ricemath_sampling::Error`, a `#[non_exhaustive]` enum:
+
+- `InvalidInput { name, reason }`: an input is NaN, infinite, outside its domain, or a slice has the wrong
+  length. `name` is the argument name. Inputs are checked in argument order, before any draw.
+  (`alias_sample` can also report a bad `alias` entry after its draws.)
+- `NoValue { reason }`: the result is not a value of the type. This can come from `exponential`, `weibull`,
+  `gumbel`, `logistic`, `cauchy`, `pareto`, `normal`, `gamma`, `beta`, `chi_squared`, `student_t` (not
+  finite) and `geometric` (not below 2^64).
+- `NoConvergence { reason }`: a rejection loop reached its limit (64 words for `uniform_below`, 1000 rounds
+  for the normal and gamma loops). This can come from `uniform_below`, `shuffle`, `bernoulli_ratio`,
+  `alias_sample`, `choose_sorted`, `reservoir_offer`, `latin_hypercube`, `standard_normal`, `normal`,
+  `normal_tail`, `gamma`, `beta`, `chi_squared` and `student_t`.
+
+```rust
+use ricemath_sampling::{Error, RandomSource, exponential};
+struct Zero;
+impl RandomSource for Zero {
+    fn next_u64(&mut self) -> u64 {
+        0
+    }
+}
+let result = exponential(-1.0_f64, &mut Zero);
+assert!(matches!(
+    result,
+    Err(Error::InvalidInput { name: "rate", .. })
+));
+```
+
+**`f32` and `f64`:** float functions are generic over the sealed trait `Float`, which only `f32` and `f64`
+implement. The type of your parameters or your output variable selects it.
+
+**`no_std`:** turn off the default feature `std`. The crate allocates nothing; you pass the slices.
+
+```toml
+[dependencies]
+ricemath-sampling = { path = "../ricemath-sampling", default-features = false }
+```
+
+## Accuracy and validation
+
+[docs/validation-report.json](docs/validation-report.json) replays 2685 fixture rows (100 of them error
+rows) for the 27 root functions. Route O is the same method in mpmath at 60 digits or in Python integers;
+route X is scipy or a numpy mirror (2095 values); route P is property tests. The largest route O difference
+of a float sampler is 4.847e-1 in units of `eps * scale` (the fixture bound is `k * eps * scale`); integer
+results match exactly. This measures agreement with the stated method, not statistical quality of your
+random source. `poisson` and `binomial` are not in this report; their tests are in
+`tests/poisson_binomial.rs`.
+
+## Citations
+
+The crate records every source below as `read: none` (no source text was read) with the locator `missing`.
+The methods were written from the mathematics; see `PROVENANCE.md` and `NOTICE`.
+
+| Method | Source |
+|---|---|
+| Inversion; geometric; Bernoulli bit comparison; Poisson and binomial splitting | Devroye, L. (1986), Non-Uniform Random Variate Generation |
+| Normal ziggurat | Marsaglia, G. and Tsang, W. W. (2000), The ziggurat method for generating random variables |
+| Normal tail | Robert, C. P. (1995), Simulation of truncated normal variables |
+| Gamma | Marsaglia, G. and Tsang, W. W. (2000), A simple method for generating gamma variables |
+| Fine uniform value | Downey, A. B. (2007), Generating pseudo-random floating-point values |
+| Unbiased integer | Lemire, D. (2019), Fast random integer generation in an interval |
+| Shuffle | Fisher, R. A. and Yates, F. (1938); Durstenfeld, R. (1964), Algorithm 235 |
+| Alias table | Walker, A. J. (1977), An efficient method for generating discrete random variables with general distributions; Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution |
+| Random subset | Bentley, J. and Floyd, R. (1987), Programming pearls: a sample of brilliance |
+| Reservoir sampling | Vitter, J. S. (1985), Random sampling with a reservoir |
+| Weighted reservoir | Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir |
+| Latin hypercube | McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code |
 
 ## Licence
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+MIT OR Apache-2.0.
