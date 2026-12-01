@@ -11,10 +11,18 @@
 //! integer alias table, uniform subsets, reservoirs, an exact Bernoulli trial of any float
 //! probability).
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`uniform`] is written. Each other function module holds the description
-//! of the functions that a row writes; functions are called by their module path, for example
-//! `ricemath_sampling::inversion::exponential`.
+//! Samplers are available at the crate root and through their public modules.
+//! Each module documents its methods and draw order; `PLAN.md` describes the release scope.
+//!
+//! ```
+//! use ricemath_sampling::{
+//!     exponential, weibull, gumbel, logistic, cauchy, pareto, standard_normal, normal,
+//!     normal_tail, gamma, beta, chi_squared, student_t, bernoulli, bernoulli_ratio,
+//!     geometric, alias_build, alias_sample, choose_sorted, reservoir_offer,
+//!     weighted_reservoir_offer, stratified, latin_hypercube, uniform_open,
+//!     uniform_fine, uniform_below, shuffle, RandomSource,
+//! };
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a sampler
 //! that needs room takes a slice from the caller. All transcendental math goes through
@@ -60,11 +68,18 @@ pub mod weighted_reservoir;
 pub use error::Error;
 pub use float::Float;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level functions also remain available through their modules.
+pub use alias::{alias_build, alias_sample};
+pub use bernoulli::{bernoulli, bernoulli_ratio, geometric};
+pub use gamma::{beta, chi_squared, gamma, student_t};
+pub use inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
+pub use normal::{normal, normal_tail, standard_normal};
+pub use stratified::{latin_hypercube, stratified};
+pub use subset::{choose_sorted, reservoir_offer};
 pub use uniform::{
     BELOW_ROUND_LIMIT, RandomSource, shuffle, uniform_below, uniform_fine, uniform_open,
 };
+pub use weighted_reservoir::weighted_reservoir_offer;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
