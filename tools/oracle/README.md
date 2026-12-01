@@ -17,5 +17,8 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+Option `--density K` (integer, default 1) makes K times the points of every grid and of every sampled
+row count, and keeps today's points as a subset. For K above 1 the option `--out DIR` is required: the dense fixtures and a `MANIFEST` go to DIR, never to `tests/fixtures/`, and `src/tables.rs` stays as it is.
+
 A change of a file of this directory changes its sha256 in `MANIFEST`, so the gate fails until the
 generator is run again. Function rows do not run it and do not edit this directory.
