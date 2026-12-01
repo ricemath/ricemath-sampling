@@ -34,12 +34,6 @@
 //! `r = uniform_below(total, rng)?` (always both, in this order); the result is `i` when
 //! `r < threshold[i]`, else `alias[i]` (an alias that is not below `n` is `InvalidInput`
 //! `"alias"`).
-//!
-//! Fixture rows: `tests/fixtures/integers.tsv` (exact). `alias_build`: variant `<case>`, the
-//! arguments are the weights, the value is `total`, then the `n` thresholds, then the `n`
-//! aliases. `alias_sample`: variant `<case>/s<seed>/i<index>`, the arguments are the weights
-//! (build the table first); the value is sample number `index` of one generator
-//! `SplitMix64::new(seed)`.
 
 use crate::error::{Error, invalid};
 use crate::uniform::{RandomSource, uniform_below};

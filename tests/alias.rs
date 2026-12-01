@@ -9,8 +9,6 @@ use ricemath_sampling::Error;
 use ricemath_sampling::alias::{alias_build, alias_sample};
 use ricemath_sampling::uniform::RandomSource;
 
-/// A source that counts draws. `next_u64` is 0, so `uniform_below` of a power of two
-/// accepts the first word.
 struct Count(u32);
 impl RandomSource for Count {
     fn next_u64(&mut self) -> u64 {
@@ -129,7 +127,6 @@ fn frequencies_of_one_two_three_four() {
     }
 }
 
-/// Builds with slices of lengths `(t, a, k)` and expects `InvalidInput` named `name`.
 fn bad_build(weights: &[u64], lens: (usize, usize, usize), name: &str) {
     let (mut t, mut a, mut k) = (vec![0; lens.0], vec![0; lens.1], vec![0; lens.2]);
     named(&alias_build(weights, &mut t, &mut a, &mut k), name);
@@ -149,7 +146,6 @@ fn input_errors_name_the_argument() {
     named(&alias_sample(&[1], &[], 1, &mut draws), "alias");
     named(&alias_sample(&[1], &[0], 0, &mut draws), "total");
     assert_eq!(draws.0, 0);
-    // The alias index is checked after both draws, and only when it is the result.
     named(&alias_sample(&[0, 0], &[7, 7], 1, &mut draws), "alias");
     assert_eq!(draws.0, 2);
     let (total, threshold, alias) = build(&[1]);
