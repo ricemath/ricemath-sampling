@@ -133,11 +133,11 @@ fisher_f	f05_1e5/s8/i0	0.5,100000.0	-	0.9044221004457665	0.904422100445766539313
 fisher_f	f05_1e5/s8/i3	0.5,100000.0	-	0.7203350423609948	0.720335042360994758870071348359	16.350318239627402	16	0.7203350423609952
 fisher_f	f05_1e5/s13/i0	0.5,100000.0	-	0.8948961166856093	0.894896116685609294684088724136	21.09617289457181	16	0.8948961166856091
 fisher_f	f05_1e5/s13/i3	0.5,100000.0	-	8.905386427849318e-08	0.0000000890538642784931757664546416912	3.3845621230562325e-06	16	8.905386427849305e-08
-dirichlet	empty/s1/i0	-	InvalidInput:alpha	-	-	-	-	-
-dirichlet	zero/s1/i0	1.0,0.0	InvalidInput:alpha	-	-	-	-	-
-dirichlet	neg/s1/i0	-1.0,1.0	InvalidInput:alpha	-	-	-	-	-
-dirichlet	nan/s1/i0	1.0,nan	InvalidInput:alpha	-	-	-	-	-
-dirichlet	inf/s1/i0	inf,1.0	InvalidInput:alpha	-	-	-	-	-
+dirichlet	empty/s1/j0	-	InvalidInput:alpha	-	-	-	-	-
+dirichlet	zero/s1/j0	1.0,0.0	InvalidInput:alpha	-	-	-	-	-
+dirichlet	neg/s1/j0	-1.0,1.0	InvalidInput:alpha	-	-	-	-	-
+dirichlet	nan/s1/j0	1.0,nan	InvalidInput:alpha	-	-	-	-	-
+dirichlet	inf/s1/j0	inf,1.0	InvalidInput:alpha	-	-	-	-	-
 fisher_f	zero/s1/i0	0.0,1.0	InvalidInput:d1	-	-	-	-	-
 fisher_f	inf/s1/i0	inf,1.0	InvalidInput:d1	-	-	-	-	-
 fisher_f	nan/s1/i0	1.0,nan	InvalidInput:d2	-	-	-	-	-

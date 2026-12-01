@@ -104,7 +104,8 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
     rows(gen, typ)
     for fn, case, q, name in BAD:
         gen.frows[typ.name].append(shared.FRow(
-            fn, f"{case}/s1/i0", [typ.round(p) for p in q], error=f"InvalidInput:{name}"))
+            fn, f"{case}/s1/{'j0' if fn == 'dirichlet' else 'i0'}",
+            [typ.round(p) for p in q], error=f"InvalidInput:{name}"))
     gen.frows[typ.name].append(shared.FRow(
         "dirichlet", "underflow/s1/j0", [typ.round(1e-20)] * 2, error="NoValue"))
     ks = shared.set_k(gen)
