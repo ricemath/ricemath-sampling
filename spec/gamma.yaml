@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: gamma
 module: gamma
-status: planned
+status: implemented
 row: GAMMA-FAMILY
 functions: [gamma, beta, chi_squared, student_t]
 signatures: |

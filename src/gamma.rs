@@ -1,50 +1,223 @@
-//! Gamma samples (Marsaglia and Tsang) and the samplers built on them: beta, chi-squared and
-//! Student t.
+//! Gamma samples (Marsaglia and Tsang) and the samplers built on them: beta, chi-squared
+//! and Student t.
 //!
-//! Status: planned. Row `GAMMA-FAMILY` writes this module and its test file `tests/gamma.rs`,
-//! and sets `status: implemented` in `spec/gamma.yaml`. It uses `standard_normal` and
-//! `ROUND_LIMIT` of the module `normal` (row `NORMAL-ZIGGURAT`). Nothing else is in this file
-//! yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
-//! pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error>
-//! pub fn chi_squared<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
-//! pub fn student_t<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
-//! ```
-//!
-//! Input checks before any draw: each parameter finite and `> 0` (`InvalidInput` with the
-//! argument name: `"shape"`, `"scale"`, `"a"`, `"b"`, `"degrees_of_freedom"`).
-//!
-//! `G(alpha)`, a gamma value with shape `alpha` and scale 1 (a private function):
-//!
-//! ```text
-//! alpha < 1:  g = G(alpha + 1); lu = uniform_fine::<T>(rng).ln(); g * (lu / alpha).exp()
-//! else:       d = alpha - ONE / 3; c = ONE / (9 * d).sqrt()
-//!             at most ROUND_LIMIT rounds:
-//!               z = standard_normal::<T, R>(rng)?; v = ONE + c * z
-//!               0 < v is false: next round
-//!               v = (v * v) * v; u = uniform_fine::<T>(rng)
-//!               u.ln() < (((HALF * z) * z + d) - d * v) + d * v.ln():  return d * v
-//!             after ROUND_LIMIT rounds: Error::NoConvergence
-//! ```
-//!
-//! (`ONE / 3` and `9` as `T::ONE / T::from_u32(3)` and `T::from_u32(9)`.) Then:
-//!
-//! ```text
-//! gamma(shape, scale) = scale * G(shape)
-//! beta(a, b):          x = G(a); y = G(b); x / (x + y)   (x + y = 0: Error::NoValue)
-//! chi_squared(k)       = TWO * G(HALF * k)
-//! student_t(nu):       z = standard_normal(rng)?; g = TWO * G(HALF * nu); z / (g / nu).sqrt()
-//! ```
-//!
-//! A result that is not finite is `Error::NoValue`. For a small shape (below about 0.01) the
-//! factor `exp(lu / alpha)` can underflow: the result is then 0 or a subnormal value (state
-//! it in the docs). Keep the order of the draws and of the operations: the rows replay them.
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function names as above.
-//! Variant `<case>/s<seed>/i<index>`: sample number `index` (from 0) of one generator
-//! `SplitMix64::new(seed)` (draw `index + 1` samples, keep the last).
+//! [`gamma`] is `scale * G(shape)`. [`beta`] is `X / (X + Y)` with `X` drawn first.
+//! [`chi_squared`] is `2 G(k / 2)`. [`student_t`] draws a normal `Z` first, then
+//! `Z / sqrt(2 G(nu / 2) / nu)`. The order of the draws is the order in [`gamma`]: a
+//! fixture replays it word for word.
+
+use crate::error::invalid;
+use crate::normal::{ROUND_LIMIT, standard_normal};
+use crate::uniform::{RandomSource, uniform_fine};
+use crate::{Error, Float};
+
+fn positive<T: Float>(value: T, name: &'static str) -> Result<(), Error> {
+    if !value.is_finite() || value <= T::ZERO {
+        return Err(invalid(name, "must be finite and positive"));
+    }
+    Ok(())
+}
+
+fn finite_value<T: Float>(value: T, reason: &'static str) -> Result<T, Error> {
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(Error::NoValue { reason })
+    }
+}
+
+/// True for `+0` and `-0` (also for NaN, which is not a finite sample either).
+fn sum_is_zero<T: Float>(value: T) -> bool {
+    matches!(
+        value.partial_cmp(&T::ZERO),
+        Some(core::cmp::Ordering::Equal) | None
+    )
+}
+
+/// `G(alpha)`: gamma with shape `alpha` and scale 1.
+///
+/// `alpha < 1`: `G(alpha + 1)` first, then `uniform_fine`, then
+/// `g * exp(ln(u) / alpha)`. Otherwise Marsaglia and Tsang, at most [`ROUND_LIMIT`]
+/// rounds. Associations match the fixture replay.
+fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Error> {
+    if alpha < T::ONE {
+        let g = unit_gamma(alpha + T::ONE, rng)?;
+        let lu = uniform_fine::<T, R>(rng).ln();
+        return Ok(g * (lu / alpha).exp());
+    }
+    let d = alpha - T::ONE / T::from_u32(3);
+    let c = T::ONE / (T::from_u32(9) * d).sqrt();
+    for _ in 0..ROUND_LIMIT {
+        let z = standard_normal::<T, R>(rng)?;
+        let w = T::ONE + c * z;
+        if w > T::ZERO {
+            let v = (w * w) * w;
+            let u = uniform_fine::<T, R>(rng);
+            let rhs = (((T::HALF * z) * z + d) - d * v) + d * v.ln();
+            if u.ln() < rhs {
+                return Ok(d * v);
+            }
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "gamma rejected every round",
+    })
+}
+
+/// Gamma sample of `shape` and `scale`: `scale * G(shape)`.
+///
+/// `G` is Marsaglia and Tsang. For `shape >= 1`, `d = shape - 1/3` (`1/3` is
+/// [`Float::ONE`]` / `[`Float::from_u32`]`(3)`) and `c = 1 / sqrt(9 d)`. Each round
+/// draws `z` from [`standard_normal`] and sets `v = 1 + c z`. When `0 < v` is false
+/// the round draws nothing more. Otherwise `v` becomes `(v * v) * v`, `u` comes from
+/// [`uniform_fine`], and the round returns `d * v` when
+/// `ln(u) < (((1/2) * z) * z + d - d * v) + d * ln(v)`. For `shape < 1`, `G(shape + 1)`
+/// is drawn first and multiplied by `exp(ln(u) / shape)` with a new [`uniform_fine`].
+/// At most [`ROUND_LIMIT`] rounds.
+///
+/// `shape` and `scale` must be finite and `> 0`, checked in that order before any draw.
+/// A shape below about `0.01` can underflow to `0` or a subnormal, because
+/// `exp(ln(u) / shape)` underflows; that finite value is returned. The normal factor
+/// reaches about 41 in `f64` and about 17 in `f32`. Overflow is not a sample.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"shape"` or `"scale"` when an input check fails (no word
+/// is drawn). [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds, or from
+/// [`standard_normal`]. [`Error::NoValue`] when `scale * G(shape)` is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let y = ricemath_sampling::gamma::gamma::<f64, _>(1.0, 1.0, &mut Zero).unwrap();
+/// assert_eq!(y.to_bits(), (1.0_f64 - 1.0 / 3.0).to_bits());
+/// ```
+pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
+    positive(shape, "shape")?;
+    positive(scale, "scale")?;
+    let g = unit_gamma(shape, rng)?;
+    finite_value(scale * g, "gamma result is not finite")
+}
+
+/// Beta sample: `X / (X + Y)` with independent standard gammas `X = G(a)` and `Y = G(b)`.
+///
+/// `X` is drawn first, then `Y`. `a` and `b` must be finite and `> 0`, checked in that
+/// order before any draw. A finite sample lies in `[0, 1]`. A shape below about `0.01`
+/// can underflow that gamma to `0`, so the ratio can be `0` or `1`. The factors reach
+/// the gamma tails (a normal of about 41 in `f64` and about 17 in `f32`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"a"` or `"b"` when an input check fails (no word is drawn).
+/// [`Error::NoValue`] when `X + Y` is 0 or the ratio is not finite.
+/// [`Error::NoConvergence`] from the gamma loop or [`standard_normal`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let y = ricemath_sampling::gamma::beta::<f64, _>(2.0, 5.0, &mut Zero).unwrap();
+/// let x = 2.0_f64 - 1.0 / 3.0;
+/// let z = 5.0 - 1.0 / 3.0;
+/// assert_eq!(y.to_bits(), (x / (x + z)).to_bits());
+/// ```
+pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error> {
+    positive(a, "a")?;
+    positive(b, "b")?;
+    let x = unit_gamma(a, rng)?;
+    let y = unit_gamma(b, rng)?;
+    let sum = x + y;
+    if sum_is_zero(sum) {
+        return Err(Error::NoValue {
+            reason: "beta sum is zero",
+        });
+    }
+    finite_value(x / sum, "beta result is not finite")
+}
+
+/// Chi-squared sample with `k` degrees of freedom: `2 G(k / 2)`.
+///
+/// `k` must be finite and `> 0`, checked before any draw. A finite sample is `>= 0`.
+/// A very small `k` can underflow to `0`. The tail is the gamma tail: the normal
+/// factor reaches about 41 in `f64` and about 17 in `f32`, and overflow is not a
+/// sample.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"degrees_of_freedom"` when `k` is not finite and `> 0`
+/// (no word is drawn). [`Error::NoConvergence`] from the gamma loop or
+/// [`standard_normal`]. [`Error::NoValue`] when `2 G(k / 2)` is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let y = ricemath_sampling::gamma::chi_squared::<f64, _>(2.0, &mut Zero).unwrap();
+/// assert_eq!(y.to_bits(), (2.0_f64 * (1.0 - 1.0 / 3.0)).to_bits());
+/// ```
+pub fn chi_squared<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    positive(degrees_of_freedom, "degrees_of_freedom")?;
+    let g = unit_gamma(T::HALF * degrees_of_freedom, rng)?;
+    finite_value(T::TWO * g, "chi_squared result is not finite")
+}
+
+/// Student t sample with `nu` degrees of freedom: `Z / sqrt(V / nu)`, `V = 2 G(nu / 2)`.
+///
+/// `Z` is drawn from [`standard_normal`] first, then `V`. `nu` must be finite and
+/// `> 0`, checked before any draw. For `nu > 1` the mean is 0. `Z` reaches about 41
+/// in `f64` and about 17 in `f32`; a small `V` makes a heavier tail. The quotient is
+/// the returned sample when it is finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"degrees_of_freedom"` when `nu` is not finite and `> 0`
+/// (no word is drawn). [`Error::NoConvergence`] from [`standard_normal`] or the gamma
+/// loop. [`Error::NoValue`] when the quotient is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let y = ricemath_sampling::gamma::student_t::<f64, _>(5.0, &mut Zero).unwrap();
+/// assert_eq!(y.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn student_t<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    positive(degrees_of_freedom, "degrees_of_freedom")?;
+    let z = standard_normal::<T, R>(rng)?;
+    let v = T::TWO * unit_gamma(T::HALF * degrees_of_freedom, rng)?;
+    finite_value(
+        z / (v / degrees_of_freedom).sqrt(),
+        "student_t result is not finite",
+    )
+}
