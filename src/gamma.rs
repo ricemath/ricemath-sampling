@@ -28,7 +28,10 @@ fn finite_value<T: Float>(value: T, reason: &'static str) -> Result<T, Error> {
 
 /// True for `+0` and `-0` (also for NaN, which is not a finite sample either).
 fn sum_is_zero<T: Float>(value: T) -> bool {
-    !(value > T::ZERO) && !(value < T::ZERO)
+    matches!(
+        value.partial_cmp(&T::ZERO),
+        Some(core::cmp::Ordering::Equal) | None
+    )
 }
 
 /// `G(alpha)`: gamma with shape `alpha` and scale 1.
@@ -94,7 +97,7 @@ fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Err
 ///     }
 /// }
 /// let y = ricemath_sampling::gamma::gamma::<f64, _>(1.0, 1.0, &mut Zero).unwrap();
-/// assert_eq!(y.to_bits(), (1.0 - 1.0 / 3.0).to_bits());
+/// assert_eq!(y.to_bits(), (1.0_f64 - 1.0 / 3.0).to_bits());
 /// ```
 pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
@@ -127,7 +130,7 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ///     }
 /// }
 /// let y = ricemath_sampling::gamma::beta::<f64, _>(2.0, 5.0, &mut Zero).unwrap();
-/// let x = 2.0 - 1.0 / 3.0;
+/// let x = 2.0_f64 - 1.0 / 3.0;
 /// let z = 5.0 - 1.0 / 3.0;
 /// assert_eq!(y.to_bits(), (x / (x + z)).to_bits());
 /// ```
@@ -169,7 +172,7 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 ///     }
 /// }
 /// let y = ricemath_sampling::gamma::chi_squared::<f64, _>(2.0, &mut Zero).unwrap();
-/// assert_eq!(y.to_bits(), (2.0 * (1.0 - 1.0 / 3.0)).to_bits());
+/// assert_eq!(y.to_bits(), (2.0_f64 * (1.0 - 1.0 / 3.0)).to_bits());
 /// ```
 pub fn chi_squared<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
