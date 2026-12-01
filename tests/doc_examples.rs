@@ -159,7 +159,7 @@ impl ricemath_sampling::RandomSource for Counter {
 
 #[test]
 fn bernoulli_binomial_poisson_geometric_samples_block_1() {
-    use ricemath_sampling::{RandomSource, bernoulli, bernoulli_ratio, geometric};
+    use ricemath_sampling::{bernoulli, bernoulli_ratio, geometric};
     let mut rng = Counter(1);
     let hit: bool = bernoulli(0.25_f64, &mut rng).unwrap(); // p: unitless
     let one_in_three: bool = bernoulli_ratio(1, 3, &mut rng).unwrap(); // counts
@@ -170,7 +170,7 @@ fn bernoulli_binomial_poisson_geometric_samples_block_1() {
 
 #[test]
 fn weighted_random_choice_with_alias_table_block_1() {
-    use ricemath_sampling::{RandomSource, alias_build, alias_sample};
+    use ricemath_sampling::{alias_build, alias_sample};
     let mut rng = Counter(1);
     let weights = [1_u64, 3, 6]; // integer weights: 10% / 30% / 60%
     let mut threshold = [0_u64; 3];
@@ -185,9 +185,7 @@ fn weighted_random_choice_with_alias_table_block_1() {
 
 #[test]
 fn random_subsets_and_reservoir_sampling_block_1() {
-    use ricemath_sampling::{
-        RandomSource, choose_sorted, reservoir_offer, weighted_reservoir_offer,
-    };
+    use ricemath_sampling::{choose_sorted, reservoir_offer, weighted_reservoir_offer};
     let mut rng = Counter(1);
     let mut subset = [0_u64; 3]; // k = 3
     choose_sorted(10, &mut subset, &mut rng).unwrap(); // n = 10
@@ -211,7 +209,7 @@ fn random_subsets_and_reservoir_sampling_block_1() {
 
 #[test]
 fn latin_hypercube_and_stratified_sampling_block_1() {
-    use ricemath_sampling::{RandomSource, latin_hypercube, stratified};
+    use ricemath_sampling::{latin_hypercube, stratified};
     let mut rng = Counter(1);
     let mut line = [0.0_f64; 4]; // n = 4 strata
     stratified(&mut line, &mut rng).unwrap();
@@ -221,11 +219,8 @@ fn latin_hypercube_and_stratified_sampling_block_1() {
     let edges = [0.0, 0.25, 0.5, 0.75, 1.0]; // strata edges for n = 4
     for k in 0..4 {
         assert!((edges[k]..edges[k + 1]).contains(&line[k])); // one value per stratum
-        let in_stratum = points
-            .chunks(2)
-            .filter(|p| (edges[k]..edges[k + 1]).contains(&p[0]))
-            .count();
-        assert_eq!(in_stratum, 1); // one point per stratum of coordinate 0
+        let hits = points.chunks(2).filter(|p| (edges[k]..edges[k + 1]).contains(&p[0]));
+        assert_eq!(hits.count(), 1); // one point per stratum of coordinate 0
     }
     println!("line={line:?}, points={points:?}");
 }
@@ -234,8 +229,7 @@ fn latin_hypercube_and_stratified_sampling_block_1() {
 #[test]
 fn guide_and_readme_links_resolve() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = vec![root.join("README.md")];
-    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+    let mut files = vec![root.join("README.md")];    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         files.push(entry.unwrap().path());
     }
     for file in files {
