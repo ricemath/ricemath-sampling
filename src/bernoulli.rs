@@ -143,16 +143,23 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// remain, the trial is `false`. On average fewer than 1.1 words are drawn.
 /// `p >= 1` is `true` and `p <= 0` is `false`; neither draws a word.
 ///
+/// # Usage
+///
+/// Use it for one yes/no trial with a float probability `p` in `[0, 1]` (`f32` or `f64`).
+/// For a probability known as a ratio of integers use [`bernoulli_ratio`]: a float such as
+/// `1.0 / 3.0` is not exactly one third. For the wait until the first success use
+/// [`geometric`].
+/// Common mistake: passing a percentage (`30.0`) instead of a fraction (`0.3`).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `[0, 1]`.
 /// No word is drawn.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::bernoulli::bernoulli;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, bernoulli};
 /// struct Word(u64);
 /// impl RandomSource for Word { fn next_u64(&mut self) -> u64 { self.0 } }
 /// struct NoDraw;
@@ -160,7 +167,14 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// assert_eq!(bernoulli(0.5_f64, &mut Word(0)), Ok(true));
 /// assert_eq!(bernoulli(0.0_f64, &mut NoDraw), Ok(false));
 /// assert_eq!(bernoulli(1.0_f64, &mut NoDraw), Ok(true));
+/// assert_eq!(bernoulli(0.3_f64, &mut Word(u64::MAX)), Ok(false));
 /// ```
+///
+/// # See also
+///
+/// - [`bernoulli_ratio`]: the same trial for a ratio of integers.
+/// - [`geometric`]: the number of failures before the first success.
+/// - [`binomial`]: the number of successes in `n` trials.
 pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error> {
     if !p.is_finite() || p < T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in [0, 1]"));
@@ -194,6 +208,14 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// to `denominator - 1` is equally likely, so the probability is the ratio exactly.
 /// One word is drawn for every accepted input, also when `numerator` is `0` or
 /// equal to `denominator`.
+///
+/// # Usage
+///
+/// Use it when the probability is a ratio of counts, such as 1 in 6: the result is exact.
+/// `denominator` is at least 1 and `numerator` is in `0..=denominator` (both `u64`).
+/// For a float probability use [`bernoulli`]; for a choice among many weights use
+/// [`crate::alias_build`] and [`crate::alias_sample`].
+/// Common mistake: passing odds (successes to failures) instead of successes to all cases.
 ///
 /// # Errors
 ///
