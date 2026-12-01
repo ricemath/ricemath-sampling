@@ -81,9 +81,9 @@ fn replay_integers() {
     let bernoulli_rows = ints::replay_ints("bernoulli", |variant, args| {
         count_typed(variant, &f64_count, &f32_count);
         if variant.starts_with("f32/") {
-            typed_bool::<f32>(variant, args, |p, source| bernoulli(p, source))
+            typed_bool::<f32>(variant, args, bernoulli)
         } else {
-            typed_bool::<f64>(variant, args, |p, source| bernoulli(p, source))
+            typed_bool::<f64>(variant, args, bernoulli)
         }
     });
     assert_eq!(bernoulli_rows, (126, 6));
@@ -107,9 +107,9 @@ fn replay_integers() {
     let geometric_rows = ints::replay_ints("geometric", |variant, args| {
         count_typed(variant, &f64_geo, &f32_geo);
         if variant.starts_with("f32/") {
-            typed_value::<f32>(variant, args, |p, source| geometric(p, source))
+            typed_value::<f32>(variant, args, geometric)
         } else {
-            typed_value::<f64>(variant, args, |p, source| geometric(p, source))
+            typed_value::<f64>(variant, args, geometric)
         }
     });
     assert_eq!(geometric_rows, (98, 8));
