@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stratified
+module: stratified
+status: planned
+row: STRATIFIED-LATIN-HYPERCUBE
+functions: [stratified, latin_hypercube]
+signatures: |
+  pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error>
+  pub fn latin_hypercube<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+summary: "stratified samples of [0, 1) (one value in each of n strata) and Latin hypercube samples of [0, 1)^d (each coordinate one value in each stratum)"
+fixture: values.tsv stratified
+formula: "stratified: (i + U_i) / n; Latin hypercube: per coordinate a shuffle of 0..n, then (perm[i] + U) / n, point-major output"
+range_note: "1 <= n < 2^32; out a non-empty multiple of n; perm of length n (InvalidInput with the name)"
+citations:
+  - source: "McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact values in mpmath on the same words, each column checked to hold one value in each stratum (route S), values.tsv"
+    test: tests/stratified.rs
+  - route: X
+    what: "the float64 mirror of the method (numpy), the x column"
+    test: tests/stratified.rs
+  - route: P
+    what: "each column of a Latin hypercube is a permutation of the strata; every value in [0, 1); the same seed gives the same bits"
+    test: tests/stratified.rs
+types: [f32, f64]

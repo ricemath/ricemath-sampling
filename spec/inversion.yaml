@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: inversion
+module: inversion
+status: planned
+row: INVERSION-SAMPLERS
+functions: [exponential, weibull, gumbel, logistic, cauchy, pareto]
+signatures: |
+  pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T, Error>
+  pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+  pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+  pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+  pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+  pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+summary: "inversion samplers with deep two-sided tails: a side bit and a tail probability p = uniform_fine / 2, then the lower or the upper quantile with ln and ln_1p"
+fixture: values.tsv exponential
+formula: "see src/inversion.rs: e = -ln_1p(-p) or -ln(p); exponential e / rate; Weibull scale e^(1/shape); Pareto scale exp(e / shape); Gumbel location - scale ln(-ln p or -ln_1p(-p)); logistic location +- scale (ln p - ln_1p(-p)); Cauchy location -+ scale / tan(PI p)"
+range_note: "rate, shape, scale finite > 0, location finite (InvalidInput with the name); a result that is not finite is NoValue; p down to 2^-1023 (f64) or 2^-127 (f32)"
+citations:
+  - source: "Devroye, L. (1986), Non-Uniform Random Variate Generation (the inversion method); the quantile functions are the closed forms of the distribution functions"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the same method in mpmath at 60 digits on the same words; route S: the root of F(x) = p (or 1 - F(x) = p) by mpmath.findroot, largest difference below 1e-40 of the scale"
+    test: tests/inversion.rs
+  - route: X
+    what: "scipy.stats ppf (lower side) or isf (upper side) at the same p in float64, the x column"
+    test: tests/inversion.rs
+  - route: P
+    what: "support and sign of the side; the median of many samples near the distribution median; the same seed gives the same bits; small tail probabilities reach values that a 53-bit uniform cannot give"
+    test: tests/inversion.rs
+types: [f32, f64]

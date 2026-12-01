@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weighted_reservoir
+module: weighted_reservoir
+status: planned
+row: WEIGHTED-RESERVOIR
+functions: [weighted_reservoir_offer]
+signatures: |
+  pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(items: &mut [u64], keys: &mut [T], len: &mut usize, item: u64, weight: T, rng: &mut R) -> Result<(), Error>
+summary: "one step of a weighted reservoir (a sample without replacement proportional to the weights) with the keys ln(U) / w in caller slices"
+fixture: integers.tsv weighted_reservoir_offer
+formula: "key = ln(uniform_fine) / weight; fill while not full, else replace the smallest key when the new key is larger"
+range_note: "items not empty, keys of the same length, len <= k, weight finite >= 0 (InvalidInput with the name); weight 0 draws nothing"
+citations:
+  - source: "Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the same keys in mpmath at 60 digits on the same words, each comparison exact (rows where a float comparison differs are not written), integers.tsv; route S: a chi-square test of 20000 float64 runs with k = 1 against w_i / sum w"
+    test: tests/weighted_reservoir.rs
+  - route: X
+    what: "none beyond the exact item lists"
+    test: tests/weighted_reservoir.rs
+  - route: P
+    what: "k = 1 chooses item i with frequency near w_i / sum w; a zero weight is never chosen; the reservoir never holds an item twice"
+    test: tests/weighted_reservoir.rs
+types: [f32, f64]

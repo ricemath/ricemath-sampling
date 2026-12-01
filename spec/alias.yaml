@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: alias
+module: alias
+status: planned
+row: ALIAS-TABLE
+functions: [alias_build, alias_sample]
+signatures: |
+  pub fn alias_build(weights: &[u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
+  pub fn alias_sample<R: RandomSource>(threshold: &[u64], alias: &[u32], total: u64, rng: &mut R) -> Result<usize, Error>
+summary: "an exact alias table from integer weights in caller slices (linear set-up), and samples from it with two uniform_below calls"
+fixture: integers.tsv alias_build
+formula: "thresholds in units of 1 / total: s_i = w_i n; the small and large stacks in one work slice; alias_sample: i = uniform_below(n), r = uniform_below(total), i when r < threshold[i], else alias[i]"
+range_note: "weights not empty, length below 2^32, sum in [1, 2^64) (InvalidInput weights); slices of length n; total >= 1"
+citations:
+  - source: "Walker, A. J. (1977), An efficient method for generating discrete random variables with general distributions"
+    locator: "missing"
+    read: none
+  - source: "Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer arithmetic of the same set-up and draws, integers.tsv; route S: for each index i, threshold[i] + sum of (total - threshold[j]) over the columns j with alias i equals w_i n exactly"
+    test: tests/alias.rs
+  - route: X
+    what: "none beyond the exact integers"
+    test: tests/alias.rs
+  - route: P
+    what: "the exact probability of each index from the table equals w_i / total (u128 sums); zero weights are never drawn; frequencies of 10^5 samples"
+    test: tests/alias.rs
+types: [f32, f64]

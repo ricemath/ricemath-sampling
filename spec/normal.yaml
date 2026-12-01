@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal
+module: normal
+status: planned
+row: NORMAL-ZIGGURAT
+functions: [standard_normal, normal, normal_tail]
+signatures: |
+  pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error>
+  pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &mut R) -> Result<T, Error>
+  pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error>
+summary: "normal samples by a 256-layer ziggurat whose tail layer uses an exact exponential-rejection tail sampler, and the normal tail beyond a point a >= 0"
+fixture: values.tsv standard_normal
+formula: "see src/normal.rs: layer i = low 8 bits, sign = bit 8, x = u X[i]; accept x < X[i+1]; layer 0 beyond r: normal_tail(r); wedge: F[i] + u2 (F[i+1] - F[i]) < exp(-x^2/2). Tail: lam = (a + sqrt(a^2 + 4)) / 2, x = a - ln(U1) / lam, accept ln(U2) <= -(x - lam)^2 / 2 (U1, U2 from uniform_fine)"
+range_note: "mean finite, standard_deviation finite >= 0, 0 <= a <= 2^32 (InvalidInput with the name); NoValue for a result that is not finite; NoConvergence after ROUND_LIMIT = 1000 rounds"
+citations:
+  - source: "Marsaglia, G. and Tsang, W. W. (2000), The ziggurat method for generating random variables"
+    locator: "missing"
+    read: none
+  - source: "Robert, C. P. (1995), Simulation of truncated normal variables"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the same method in mpmath at 60 digits on the same words, table values rounded to the type, each decision exact; route S: the equal-area check of the table (1e-40) and Kolmogorov-Smirnov tests of 4000 float64 samples (standard normal, tails beyond 0.5 and 4)"
+    test: tests/normal.rs
+  - route: X
+    what: "the float64 mirror of the method (numpy), the x column"
+    test: tests/normal.rs
+  - route: P
+    what: "symmetry of the sign; mean and variance of 10^4 samples; every tail sample is above a; the same seed gives the same bits; samples beyond 8.57 occur in the tail rows"
+    test: tests/normal.rs
+types: [f32, f64]

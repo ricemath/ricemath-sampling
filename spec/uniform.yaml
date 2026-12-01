@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: uniform
+module: uniform
+status: implemented
+row: seed
+functions: [uniform_open, uniform_fine]
+signatures: |
+  pub fn uniform_open<T: Float>(bits: u64) -> T
+  pub fn uniform_fine<T: Float, R: RandomSource>(rng: &mut R) -> T
+summary: "exact uniform values of (0, 1): one word on the grid (2 j + 1) 2^-M, and a value with the full precision of the type near 0"
+fixture: values.tsv uniform_open
+formula: "uniform_open: ((bits >> (65 - M)) + 1/2) 2^(1 - M); uniform_fine: z leading zero bits of the words (capped at -MIN_EXP), then t = the top M - 1 bits of one more word: (2^(M-1) + t) 2^(1 - M - z - 1)"
+range_note: "any bits; uniform_fine draws at least 2 words, at most 18 (f64) or 4 (f32); smallest value MIN_POSITIVE; both exact"
+citations:
+  - source: "Downey, A. B. (2007), Generating pseudo-random floating-point values (the idea of a uniform real number truncated to the float grid); not read in the seed session"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition in Python integer arithmetic (math.ldexp), the o column; bit-equal (scale 0)"
+    test: tests/uniform.rs
+  - route: X
+    what: "the float64 mirror of the same definition (numpy), the x column (uniform_fine); uniform_open has no x value (the definition is one exact expression)"
+    test: tests/uniform.rs
+  - route: P
+    what: "the ends 2^-M and 1 - 2^-M; u(b) + u(!b) = 1 exactly; the binade counts of uniform_fine follow 2^-(z+1); a zero source ends at MIN_POSITIVE; mean near 1/2"
+    test: tests/uniform.rs
+types: [f32, f64]

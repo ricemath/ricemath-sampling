@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: subset
+module: subset
+status: planned
+row: SUBSETS-AND-RESERVOIR
+functions: [choose_sorted, reservoir_offer]
+signatures: |
+  pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error>
+  pub fn reservoir_offer<R: RandomSource>(items: &mut [u64], seen: &mut u64, item: u64, rng: &mut R) -> Result<(), Error>
+summary: "a sorted uniform k-subset of [0, n) with k draws (Floyd), and one step of a plain reservoir of a stream (Algorithm R)"
+fixture: integers.tsv choose_sorted
+formula: "Floyd: for j from n - k to n - 1, t = uniform_below(j + 1), insert j when t is already in the set, else t; reservoir: seen < k fills, else j = uniform_below(seen + 1), replace items[j] when j < k"
+range_note: "k <= n (InvalidInput out); items not empty (items); seen below u64::MAX (seen)"
+citations:
+  - source: "Bentley, J. and Floyd, R. (1987), Programming pearls: a sample of brilliance"
+    locator: "missing"
+    read: none
+  - source: "Vitter, J. S. (1985), Random sampling with a reservoir (Algorithm R)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer arithmetic of the same method, integers.tsv; route S: every draw sequence of choosing 3 of 6 and of a reservoir of 2 from 5 items gives each subset the same count"
+    test: tests/subset.rs
+  - route: X
+    what: "none beyond the exact integers"
+    test: tests/subset.rs
+  - route: P
+    what: "sorted and distinct output; the frequency of each 2-subset of 5 values; each item of a stream of 10 is kept by a reservoir of 3 with frequency near 3/10"
+    test: tests/subset.rs
+types: [f32, f64]
