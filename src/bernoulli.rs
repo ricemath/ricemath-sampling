@@ -10,8 +10,7 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 
 /// Poisson count with finite `mean` in `[0, 2^MANTISSA_DIGITS)`.
 ///
-/// Gamma splits above 16, then `-ln(uniform_fine)` arrivals; 1000 rounds each.
-/// Zero draws nothing.
+/// Gamma splits then exponential arrivals; zero draws nothing. Each loop allows 1000 rounds.
 ///
 /// # Errors
 ///
@@ -63,15 +62,13 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
     })
 }
 
-/// Binomial count of `n` trials with probability `p`.
+/// Binomial count of `n < 2^MANTISSA_DIGITS` trials with finite `p` in `[0, 1]`.
 ///
-/// Draw beta splits above 16, then exact [`bernoulli`] trials.
-/// Endpoints draw nothing; each split at least halves the remaining n.
+/// Beta splits above 16, then exact [`bernoulli`] trials; endpoints draw nothing.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] before drawing for n >= `2^MANTISSA_DIGITS`, then
-/// for nonfinite p or p outside [0, 1]. Beta errors propagate.
+/// Invalid inputs give [`Error::InvalidInput`] before any draw; beta errors propagate.
 ///
 /// # Examples
 ///
