@@ -225,13 +225,11 @@ pub fn student_t<T: Float, R: RandomSource>(
 
 /// Dirichlet sample: draw `g_i = gamma(alpha[i], 1)` in index order and divide by their sum.
 /// Components lie in `[0, 1]`, sum to 1 up to rounding, and can underflow to zero.
-/// `alpha` must not be empty, each `alpha[i]` must be finite and `> 0`, and `out` must
-/// have the length of `alpha`, checked in that order before any draw.
+/// Check nonempty `alpha`, finite positive components, then matching `out` length before draws.
 /// # Errors
-/// [`Error::InvalidInput`] `"alpha"` or `"out"` when an input check fails (no word is
-/// drawn and `out` is not changed). [`Error::NoValue`] when `s` is 0 or not finite, or a
-/// gamma is not finite. [`Error::NoConvergence`] from the gamma loop or
-/// [`standard_normal`]. After an error from a draw, `out` holds no sample.
+/// [`Error::InvalidInput`] names `alpha` or `out`; no draw or output change occurs.
+/// [`Error::NoValue`] for a zero/nonfinite sum or nonfinite gamma; [`Error::NoConvergence`]
+/// from gamma or normal rejection. After a draw error, `out` holds no sample.
 /// # Examples
 /// ```
 /// use ricemath_sampling::uniform::RandomSource;
