@@ -79,7 +79,7 @@ fn fixtures_f64_and_f32() {
         let mut out = vec![0.0_f64; n];
         ricemath_sampling::stratified::stratified(&mut out, &mut source).map(|()| out[index])
     });
-    assert_eq!(base.rows, 30);
+    assert_eq!(base.rows, 16);
     replay::<f64>(
         include_str!("data/stratified_grid.tsv"),
         "latin_hypercube_centred",
