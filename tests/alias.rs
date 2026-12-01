@@ -19,8 +19,8 @@ impl RandomSource for Count {
     }
 }
 
-fn named(result: Result<impl Sized, Error>, name: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name: n, .. }) if n == name));
+fn named(result: &Result<impl Sized, Error>, name: &str) {
+    assert!(matches!(result, Err(Error::InvalidInput { name: n, .. }) if *n == name));
 }
 
 fn build(weights: &[u64]) -> (u64, Vec<u64>, Vec<u32>) {
@@ -139,40 +139,40 @@ fn input_errors_name_the_argument() {
     let mut short_w = [0_u32; 1];
     let mut long_t = [0_u64; 3];
     named(
-        alias_build(&[], &mut threshold, &mut alias, &mut work),
+        &alias_build(&[], &mut threshold, &mut alias, &mut work),
         "weights",
     );
     named(
-        alias_build(&[0, 0], &mut threshold, &mut alias, &mut work),
+        &alias_build(&[0, 0], &mut threshold, &mut alias, &mut work),
         "weights",
     );
     named(
-        alias_build(&[u64::MAX, 1], &mut threshold, &mut alias, &mut work),
+        &alias_build(&[u64::MAX, 1], &mut threshold, &mut alias, &mut work),
         "weights",
     );
     named(
-        alias_build(&[1, 2], &mut short_t, &mut alias, &mut work),
+        &alias_build(&[1, 2], &mut short_t, &mut alias, &mut work),
         "threshold",
     );
     named(
-        alias_build(&[1, 2], &mut long_t, &mut alias, &mut work),
+        &alias_build(&[1, 2], &mut long_t, &mut alias, &mut work),
         "threshold",
     );
     named(
-        alias_build(&[1, 2], &mut threshold, &mut short_a, &mut work),
+        &alias_build(&[1, 2], &mut threshold, &mut short_a, &mut work),
         "alias",
     );
     named(
-        alias_build(&[1, 2], &mut threshold, &mut alias, &mut short_w),
+        &alias_build(&[1, 2], &mut threshold, &mut alias, &mut short_w),
         "work",
     );
     let mut draws = Count(0);
-    named(alias_sample(&[], &[], 1, &mut draws), "threshold");
-    named(alias_sample(&[1], &[], 1, &mut draws), "alias");
-    named(alias_sample(&[1], &[0], 0, &mut draws), "total");
+    named(&alias_sample(&[], &[], 1, &mut draws), "threshold");
+    named(&alias_sample(&[1], &[], 1, &mut draws), "alias");
+    named(&alias_sample(&[1], &[0], 0, &mut draws), "total");
     assert_eq!(draws.0, 0);
     // The alias index is checked after both draws, and only when it is the result.
-    named(alias_sample(&[0, 0], &[7, 7], 1, &mut draws), "alias");
+    named(&alias_sample(&[0, 0], &[7, 7], 1, &mut draws), "alias");
     assert_eq!(draws.0, 2);
     let (total, threshold, alias) = build(&[1]);
     let mut once = Count(0);
