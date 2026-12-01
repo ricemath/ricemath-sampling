@@ -13,7 +13,6 @@ The counter only makes this example repeatable. Replace it with a source of inde
 
 ```rust
 use ricemath_sampling::{RandomSource, beta, chi_squared, gamma, student_t};
-use std::io::Write;
 struct Counter(u64); // example only: use your own generator
 impl RandomSource for Counter {
     fn next_u64(&mut self) -> u64 {
@@ -28,11 +27,10 @@ let chi: f64 = chi_squared(4.0, &mut rng).unwrap(); // degrees of freedom: unitl
 let t: f64 = student_t(5.0, &mut rng).unwrap(); // degrees of freedom: unitless
 assert!(wait >= 0.0 && (0.0..=1.0).contains(&fraction));
 assert!(chi >= 0.0 && t.is_finite());
-writeln!(std::io::stdout(), "gamma={wait} s, beta={fraction}, chi-squared={chi}, Student t={t}").unwrap();
+println!("gamma={wait} s, beta={fraction}, chi-squared={chi}, Student t={t}");
 ```
 
 ## Choose inputs and units
-
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | `shape` for `gamma` | none | Finite, > 0 | `InvalidInput` |
@@ -42,7 +40,6 @@ writeln!(std::io::stdout(), "gamma={wait} s, beta={fraction}, chi-squared={chi},
 | `rng` | none | Independent uniform 64-bit words | Quality is not checked |
 
 ## Handle errors and edge inputs
-
 On `InvalidInput`, correct the named argument; inputs are checked in argument order before draws.
 `NoValue` means a nonfinite result, or a zero sum of beta's two gamma factors.
 Reconsider extreme parameters or the float type. `NoConvergence` can come from the gamma or normal
@@ -54,7 +51,6 @@ A small chi-squared denominator can make Student t nonfinite. `f32` has less tai
 the normal factor reaches about 17, versus about 41 for `f64`.
 
 ## Check accuracy
-
 [Reported](../validation-report.json) worst route O differences, in units of `eps * scale`:
 
 | Function | `f64` | `f32` |
@@ -69,7 +65,6 @@ at 60 digits; X uses a numpy mirror. These measure fixture agreement, not an err
 every parameter or the quality of your source. See the [spec](../../spec/gamma.yaml).
 
 ## Related
-
 See [normal sampling](normal-random-numbers-with-ziggurat.md) for the normal factor,
 [inversion sampling](inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md)
 for exponential and Weibull alternatives, and the [function index](../../README.md#function-index).

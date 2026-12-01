@@ -64,7 +64,6 @@ fn guide_rust_blocks_match_runnable_tests() {
 #[test]
 fn uniform_random_numbers_integers_and_shuffle_block_1() {
     use ricemath_sampling::{RandomSource, shuffle, uniform_below, uniform_fine, uniform_open};
-    use std::io::Write;
     struct Counter(u64); // example only: use your own generator
     impl RandomSource for Counter {
         fn next_u64(&mut self) -> u64 {
@@ -83,18 +82,13 @@ fn uniform_random_numbers_integers_and_shuffle_block_1() {
     let mut sorted = items;
     sorted.sort_unstable();
     assert_eq!(sorted, [1, 2, 3]);
-    writeln!(
-        std::io::stdout(),
-        "grid={grid}, fine={fine}, index={index}, items={items:?}"
-    )
-    .unwrap();
+    println!("grid={grid}, fine={fine}, index={index}, items={items:?}");
 }
 
 // Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1() {
     use ricemath_sampling::{RandomSource, cauchy, exponential, gumbel, logistic, pareto, weibull};
-    use std::io::Write;
     struct Counter(u64); // example only: use your own generator
     impl RandomSource for Counter {
         fn next_u64(&mut self) -> u64 {
@@ -111,14 +105,15 @@ fn inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1(
     let size: f64 = pareto(3.0, 1.0, &mut rng).unwrap(); // shape: unitless; scale: m
     assert!(wait >= 0.0 && life >= 0.0 && size >= 1.0);
     assert!(extreme.is_finite() && logit.is_finite() && heavy.is_finite());
-    writeln!(std::io::stdout(), "wait={wait} s, life={life} s, Gumbel={extreme} Pa, logistic={logit} Pa, Cauchy={heavy} Pa, Pareto={size} m").unwrap();
+    println!(
+        "wait={wait} s, life={life} s, Gumbel={extreme} Pa, logistic={logit} Pa, Cauchy={heavy} Pa, Pareto={size} m"
+    );
 }
 
 // Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn normal_random_numbers_with_ziggurat_block_1() {
     use ricemath_sampling::{RandomSource, normal, normal_tail, standard_normal};
-    use std::io::Write;
     struct Counter(u64); // example only: use your own generator
     impl RandomSource for Counter {
         fn next_u64(&mut self) -> u64 {
@@ -131,18 +126,13 @@ fn normal_random_numbers_with_ziggurat_block_1() {
     let length: f64 = normal(10.0, 2.0, &mut rng).unwrap(); // mean: 10 m; SD: 2 m
     let tail: f64 = normal_tail(3.0, &mut rng).unwrap(); // threshold: 3 standard deviations
     assert!(z.is_finite() && length.is_finite() && tail >= 3.0);
-    writeln!(
-        std::io::stdout(),
-        "standard={z}, length={length} m, tail={tail}"
-    )
-    .unwrap();
+    println!("standard={z}, length={length} m, tail={tail}");
 }
 
 // Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn gamma_beta_chi_squared_student_t_samples_block_1() {
     use ricemath_sampling::{RandomSource, beta, chi_squared, gamma, student_t};
-    use std::io::Write;
     struct Counter(u64); // example only: use your own generator
     impl RandomSource for Counter {
         fn next_u64(&mut self) -> u64 {
@@ -157,9 +147,15 @@ fn gamma_beta_chi_squared_student_t_samples_block_1() {
     let t: f64 = student_t(5.0, &mut rng).unwrap(); // degrees of freedom: unitless
     assert!(wait >= 0.0 && (0.0..=1.0).contains(&fraction));
     assert!(chi >= 0.0 && t.is_finite());
-    writeln!(
-        std::io::stdout(),
-        "gamma={wait} s, beta={fraction}, chi-squared={chi}, Student t={t}"
-    )
-    .unwrap();
+    println!("gamma={wait} s, beta={fraction}, chi-squared={chi}, Student t={t}");
+}
+
+// Given uniform fixtures, when replayed, then the guide's exactness claim holds.
+#[test]
+fn guide_uniform_exactness() {
+    let report = common::replay::<f64, _>("uniform_open", |v, _| {
+        Ok(ricemath_sampling::uniform_open(v[1..].parse().unwrap()))
+    });
+    assert_eq!((report.rows, report.error_rows, report.x_rows), (12, 0, 0));
+    assert!(report.worst <= 0.0);
 }

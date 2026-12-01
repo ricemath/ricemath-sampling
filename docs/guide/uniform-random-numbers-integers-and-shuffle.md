@@ -12,7 +12,6 @@ The counter only makes this example repeatable. Replace it with a source of inde
 
 ```rust
 use ricemath_sampling::{RandomSource, shuffle, uniform_below, uniform_fine, uniform_open};
-use std::io::Write;
 struct Counter(u64); // example only: use your own generator
 impl RandomSource for Counter {
     fn next_u64(&mut self) -> u64 {
@@ -31,11 +30,10 @@ assert!(index < 6);
 let mut sorted = items;
 sorted.sort_unstable();
 assert_eq!(sorted, [1, 2, 3]);
-writeln!(std::io::stdout(), "grid={grid}, fine={fine}, index={index}, items={items:?}").unwrap();
+println!("grid={grid}, fine={fine}, index={index}, items={items:?}");
 ```
 
 ## Choose inputs and units
-
 | Input | Unit | Valid range | Outside range |
 |---|---|---|---|
 | `bits` for `uniform_open` | none | Any `u64` | All words accepted |
@@ -44,14 +42,12 @@ writeln!(std::io::stdout(), "grid={grid}, fine={fine}, index={index}, items={ite
 | `items` for `shuffle` | any | Mutable slice; empty is valid | Length conversion can give `InvalidInput` |
 
 ## Handle errors and edge inputs
-
 The float functions return values directly. `uniform_below` and `shuffle` return `Result`.
 Handle `InvalidInput` by correcting `n` or the slice length; handle `NoConvergence` by checking
 your source: integer rejection stops after 64 rejected words. A failed shuffle may be partly done.
 Do not replace `uniform_below(n)` with a remainder of random bits: use its unbiased mapping.
 
 ## Check accuracy and float limits
-
 The [validation report](../validation-report.json) records zero route O difference for both float
 functions in both types: 12 rows per type for `uniform_open`, 29 for `uniform_fine`.
 Integer replays are exact: 101 rows for `uniform_below` (one error), 18 for `shuffle`.
@@ -62,7 +58,6 @@ These checks do not measure the quality of your source. See the [float spec](../
 and [integer spec](../../spec/uniform_integers.yaml).
 
 ## Related
-
 Use [inversion sampling](inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md)
 for lifetimes, or [normal sampling](normal-random-numbers-with-ziggurat.md) for Gaussian values.
 See the [function index](../../README.md#function-index) for `choose_sorted` and `reservoir_offer`.
