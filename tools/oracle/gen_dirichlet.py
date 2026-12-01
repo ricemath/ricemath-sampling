@@ -1,7 +1,5 @@
 """Generate Dirichlet/F replay data: O mpmath, S beta/F CDFs, X scipy quantiles."""
-
 from __future__ import annotations
-
 import argparse
 import importlib
 import math
@@ -10,13 +8,9 @@ import sys
 from collections import Counter
 from functools import partial
 from typing import TYPE_CHECKING
-
-import numpy as np
-
 if TYPE_CHECKING:
     from gen_fixtures import Gen
     from methods import Sampler, Typ
-
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 # Loaded by name: only the oracle environment has mpmath and scipy.
@@ -24,7 +18,6 @@ mpmath = importlib.import_module("mpmath")
 stats = importlib.import_module("scipy.stats")
 m = importlib.import_module("methods")
 shared = importlib.import_module("gen_fixtures")
-
 OUT = HERE.parent.parent / "tests" / "data"
 ALPHAS = {"a11": [1.0, 1.0], "a01": [0.1, 0.1, 0.1], "mixed": [2.0, 5.0, 0.5, 10.0],
           "skew": [1e3, 1e-2], "big": [1e6, 1e6]}
@@ -35,22 +28,18 @@ BAD = [("dirichlet", "empty", [], "alpha"), ("dirichlet", "zero", [1.0, 0.0], "a
        ("dirichlet", "inf", [math.inf, 1.0], "alpha"), ("fisher_f", "zero", [0.0, 1.0], "d1"),
        ("fisher_f", "inf", [math.inf, 1.0], "d1"), ("fisher_f", "nan", [1.0, math.nan], "d2"),
        ("fisher_f", "neg", [1.0, -1.0], "d2")]
-
 PROBS = [0.1, 0.5, 0.9]
-
 def dirichlet(s: Sampler, q: list) -> list[tuple]:
     """Return (value, scale) of each component; scale is the size of the error terms."""
     gs = [s.gamma_std(a) for a in q]
-    total, spread = s.a.c(0.0), s.a.c(0.0)
-    for g, sg in gs:
-        total, spread = total + g, spread + sg
+    total = sum((g for g, _ in gs), s.a.c(0.0))
+    spread = sum((sg for _, sg in gs), s.a.c(0.0))
     out = []
     for g, sg in gs:
         v = g / total
         rel = (sg / g + spread / total + len(q)) if s.a.kind == "mp" else 0
         out.append((v, abs(v) * rel))
     return out
-
 def fisher_f(s: Sampler, q: list) -> list[tuple]:
     """Return [(value, scale)] of one F sample (d1 drawn first)."""
     x, sx = s.chi_squared(q[0])
@@ -58,9 +47,7 @@ def fisher_f(s: Sampler, q: list) -> list[tuple]:
     v = (x / q[0]) / (y / q[1])
     rel = (sx / x + sy / y + 3) if s.a.kind == "mp" else 0
     return [(v, abs(v) * rel)]
-
 FUNCTIONS = {"dirichlet": dirichlet, "fisher_f": fisher_f}
-
 def rows(gen: Gen, typ: Typ) -> None:
     """Reuse the shared G10 checks for each selected component or sample."""
     for fn, cases in CASES:
@@ -77,22 +64,16 @@ def rows(gen: Gen, typ: Typ) -> None:
                             if fn == "dirichlet":
                                 row.variant = f"{case}/s{seed}/j{j}"
                             gen.frows[typ.name].append(row)
-
 def check_distribution(gen: Gen, name: str, xs: list[float], ts: list[float],
                        beta: tuple[float, float, list[float]]) -> None:
     """Check KS against beta(a,b) for ts and scipy quantiles for xs."""
     a, b, quantiles = beta
     stat = float(shared.ks(ts, partial(mpmath.betainc, a, b, 0, regularized=True)))
     gen.notes.append(f"{name} {stat:.2f}")
-    if stat > shared.KS_C:
-        msg = f"route S fails: {name} {stat}"
-        raise RuntimeError(msg)
+    assert stat <= shared.KS_C, f"route S fails: {name} {stat}"
     for p, q in zip(PROBS, quantiles, strict=True):
         frac = sum(y <= q for y in xs) / len(xs)
-        if abs(frac - p) > 4 * math.sqrt(p * (1 - p) / len(xs)):
-            msg = f"route X fails: {name} p={p} fraction {frac}"
-            raise RuntimeError(msg)
-
+        assert abs(frac - p) <= 4 * math.sqrt(p * (1 - p) / len(xs)), (name, p, frac)
 def distribution_tests(gen: Gen) -> None:
     """Test the mirror marginals (beta) and the F samples."""
     with mpmath.workdps(20):
@@ -116,7 +97,6 @@ def distribution_tests(gen: Gen) -> None:
                     ts = [d1 * mpmath.mpf(x) / (d1 * mpmath.mpf(x) + d2) for x in xs]
                     check_distribution(gen, f"F {case}", xs, ts,
                                        (d1 / 2, d2 / 2, stats.f(d1, d2).ppf(PROBS)))
-
 def write(gen: Gen, typ: Typ, date: str) -> None:
     """Write replay rows using the shared formatting and bound helpers."""
     rows(gen, typ)
@@ -142,8 +122,6 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
                                       shared.text(r.scale), str(ks[typ.name, r.function]), x]))
     name = "dirichlet.tsv" if typ.name == "f64" else "dirichlet_f32.tsv"
     (OUT / name).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
-    print(name, len(found), dict(gen.dropped), gen.notes)
-
 def main() -> None:
     """Make the two data files."""
     ap = argparse.ArgumentParser()
@@ -158,6 +136,5 @@ def main() -> None:
         for typ in (m.F64, m.F32):
             gen.notes, gen.dropped = s_notes.copy(), Counter()
             write(gen, typ, date)
-
 if __name__ == "__main__":
     main()
