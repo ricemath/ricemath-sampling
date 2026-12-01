@@ -148,16 +148,18 @@ fn gamma_beta_chi_squared_student_t_samples_block_1() {
     println!("gamma={wait} s, beta={fraction}, chi-squared={chi}, Student t={t}");
 }
 
+// Shared generator for the part 2 blocks (the pages show it inline).
+struct Counter(u64);
+impl ricemath_sampling::RandomSource for Counter {
+    fn next_u64(&mut self) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        self.0
+    }
+}
+
 #[test]
 fn bernoulli_binomial_poisson_geometric_samples_block_1() {
     use ricemath_sampling::{RandomSource, bernoulli, bernoulli_ratio, geometric};
-    struct Counter(u64); // example only: use your own generator
-    impl RandomSource for Counter {
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            self.0
-        }
-    }
     let mut rng = Counter(1);
     let hit: bool = bernoulli(0.25_f64, &mut rng).unwrap(); // p: unitless
     let one_in_three: bool = bernoulli_ratio(1, 3, &mut rng).unwrap(); // counts
@@ -169,13 +171,6 @@ fn bernoulli_binomial_poisson_geometric_samples_block_1() {
 #[test]
 fn weighted_random_choice_with_alias_table_block_1() {
     use ricemath_sampling::{RandomSource, alias_build, alias_sample};
-    struct Counter(u64); // example only: use your own generator
-    impl RandomSource for Counter {
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            self.0
-        }
-    }
     let mut rng = Counter(1);
     let weights = [1_u64, 3, 6]; // integer weights: 10% / 30% / 60%
     let mut threshold = [0_u64; 3];
@@ -193,13 +188,6 @@ fn random_subsets_and_reservoir_sampling_block_1() {
     use ricemath_sampling::{
         RandomSource, choose_sorted, reservoir_offer, weighted_reservoir_offer,
     };
-    struct Counter(u64); // example only: use your own generator
-    impl RandomSource for Counter {
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            self.0
-        }
-    }
     let mut rng = Counter(1);
     let mut subset = [0_u64; 3]; // k = 3
     choose_sorted(10, &mut subset, &mut rng).unwrap(); // n = 10
@@ -224,13 +212,6 @@ fn random_subsets_and_reservoir_sampling_block_1() {
 #[test]
 fn latin_hypercube_and_stratified_sampling_block_1() {
     use ricemath_sampling::{RandomSource, latin_hypercube, stratified};
-    struct Counter(u64); // example only: use your own generator
-    impl RandomSource for Counter {
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            self.0
-        }
-    }
     let mut rng = Counter(1);
     let mut line = [0.0_f64; 4]; // n = 4 strata
     stratified(&mut line, &mut rng).unwrap();
@@ -265,11 +246,8 @@ fn guide_and_readme_links_resolve() {
                 continue;
             }
             let path = target.split('#').next().unwrap();
-            assert!(
-                file.parent().unwrap().join(path).exists(),
-                "broken link {target} in {}",
-                file.display()
-            );
+            let ok = file.parent().unwrap().join(path).exists();
+            assert!(ok, "broken link {target} in {}", file.display());
         }
     }
 }
@@ -281,10 +259,7 @@ fn guide_index_lists_every_page() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         let name = entry.unwrap().file_name().into_string().unwrap();
-        assert!(
-            name == "index.md" || index.contains(&name),
-            "index misses {name}"
-        );
+        assert!(name == "index.md" || index.contains(&name), "misses {name}");
     }
     assert!(index.contains("Which function do I need?"));
 }
