@@ -166,16 +166,24 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
 /// `weights` must be non-empty, shorter than `2^32`, and have a sum in `1..2^64`.
 /// `threshold`, `alias` and `work` must each have length `n`. The set-up allocates nothing.
 ///
+/// # Usage
+///
+/// Use it to draw many indices from the same weights: build once, then call [`alias_sample`].
+/// `weights` are integer counts (no unit): length in `1..2^32`, sum in `1..2^64`. Scale float
+/// weights to integers yourself. For a single yes/no trial use [`crate::bernoulli_ratio`].
+/// Common mistakes: work slices that are not as long as `weights`, or dropping the returned
+/// sum, which [`alias_sample`] needs as `total`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `weights` when `weights` is empty, has length
 /// `2^32` or more, sums to 0, or sums to `2^64` or more. Named `threshold`, `alias` or `work`
 /// when that slice's length is not `n`. Nothing is written when a check fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::alias::alias_build;
+/// use ricemath_sampling::alias_build;
 /// let mut threshold = [0_u64; 2];
 /// let mut alias = [0_u32; 2];
 /// let mut work = [0_u32; 2];
@@ -183,6 +191,12 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
 /// assert_eq!(total, 4);
 /// assert_eq!((threshold, alias), ([2, 4], [1, 1]));
 /// ```
+///
+/// # See also
+///
+/// - [`alias_sample`]: draws an index from the table built here.
+/// - [`crate::bernoulli_ratio`]: one exact trial of an integer ratio, with no table.
+/// - [`crate::weighted_reservoir_offer`]: weighted choice from a stream.
 pub fn alias_build(
     weights: &[u64],
     threshold: &mut [u64],
@@ -218,6 +232,13 @@ pub fn alias_build(
 /// the threshold accepts `i`. When the table came from [`alias_build`], index `i` has
 /// probability `w_i / total` exactly. The support is finite (no tail).
 ///
+/// # Usage
+///
+/// Use it after [`alias_build`], once for each index. Pass the `threshold` and `alias` slices
+/// of that call and its returned sum as `total` (at least 1). Indices start at 0. For one
+/// uniform index with no weights use [`crate::uniform_below`].
+/// Common mistakes: passing the number of weights as `total`, or mixing slices of two tables.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `threshold` when it is empty, `alias` when its
@@ -226,18 +247,24 @@ pub fn alias_build(
 /// named `alias` (only when that alias is the result). Also returns [`Error::NoConvergence`]
 /// from [`uniform_below`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_sampling::alias::alias_sample;
-/// use ricemath_sampling::uniform::RandomSource;
+/// use ricemath_sampling::{RandomSource, alias_sample};
 /// struct Zero;
 /// impl RandomSource for Zero {
 ///     fn next_u64(&mut self) -> u64 { 0 }
 /// }
 /// // n = 1 and total = 4 are exact: both draws are 0, and 0 < 4, so the index is 0.
 /// assert_eq!(alias_sample(&[4_u64], &[0_u32], 4, &mut Zero).unwrap(), 0);
+/// // The table of the weights [1, 3]: i = 0 and r = 0 < 2, so the index is 0.
+/// assert_eq!(alias_sample(&[2_u64, 4], &[1_u32, 1], 4, &mut Zero).unwrap(), 0);
 /// ```
+///
+/// # See also
+///
+/// - [`alias_build`]: makes the table that this function reads.
+/// - [`crate::uniform_below`]: one unweighted index; each sample calls it twice.
 pub fn alias_sample<R: RandomSource>(
     threshold: &[u64],
     alias: &[u32],
