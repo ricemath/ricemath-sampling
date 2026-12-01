@@ -188,7 +188,6 @@ fn input_errors<T: Float>() {
     named(normal_tail::<T, _>(-T::ONE, &mut d), "a");
     named(normal_tail::<T, _>(T::ONE.scale_pow2(33), &mut d), "a");
     assert_eq!(d.0, 0);
-
     let mut d = Draws(0);
     let edge = normal_tail(T::ONE.scale_pow2(32), &mut d);
     assert!(
