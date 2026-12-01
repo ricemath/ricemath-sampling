@@ -71,16 +71,10 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
         return Err(invalid("mean", "must be finite"));
     }
     if !standard_deviation.is_finite() {
-        return Err(invalid(
-            "standard_deviation",
-            "must be finite",
-        ));
+        return Err(invalid("standard_deviation", "must be finite"));
     }
     if standard_deviation < T::ZERO {
-        return Err(invalid(
-            "standard_deviation",
-            "must be at least 0",
-        ));
+        return Err(invalid("standard_deviation", "must be at least 0"));
     }
     Ok(())
 }
