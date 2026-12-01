@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal_truncated
+module: normal
+status: implemented
+row: SAMPLING-TRUNCATED-NORMAL
+functions: [normal_truncated, normal_between]
+signatures: |
+  pub fn normal_truncated<T: Float, R: RandomSource>(lower: T, upper: T, rng: &mut R) -> Result<T, Error>
+  pub fn normal_between<T: Float, R: RandomSource>(mean: T, std_dev: T, lower: T, upper: T, rng: &mut R) -> Result<T, Error>
+summary: "the standard normal, and a normal with mean and standard deviation, truncated to an interval [lower, upper] (ends may be infinite), by rejection"
+fixture: ../data/normal_truncated.tsv normal_truncated
+formula: "see src/normal.rs: upper <= 0 mirrors to [-upper, -lower]; lower >= 0: width <= 1 / max(lower, 1) uniform proposal accepted when ln(v) <= (lower^2 - z^2) / 2, else normal_tail(lower) until z <= upper; lower < 0 < upper: width >= sqrt(2 pi) standard_normal until in range, else uniform proposal accepted when ln(v) <= -z^2 / 2"
+range_note: "no NaN end, lower < upper, mean finite, std_dev finite > 0 (InvalidInput with the name); NoValue for a result that is not finite; NoConvergence after ROUND_LIMIT = 1000 rounds"
+citations:
+  - source: "Robert, C. P. (1995), Simulation of truncated normal variables"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the same method in mpmath at 60 digits on the same words, each decision exact; route S: Kolmogorov-Smirnov tests of 4000 float64 mirror samples of each interval against the mpmath distribution function"
+    test: tests/normal_truncated.rs
+  - route: X
+    what: "scipy truncnorm (mean check in the header) and the float64 mirror of the method, the x column"
+    test: tests/normal_truncated.rs
+  - route: P
+    what: "every sample is inside the interval; the mean of the half normal and of [-1, 1]; the same seed gives the same bits; input errors draw no word"
+    test: tests/normal_truncated.rs
+types: [f32, f64]
