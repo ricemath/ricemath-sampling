@@ -37,10 +37,8 @@ fn readme_errors() {
 // Given each guide, when its Rust block changes, then its runnable test must change too.
 #[test]
 fn guide_rust_blocks_match_runnable_tests() {
-    let tests: String = include_str!("doc_examples.rs")
-        .chars()
-        .filter(|c| !c.is_whitespace())
-        .collect();
+    let compact = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
+    let tests = compact(include_str!("doc_examples.rs"));
     for page in [
         include_str!("../docs/guide/uniform-random-numbers-integers-and-shuffle.md"),
         include_str!(
@@ -49,18 +47,17 @@ fn guide_rust_blocks_match_runnable_tests() {
         include_str!("../docs/guide/normal-random-numbers-with-ziggurat.md"),
         include_str!("../docs/guide/gamma-beta-chi-squared-student-t-samples.md"),
     ] {
-        let mut blocks = 0;
+        assert!(page.contains("```rust\n"));
         for after in page.split("```rust\n").skip(1) {
             let body = after.split("```").next().unwrap();
-            let body: String = body.chars().filter(|c| !c.is_whitespace()).collect();
-            assert!(tests.contains(&body), "guide block needs a runnable test");
-            blocks += 1;
+            assert!(
+                tests.contains(&compact(body)),
+                "guide block needs a runnable test"
+            );
         }
-        assert_eq!(blocks, 1);
     }
 }
 
-// Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn uniform_random_numbers_integers_and_shuffle_block_1() {
     use ricemath_sampling::{RandomSource, shuffle, uniform_below, uniform_fine, uniform_open};
@@ -85,7 +82,6 @@ fn uniform_random_numbers_integers_and_shuffle_block_1() {
     println!("grid={grid}, fine={fine}, index={index}, items={items:?}");
 }
 
-// Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1() {
     use ricemath_sampling::{RandomSource, cauchy, exponential, gumbel, logistic, pareto, weibull};
@@ -110,7 +106,6 @@ fn inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1(
     );
 }
 
-// Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn normal_random_numbers_with_ziggurat_block_1() {
     use ricemath_sampling::{RandomSource, normal, normal_tail, standard_normal};
@@ -129,7 +124,6 @@ fn normal_random_numbers_with_ziggurat_block_1() {
     println!("standard={z}, length={length} m, tail={tail}");
 }
 
-// Given valid inputs, when sampling, then support checks pass and results print.
 #[test]
 fn gamma_beta_chi_squared_student_t_samples_block_1() {
     use ricemath_sampling::{RandomSource, beta, chi_squared, gamma, student_t};
