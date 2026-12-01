@@ -40,9 +40,7 @@ fn replay_fn<T: Float>(
 fn replay_f64() {
     replay_fn::<f64>("gamma", (99, 3, 96), |g, a| gamma(a[0], a[1], g));
     replay_fn::<f64>("beta", (66, 2, 64), |g, a| beta(a[0], a[1], g));
-    replay_fn::<f64>("chi_squared", (65, 1, 64), |g, a| {
-        chi_squared(a[0], g)
-    });
+    replay_fn::<f64>("chi_squared", (65, 1, 64), |g, a| chi_squared(a[0], g));
     replay_fn::<f64>("student_t", (81, 1, 80), |g, a| student_t(a[0], g));
 }
 
@@ -50,9 +48,7 @@ fn replay_f64() {
 fn replay_f32() {
     replay_fn::<f32>("gamma", (99, 3, 96), |g, a| gamma(a[0], a[1], g));
     replay_fn::<f32>("beta", (66, 2, 64), |g, a| beta(a[0], a[1], g));
-    replay_fn::<f32>("chi_squared", (65, 1, 64), |g, a| {
-        chi_squared(a[0], g)
-    });
+    replay_fn::<f32>("chi_squared", (65, 1, 64), |g, a| chi_squared(a[0], g));
     replay_fn::<f32>("student_t", (81, 1, 80), |g, a| student_t(a[0], g));
 }
 
