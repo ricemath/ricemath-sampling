@@ -35,18 +35,15 @@
 use crate::error::{Error, invalid};
 use crate::uniform::{RandomSource, uniform_below};
 
-/// Choose exact uniform subset by Floyd's method; sorted output, `O(k^2)`, no allocation.
-/// Requires `out.len() <= n`; draws `k` values. Exact support reaches all of `[0, n)`.
-///
+/// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
+/// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
 /// # Errors
 /// `InvalidInput` named `out` if `k > n`; also returns errors from `uniform_below`.
-///
 /// # Example
 /// ```
-/// use ricemath_sampling::{subset::choose_sorted, uniform::RandomSource};
-/// struct Max; impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
-/// let mut out = [0; 2]; choose_sorted(5, &mut out, &mut Max).unwrap();
-/// assert_eq!(out, [3, 4]);
+/// use ricemath_sampling::{subset::choose_sorted, uniform::RandomSource}; struct Max;
+/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
+/// let mut out=[0;2]; choose_sorted(5,&mut out,&mut Max).unwrap(); assert_eq!(out,[3,4]);
 /// ```
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
@@ -75,21 +72,17 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
     Ok(())
 }
 
-/// Offer one item to exact plain reservoir sampling (Algorithm R).
-/// `items` is nonempty; `seen` counts prior offers. Initial slots fill without draws.
-/// Later offers draw below `seen + 1`; each item has equal retention probability.
-///
+/// Exact plain reservoir sampling (Algorithm R) offer; `items` nonempty, `seen` prior offers.
+/// Initial slots fill without draws; later offers draw below `seen + 1`. Every item has equal
+/// retention probability, with no tail truncation.
 /// # Errors
-/// `InvalidInput` names `items` or `seen` for the corresponding invalid argument;
-/// also returns errors from `uniform_below`.
-///
+/// `InvalidInput` names `items` or `seen` for the invalid argument; also returns `uniform_below` errors.
 /// # Example
 /// ```
-/// use ricemath_sampling::{subset::reservoir_offer, uniform::RandomSource};
-/// struct Z; impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
-/// let (mut items, mut seen) = ([0; 1], 0);
-/// reservoir_offer(&mut items, &mut seen, 8, &mut Z).unwrap();
-/// assert_eq!(items, [8]);
+/// use ricemath_sampling::{subset::reservoir_offer, uniform::RandomSource}; struct Z;
+/// impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
+/// let (mut items,mut seen)=([0;1],0); reservoir_offer(&mut items,&mut seen,8,&mut Z).unwrap();
+/// assert_eq!(items,[8]);
 /// ```
 pub fn reservoir_offer<R: RandomSource>(
     items: &mut [u64],
