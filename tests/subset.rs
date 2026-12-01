@@ -15,6 +15,12 @@ impl RandomSource for Zero {
     }
 }
 
+fn named_error(result: Result<(), ricemath_sampling::Error>, name: &str) {
+    assert!(
+        matches!(result, Err(ricemath_sampling::Error::InvalidInput { name: n, .. }) if n == name)
+    );
+}
+
 #[test]
 fn replay_fixtures() {
     let a = ints::replay_ints("choose_sorted", |v, x| {
@@ -51,14 +57,9 @@ fn subset_support_and_frequencies() {
     for seed in 0..50_000_u64 {
         let mut out = [0; 2];
         choose_sorted(5, &mut out, &mut rng::SplitMix64::new(seed)).unwrap();
-        for (i, (a, b)) in (0..5)
-            .flat_map(|a| ((a + 1)..5).map(move |b| (a, b)))
-            .enumerate()
-        {
-            if out == [a, b] {
-                counts[i] += 1;
-            }
-        }
+        let a = out[0];
+        let i = a * 5 - a * (a + 1) / 2 + out[1] - a - 1;
+        counts[usize::try_from(i).unwrap()] += 1;
     }
     assert!(counts.into_iter().all(|c| (4_646..=5_354).contains(&c)));
 }
@@ -81,16 +82,13 @@ fn reservoir_frequencies_and_input_errors() {
     let mut zero_seen = 0;
     let mut full = [0];
     let mut max_seen = u64::MAX;
-    assert!(matches!(
-        choose_sorted(0, &mut out, &mut Zero),
-        Err(ricemath_sampling::Error::InvalidInput { name: "out", .. })
-    ));
-    assert!(matches!(
+    named_error(choose_sorted(0, &mut out, &mut Zero), "out");
+    named_error(
         reservoir_offer(&mut invalid_items, &mut zero_seen, 1, &mut Zero),
-        Err(ricemath_sampling::Error::InvalidInput { name: "items", .. })
-    ));
-    assert!(matches!(
+        "items",
+    );
+    named_error(
         reservoir_offer(&mut full, &mut max_seen, 1, &mut Zero),
-        Err(ricemath_sampling::Error::InvalidInput { name: "seen", .. })
-    ));
+        "seen",
+    );
 }
