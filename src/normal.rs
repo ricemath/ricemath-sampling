@@ -10,38 +10,14 @@ use crate::float::Float;
 use crate::tables::{ZIGGURAT_F, ZIGGURAT_X};
 use crate::uniform::{RandomSource, exact_from_u64, uniform_fine, uniform_open};
 
-/// The largest number of rejection rounds in [`standard_normal`] and [`normal_tail`].
-///
-/// A round that is not accepted starts another round. After this many rejected rounds the
-/// function returns [`Error::NoConvergence`].
+/// Rejected rounds before [`Error::NoConvergence`] in [`standard_normal`] and [`normal_tail`].
 pub const ROUND_LIMIT: u32 = 1000;
 
-/// `X[i]` or `F[i]` rounded to `T`. An index outside the table is `0` (the arrays hold
-/// `0..=256`, and every index this module builds is inside that range).
 fn table_at<T: Float>(table: &[u64], index: usize) -> T {
     let bits = table.get(index).copied().unwrap_or_default();
     T::from_f64(f64::from_bits(bits))
 }
 
-fn x_at<T: Float>(index: usize) -> T {
-    table_at(ZIGGURAT_X.as_slice(), index)
-}
-
-fn f_at<T: Float>(index: usize) -> T {
-    table_at(ZIGGURAT_F.as_slice(), index)
-}
-
-/// Layer index: the low 8 bits of `word` (`0..=255`).
-fn layer_index(word: u64) -> usize {
-    usize::try_from(word & 0xFF).unwrap_or_default()
-}
-
-/// Sign bit of the ziggurat word: bit 8.
-fn is_negative(word: u64) -> bool {
-    (word >> 8) & 1 == 1
-}
-
-/// The top `M` bits of `word` as a multiple of `2^-M`, exact in `T`, in `[0, 1)`.
 fn layer_uniform<T: Float>(word: u64) -> T {
     let digits = T::MANTISSA_DIGITS;
     let top = word.checked_shr(64 - digits).unwrap_or_default();
@@ -109,27 +85,26 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
 ///         0
 ///     }
 /// }
-/// // The word 0 is layer 0, sign +, u = 0, and 0 is below X[1], so the sample is 0.
 /// let z = standard_normal::<f64, _>(&mut Zero).unwrap();
 /// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
 /// ```
 pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error> {
     for _ in 0..ROUND_LIMIT {
         let word = rng.next_u64();
-        let index = layer_index(word);
-        let negative = is_negative(word);
+        let index = usize::try_from(word & 0xFF).unwrap_or_default();
+        let negative = (word >> 8) & 1 == 1;
         let above = index.saturating_add(1);
-        let x = layer_uniform::<T>(word) * x_at::<T>(index);
-        if x < x_at::<T>(above) {
+        let x = layer_uniform::<T>(word) * table_at::<T>(&ZIGGURAT_X, index);
+        if x < table_at::<T>(&ZIGGURAT_X, above) {
             return Ok(with_sign(x, negative));
         }
         if index == 0 {
-            let tail = normal_tail(x_at::<T>(1), rng)?;
+            let tail = normal_tail(table_at::<T>(&ZIGGURAT_X, 1), rng)?;
             return Ok(with_sign(tail, negative));
         }
         let u2 = uniform_open::<T>(rng.next_u64());
-        let left = f_at::<T>(index);
-        let right = f_at::<T>(above);
+        let left = table_at::<T>(&ZIGGURAT_F, index);
+        let right = table_at::<T>(&ZIGGURAT_F, above);
         let y = left + u2 * (right - left);
         if y < (-(T::HALF * x) * x).exp() {
             return Ok(with_sign(x, negative));
@@ -164,7 +139,6 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
 ///         0
 ///     }
 /// }
-/// // z is 0 for this source, so the sample is the mean.
 /// let y = normal::<f64, _>(2.0, 3.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 2.0_f64.to_bits());
 /// ```
