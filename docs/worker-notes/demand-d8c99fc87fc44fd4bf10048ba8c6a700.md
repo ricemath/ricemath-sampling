@@ -5,3 +5,4 @@ Implement 256-layer ziggurat normal sampling in `src/normal.rs` with exact expon
 Why: GAMMA-FAMILY depends on `standard_normal` and `ROUND_LIMIT`. Draw order must match the module doc so fixture rows replay.
 
 Next: read spec, float/uniform/error/tables APIs, and an existing test (`tests/uniform.rs`) so the new tests fail first, then implement.
+- 2026-12-01T07:46:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d8c99fc87fc44fd4bf10048ba8c6a700.md.
