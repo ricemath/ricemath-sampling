@@ -131,7 +131,10 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
         return Err(invalid("n", "must be in 1..2^32"));
     }
     if out.len() < n || out.len() % n != 0 {
-        return Err(invalid("out", "length must be at least n and a multiple of n"));
+        return Err(invalid(
+            "out",
+            "length must be at least n and a multiple of n",
+        ));
     }
     if perm.len() != n {
         return Err(invalid("perm", "length must equal n"));
@@ -181,10 +184,14 @@ pub fn jittered_grid<T: Float, R: RandomSource>(
     }
     let mut cells = 1_u64;
     for _ in 0..d {
-        cells = cells.checked_mul(u64::from(k)).filter(|&v| v < (1_u64 << 32))
+        cells = cells
+            .checked_mul(u64::from(k))
+            .filter(|&v| v < (1_u64 << 32))
             .ok_or_else(|| invalid("d", "k^d must be below 2^32"))?;
     }
-    let expected = usize::try_from(cells).ok().and_then(|v| v.checked_mul(d))
+    let expected = usize::try_from(cells)
+        .ok()
+        .and_then(|v| v.checked_mul(d))
         .ok_or_else(|| invalid("out", "length overflow"))?;
     if out.len() != expected {
         return Err(invalid("out", "length must equal k^d * d"));
