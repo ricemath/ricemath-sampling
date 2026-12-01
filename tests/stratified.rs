@@ -8,7 +8,12 @@ use ricemath_sampling::stratified::{latin_hypercube, stratified};
 use ricemath_sampling::{Error, Float};
 
 fn arg<T: Float>(x: T) -> usize {
-    x.to_f64().to_string().parse::<u32>().ok().and_then(|n| usize::try_from(n).ok()).unwrap_or(0)
+    x.to_f64()
+        .to_string()
+        .parse::<u32>()
+        .ok()
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(0)
 }
 
 fn replay<T: Float>() {
@@ -77,9 +82,21 @@ fn stratified_strata_repeat_and_large_f32_range() {
 #[test]
 fn invalid_inputs_name_arguments() {
     let mut rng = rng::SplitMix64::new(0);
-    assert!(matches!(stratified::<f64, _>(&mut [], &mut rng), Err(Error::InvalidInput { name: "out", .. })));
+    assert!(matches!(
+        stratified::<f64, _>(&mut [], &mut rng),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
     let (mut out, mut perm) = ([0.0_f64; 2], [0_u32; 2]);
-    assert!(matches!(latin_hypercube(0, &mut out, &mut perm, &mut rng), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(latin_hypercube(2, &mut out[..1], &mut perm, &mut rng), Err(Error::InvalidInput { name: "out", .. })));
-    assert!(matches!(latin_hypercube(2, &mut out, &mut perm[..1], &mut rng), Err(Error::InvalidInput { name: "perm", .. })));
+    assert!(matches!(
+        latin_hypercube(0, &mut out, &mut perm, &mut rng),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut out[..1], &mut perm, &mut rng),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut out, &mut perm[..1], &mut rng),
+        Err(Error::InvalidInput { name: "perm", .. })
+    ));
 }
