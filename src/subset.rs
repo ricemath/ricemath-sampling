@@ -32,8 +32,8 @@
 //! offer the items `0, 1, ..., n - 1` in order with one generator; the value is
 //! `items[..min(n, k)]` in storage order.
 
-use crate::error::{invalid, Error};
-use crate::uniform::{uniform_below, RandomSource};
+use crate::error::{Error, invalid};
+use crate::uniform::{RandomSource, uniform_below};
 
 /// Choose a sorted, uniform `k`-subset of `[0, n)` using Floyd's exact method.
 ///
@@ -66,14 +66,19 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
     let mut j = n - k;
     while j < n {
         let t = uniform_below(j + 1, rng)?;
-        let v = if out[..m].binary_search(&t).is_ok() {
+        let prefix = out.get(..m).unwrap_or(&[]);
+        let v = if prefix.binary_search(&t).is_ok() {
             j
         } else {
             t
         };
-        let pos = out[..m].binary_search(&v).unwrap_or_else(|p| p);
-        out.copy_within(pos..m, pos + 1);
-        out[pos] = v;
+        let pos = prefix.binary_search(&v).unwrap_or_else(|p| p);
+        if let Some(window) = out.get_mut(pos..m + 1) {
+            window.copy_within(0..m - pos, 1);
+        }
+        if let Some(slot) = out.get_mut(pos) {
+            *slot = v;
+        }
         m += 1;
         j += 1;
     }
@@ -119,12 +124,16 @@ pub fn reservoir_offer<R: RandomSource>(
     let k = u64::try_from(items.len()).unwrap_or(u64::MAX);
     if *seen < k {
         let index = usize::try_from(*seen).unwrap_or(usize::MAX);
-        items[index] = item;
+        if let Some(slot) = items.get_mut(index) {
+            *slot = item;
+        }
     } else {
         let j = uniform_below(*seen + 1, rng)?;
         if j < k {
             let index = usize::try_from(j).unwrap_or(usize::MAX);
-            items[index] = item;
+            if let Some(slot) = items.get_mut(index) {
+                *slot = item;
+            }
         }
     }
     *seen += 1;

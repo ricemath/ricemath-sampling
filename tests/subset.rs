@@ -6,7 +6,7 @@ mod ints;
 mod rng;
 
 use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
-use ricemath_sampling::uniform::{uniform_below, RandomSource};
+use ricemath_sampling::uniform::{RandomSource, uniform_below};
 
 #[test]
 fn choose_sorted_replays_integer_rows() {
@@ -109,8 +109,9 @@ fn subset_input_errors_name_arguments() {
         Err(ricemath_sampling::Error::InvalidInput { name: "items", .. })
     ));
     let mut items = [0];
+    let mut seen = u64::MAX;
     assert!(matches!(
-        reservoir_offer(&mut items, &mut u64::MAX, 1, &mut Words(0)),
+        reservoir_offer(&mut items, &mut seen, 1, &mut Words(0)),
         Err(ricemath_sampling::Error::InvalidInput { name: "seen", .. })
     ));
     assert_eq!(uniform_below(1, &mut Words(0)), Ok(0));
