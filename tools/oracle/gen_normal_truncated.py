@@ -48,7 +48,7 @@ class TSampler(m.Sampler):
         width = hi - lo
         for _ in range(m.ROUND_LIMIT):
             z = lo + width * self.open()
-            z = z if z < hi else hi
+            z = min(hi, z)
             if self.decide(a.fn("ln", self.fine()), log_ratio(z), "<="):  # type: ignore[operator]
                 return z, abs(lo) + abs(hi) if a.finite(hi) else abs(lo)
         raise m.RejectedError
@@ -85,8 +85,8 @@ class TSampler(m.Sampler):
         """Return (y, scale) of the normal on [lower, upper]."""
         z, s = self.normal_truncated((lower - mean) / sd, (upper - mean) / sd)
         y = mean + sd * z
-        y = y if y > lower else lower
-        y = y if y < upper else upper
+        y = max(lower, y)
+        y = min(upper, y)
         return y, abs(mean) + 2 * abs(sd) * s
 
 
@@ -183,10 +183,11 @@ def write(typ: m.Typ, gen: TGen, ks_: dict, date: str) -> None:
          f" {platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__};"
          f" scipy {scipy.__version__}; date {date}"),
         f"# file: {typ.name} values of normal_truncated and normal_between; {len(rs)} rows",
-        "# columns as tests/fixtures/values.tsv; the variant <case>/s<seed>/i<index> is sample"
-        " number index of SplitMix64(seed)",
+        ("# columns as tests/fixtures/values.tsv; the variant <case>/s<seed>/i<index> is sample"
+         " number index of SplitMix64(seed)"),
         "# route O: the stated method in mpmath at 60 digits; check |y - o| <= k * eps * scale",
-        "# G9 bound: k is the smallest power of two >= 4 * (largest float mirror error), at least 16",
+        ("# G9 bound: k is the smallest power of two >= 4 * (largest float mirror error),"
+         " at least 16"),
         "# route S: " + "; ".join(gen.notes),
         "# rows not written (G10): " + (", ".join(f"{k}: {v}" for k, v in
                                                sorted(gen.dropped.items())) or "none"),
@@ -213,7 +214,7 @@ def main() -> None:
     args = ap.parse_args()
     mpmath.mp.dps = g.DPS
     gen = TGen()
-    r, v, xs, fs, worst = tables.table()
+    _r, _v, xs, fs, worst = tables.table()
     if worst > 1e-40:
         msg = f"route S: the ziggurat layers differ in area: {worst}"
         raise RuntimeError(msg)
@@ -224,7 +225,6 @@ def main() -> None:
     mpmath.mp.dps = g.DPS
     gen.notes.append(route_x_note())
     ks_ = g.set_k(gen)
-    gen.notes.pop(-2)  # the mirror errors are in k; keep the header short
     for typ in (m.F64, m.F32):
         write(typ, gen, ks_, args.date)
     print({t: len(rs) for t, rs in gen.frows.items()}, dict(gen.dropped))

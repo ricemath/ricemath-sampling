@@ -3,7 +3,7 @@
 # columns as tests/fixtures/values.tsv; the variant <case>/s<seed>/i<index> is sample number index of SplitMix64(seed)
 # route O: the stated method in mpmath at 60 digits; check |y - o| <= k * eps * scale
 # G9 bound: k is the smallest power of two >= 4 * (largest float mirror error), at least 16
-# route S: normal_truncated a0 1.22; normal_truncated a1b2 0.95; normal_truncated a3b301 0.81; normal_truncated a5 1.07; normal_truncated a10b1e3 1.16; normal_truncated m1p1 0.80; normal_truncated m01p01 0.77; normal_truncated ninf_m5 1.07; normal_truncated a37b38 1.16; largest error of the float mirror (units of eps * scale): normal_between f32 0.15, normal_truncated f32 0.22, normal_between f64 0.14, normal_truncated f64 0.20
+# route S: normal_truncated a0 1.22; normal_truncated a1b2 0.95; normal_truncated a3b301 0.81; normal_truncated a5 1.07; normal_truncated a10b1e3 1.16; normal_truncated m1p1 0.80; normal_truncated m01p01 0.77; normal_truncated ninf_m5 1.07; normal_truncated a37b38 1.16; scipy truncnorm [1,2] mean 1.383169; largest error of the float mirror (units of eps * scale): normal_between f32 0.15, normal_truncated f32 0.22, normal_between f64 0.14, normal_truncated f64 0.20
 # rows not written (G10): none
 function	variant	args	error	o	o_dec	scale	k	x
 normal_truncated	a0/s1/i0	0.0,inf	-	0.8193374295510656	0.8193374295510655734177750571	3.2773497182042624	16	0.8193374295510656
