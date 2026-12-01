@@ -7,3 +7,4 @@ Test-first run fails on the two absent sampler imports. The requested Python env
 Implemented splitting and independent oracle generator. Moment tests pass; generating typed replay rows with G10 decision filtering and scipy chi-square checks.
 Replay data generated offline with cached packages; scipy distribution checks passed. Checking focused replay and lint, then reducing the patch to the row line budget.
 Fixed generated n text to integer format and retained standard InvalidInput labels. Running complete gate after focused replay.
+Complete gate reached GATE GREEN. Added arrival-limit coverage and corrected the binomial fourth moment; trimming documentation and generator structure for the 400-line cap.

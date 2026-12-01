@@ -6,20 +6,17 @@
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
-use crate::uniform::exact_from_u64;
-use crate::uniform::{RandomSource, uniform_below, uniform_fine};
+use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 
 /// Poisson count with finite `mean` in `[0, 2^MANTISSA_DIGITS)`.
 ///
-/// While mean exceeds 16, draw `X = gamma(floor(7 mean / 8), 1)`.
-/// If `X < mean`, accumulate the shape and subtract X; otherwise finish with
-/// a binomial split. Then count arrivals `-ln(uniform_fine)` through mean.
-/// Zero draws nothing. Each loop allows at most 1000 rounds.
+/// Draw gamma splits above 16, then count `-ln(uniform_fine)` arrivals.
+/// Zero draws nothing. Splits and arrivals each allow 1000 rounds.
 ///
 /// # Errors
 ///
-/// Invalid mean gives [`Error::InvalidInput`] before any draw. Rejection or
-/// arrival limits give [`Error::NoConvergence`]; gamma errors propagate.
+/// [`Error::InvalidInput`] before drawing for invalid mean; [`Error::NoConvergence`]
+/// at a round limit. Gamma and binomial errors propagate.
 ///
 /// # Examples
 ///
@@ -32,10 +29,7 @@ use crate::uniform::{RandomSource, uniform_below, uniform_fine};
 pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u64, Error> {
     let limit = exact_from_u64::<T>(1_u64 << T::MANTISSA_DIGITS);
     if !mean.is_finite() || mean < T::ZERO || mean >= limit {
-        return Err(invalid(
-            "mean",
-            "must be finite and in [0, 2^MANTISSA_DIGITS)",
-        ));
+        return Err(invalid("mean", "must be finite, nonnegative and below 2^M"));
     }
     let mut k = 0;
     for _ in 0..1000 {
@@ -73,15 +67,13 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 
 /// Binomial count of `n` trials with probability `p`.
 ///
-/// While n exceeds 16, draw beta(a, b), with `a = n / 2 + 1`,
-/// `b = n + 1 - a`. X >= p retains a - 1 trials with p / X;
-/// otherwise add a and retain b - 1 trials with (p - X) / (1 - X).
-/// Finish with n exact [`bernoulli`] trials. Endpoints draw nothing.
+/// Draw beta splits above 16, then exact [`bernoulli`] trials.
+/// Endpoints draw nothing; each split at least halves the remaining n.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for n >= `2^MANTISSA_DIGITS`, then for nonfinite p
-/// or p outside [0, 1], before any draw. Beta errors propagate.
+/// [`Error::InvalidInput`] before drawing for n >= `2^MANTISSA_DIGITS`, then
+/// for nonfinite p or p outside [0, 1]. Beta errors propagate.
 ///
 /// # Examples
 ///
