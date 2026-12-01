@@ -37,14 +37,30 @@ use crate::uniform::{RandomSource, uniform_below};
 
 /// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
 /// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
+/// # Usage
+///
+/// Use to choose `k = out.len()` distinct indices from a known population of size
+/// `n`, with `k <= n`; indices and counts are dimensionless. Use
+/// [`crate::reservoir_offer`] for a stream whose final length is unknown.
+/// An empty output is valid and draws nothing. Results are sorted indices, not
+/// shuffled population values; use [`crate::shuffle`] to permute a slice.
+///
 /// # Errors
-/// `InvalidInput` named `out` if `k > n`; also returns errors from `uniform_below`.
-/// # Example
+/// Returns [`Error::InvalidInput`] named `out` if `k > n`.
+/// Returns [`Error::NoConvergence`] if [`uniform_below`] rejects
+/// [`crate::BELOW_ROUND_LIMIT`] words for any draw.
+/// # Examples
 /// ```
-/// use ricemath_sampling::{subset::choose_sorted, uniform::RandomSource}; struct Max;
+/// use ricemath_sampling::{choose_sorted, RandomSource};
+/// struct Max;
 /// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
 /// let mut out=[0;2]; choose_sorted(5,&mut out,&mut Max).unwrap(); assert_eq!(out,[3,4]);
 /// ```
+///
+/// # See also
+///
+/// [`reservoir_offer`] samples a stream of unknown length.
+/// [`crate::shuffle`] permutes a complete slice in place.
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
     if k > n {
@@ -75,15 +91,32 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 /// Exact plain reservoir sampling (Algorithm R) offer; `items` nonempty, `seen` prior offers.
 /// Initial slots fill without draws; later offers draw below `seen + 1`. Every item has equal
 /// retention probability, with no tail truncation.
+/// # Usage
+///
+/// Use for a uniform sample of stream entries with `items.len() >= 1`; use
+/// [`choose_sorted`] when the population size is known, or
+/// [`crate::weighted_reservoir_offer`] for unequal weights. `item` is a caller's
+/// `u64` value or identifier. Start `seen` at zero, preserve it between offers, and
+/// keep it below `u64::MAX`. Only `items[..min(seen, items.len())]` is filled;
+/// do not read the remaining slots as samples or reset `seen` between offers.
+///
 /// # Errors
-/// `InvalidInput` names `items` or `seen` for the invalid argument; also returns `uniform_below` errors.
-/// # Example
+/// Returns [`Error::InvalidInput`] named `items` if empty or `seen` if `u64::MAX`.
+/// Returns [`Error::NoConvergence`] if [`uniform_below`] rejects
+/// [`crate::BELOW_ROUND_LIMIT`] words for a later offer.
+/// # Examples
 /// ```
-/// use ricemath_sampling::{subset::reservoir_offer, uniform::RandomSource}; struct Z;
+/// use ricemath_sampling::{reservoir_offer, RandomSource};
+/// struct Z;
 /// impl RandomSource for Z { fn next_u64(&mut self) -> u64 { 0 } }
 /// let (mut items,mut seen)=([0;1],0); reservoir_offer(&mut items,&mut seen,8,&mut Z).unwrap();
 /// assert_eq!(items,[8]);
 /// ```
+///
+/// # See also
+///
+/// [`choose_sorted`] returns sorted indices for a known population size.
+/// [`crate::weighted_reservoir_offer`] uses unequal relative weights.
 pub fn reservoir_offer<R: RandomSource>(
     items: &mut [u64],
     seen: &mut u64,
