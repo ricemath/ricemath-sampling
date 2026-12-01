@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dirichlet
+module: gamma
+status: implemented
+row: SAMPLING-DIRICHLET-AND-F
+functions: [dirichlet, fisher_f]
+signatures: |
+  pub fn dirichlet<T: Float, R: RandomSource>(alpha: &[T], out: &mut [T], rng: &mut R) -> Result<(), Error>
+  pub fn fisher_f<T: Float, R: RandomSource>(d1: T, d2: T, rng: &mut R) -> Result<T, Error>
+summary: "Dirichlet as gamma samples divided by their sum, Fisher F as a ratio of chi-squared samples over their degrees of freedom"
+fixture: ../data/dirichlet.tsv dirichlet
+formula: "g_i = gamma(alpha_i, 1) in index order, out_i = g_i / sum g; F = (chi_squared(d1) / d1) / (chi_squared(d2) / d2), d1 drawn first"
+range_note: "alpha not empty, each finite > 0, out of the same length; d1, d2 finite > 0; NoValue for a zero or not finite sum and for a result that is not finite"
+citations:
+  - source: "gamma-ratio constructions of the Dirichlet and F distributions"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the same method in mpmath at 60 digits on the same words; route S: Kolmogorov-Smirnov tests of float64 mirror marginals (beta) and F samples against mpmath distribution functions (not the skew and big alpha cases)"
+    test: tests/dirichlet.rs
+  - route: X
+    what: "the float64 mirror (column x); the generator checks mirror quantiles against scipy.stats beta and f"
+    test: tests/dirichlet.rs
+  - route: P
+    what: "out in [0, 1] and sums to 1 within 8 eps n; means near alpha_i / sum and d2 / (d2 - 2); the same seed gives the same bits; input errors draw no word"
+    test: tests/dirichlet.rs
+types: [f32, f64]
