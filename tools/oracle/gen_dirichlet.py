@@ -6,7 +6,6 @@ import importlib
 import math
 import pathlib
 import sys
-from collections import Counter
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -120,6 +119,7 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
         if r.error != "-":
             lines.append("\t".join(fields + ["-"] * 5))
             continue
+        assert r.o is not None
         x = shared.text(r.x) if r.x is not None and abs(r.x - float(r.o)) <= 1e-6 * r.scale else "-"
         lines.append("\t".join([*fields, shared.cell(r.o), mpmath.nstr(r.o, 30),
                                       shared.text(r.scale), str(ks[typ.name, r.function]), x]))
@@ -137,7 +137,8 @@ def main() -> None:
         s_notes = gen.notes.copy()
         OUT.mkdir(exist_ok=True)
         for typ in (m.F64, m.F32):
-            gen.notes, gen.dropped = s_notes.copy(), Counter()
+            gen.notes = s_notes.copy()
+            gen.dropped.clear()
             write(gen, typ, date)
 if __name__ == "__main__":
     main()
