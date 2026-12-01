@@ -7,7 +7,7 @@ mod ints;
 mod rng;
 
 use core::cell::Cell;
-use std::fmt::Write;
+use core::fmt::Write;
 use std::fs;
 use std::path::Path;
 
@@ -101,7 +101,11 @@ fn typed_integer<T: Float>(function: &str, v: &str, a: &[&str]) -> Result<Vec<u6
 }
 
 fn integer(function: &str, v: &str, a: &[&str]) -> Result<Vec<u64>, Error> {
-    let (mut g, index) = rng::seeded(v);
+    let (mut g, index) = if function == "alias_build" {
+        (rng::SplitMix64::new(0), 0)
+    } else {
+        rng::seeded(v)
+    };
     match function {
         "alias_build" | "alias_sample" => {
             let weights: Vec<u64> = a.iter().map(|s| s.parse().unwrap()).collect();
