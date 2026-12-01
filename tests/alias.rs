@@ -5,9 +5,9 @@ mod ints;
 #[path = "common/rng.rs"]
 mod rng;
 
+use ricemath_sampling::Error;
 use ricemath_sampling::alias::{alias_build, alias_sample};
 use ricemath_sampling::uniform::RandomSource;
-use ricemath_sampling::Error;
 
 /// A source that counts draws. `next_u64` is 0, so `uniform_below` of a power of two
 /// accepts the first word.
