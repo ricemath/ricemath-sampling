@@ -1,10 +1,4 @@
-"""Make tests/data/dirichlet*.tsv: python -I tools/oracle/gen_dirichlet.py --date YYYY-MM-DD.
-
-Route O: the method of src/gamma.rs in mpmath at 60 digits on the same words (methods.py).
-Route S: Kolmogorov-Smirnov tests of float64 mirror samples (beta marginals of dirichlet, F)
-against mpmath CDFs. Route X: column x is the float64 mirror; the generator also stops when
-mirror quantiles disagree with scipy.stats beta / f.
-"""
+"""Generate Dirichlet/F replay data: O mpmath, S beta/F CDFs, X scipy quantiles."""
 
 from __future__ import annotations
 
@@ -12,7 +6,6 @@ import argparse
 import importlib
 import math
 import pathlib
-import platform
 import sys
 from collections import Counter
 from functools import partial
@@ -22,7 +15,7 @@ import numpy as np
 
 if TYPE_CHECKING:
     from gen_fixtures import Gen
-    from methods import Num, Sampler, Typ
+    from methods import Sampler, Typ
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -49,8 +42,7 @@ BAD = [("dirichlet", "empty", [], "alpha"), ("dirichlet", "zero", [1.0, 0.0], "a
 
 PROBS = [0.1, 0.5, 0.9]
 
-Pair = tuple["Num", "Num"]
-
+Pair = tuple
 
 def dirichlet(s: Sampler, q: list) -> list[Pair]:
     """Return (value, scale) of each component; scale is the size of the error terms."""
@@ -65,7 +57,6 @@ def dirichlet(s: Sampler, q: list) -> list[Pair]:
         out.append((v, abs(v) * rel))
     return out
 
-
 def fisher_f(s: Sampler, q: list) -> list[Pair]:
     """Return [(value, scale)] of one F sample (d1 drawn first)."""
     x, sx = s.chi_squared(q[0])
@@ -74,9 +65,7 @@ def fisher_f(s: Sampler, q: list) -> list[Pair]:
     rel = (sx / x + sy / y + 3) if s.a.kind == "mp" else 0
     return [(v, abs(v) * rel)]
 
-
 FUNCTIONS = {"dirichlet": dirichlet, "fisher_f": fisher_f}
-
 
 def draws(s: Sampler, fn: str, params: list[float], n: int) -> list[list[Pair]]:
     """Return the first n samples of one sampler."""
@@ -84,41 +73,26 @@ def draws(s: Sampler, fn: str, params: list[float], n: int) -> list[list[Pair]]:
     with np.errstate(all="ignore"):
         return [FUNCTIONS[fn](s, q) for _ in range(n)]
 
-
-def rows(gen: Gen, fn: str, typ: Typ, case: str, raw: list[float]) -> list[tuple]:
-    """Return (function, variant, params, o, scale, mirror error, x) of a case (G10)."""
-    params = [typ.round(p) for p in raw]
-    out = []
-    for seed in shared.seeds(6):
-        for index in (0,) if fn == "dirichlet" else (0, 3):
-            runs = []
-            for kind in ("mp", typ.name, "f64"):
-                s = gen.sampler(kind, typ, seed)
-                runs.append((draws(s, fn, params, index + 1)[-1], s.decisions))
-            (exact, dec), (mirror, fdec), (wide, _) = runs
-            if ([d for d, _ in dec] != [d for d, _ in fdec]
-                    or any(g < shared.MARGIN[typ.name] for _, g in dec)):
-                gen.dropped["float decision differs or is too close"] += 1
-                continue
-            for j, (o, sc) in enumerate(exact):
-                fv = float(mirror[j][0])
-                if 0 < abs(o) < typ.tiny or abs(o) > typ.max or not math.isfinite(fv):
-                    gen.dropped["value outside the normal range or mirror not finite"] += 1
-                    continue
-                scale = float(abs(o) + sc)
-                err = float(abs(mpmath.mpf(fv) - o)) / (typ.eps * scale) if scale else 0.0
-                tag = f"j{j}" if fn == "dirichlet" else f"i{index}"
-                out.append((fn, f"{case}/s{seed}/{tag}", params, o, scale, err,
-                            float(wide[j][0])))
-    return out
-
+def rows(gen: Gen, typ: Typ) -> None:
+    """Reuse the shared G10 checks for each selected component or sample."""
+    for fn, cases in CASES:
+        for case, raw in cases.items():
+            params = [typ.round(p) for p in raw]
+            for j in range(len(raw) if fn == "dirichlet" else 1):
+                def draw(s, q, j=j, fn=fn):
+                    """Select one component for the shared scalar replay helper."""
+                    return FUNCTIONS[fn](s, q)[j]
+                for seed in shared.seeds(6):
+                    for index in (0,) if fn == "dirichlet" else (0, 3):
+                        row = shared.run_float(gen, typ, fn, draw, case, params, seed, index)
+                        if row is not None:
+                            if fn == "dirichlet":
+                                row.variant = f"{case}/s{seed}/j{j}"
+                            gen.frows[typ.name].append(row)
 
 def check_distribution(gen: Gen, name: str, xs: list[float], ts: list[float],
                        beta: tuple[float, float, list[float]]) -> None:
-    """Route S (KS of ts against the mpmath beta cdf) and route X (scipy quantiles of xs).
-
-    `beta` is a and b of the beta law of ts, then the scipy quantiles of xs at PROBS.
-    """
+    """Check KS against beta(a,b) for ts and scipy quantiles for xs."""
     a, b, quantiles = beta
     stat = float(shared.ks(ts, partial(mpmath.betainc, a, b, 0, regularized=True)))
     gen.notes.append(f"{name} {stat:.2f}")
@@ -130,7 +104,6 @@ def check_distribution(gen: Gen, name: str, xs: list[float], ts: list[float],
         if abs(frac - p) > 4 * math.sqrt(p * (1 - p) / len(xs)):
             msg = f"route X fails: {name} p={p} fraction {frac}"
             raise RuntimeError(msg)
-
 
 def distribution_tests(gen: Gen) -> None:
     """Test the mirror marginals (beta) and the F samples."""
@@ -155,50 +128,32 @@ def distribution_tests(gen: Gen) -> None:
                     check_distribution(gen, f"F {case}", xs, ts,
                                        (d1 / 2, d2 / 2, stats.f(d1, d2).ppf(PROBS)))
 
-
 def write(gen: Gen, typ: Typ, date: str) -> None:
-    """Write one data file."""
-    found = [r for fn, cases in CASES for case, q in cases.items()
-             for r in rows(gen, fn, typ, case, q)]
-    ks = {}
-    for fn in FUNCTIONS:
-        worst = max(r[5] for r in found if r[0] == fn)
-        ks[fn] = shared.pow2_at_least(4 * worst)
-        gen.notes.append(f"mirror error {fn} {typ.name} {worst:.2f}")
-    lines = []
-    for fn, variant, params, o, scale, _err, x in found:
-        args = ",".join(repr(p) for p in params)
-        xt = repr(x) if abs(x - float(o)) <= 1e-6 * scale else "-"
-        lines.append("\t".join([fn, variant, args, "-", repr(float(o)), mpmath.nstr(o, 30),
-                                repr(scale), str(ks[fn]), xt]))
-    bad = [(fn, c, [typ.round(p) for p in q], f"InvalidInput:{n}") for fn, c, q, n in BAD]
-    tiny = [1e-20, 1e-20]
-    s = gen.sampler(typ.name, typ, 1)
-    with np.errstate(all="ignore"):
-        if any(s.gamma_std(s.a.c(typ.round(p)))[0] != 0 for p in tiny):
-            msg = "the NoValue case does not underflow"
-            raise RuntimeError(msg)
-    bad.append(("dirichlet", "underflow", [typ.round(p) for p in tiny], "NoValue"))
-    for fn, case, params, error in bad:
-        args = ",".join(repr(p) for p in params) or "-"
-        lines.append("\t".join([fn, f"{case}/s1/{'j0' if fn == 'dirichlet' else 'i0'}", args,
-                                error] + ["-"] * 5))
-    head = [
-        (f"# generator: tools/oracle/gen_dirichlet.py {VERSION}; python"
-         f" {platform.python_version()}; mpmath {mpmath.__version__}; numpy {np.__version__};"
-         f" scipy {scipy.__version__}; date {date}"),
-        f"# {typ.name}; {len(lines)} rows; route O mpmath 60 digits; x: float64 mirror",
-        ("# bound (G9): |y - o| <= k eps scale; scale = |o| + the sizes of the terms; k: the"
-         " smallest power of two >= 4 * largest float mirror error, at least 16"),
-        "# route S (KS D sqrt(N)) and mirror errors: " + "; ".join(gen.notes),
-        "# rows not written (G10): " + (", ".join(f"{k}: {v}" for k, v in gen.dropped.items())
-                                        or "none"),
-        "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
-    ]
+    """Write replay rows using the shared formatting and bound helpers."""
+    rows(gen, typ)
+    for fn, case, q, name in BAD:
+        gen.frows[typ.name].append(shared.FRow(
+            fn, f"{case}/s1/i0", [typ.round(p) for p in q], error=f"InvalidInput:{name}"))
+    gen.frows[typ.name].append(shared.FRow(
+        "dirichlet", "underflow/s1/j0", [typ.round(1e-20)] * 2, error="NoValue"))
+    ks = shared.set_k(gen)
+    found = gen.frows[typ.name]
+    head = shared.header(typ, gen, len(found), date)
+    head[0] = head[0].replace("gen_fixtures.py", "gen_dirichlet.py")
+    head[2] = "# Dirichlet variant <case>/s<seed>/j<index> selects out[index] of one call."
+    lines = ["function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
+    for r in found:
+        args = ",".join(shared.text(p) for p in r.args) or "-"
+        fields = [r.function, r.variant, args, r.error]
+        if r.error != "-":
+            lines.append("\t".join(fields + ["-"] * 5))
+            continue
+        x = shared.text(r.x) if r.x is not None and abs(r.x - float(r.o)) <= 1e-6 * r.scale else "-"
+        lines.append("\t".join([*fields, shared.cell(r.o), mpmath.nstr(r.o, 30),
+                                      shared.text(r.scale), str(ks[typ.name, r.function]), x]))
     name = "dirichlet.tsv" if typ.name == "f64" else "dirichlet_f32.tsv"
     (OUT / name).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
-    print(name, len(lines), dict(gen.dropped), gen.notes)
-
+    print(name, len(found), dict(gen.dropped), gen.notes)
 
 def main() -> None:
     """Make the two data files."""
@@ -214,7 +169,6 @@ def main() -> None:
         for typ in (m.F64, m.F32):
             gen.notes, gen.dropped = s_notes.copy(), Counter()
             write(gen, typ, date)
-
 
 if __name__ == "__main__":
     main()
