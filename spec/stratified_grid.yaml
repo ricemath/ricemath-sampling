@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: stratified_grid
+module: stratified
+status: implemented
+row: SAMPLING-LHS-CENTRED-AND-JITTERED-GRID
+functions: [latin_hypercube_centred, jittered_grid]
+signatures: |
+  pub fn latin_hypercube_centred<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+  pub fn jittered_grid<T: Float, R: RandomSource>(k: u32, d: usize, out: &mut [T], rng: &mut R) -> Result<(), Error>
+summary: "centred Latin hypercube and jittered grid samples of the unit cube"
+fixture: ../data/stratified_grid.tsv jittered_grid
+formula: "centred: (2 * perm[i] + 1) / (2 * n); grid: (digit_j(p) + uniform_open) / k"
+range_note: "n, k and d are positive; k^d is below 2^32; output lengths match the method"
+citations:
+  - source: ""
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "same seeded words and stated operations, checked against the generated oracle values"
+    test: tests/stratified_grid.rs
+  - route: X
+    what: "numpy float64 mirror"
+    test: tests/stratified_grid.rs
+  - route: P
+    what: "one point in every Latin stratum and grid cell; midpoint exactness for power-of-two n; repeatability"
+    test: tests/stratified_grid.rs
+types: [f32, f64]
