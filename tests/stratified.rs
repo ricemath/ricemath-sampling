@@ -8,7 +8,7 @@ use ricemath_sampling::stratified::{latin_hypercube, stratified};
 use ricemath_sampling::{Error, Float};
 
 fn arg<T: Float>(x: T) -> usize {
-    usize::try_from(x.to_f64() as u32).unwrap_or(0)
+    x.to_f64().to_string().parse::<u32>().ok().and_then(|n| usize::try_from(n).ok()).unwrap_or(0)
 }
 
 fn replay<T: Float>() {
