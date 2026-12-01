@@ -227,16 +227,12 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// Components lie in `[0, 1]`, sum to 1 up to rounding, and can underflow to zero.
 /// `alpha` must not be empty, each `alpha[i]` must be finite and `> 0`, and `out` must
 /// have the length of `alpha`, checked in that order before any draw.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"alpha"` or `"out"` when an input check fails (no word is
 /// drawn and `out` is not changed). [`Error::NoValue`] when `s` is 0 or not finite, or a
 /// gamma is not finite. [`Error::NoConvergence`] from the gamma loop or
 /// [`standard_normal`]. After an error from a draw, `out` holds no sample.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Zero;
@@ -274,20 +270,14 @@ pub fn dirichlet<T: Float, R: RandomSource>(
     }
     Ok(())
 }
-
 /// Fisher F sample: `(chi_squared(d1) / d1) / (chi_squared(d2) / d2)`.
-///
 /// The chi-squared of `d1` is drawn first. `d1` and `d2` must be finite and `> 0`,
 /// checked in that order before any draw. A finite sample is `>= 0`.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"d1"` or `"d2"` when an input check fails (no word is drawn).
 /// [`Error::NoValue`] when a chi-squared or the quotient is not finite.
 /// [`Error::NoConvergence`] from the gamma loop or [`standard_normal`].
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Zero;

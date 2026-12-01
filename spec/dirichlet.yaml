@@ -12,9 +12,7 @@ fixture: ../data/dirichlet.tsv dirichlet
 formula: "g_i = gamma(alpha_i, 1) in index order, out_i = g_i / sum g; F = (chi_squared(d1) / d1) / (chi_squared(d2) / d2), d1 drawn first"
 range_note: "alpha not empty, each finite > 0, out of the same length; d1, d2 finite > 0; NoValue for a zero or not finite sum and for a result that is not finite"
 citations:
-  - source: "gamma-ratio constructions of the Dirichlet and F distributions"
-    locator: "missing"
-    read: none
+  - {source: "gamma-ratio constructions of the Dirichlet and F distributions", locator: missing, read: none}
 validation:
   - route: O
     what: "the same method in mpmath at 60 digits on the same words; route S: Kolmogorov-Smirnov tests of float64 mirror marginals (beta) and F samples against mpmath distribution functions (not the skew and big alpha cases)"

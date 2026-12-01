@@ -21,15 +21,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 # Loaded by name: only the oracle environment has mpmath and scipy.
 mpmath = importlib.import_module("mpmath")
-scipy = importlib.import_module("scipy")
 stats = importlib.import_module("scipy.stats")
 m = importlib.import_module("methods")
-tables = importlib.import_module("tables")
 shared = importlib.import_module("gen_fixtures")
 
-VERSION = "1.0"
 OUT = HERE.parent.parent / "tests" / "data"
-N = 4000
 ALPHAS = {"a11": [1.0, 1.0], "a01": [0.1, 0.1, 0.1], "mixed": [2.0, 5.0, 0.5, 10.0],
           "skew": [1e3, 1e-2], "big": [1e6, 1e6]}
 DOFS = {"f1_1": [1.0, 1.0], "f5_2": [5.0, 2.0], "f10_30": [10.0, 30.0], "f05_1e5": [0.5, 1e5]}
@@ -42,9 +38,7 @@ BAD = [("dirichlet", "empty", [], "alpha"), ("dirichlet", "zero", [1.0, 0.0], "a
 
 PROBS = [0.1, 0.5, 0.9]
 
-Pair = tuple
-
-def dirichlet(s: Sampler, q: list) -> list[Pair]:
+def dirichlet(s: Sampler, q: list) -> list[tuple]:
     """Return (value, scale) of each component; scale is the size of the error terms."""
     gs = [s.gamma_std(a) for a in q]
     total, spread = s.a.c(0.0), s.a.c(0.0)
@@ -57,7 +51,7 @@ def dirichlet(s: Sampler, q: list) -> list[Pair]:
         out.append((v, abs(v) * rel))
     return out
 
-def fisher_f(s: Sampler, q: list) -> list[Pair]:
+def fisher_f(s: Sampler, q: list) -> list[tuple]:
     """Return [(value, scale)] of one F sample (d1 drawn first)."""
     x, sx = s.chi_squared(q[0])
     y, sy = s.chi_squared(q[1])
@@ -67,19 +61,13 @@ def fisher_f(s: Sampler, q: list) -> list[Pair]:
 
 FUNCTIONS = {"dirichlet": dirichlet, "fisher_f": fisher_f}
 
-def draws(s: Sampler, fn: str, params: list[float], n: int) -> list[list[Pair]]:
-    """Return the first n samples of one sampler."""
-    q = [s.a.c(p) for p in params]
-    with np.errstate(all="ignore"):
-        return [FUNCTIONS[fn](s, q) for _ in range(n)]
-
 def rows(gen: Gen, typ: Typ) -> None:
     """Reuse the shared G10 checks for each selected component or sample."""
     for fn, cases in CASES:
         for case, raw in cases.items():
             params = [typ.round(p) for p in raw]
             for j in range(len(raw) if fn == "dirichlet" else 1):
-                def draw(s, q, j=j, fn=fn):
+                def draw(s: Sampler, q: list, j: int = j, fn: str = fn) -> tuple:
                     """Select one component for the shared scalar replay helper."""
                     return FUNCTIONS[fn](s, q)[j]
                 for seed in shared.seeds(6):
@@ -113,16 +101,17 @@ def distribution_tests(gen: Gen) -> None:
                 if case in {"skew", "big"}:
                     continue  # extreme beta parameters: not tested by route S
                 s = gen.sampler("f64", m.F64, 20261201)
-                sample = [[float(v) for v, _ in d] for d in draws(s, fn, q, N)]
+                params = [s.a.c(p) for p in q]
+                sample = [FUNCTIONS[fn](s, params) for _ in range(shared.KS_N)]
                 if fn == "dirichlet":
                     for j, a in enumerate(q):
                         b = sum(q) - a
-                        xs = [d[j] for d in sample]
+                        xs = [float(d[j][0]) for d in sample]
                         check_distribution(gen, f"beta {case} j{j}", xs, xs,
                                            (a, b, stats.beta(a, b).ppf(PROBS)))
                 else:
                     d1, d2 = q
-                    xs = [d[0] for d in sample]
+                    xs = [float(d[0][0]) for d in sample]
                     # t is increasing in x, so the KS statistic of t is that of x.
                     ts = [d1 * mpmath.mpf(x) / (d1 * mpmath.mpf(x) + d2) for x in xs]
                     check_distribution(gen, f"F {case}", xs, ts,
@@ -160,7 +149,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    _r, _v, xs, fs, _worst = tables.table()
+    _r, _v, xs, fs, _worst = shared.tables.table()
     gen = shared.Gen(zig=([float(x) for x in xs], [float(x) for x in fs]))
     with mpmath.workdps(shared.DPS):
         distribution_tests(gen)

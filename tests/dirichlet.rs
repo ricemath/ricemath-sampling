@@ -1,13 +1,10 @@
 //! Replay of `dirichlet` and `fisher_f` over `tests/data/` (route O, route X) and route P.
 #![cfg(test)]
-
 mod common;
 #[path = "common/rng.rs"]
 mod rng;
-
 use ricemath_sampling::gamma::{dirichlet, fisher_f};
 use ricemath_sampling::{Error, Float};
-
 /// One call of the row: `out[j]` for `dirichlet`, sample number `i` for `fisher_f`.
 fn sample<T: Float>(function: &str, variant: &str, a: &[T]) -> Result<T, Error> {
     let (mut g, i) = rng::seeded(variant);
@@ -23,7 +20,6 @@ fn sample<T: Float>(function: &str, variant: &str, a: &[T]) -> Result<T, Error> 
     }
     fisher_f(a[0], a[1], &mut g)
 }
-
 fn replay<T: Float>(text: &str) {
     let num = |s: &str| s.parse::<f64>().unwrap();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
@@ -65,7 +61,6 @@ fn replay<T: Float>(text: &str) {
     }
     assert!(values.iter().chain(&errors).all(|&n| n > 0));
 }
-
 #[test]
 fn replay_data_files() {
     replay::<f64>(include_str!("data/dirichlet.tsv"));
@@ -80,7 +75,6 @@ fn replay_data_files() {
     });
     assert_eq!((r.rows, r.error_rows, r.x_rows), (65, 1, 64));
 }
-
 fn route_p<T: Float>() {
     let mean_near = |sum: f64, expect: f64, variance: f64| {
         let mean = sum / 1e4;
@@ -115,17 +109,12 @@ fn route_p<T: Float>() {
     let mut sum = 0.0;
     for _ in 0..10_000_u32 {
         let a = fisher_f(d1, d2, &mut g).unwrap();
+        let b = fisher_f(d1, d2, &mut again).unwrap();
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
         sum += a.to_f64();
     }
     mean_near(sum, 10.0 / 8.0, 200.0 * 13.0 / (5.0 * 64.0 * 6.0));
-    let (mut first, mut second) = (g.clone(), g);
-    for _ in 0..16_u32 {
-        let a = fisher_f(d1, d2, &mut first).unwrap();
-        let b = fisher_f(d1, d2, &mut second).unwrap();
-        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-    }
 }
-
 fn errors<T: Float>() {
     let named = |got: Option<Error>, want: &str| {
         assert!(matches!(got, Some(Error::InvalidInput { name, .. }) if name == want));
@@ -135,7 +124,6 @@ fn errors<T: Float>() {
     let one = [T::ONE, T::ONE];
     let mut out = [T::ZERO; 2];
     named(dirichlet::<T, _>(&[], &mut [], &mut g).err(), "alpha");
-    named(dirichlet(&[], &mut out, &mut g).err(), "alpha");
     named(dirichlet(&[T::ONE, T::NAN], &mut [], &mut g).err(), "alpha");
     named(dirichlet(&one, &mut out[..1], &mut g).err(), "out");
     named(dirichlet(&one, &mut [T::ZERO; 3], &mut g).err(), "out");
@@ -152,7 +140,6 @@ fn errors<T: Float>() {
         Err(Error::NoValue { .. })
     ));
 }
-
 #[test]
 fn route_p_both_types() {
     route_p::<f64>();
