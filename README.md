@@ -69,7 +69,7 @@ These are all the public functions at the crate root. `rng` is your `&mut` [`Ran
 | `pareto` | `T`, unit of `scale` | `shape` (> 0, no unit), `scale` (> 0), `rng` | Two-sided inversion |
 | `standard_normal` | `T`, no unit (mean 0, variance 1) | `rng` | 256-layer ziggurat; tails reach about 41 (`f64`), 17 (`f32`) |
 | `normal` | `T`, unit of `mean` | `mean`, `standard_deviation` (>= 0, same unit), `rng` | Scaled `standard_normal` |
-| `normal_tail` | `T` > `a` side of a standard normal, no unit | `a` (0 to 2^32, no unit), `rng` | Exponential rejection (Robert) |
+| `normal_tail` | `T` from the standard normal tail beyond `a`, no unit | `a` (0 to 2^32, no unit), `rng` | Exponential rejection (Robert) |
 | `gamma` | `T`, unit of `scale` | `shape` (> 0, no unit), `scale` (> 0), `rng` | Marsaglia and Tsang; a shape below about 0.01 can underflow to 0 |
 | `beta` | `T` in [0, 1], no unit | `a`, `b` (> 0, no unit), `rng` | `X / (X + Y)` from two gamma samples |
 | `chi_squared` | `T` >= 0, no unit | `degrees_of_freedom` (> 0), `rng` | Twice a gamma sample |
