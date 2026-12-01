@@ -27,3 +27,99 @@
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`. Variant
 //! `<case>/s<seed>/i<index>`: one call with `SplitMix64::new(seed)`; the value is
 //! `out[index]`. Arguments: `n` (`stratified`), `n, d` (`latin_hypercube`).
+
+use crate::error::{Error, invalid};
+use crate::float::Float;
+use crate::uniform::{RandomSource, shuffle, uniform_open};
+
+/// Fills `out` with one sample in each of `out.len()` equal strata of `[0, 1)`.
+///
+/// For index `i`, the method is `(i + U) / n`, with `U = uniform_open` and `n = out.len()`.
+/// Values lie in their respective strata (subject to floating point rounding); the tails
+/// are bounded by the open uniform grid, so there is no tail beyond the strata.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `out` when its length is zero or at least `2^32`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::stratified::stratified;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Fixed;
+/// impl RandomSource for Fixed { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut values = [0.0_f64; 2];
+/// stratified(&mut values, &mut Fixed).unwrap();
+/// assert!(values[0] < 0.5 && values[1] >= 0.5);
+/// ```
+pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
+    let n = out.len();
+    if n == 0 || n >= 2_usize.pow(32) {
+        return Err(invalid("out", "length must be in 1..2^32"));
+    }
+    let n32 = u32::try_from(n).map_err(|_| invalid("out", "length must be below 2^32"))?;
+    let denominator = T::from_u32(n32);
+    for (i, value) in out.iter_mut().enumerate() {
+        let index = u32::try_from(i).map_err(|_| invalid("out", "length must be below 2^32"))?;
+        let u = uniform_open::<T>(rng.next_u64());
+        *value = (T::from_u32(index) + u) / denominator;
+    }
+    Ok(())
+}
+
+/// Fills a point-major output slice with a Latin hypercube sample of `[0, 1)^d`.
+///
+/// For each coordinate, `perm` is reset to `0..n`, shuffled, then row `i` receives
+/// `(perm[i] + U) / n` with `U = uniform_open`. This gives one value in each stratum per
+/// coordinate, subject to floating point rounding. The tails are bounded within the strata.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `n` unless `1 <= n < 2^32`, named `out` unless its
+/// length is at least `n` and a multiple of `n`, or named `perm` unless its length is `n`.
+/// Propagates [`Error::NoConvergence`] from [`crate::uniform::shuffle`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::stratified::latin_hypercube;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Fixed;
+/// impl RandomSource for Fixed { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut points = [0.0_f64; 4];
+/// let mut perm = [0_u32; 2];
+/// latin_hypercube(2, &mut points, &mut perm, &mut Fixed).unwrap();
+/// assert!(points[0] < 0.5 && points[2] >= 0.5);
+/// ```
+pub fn latin_hypercube<T: Float, R: RandomSource>(
+    n: usize,
+    out: &mut [T],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error> {
+    if n == 0 || n >= 2_usize.pow(32) {
+        return Err(invalid("n", "must be in 1..2^32"));
+    }
+    if out.len() < n || out.len() % n != 0 {
+        return Err(invalid("out", "length must be at least n and a multiple of n"));
+    }
+    if perm.len() != n {
+        return Err(invalid("perm", "length must equal n"));
+    }
+    let n32 = u32::try_from(n).map_err(|_| invalid("n", "must be below 2^32"))?;
+    let denominator = T::from_u32(n32);
+    let d = out.len() / n;
+    for j in 0..d {
+        for (i, p) in perm.iter_mut().enumerate() {
+            *p = u32::try_from(i).map_err(|_| invalid("n", "must be below 2^32"))?;
+        }
+        shuffle(perm, rng)?;
+        for i in 0..n {
+            let index = i * d + j;
+            let u = uniform_open::<T>(rng.next_u64());
+            out[index] = (T::from_u32(perm[i]) + u) / denominator;
+        }
+    }
+    Ok(())
+}
