@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sampling"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Random samplers for f32 and f64 with stated tails and exact discrete methods: a uniform value with the full precision of the type near 0, inversion samplers with deep two-sided tails, a ziggurat normal with an exact tail, gamma and beta, an exact Bernoulli, an exact integer alias table, uniform subsets, plain and weighted reservoirs, stratified and Latin hypercube samples; a random source that the caller gives; no_std, no allocation."

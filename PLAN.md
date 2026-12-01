@@ -1,9 +1,7 @@
 # PLAN: ricemath-sampling
 
-Status 2026-12-01: repository seeded (shared API, the module `uniform` with tests, the ziggurat table,
-oracle and fixtures of every planned function, stubs and specs, lint standard v1, gate). The rows below
-are drafted for the SkyBuild project of this repository; a row key is written here by its tail (the
-service adds the project prefix `SAMPLING-`). Nothing is published. Plan source: the owner's
+Status 2026-12-01: all rows of release 0.1 are done. Release 0.1.0 is ready for the owner to publish;
+nothing is published. Plan source: the owner's
 `ricemathplan` directory (domains/stat-statistics-mc.md row STAT-3; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
