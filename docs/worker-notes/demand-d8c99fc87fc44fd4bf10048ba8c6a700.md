@@ -6,6 +6,7 @@ Why: GAMMA-FAMILY depends on `standard_normal` and `ROUND_LIMIT`. Draw order mus
 
 Next: read spec, float/uniform/error/tables APIs, and an existing test (`tests/uniform.rs`) so the new tests fail first, then implement.
 Read the stub, spec, oracle method, replay helper, and uniform tests. Draw order matches the oracle: layer from the low 8 bits, sign from bit 8, rectangle, tail on layer 0 via uniform_fine, else wedge via uniform_open.
+Wrote `src/normal.rs`, `tests/normal.rs`, and set `spec/normal.yaml` to implemented. Next: format, then `cargo test --offline --test normal`.
 - 2026-12-01T07:46:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d8c99fc87fc44fd4bf10048ba8c6a700.md.
 - 2026-12-01T07:47:50Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-d8c99fc87fc44fd4bf10048ba8c6a700.md.
 - 2026-12-01T07:48:50Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-d8c99fc87fc44fd4bf10048ba8c6a700.md.
