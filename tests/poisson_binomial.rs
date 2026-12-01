@@ -60,37 +60,32 @@ fn replay() {
 
 #[test]
 fn moments_and_repeatability() {
-    for narrow in [false, true] {
-        for (name, args, mean, variance, fourth) in [
-            ("poisson", vec!["3"], 3.0, 3.0, 30.0),
-            ("poisson", vec!["100"], 100.0, 100.0, 30100.0),
-            ("binomial", vec!["16", "0.3"], 4.8, 3.36, 32.9952),
-            ("binomial", vec!["100", "0.3"], 30.0, 21.0, 1317.54),
-        ] {
-            let mut first = rng::SplitMix64::new(57);
-            let mut second = first.clone();
-            let (mut sum, mut squares) = (0.0, 0.0);
-            for _ in 0..20_000 {
-                let draw = |source: &mut rng::SplitMix64| {
-                    if narrow {
-                        sample::<f32>(name, &args, source)
-                    } else {
-                        sample::<f64>(name, &args, source)
-                    }
-                };
-                let x = draw(&mut first).unwrap();
-                assert_eq!(Ok(x), draw(&mut second));
-                let x = f64::from(u32::try_from(x).unwrap());
-                sum += x;
-                squares += (x - mean) * (x - mean);
-            }
-            assert!((sum / 20_000.0 - mean).abs() < 5.0 * f64::sqrt(variance / 20_000.0));
-            let estimated_variance = squares / 20_000.0 - (sum / 20_000.0 - mean).powi(2);
-            assert!(
-                (estimated_variance - variance).abs()
-                    < 5.0 * f64::sqrt((fourth - variance * variance) / 20_000.0)
-            );
+    moments::<f32>();
+    moments::<f64>();
+}
+fn moments<T: Float>() {
+    for (name, args, mean, variance, fourth) in [
+        ("poisson", vec!["3"], 3.0, 3.0, 30.0),
+        ("poisson", vec!["100"], 100.0, 100.0, 30100.0),
+        ("binomial", vec!["16", "0.3"], 4.8, 3.36, 32.9952),
+        ("binomial", vec!["100", "0.3"], 30.0, 21.0, 1317.54),
+    ] {
+        let mut first = rng::SplitMix64::new(57);
+        let mut second = first.clone();
+        let (mut sum, mut squares) = (0.0, 0.0);
+        for _ in 0..20_000 {
+            let x = sample::<T>(name, &args, &mut first).unwrap();
+            assert_eq!(Ok(x), sample::<T>(name, &args, &mut second));
+            let x = f64::from(u32::try_from(x).unwrap());
+            sum += x;
+            squares += (x - mean) * (x - mean);
         }
+        assert!((sum / 20_000.0 - mean).abs() < 5.0 * f64::sqrt(variance / 20_000.0));
+        let estimated_variance = squares / 20_000.0 - (sum / 20_000.0 - mean).powi(2);
+        assert!(
+            (estimated_variance - variance).abs()
+                < 5.0 * f64::sqrt((fourth - variance * variance) / 20_000.0)
+        );
     }
 }
 
