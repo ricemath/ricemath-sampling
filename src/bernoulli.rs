@@ -1,41 +1,156 @@
-//! Exact Bernoulli trials (any float probability, or a ratio of integers) and geometric
-//! samples.
+//! Exact Bernoulli trials and geometric samples.
 //!
-//! Status: planned. Row `BERNOULLI-GEOMETRIC` writes this module and its test file
-//! `tests/bernoulli.rs`, and sets `status: implemented` in `spec/bernoulli.yaml`. Nothing else
-//! is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error>
-//! pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &mut R) -> Result<bool, Error>
-//! pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error>
-//! ```
-//!
-//! `bernoulli(p)`: `true` with the probability `p` exactly (the float value of `p`). Checks:
-//! `p` finite in `[0, 1]` (`"p"`). `p >= 1`: `true`, `p <= 0`: `false`, no draw. Else
-//! `(sig, e) = p.decompose()` (crate `Float`; `p = sig 2^e`, `s = -e >= 1` fraction bits). The
-//! words of the caller are the binary digits of a uniform real number `U` (word `j` holds the
-//! digits `64 j + 1` to `64 j + 64` after the point); the word `P_j` of `p` is
-//! `floor(p 2^(64 (j + 1))) mod 2^64` (shift `sig` right by `s - 64 (j + 1)`, or left by
-//! `64 (j + 1) - s`, in `u128`). For `j = 0, 1, ...`: `w = rng.next_u64()`; `w < P_j`: `true`;
-//! `w > P_j`: `false`; equal and `64 (j + 1) >= s`: `false`; else the next `j`. So
-//! `P(true) = p` exactly, and on average fewer than 1.1 words are drawn.
-//!
-//! `bernoulli_ratio(numerator, denominator)`: checks `denominator >= 1` (`"denominator"`),
-//! `numerator <= denominator` (`"numerator"`); then `uniform_below(denominator, rng)? <
-//! numerator` (always one call, also for 0 and for `numerator = denominator`).
-//!
-//! `geometric(p)`: the number of failures before the first success of trials with the success
-//! probability `p`. Checks: `p` finite, `0 < p <= 1` (`"p"`). `p >= 1`: 0, no draw. Else
-//! `u = uniform_fine::<T>(rng)`, `r = u.ln() / (-p).ln_1p()`, the result is
-//! `r.floor_to_u64()` (`None`: `Error::NoValue`). The tail reaches `708.4 / -ln(1 - p)` in
-//! `f64` (`87.3 / ...` in `f32`).
-//!
-//! Fixture rows: `tests/fixtures/integers.tsv` (exact; `true` is 1). Variant
-//! `<type>/<case>/s<seed>/i0` for `bernoulli` and `geometric` (`<type>`: `f64` or `f32`, the
-//! type of `p`; the argument is the value of `p` in that type) and `<case>/s<seed>/i0` for
-//! `bernoulli_ratio`: one call with the generator `SplitMix64::new(seed)`. Some seeds are made
-//! so that the first word equals the first word of `p` (the comparison goes on to word 1).
+//! [`bernoulli`] compares the binary digits of a uniform real number with `p`.
+//! [`bernoulli_ratio`] is that trial for a ratio of integers. [`geometric`] counts
+//! the failures before the first success.
+
+use crate::error::{Error, invalid};
+use crate::float::Float;
+use crate::uniform::{RandomSource, uniform_below, uniform_fine};
+
+/// The 64 digits of `sig * 2^(-frac_bits)` that start at place `64 * index`.
+fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
+    let covered = index.saturating_add(1).saturating_mul(64);
+    let left = covered >= frac_bits;
+    let shift = if left {
+        covered.saturating_sub(frac_bits)
+    } else {
+        frac_bits.saturating_sub(covered)
+    };
+    let places = u32::try_from(shift).unwrap_or(64);
+    if places >= 64 {
+        return 0;
+    }
+    let wide = u128::from(sig);
+    let moved = if left { wide << places } else { wide >> places };
+    u64::try_from(moved & u128::from(u64::MAX)).unwrap_or(0)
+}
+
+/// An exact Bernoulli trial: `true` with probability `p`.
+///
+/// `P(true) = p` exactly. The words of `rng` are the binary digits of a uniform
+/// real `U` (word `j` holds digits `64 j + 1` to `64 j + 64` after the binary
+/// point). `(sig, exp) = p.decompose()` so `p = sig * 2^exp`. Word `j` of `p` is
+/// `floor(p * 2^(64 (j + 1))) mod 2^64`. The first word that differs decides the
+/// trial (`word < digits` is `true`). When the words match and no digits of `p`
+/// remain, the trial is `false`. On average fewer than 1.1 words are drawn.
+/// `p >= 1` is `true` and `p <= 0` is `false`; neither draws a word.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `[0, 1]`.
+/// No word is drawn.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::bernoulli::bernoulli;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Word(u64);
+/// impl RandomSource for Word { fn next_u64(&mut self) -> u64 { self.0 } }
+/// struct NoDraw;
+/// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
+/// assert_eq!(bernoulli(0.5_f64, &mut Word(0)), Ok(true));
+/// assert_eq!(bernoulli(0.0_f64, &mut NoDraw), Ok(false));
+/// assert_eq!(bernoulli(1.0_f64, &mut NoDraw), Ok(true));
+/// ```
+pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error> {
+    if !p.is_finite() || p < T::ZERO || p > T::ONE {
+        return Err(invalid("p", "must be finite and in [0, 1]"));
+    }
+    if p >= T::ONE {
+        return Ok(true);
+    }
+    if p <= T::ZERO {
+        return Ok(false);
+    }
+    let (sig, exp) = p.decompose();
+    let frac_bits = exp.checked_neg().unwrap_or(0);
+    let mut index = 0_i32;
+    loop {
+        let word = rng.next_u64();
+        let digits = probability_word(sig, frac_bits, index);
+        if word != digits {
+            return Ok(word < digits);
+        }
+        let covered = index.saturating_add(1).saturating_mul(64);
+        if covered >= frac_bits {
+            return Ok(false);
+        }
+        index = index.saturating_add(1);
+    }
+}
+
+/// An exact Bernoulli trial of the ratio `numerator / denominator`.
+///
+/// The result is `uniform_below(denominator) < numerator`. Every integer from `0`
+/// to `denominator - 1` is equally likely, so the probability is the ratio exactly.
+/// One word is drawn for every accepted input, also when `numerator` is `0` or
+/// equal to `denominator`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"denominator"` when `denominator` is `0`, and
+/// `"numerator"` when `numerator` is above `denominator`. No word is drawn for
+/// either error. [`Error::NoConvergence`] when [`uniform_below`] rejects its
+/// round limit of words.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::bernoulli::bernoulli_ratio;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero { fn next_u64(&mut self) -> u64 { 0 } }
+/// assert_eq!(bernoulli_ratio(1, 4, &mut Zero), Ok(true));
+/// assert_eq!(bernoulli_ratio(0, 4, &mut Zero), Ok(false));
+/// ```
+pub fn bernoulli_ratio<R: RandomSource>(
+    numerator: u64,
+    denominator: u64,
+    rng: &mut R,
+) -> Result<bool, Error> {
+    if denominator == 0 {
+        return Err(invalid("denominator", "must be at least 1"));
+    }
+    if numerator > denominator {
+        return Err(invalid("numerator", "must be at most the denominator"));
+    }
+    Ok(uniform_below(denominator, rng)? < numerator)
+}
+
+/// Failures before the first success of trials with success probability `p`.
+///
+/// The mean is `(1 - p) / p`. `p >= 1` is `0` and draws no word. Otherwise `U` is
+/// [`uniform_fine`] and the result is `floor(ln(U) / ln(1 - p))`, computed as
+/// `u.ln() / (-p).ln_1p()` and [`Float::floor_to_u64`]. The largest finite sample
+/// is about `708.4 / -ln(1 - p)` in `f64` and about `87.3 / -ln(1 - p)` in `f32`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"p"` when `p` is not finite or not in `(0, 1]`.
+/// No word is drawn. [`Error::NoValue`] when the floor is not an integer below
+/// `2^64` (a very small `p`).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::bernoulli::geometric;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct NoDraw;
+/// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
+/// assert_eq!(geometric(1.0_f64, &mut NoDraw), Ok(0));
+/// ```
+pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error> {
+    if !p.is_finite() || p <= T::ZERO || p > T::ONE {
+        return Err(invalid("p", "must be finite and in (0, 1]"));
+    }
+    if p >= T::ONE {
+        return Ok(0);
+    }
+    let u = uniform_fine::<T, R>(rng);
+    let failures = u.ln() / (-p).ln_1p();
+    failures.floor_to_u64().ok_or(Error::NoValue {
+        reason: "geometric: the value is not below 2^64",
+    })
+}
