@@ -950,7 +950,7 @@ def main() -> None:
         if args.out is None:
             ap.error("--out is required when --density is above 1")
         out = args.out.resolve()
-        if out == FIX or FIX in out.parents or out == ROOT:
+        if out in (FIX, ROOT) or FIX in out.parents:
             ap.error("--out must not be tests/fixtures/ or the repository root")
         out.mkdir(parents=True, exist_ok=True)
         DENSITY, OUT = args.density, out
