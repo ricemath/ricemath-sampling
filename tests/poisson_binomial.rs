@@ -71,6 +71,7 @@ fn moments<T: Float>() {
         let (mut sum, mut squares) = (0.0, 0.0);
         for _ in 0..20_000 {
             let x = sample::<T>(name, &args, &mut first).unwrap();
+            assert!(name != "binomial" || x <= args[0].parse().unwrap());
             assert_eq!(Ok(x), sample::<T>(name, &args, &mut second));
             let x = f64::from(u32::try_from(x).unwrap());
             sum += x;

@@ -11,3 +11,4 @@ Complete gate reached GATE GREEN. Added arrival-limit coverage and corrected the
 Replay now verifies every error row consumes no random word. Broken constant source exercises NoConvergence. Consolidated generator error rows without changing protected generators.
 All focused tests pass, including exact replay and constant-source termination. Final gate rerun follows the line-budget cleanup; protected base files remain unchanged.
 Latest replay caught a generator regression after consolidating error cases. Investigating the independent oracle before final validation.
+Final gate: GATE GREEN. All 572 replay rows, moments, support, error draw counts, and termination pass; protected files match the base. The transient replay failure was a misplaced test assertion, now corrected.
