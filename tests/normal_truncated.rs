@@ -2,7 +2,6 @@
 //! `data/normal_truncated_f32.tsv` (routes O and X), and route P (support, mean, same bits).
 #![cfg(test)]
 
-mod common;
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -67,13 +66,15 @@ fn replay<T: Float>(data: &str) -> (usize, usize, usize) {
         }
         let (o, y) = (num(r[oc]), got.unwrap_or(f64::NAN));
         let bound = num(r[kc]) * T::EPSILON.to_f64() * num(r[sc]);
-        if !((y - o).abs() <= bound) {
+        let near = (y - o).abs() <= bound;
+        if !near {
             failures.push(format!("{tag}: got {y:e}, o {o:e}, bound {bound:e}"));
         }
         if r[xc] != "-" {
             xs += 1;
             let x = num(r[xc]);
-            if !((y - x).abs() <= bound + (x - o).abs()) {
+            let near_x = (y - x).abs() <= bound + (x - o).abs();
+            if !near_x {
                 failures.push(format!("{tag}: route X: got {y:e}, x {x:e}"));
             }
         }
