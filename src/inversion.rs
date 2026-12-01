@@ -215,7 +215,7 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 ///
 /// # Usage
 ///
-/// Use it for a symmetric bell shape with heavier tails than [`crate::normal`].
+/// Use it for a symmetric bell shape with heavier tails than [`crate::normal()`].
 /// `location` (the median) and `scale` have the unit of the result; `location` is finite,
 /// `scale` finite and `> 0`. For much heavier tails use [`cauchy`]. Prefer `f64` for far
 /// tails (an `f32` tail stops at 88.0 scales).
@@ -240,7 +240,7 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 ///
 /// # See also
 ///
-/// - [`crate::normal`]: lighter tails, set by mean and standard deviation.
+/// - [`crate::normal()`]: lighter tails, set by mean and standard deviation.
 /// - [`cauchy`]: heavier tails, with no mean.
 /// - [`gumbel`]: one-sided skew, for largest values.
 pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {

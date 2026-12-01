@@ -160,7 +160,7 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 /// # See also
 ///
 /// - [`gamma`]: the two samples that make the ratio.
-/// - [`crate::binomial`]: counts of successes; it uses beta splits.
+/// - [`crate::bernoulli::binomial`]: counts of successes; it uses beta splits.
 pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error> {
     positive(a, "a")?;
     positive(b, "b")?;
@@ -235,7 +235,7 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 ///
 /// Use it for a standardized mean with an estimated spread, or for noise with heavier tails
 /// than the normal. `degrees_of_freedom` is finite and `> 0`. The result is centred at 0 with
-/// no unit: shift and scale it yourself. For a known spread use [`crate::normal`]; for the
+/// no unit: shift and scale it yourself. For a known spread use [`crate::normal()`]; for the
 /// heaviest form (1 degree of freedom) see [`crate::cauchy`]. Prefer `f64` for far tails.
 /// Common mistake: expecting a mean when `degrees_of_freedom <= 1`.
 ///
