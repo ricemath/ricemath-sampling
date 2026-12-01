@@ -315,6 +315,12 @@ fn truncated_core<T: Float, R: RandomSource>(lo: T, hi: T, rng: &mut R) -> Resul
 /// drawn until it is in range; otherwise the uniform proposal accepts when
 /// `ln(v) <= -z^2 / 2`. The method follows Robert (1995); no text was read.
 ///
+/// # Usage
+///
+/// Use it for a standard normal value limited to `[lower, upper]`. An end may be infinite.
+/// For a general mean and spread use [`normal_between`].
+/// Common mistake: passing the ends in the scale of the data, not standardised.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"lower"` or `"upper"` for a NaN end or `lower >= upper` (no word
@@ -336,6 +342,11 @@ fn truncated_core<T: Float, R: RandomSource>(lo: T, hi: T, rng: &mut R) -> Resul
 /// assert!((-0.1..=0.1).contains(&y));
 /// assert!(normal_truncated::<f64, _>(1.0, 1.0, &mut Half).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`normal_between`]: the same with a mean and a standard deviation.
+/// - [`normal_tail`]: the one-sided tail.
 pub fn normal_truncated<T: Float, R: RandomSource>(
     lower: T,
     upper: T,
@@ -354,6 +365,11 @@ pub fn normal_truncated<T: Float, R: RandomSource>(
 /// The ends are standardised, `(end - mean) / std_dev`, and [`normal_truncated`] is drawn;
 /// the result is `mean + std_dev * z`, limited to `[lower, upper]`. `mean` must be finite and
 /// `std_dev` finite and above 0; both are checked first.
+///
+/// # Usage
+///
+/// Use it for a normal value with `mean` and `std_dev` that must stay in `[lower, upper]`.
+/// Common mistake: passing the variance as `std_dev`.
 ///
 /// # Errors
 ///
@@ -374,6 +390,11 @@ pub fn normal_truncated<T: Float, R: RandomSource>(
 /// let y = normal_between::<f64, _>(10.0, 2.0, 9.0, 11.0, &mut Half).unwrap();
 /// assert!((9.0..=11.0).contains(&y));
 /// ```
+///
+/// # See also
+///
+/// - [`normal_truncated`]: the standardised version.
+/// - [`normal`]: the untruncated draw.
 pub fn normal_between<T: Float, R: RandomSource>(
     mean: T,
     std_dev: T,
