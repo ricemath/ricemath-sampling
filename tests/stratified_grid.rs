@@ -8,14 +8,17 @@ use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centred};
 use ricemath_sampling::{Error, Float};
 
 fn number(s: &str) -> usize {
-    s.parse::<usize>().unwrap_or_else(|e| panic!("bad integer {s:?}: {e}"))
+    s.parse::<usize>()
+        .unwrap_or_else(|e| panic!("bad integer {s:?}: {e}"))
 }
 
 fn replay<T: Float>(text: &str, function: &str) {
     let mut counts = (0, 0);
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        if fields[0] != function { continue; }
+        if fields[0] != function {
+            continue;
+        }
         counts.0 += 1;
         let args: Vec<_> = fields[2].split(',').collect();
         let (mut source, index) = rng::seeded(fields[1]);
@@ -27,17 +30,35 @@ fn replay<T: Float>(text: &str, function: &str) {
         } else {
             let k = u32::try_from(number(args[0])).unwrap_or(0);
             let d = number(args[1]);
-            let len = usize::try_from(k).unwrap_or(0).saturating_pow(u32::try_from(d).unwrap_or(0)).saturating_mul(d);
+            let len = usize::try_from(k)
+                .unwrap_or(0)
+                .saturating_pow(u32::try_from(d).unwrap_or(0))
+                .saturating_mul(d);
             let mut out = vec![T::ZERO; len];
             jittered_grid(k, d, &mut out, &mut source).map(|()| out[index])
         };
         if fields[3] == "-" {
-            let got = result.unwrap_or_else(|e| panic!("unexpected error: {e}" )).to_f64();
-            let oracle: f64 = fields[4].parse().unwrap_or_else(|e| panic!("bad oracle: {e}"));
-            let scale: f64 = fields[5].parse().unwrap_or_else(|e| panic!("bad scale: {e}"));
+            let got = result
+                .unwrap_or_else(|e| panic!("unexpected error: {e}"))
+                .to_f64();
+            let oracle: f64 = fields[4]
+                .parse()
+                .unwrap_or_else(|e| panic!("bad oracle: {e}"));
+            let scale: f64 = fields[5]
+                .parse()
+                .unwrap_or_else(|e| panic!("bad scale: {e}"));
             let k: f64 = fields[6].parse().unwrap_or_else(|e| panic!("bad k: {e}"));
-            let eps = if T::MANTISSA_DIGITS == 53 { f64::EPSILON } else { f32::EPSILON as f64 };
-            assert!((got - oracle).abs() <= k * eps * scale, "{} {}", fields[0], fields[1]);
+            let eps = if T::MANTISSA_DIGITS == 53 {
+                f64::EPSILON
+            } else {
+                f64::from(f32::EPSILON)
+            };
+            assert!(
+                (got - oracle).abs() <= k * eps * scale,
+                "{} {}",
+                fields[0],
+                fields[1]
+            );
         } else {
             counts.1 += 1;
             assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[3]));
@@ -48,10 +69,25 @@ fn replay<T: Float>(text: &str, function: &str) {
 
 #[test]
 fn fixtures_f64_and_f32() {
-    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centred");
+    let base = common::replay::<f64, _>("stratified", |variant, _| {
+        let (mut source, index) = rng::seeded(variant);
+        let mut out = [0.0_f64; 1];
+        ricemath_sampling::stratified::stratified(&mut out, &mut source).map(|()| out[index.min(0)])
+    });
+    assert_eq!(base.rows, 16);
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centred",
+    );
     replay::<f64>(include_str!("data/stratified_grid.tsv"), "jittered_grid");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centred");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "jittered_grid");
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centred",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "jittered_grid",
+    );
 }
 
 #[test]
@@ -62,20 +98,36 @@ fn centred_and_grid_properties() {
         let mut strata: Vec<_> = (0..4).map(|i| out[i * 2 + j]).collect();
         strata.sort_by(f64::total_cmp);
         for (i, value) in strata.iter().enumerate() {
-            assert_eq!(value.to_bits(), ((2 * i + 1) as f64 / 8.0).to_bits());
+            assert_eq!(
+                value.to_bits(),
+                (f64::from(u32::try_from(2 * i + 1).unwrap_or(0)) / 8.0).to_bits()
+            );
         }
     }
     let mut grid = [0.0_f64; 18];
     jittered_grid(3, 2, &mut grid, &mut rng::SplitMix64::new(11)).unwrap();
     for p in 0..9 {
-        assert!((grid[2 * p] * 3.0).floor() as usize == p / 3);
-        assert!((grid[2 * p + 1] * 3.0).floor() as usize == p % 3);
+        assert_eq!(
+            grid[2 * p].to_bits(),
+            (((p / 3) as f64 + 0.5) / 3.0).to_bits()
+        );
+        assert_eq!(
+            (grid[2 * p + 1] >= (p % 3) as f64 / 3.0)
+                && (grid[2 * p + 1] < (p % 3 + 1) as f64 / 3.0),
+            true
+        );
     }
 }
 
 #[test]
 fn invalid_arguments() {
     let mut rng = rng::SplitMix64::new(0);
-    assert!(matches!(latin_hypercube_centred::<f64, _>(0, &mut [], &mut [], &mut rng), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(jittered_grid::<f64, _>(0, 1, &mut [], &mut rng), Err(Error::InvalidInput { name: "k", .. })));
+    assert!(matches!(
+        latin_hypercube_centred::<f64, _>(0, &mut [], &mut [], &mut rng),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        jittered_grid::<f64, _>(0, 1, &mut [], &mut rng),
+        Err(Error::InvalidInput { name: "k", .. })
+    ));
 }
