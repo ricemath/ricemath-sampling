@@ -1,10 +1,6 @@
-# Worker notes: demand-0a64ee70dec5480dbd2602b358aac7d5
+# SAMPLING-GAMMA-FAMILY
 
-- 2026-12-01T09:49:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T09:50:40Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:51:40Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:52:40Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:53:40Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:54:41Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:55:41Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
-- 2026-12-01T09:56:42Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-0a64ee70dec5480dbd2602b358aac7d5.md.
+Implement `gamma`, `beta`, `chi_squared` and `student_t` in `src/gamma.rs` from the module doc (Marsaglia–Tsang, boost for shape < 1, beta as X/(X+Y), chi-squared as 2 G(k/2), t as Z/sqrt(chi-squared/nu)), with `tests/gamma.rs` replay and route P. Only those files plus `status: implemented` in `spec/gamma.yaml`.
+
+- Minute 0: read AGENTS.md, PLAN.md, the gamma stub, `spec/gamma.yaml`, the normal sampler, and the oracle `gamma_std` so the draw order matches the fixtures.
+- Next: write `tests/gamma.rs` and confirm it fails, then implement the four functions and run `tools/gate.sh`.
