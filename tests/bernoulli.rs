@@ -178,10 +178,10 @@ fn geometric_mean_is_near_three_and_one_is_zero() {
     ));
 }
 
-fn named<T>(err: Result<T, Error>, name: &str) {
+fn named<T>(err: &Result<T, Error>, name: &str) {
     assert!(matches!(
         err,
-        Err(Error::InvalidInput { name: got, .. }) if got == name
+        Err(Error::InvalidInput { name: got, .. }) if *got == name
     ));
 }
 
