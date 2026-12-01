@@ -66,22 +66,17 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_data_files() {
     replay::<f64>(include_str!("data/dirichlet.tsv"));
-}
-
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/dirichlet_f32.tsv"));
 }
 
-fn mean_near(sum: f64, expect: f64, variance: f64) {
-    let mean = sum / 1e4;
-    let se = (variance / 1e4).sqrt();
-    assert!((mean - expect).abs() <= 4.0 * se, "mean {mean} not {expect}");
-}
-
 fn route_p<T: Float>() {
+    let mean_near = |sum: f64, expect: f64, variance: f64| {
+        let mean = sum / 1e4;
+        let se = (variance / 1e4).sqrt();
+        assert!((mean - expect).abs() <= 4.0 * se, "mean {mean} not {expect}");
+    };
     let alpha = [2, 5, 1, 10].map(T::from_u32);
     let mut g = rng::SplitMix64::new(7);
     let mut again = rng::SplitMix64::new(7);
@@ -118,36 +113,31 @@ fn route_p<T: Float>() {
     }
 }
 
-fn named<T>(got: Result<T, Error>, want: &str) {
-    assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want));
-}
-
 fn errors<T: Float>() {
+    let named = |got: Option<Error>, want: &str| {
+        assert!(matches!(got, Some(Error::InvalidInput { name, .. }) if name == want));
+    };
     let mut g = rng::SplitMix64::new(1);
     let start = format!("{g:?}");
     let one = [T::ONE, T::ONE];
     let mut out = [T::ZERO; 2];
-    named(dirichlet(&[], &mut [], &mut g), "alpha");
-    named(dirichlet(&[], &mut out, &mut g), "alpha");
-    named(dirichlet(&[T::ONE, T::NAN], &mut [], &mut g), "alpha");
-    named(dirichlet(&one, &mut out[..1], &mut g), "out");
-    named(dirichlet(&one, &mut [T::ZERO; 3], &mut g), "out");
+    named(dirichlet(&[], &mut [], &mut g).err(), "alpha");
+    named(dirichlet(&[], &mut out, &mut g).err(), "alpha");
+    named(dirichlet(&[T::ONE, T::NAN], &mut [], &mut g).err(), "alpha");
+    named(dirichlet(&one, &mut out[..1], &mut g).err(), "out");
+    named(dirichlet(&one, &mut [T::ZERO; 3], &mut g).err(), "out");
     for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
-        named(dirichlet(&[T::ONE, bad], &mut out, &mut g), "alpha");
-        named(fisher_f(bad, T::ONE, &mut g), "d1");
-        named(fisher_f(T::ONE, bad, &mut g), "d2");
+        named(dirichlet(&[T::ONE, bad], &mut out, &mut g).err(), "alpha");
+        named(fisher_f(bad, T::ONE, &mut g).err(), "d1");
+        named(fisher_f(T::ONE, bad, &mut g).err(), "d2");
     }
     assert_eq!(format!("{g:?}"), start, "an input error drew a word");
 }
 
 #[test]
-fn route_p_f64() {
+fn route_p_both_types() {
     route_p::<f64>();
     errors::<f64>();
-}
-
-#[test]
-fn route_p_f32() {
     route_p::<f32>();
     errors::<f32>();
 }
