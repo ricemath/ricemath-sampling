@@ -44,6 +44,7 @@ tables = importlib.import_module("tables")
 VERSION = "1.0"
 ROOT = HERE.parent.parent
 FIX = ROOT / "tests" / "fixtures"
+OUT = FIX  # the folder of the output; --density K > 1 sets it to --out
 DPS = 60
 S_TOL = mpmath.mpf(10) ** -40
 K_MIN = 16
@@ -60,6 +61,32 @@ INDICES = [0, 1, 2, 7, 30]
 KS_N = 4000
 KS_C = 1.95  # D * sqrt(N) above this is a failure (p about 0.001)
 CHI2_LIMIT = 3.0  # (chi2 - dof) / sqrt(2 dof) above this is a failure
+DENSITY = 1  # --density K: K times the points of every grid (1: the committed fixtures)
+
+
+def dseeds(base: list[int] | tuple[int, ...]) -> list[int]:
+    """Return the seeds of a grid at the density: each seed, then K - 1 new seeds after it."""
+    if DENSITY == 1:
+        return list(base)
+    return [v for s in base for v in (s, *(s * 1_000_003 + j for j in range(1, DENSITY)))]
+
+
+def seeds(n: int | None = None) -> list[int]:
+    """Return the first n seeds of SEEDS (all when n is None) at the density."""
+    return dseeds(SEEDS if n is None else SEEDS[:n])
+
+
+def dindex(base: tuple[int, ...] | list[int]) -> list[int]:
+    """Return the sample indices of a grid at the density: the base, then the next missing ones."""
+    if DENSITY == 1:
+        return list(base)
+    out = list(base)
+    v = 0
+    while len(out) < len(base) * DENSITY:
+        if v not in out:
+            out.append(v)
+        v += 1
+    return out
 
 
 @dataclass
@@ -322,7 +349,7 @@ def deep_tail_seeds() -> list[tuple[int, int]]:
 
 def inversion_rows(gen: Gen) -> None:
     """Add the rows of the inversion samplers (routes O, S, X)."""
-    draws = [(s, i) for s in SEEDS[:6] for i in (0, 3)] + deep_tail_seeds()
+    draws = [(s, i) for s in seeds(6) for i in dindex((0, 3))] + deep_tail_seeds()
     for fn, (_names, check) in INVERSION.items():
         def draw(s: m.Sampler, q: list, fn: str = fn) -> tuple:
             return s.inversion(fn, q)[0], None
@@ -401,7 +428,7 @@ def normal_rows(gen: Gen) -> None:
     wedge_words = [0xFFF0_0000_0000_0000 | 200, 0xFF00_0000_0000_0000 | 255,
                    0xFFC0_0000_0000_0000 | 0x17F, 0xFFFF_0000_0000_0000 | 1]
     crafted = [(m.seed_for(w, 0), 0) for w in tail_words + wedge_words]
-    draws = [(s, i) for s in SEEDS for i in INDICES] + crafted
+    draws = [(s, i) for s in seeds() for i in dindex(INDICES)] + crafted
     add_float(gen, "standard_normal", lambda s, _q: s.standard_normal(), [("std", [])],
               draws, lambda _p: None)
     add_float(gen, "normal", lambda s, q: s.normal(q[0], q[1]),
@@ -409,7 +436,7 @@ def normal_rows(gen: Gen) -> None:
                ("zero_sd", [4.0, 0.0]), ("big", [0.0, 1e300]),
                ("nan_mean", [math.nan, 1.0]), ("neg_sd", [0.0, -1.0]),
                ("inf_sd", [0.0, math.inf])],
-              [(s, i) for s in SEEDS[:6] for i in (0, 2)],
+              [(s, i) for s in seeds(6) for i in dindex((0, 2))],
               rules(fin("mean"), lambda v: None if math.isfinite(v) and v >= 0
                     else "InvalidInput:standard_deviation"))
     deep = [(m.seed_for(w, 0), 0) for w in (1 << 3, 1 << 30, 1)]
@@ -417,14 +444,14 @@ def normal_rows(gen: Gen) -> None:
               [("a0", [0.0]), ("a1", [1.0]), ("r", [3.6541528853610088]), ("a10", [10.0]),
                ("a1e3", [1e3]), ("a2p32", [4294967296.0]), ("neg", [-1.0]),
                ("nan", [math.nan]), ("big", [1e10])],
-              [(s, i) for s in SEEDS[:8] for i in (0, 4)] + deep,
+              [(s, i) for s in seeds(8) for i in dindex((0, 4))] + deep,
               rules(lambda v: None if math.isfinite(v) and 0 <= v <= 2.0**32
                     else "InvalidInput:a"))
 
 
 def gamma_rows(gen: Gen) -> None:
     """Add the rows of gamma, beta, chi_squared and student_t."""
-    draws = [(s, i) for s in SEEDS[:8] for i in (0, 3)]
+    draws = [(s, i) for s in seeds(8) for i in dindex((0, 3))]
     add_float(gen, "gamma", lambda s, q: s.gamma(q[0], q[1]),
               [("a1", [1.0, 1.0]), ("a2_5", [2.5, 0.1]), ("a100", [100.0, 3.0]),
                ("a1e6", [1e6, 1.0]), ("a03", [0.3, 1.0]), ("a01", [0.1, 2.0]),
@@ -456,7 +483,7 @@ def uniform_rows(gen: Gen) -> None:
             v = m.uniform_open_value(w, typ.m)
             gen.frows[typ.name].append(FRow("uniform_open", f"b{w}", [], o=mpmath.mpf(v)))
     crafted = [(m.seed_for(w, 0), 0) for w in (1, 1 << 10, 1 << 63, (1 << 64) - 1, 1 << 40)]
-    draws = [(s, i) for s in SEEDS for i in (0, 5)] + crafted
+    draws = [(s, i) for s in seeds() for i in dindex((0, 5))] + crafted
     add_float(gen, "uniform_fine", lambda s, _q: (s.fine(), None), [("fine", [])], draws,
               lambda _p: None)
     for typ in (m.F64, m.F32):
@@ -468,7 +495,8 @@ def uniform_rows(gen: Gen) -> None:
 def stratified_rows(gen: Gen) -> None:
     """Add the rows of stratified and latin_hypercube (value i of the output slice)."""
     for typ in (m.F64, m.F32):
-        for n, seed in ((1, 3), (4, 5), (10, 8)):
+        for n0, seed in ((1, 3), (4, 5), (10, 8)):
+            n = n0 * DENSITY
             vals = gen.sampler("mp", typ, seed).stratified(n)
             mir = gen.sampler(typ.name, typ, seed).stratified(n)
             xs = gen.sampler("f64", typ, seed).stratified(n)
@@ -478,7 +506,8 @@ def stratified_rows(gen: Gen) -> None:
             check_strata([vals], n, "stratified")
         gen.frows[typ.name].append(FRow("stratified", "empty/s1/i0", [0.0],
                                         error="InvalidInput:out"))
-        for n, dim, seed in ((1, 2, 2), (5, 1, 3), (7, 3, 13), (16, 2, 21)):
+        for n0, dim, seed in ((1, 2, 2), (5, 1, 3), (7, 3, 13), (16, 2, 21)):
+            n = n0 * DENSITY
             vals = gen.sampler("mp", typ, seed).latin_hypercube(n, dim)
             mir = gen.sampler(typ.name, typ, seed).latin_hypercube(n, dim)
             xs = gen.sampler("f64", typ, seed).latin_hypercube(n, dim)
@@ -520,30 +549,30 @@ def int_row(gen: Gen, fn: str, variant: str, args: list, error: str, out: list[i
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
-    for seed in (0, 1, 0x9E3779B97F4A7C15):
+    for seed in dseeds((0, 1, 0x9E3779B97F4A7C15)):
         r = m.SplitMix64(seed)
         int_row(gen, "splitmix64", f"s{seed}", [], "-", [r.next() for _ in range(4)])
     big = [1, 2, 3, 10, 1000, (1 << 32) + 1, (1 << 63) + 1, (1 << 64) - 1, 6, (1 << 62) * 3]
     for n in big:
-        for seed in SEEDS[:5]:
-            for index in (0, 3):
+        for seed in seeds(5):
+            for index in dindex((0, 3)):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
                     v = m.below(n, r)
                 int_row(gen, "uniform_below", variant_of(f"n{n}", seed, index), [n], "-", [v])
     int_row(gen, "uniform_below", "n0/s1/i0", [0], "InvalidInput:n", [])
     for n in (0, 1, 2, 5, 12, 52):
-        for seed in (1, 2, 3):
+        for seed in dseeds((1, 2, 3)):
             items = list(range(n))
             m.shuffle(items, m.SplitMix64(seed))
             int_row(gen, "shuffle", f"n{n}/s{seed}", [n], "-", items)
     for n, k in ((5, 0), (5, 5), (10, 3), (1000, 7), ((1 << 64) - 1, 4), (52, 13), (1, 1)):
-        for seed in (1, 2):
+        for seed in dseeds((1, 2)):
             int_row(gen, "choose_sorted", f"n{n}/k{k}/s{seed}", [n, k], "-",
                     m.choose_sorted(n, k, m.SplitMix64(seed)))
     int_row(gen, "choose_sorted", "n3/k4/s1", [3, 4], "InvalidInput:out", [])
     for n, k in ((3, 5), (5, 5), (20, 3), (1000, 10), (100, 1)):
-        for seed in (1, 2):
+        for seed in dseeds((1, 2)):
             int_row(gen, "reservoir_offer", f"n{n}/k{k}/s{seed}", [n, k], "-",
                     m.reservoir(n, k, m.SplitMix64(seed)))
     int_row(gen, "reservoir_offer", "n3/k0/s1", [3, 0], "InvalidInput:items", [])
@@ -570,7 +599,7 @@ def alias_rows(gen: Gen) -> None:
                 msg = f"route S: alias table {case}: index {i}"
                 raise RuntimeError(msg)
         int_row(gen, "alias_build", case, w, "-", [total, *th, *al])
-        for seed in (1, 2, 3):
+        for seed in dseeds((1, 2, 3)):
             for index in (0, 4):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
@@ -596,7 +625,7 @@ def bernoulli_rows(gen: Gen) -> None:
         for bad in (-0.5, 1.5, math.nan):
             int_row(gen, "bernoulli", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p", [])
     for num, den in ((0, 1), (1, 1), (1, 3), (2, 3), (999, 1000), (1, (1 << 64) - 1)):
-        for seed in (1, 2, 3):
+        for seed in dseeds((1, 2, 3)):
             out = m.below(den, m.SplitMix64(seed)) < num
             int_row(gen, "bernoulli_ratio", f"r/s{seed}/i0", [num, den], "-", [int(out)])
     int_row(gen, "bernoulli_ratio", "zero_den/s1/i0", [0, 0], "InvalidInput:denominator", [])
@@ -609,7 +638,7 @@ def geometric_rows(gen: Gen) -> None:
     for typ in (m.F64, m.F32):
         for p in (0.5, 0.1, 1e-3, 0.9, 1.0, 1e-6, 0.3):
             pt = typ.round(p)
-            for seed in (*SEEDS[:6], m.seed_for(1 << 8, 0)):
+            for seed in (*seeds(6), m.seed_for(1 << 8, 0)):
                 s = gen.sampler("mp", typ, seed)
                 g, margin = s.geometric(s.a.c(pt))
                 f = gen.sampler(typ.name, typ, seed)
@@ -638,7 +667,7 @@ def weighted_rows(gen: Gen) -> None:
     for typ in (m.F64, m.F32):
         for case, k, raw in cases:
             w = [typ.round(v) for v in raw]
-            for seed in (1, 2, 3, 4):
+            for seed in dseeds((1, 2, 3, 4)):
                 s = gen.sampler("mp", typ, seed)
                 items = s.weighted_reservoir([s.a.c(v) for v in w], k)
                 f = gen.sampler(typ.name, typ, seed)
@@ -810,6 +839,13 @@ def cell(v: mpmath.mpf | None) -> str:
     return "-" if v is None else text(float(v))
 
 
+def density_lines() -> list[str]:
+    """Return the header line that states the density (none at density 1)."""
+    if DENSITY == 1:
+        return []
+    return [f"# density: {DENSITY} (K times the points of every grid; not the committed fixtures)"]
+
+
 def header(typ: m.Typ, gen: Gen, count: int, date: str) -> list[str]:
     """Return the header lines of a values file."""
     return [
@@ -845,6 +881,7 @@ def write_values(typ: m.Typ, gen: Gen, ks_: dict[tuple[str, str], int], date: st
     rows = gen.frows[typ.name]
     name = "values.tsv" if typ.name == "f64" else "values_f32.tsv"
     lines = header(typ, gen, len(rows), date)
+    lines[2:2] = density_lines()
     lines.append("function\tvariant\targs\terror\to\to_dec\tscale\tk\tx")
     for r in rows:
         args = ",".join(text(a) for a in r.args) if r.args else "-"
@@ -860,7 +897,7 @@ def write_values(typ: m.Typ, gen: Gen, ks_: dict[tuple[str, str], int], date: st
             gen.dropped[f"x values dropped ({typ.name})"] += 1
         lines.append("\t".join([r.function, r.variant, args, "-", cell(r.o),
                                 mpmath.nstr(r.o, 30), text(r.scale), str(k), x]))
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return name
 
 
@@ -879,8 +916,9 @@ def write_integers(gen: Gen, date: str) -> None:
         " then threshold, then alias)"),
         "function\tvariant\targs\terror\to",
     ]
+    lines[2:2] = density_lines()
     lines += ["\t".join(r) for r in gen.irows]
-    (FIX / "integers.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / "integers.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def manifest() -> None:
@@ -889,19 +927,33 @@ def manifest() -> None:
            " rows = data rows (0 for another file). Written by tools/oracle/gen_fixtures.py;"
            " checked by tools/check_fixtures.py.")]
     for name in ("values.tsv", "values_f32.tsv", "integers.tsv"):
-        data = (FIX / name).read_bytes()
+        data = (OUT / name).read_bytes()
         body = [t for t in data.decode().splitlines() if not t.startswith("#")]
         out.append(f"{hashlib.sha256(data).hexdigest()}  {len(body) - 1}  tests/fixtures/{name}")
     out += [f"{hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()}  0  {rel}"
-            for rel in [TABLE_RS, *SOURCES]]
-    (FIX / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
+            for rel in ([TABLE_RS, *SOURCES] if DENSITY == 1 else SOURCES)]
+    (OUT / "MANIFEST").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 def main() -> None:
     """Make every fixture."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1,
+                    help="K times the points of every grid (default 1: the committed fixtures)")
+    ap.add_argument("--out", type=pathlib.Path, help="output folder; required when density > 1")
     args = ap.parse_args()
+    global DENSITY, OUT
+    if args.density < 1:
+        ap.error("--density must be at least 1")
+    if args.density > 1:
+        if args.out is None:
+            ap.error("--out is required when --density is above 1")
+        out = args.out.resolve()
+        if out in (FIX, ROOT) or FIX in out.parents:
+            ap.error("--out must not be tests/fixtures/ or the repository root")
+        out.mkdir(parents=True, exist_ok=True)
+        DENSITY, OUT = args.density, out
     mpmath.mp.dps = DPS
     gen = Gen()
     r, v, xs, fs, worst = tables.table()
@@ -909,7 +961,8 @@ def main() -> None:
         msg = f"route S: the ziggurat layers differ in area: {worst}"
         raise RuntimeError(msg)
     gen.notes.append(f"ziggurat layer areas equal V within {worst:.1e}")
-    (ROOT / TABLE_RS).write_text(tables.rust_file(r, v, xs, fs), encoding="utf-8")
+    if DENSITY == 1:
+        (ROOT / TABLE_RS).write_text(tables.rust_file(r, v, xs, fs), encoding="utf-8")
     gen.zig = ([float(x) for x in xs], [float(x) for x in fs])
     uniform_rows(gen)
     inversion_rows(gen)
