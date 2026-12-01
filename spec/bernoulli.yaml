@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bernoulli
 module: bernoulli
-status: planned
+status: implemented
 row: BERNOULLI-GEOMETRIC
 functions: [bernoulli, bernoulli_ratio, geometric]
 signatures: |
