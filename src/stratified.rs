@@ -105,3 +105,101 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
     }
     Ok(())
 }
+
+/// Fills a point-major output with a centred Latin hypercube sample of `[0, 1)^d`.
+///
+/// Each coordinate uses a shuffled stratum and its midpoint `(2 * stratum + 1) / (2 * n)`.
+/// One shuffle is performed per coordinate; this method draws no uniform values.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `n`, `out` or `perm` for invalid lengths.
+/// # Example
+/// ```
+/// use ricemath_sampling::stratified::latin_hypercube_centred;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Bits;
+/// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut x = [0.0_f64; 4];
+/// latin_hypercube_centred(2, &mut x, &mut [0; 2], &mut Bits).unwrap();
+/// ```
+pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
+    n: usize,
+    out: &mut [T],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error> {
+    if n == 0 || n >= 2_usize.pow(32) {
+        return Err(invalid("n", "must be in 1..2^32"));
+    }
+    if out.len() < n || out.len() % n != 0 {
+        return Err(invalid("out", "length must be at least n and a multiple of n"));
+    }
+    if perm.len() != n {
+        return Err(invalid("perm", "length must equal n"));
+    }
+    let n32 = u32::try_from(n).map_err(|_| invalid("n", "must be below 2^32"))?;
+    let denominator = T::from_u32(n32) * T::TWO;
+    let d = out.len() / n;
+    for j in 0..d {
+        for (i, p) in perm.iter_mut().enumerate() {
+            *p = u32::try_from(i).map_err(|_| invalid("n", "must be below 2^32"))?;
+        }
+        shuffle(perm, rng)?;
+        for (i, &stratum) in perm.iter().enumerate() {
+            if let Some(value) = out.get_mut(i * d + j) {
+                *value = (T::from_u32(stratum) * T::TWO + T::ONE) / denominator;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Fills `out` with a jittered grid in `[0, 1)^d`, in lexicographic cell order.
+///
+/// The last coordinate changes fastest. Each coordinate is `(cell + uniform_open) / k`.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `k`, `d` or `out` for invalid dimensions or length.
+/// # Example
+/// ```
+/// use ricemath_sampling::stratified::jittered_grid;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Bits;
+/// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut x = [0.0_f64; 4];
+/// jittered_grid(2, 2, &mut x, &mut Bits).unwrap();
+/// ```
+pub fn jittered_grid<T: Float, R: RandomSource>(
+    k: u32,
+    d: usize,
+    out: &mut [T],
+    rng: &mut R,
+) -> Result<(), Error> {
+    if k == 0 {
+        return Err(invalid("k", "must be positive"));
+    }
+    if d == 0 {
+        return Err(invalid("d", "must be positive"));
+    }
+    let mut cells = 1_u64;
+    for _ in 0..d {
+        cells = cells.checked_mul(u64::from(k)).filter(|&v| v < (1_u64 << 32))
+            .ok_or_else(|| invalid("d", "k^d must be below 2^32"))?;
+    }
+    let expected = usize::try_from(cells).ok().and_then(|v| v.checked_mul(d))
+        .ok_or_else(|| invalid("out", "length overflow"))?;
+    if out.len() != expected {
+        return Err(invalid("out", "length must equal k^d * d"));
+    }
+    let denominator = T::from_u32(k);
+    for p in 0..cells {
+        for j in 0..d {
+            let divisor = u64::from(k).pow(u32::try_from(d - j - 1).unwrap_or(0));
+            let digit = (p / divisor) % u64::from(k);
+            let index = usize::try_from(p).unwrap_or(0) * d + j;
+            if let Some(value) = out.get_mut(index) {
+                let u = uniform_open::<T>(rng.next_u64());
+                *value = (T::from_u32(u32::try_from(digit).unwrap_or(0)) + u) / denominator;
+            }
+        }
+    }
+    Ok(())
+}
