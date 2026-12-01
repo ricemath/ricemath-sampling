@@ -58,25 +58,32 @@ pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
     if !weight.is_finite() || weight < T::ZERO {
         return Err(invalid("weight", "must be finite and nonnegative"));
     }
-    if weight == T::ZERO {
+    if weight <= T::ZERO {
         return Ok(());
     }
     let key = uniform_fine::<T, R>(rng).ln() / weight;
     if *len < k {
-        items[*len] = item;
-        keys[*len] = key;
-        *len += 1;
+        if let (Some(item_slot), Some(key_slot)) = (items.get_mut(*len), keys.get_mut(*len)) {
+            *item_slot = item;
+            *key_slot = key;
+            *len += 1;
+        }
         return Ok(());
     }
     let mut smallest = 0;
-    for j in 1..k {
-        if keys[j] < keys[smallest] {
+    let mut smallest_key = keys.first().copied().unwrap_or(T::ZERO);
+    for (j, candidate) in keys.iter().enumerate().skip(1) {
+        if *candidate < smallest_key {
             smallest = j;
+            smallest_key = *candidate;
         }
     }
-    if keys[smallest] < key {
-        items[smallest] = item;
-        keys[smallest] = key;
+    if smallest_key < key {
+        if let (Some(item_slot), Some(key_slot)) = (items.get_mut(smallest), keys.get_mut(smallest))
+        {
+            *item_slot = item;
+            *key_slot = key;
+        }
     }
     Ok(())
 }
