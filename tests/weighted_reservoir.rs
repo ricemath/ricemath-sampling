@@ -4,7 +4,7 @@
 mod ints;
 #[path = "common/rng.rs"]
 mod rng;
-use ricemath_sampling::{weighted_reservoir::weighted_reservoir_offer, Error, Float};
+use ricemath_sampling::{Error, Float, weighted_reservoir::weighted_reservoir_offer};
 
 fn replay<T: Float>() -> (usize, usize) {
     ints::replay_ints("weighted_reservoir_offer", |v, a| {
