@@ -1,62 +1,206 @@
-//! Normal samples: the ziggurat method with an exact tail, and the normal tail beyond a point.
+//! Normal samples: a 256-layer ziggurat with an exact exponential-rejection tail.
 //!
-//! Status: planned. Row `NORMAL-ZIGGURAT` writes this module and its test file
-//! `tests/normal.rs`, and sets `status: implemented` in `spec/normal.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub const ROUND_LIMIT: u32 = 1000;
-//! pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error>
-//! pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &mut R) -> Result<T, Error>
-//! pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error>
-//! ```
-//!
-//! Input checks before any draw: `mean` finite; `standard_deviation` finite and `>= 0`;
-//! `a` finite with `0 <= a <= 2^32` (`InvalidInput` with the argument name).
-//!
-//! The table: `crate::tables` (generated, seed). `X[i] = T::from_f64(f64::from_bits(
-//! ZIGGURAT_X[i]))` and `F[i]` the same from `ZIGGURAT_F`, for `i` = 0 to 256 (rounded to `T`
-//! for `f32`). `X[1] = r = 3.654...` is the start of the tail; `X[256] = 0`.
-//!
-//! `standard_normal`, at most `ROUND_LIMIT` rounds, then `Error::NoConvergence`:
-//!
-//! ```text
-//! w = rng.next_u64(); i = w & 0xFF; negative = (w >> 8) & 1 == 1
-//! u = (w >> (64 - M)) * 2^-M          (M = T::MANTISSA_DIGITS; exact, in [0, 1))
-//! x = u * X[i]
-//! x < X[i + 1]:  return x (or -x when negative)
-//! i == 0:        t = normal_tail(X[1]) (the method below); return t (or -t)
-//! u2 = uniform_open::<T>(rng.next_u64())
-//! y = F[i] + u2 * (F[i + 1] - F[i])
-//! y < (-(HALF * x) * x).exp():  return x (or -x)
-//! else: next round
-//! ```
-//!
-//! `normal(mean, standard_deviation)`: `z = standard_normal(rng)?`, then
-//! `mean + standard_deviation * z`; a result that is not finite is `Error::NoValue`.
-//!
-//! `normal_tail(a)`: a standard normal value conditioned on `x > a` (exponential rejection):
-//!
-//! ```text
-//! lam = (a + (a * a + 4).sqrt()) * HALF
-//! at most ROUND_LIMIT rounds:
-//!   e = -(uniform_fine::<T>(rng).ln()); t = e / lam; x = a + t
-//!   u = uniform_fine::<T>(rng); d = x - lam
-//!   u.ln() <= -(HALF * d) * d:  return x
-//! ```
-//!
-//! Keep the order of the draws and of the operations: the rows replay them. Tails: both
-//! uniform values of `normal_tail` come from `uniform_fine`, so the accepted values reach about
-//! `lam + 37.6` in `f64` (`ln` of the smallest fine value is -708.4) and `lam + 13.2` in `f32`;
-//! for `standard_normal` that is `|x|` up to about 41 (`f64`) and 17 (`f32`), where the normal
-//! tail probability is far below the smallest positive value of the type. A Box-Muller sample
-//! from a 53-bit uniform stops at 8.57, and an acceptance test with a 53-bit uniform stops the
-//! tail at about 12.5.
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function names as above.
-//! Variant `<case>/s<seed>/i<index>`: sample number `index` (from 0) of one generator
-//! `SplitMix64::new(seed)` (draw `index + 1` samples, keep the last). Some seeds are made so
-//! that the first word lands in the tail layer or in a wedge.
+//! [`standard_normal`] draws the layer and the sign from one word, accepts the rectangle
+//! under the layer, and on a miss either calls [`normal_tail`] (layer 0) or tests the wedge.
+//! [`normal`] is an affine map of a standard sample. The order of the draws is the order
+//! below: a fixture replays it word for word.
+
+use crate::error::{Error, invalid};
+use crate::float::Float;
+use crate::tables::{ZIGGURAT_F, ZIGGURAT_X};
+use crate::uniform::{RandomSource, exact_from_u64, uniform_fine, uniform_open};
+
+/// Rejected rounds before [`Error::NoConvergence`] in [`standard_normal`] and [`normal_tail`].
+pub const ROUND_LIMIT: u32 = 1000;
+
+fn table_at<T: Float>(table: &[u64], index: usize) -> T {
+    let bits = table.get(index).copied().unwrap_or_default();
+    T::from_f64(f64::from_bits(bits))
+}
+
+fn layer_uniform<T: Float>(word: u64) -> T {
+    let digits = T::MANTISSA_DIGITS;
+    let top = word.checked_shr(64 - digits).unwrap_or_default();
+    let exp = i32::try_from(digits).unwrap_or_default();
+    exact_from_u64::<T>(top).scale_pow2(-exp)
+}
+
+fn with_sign<T: Float>(x: T, negative: bool) -> T {
+    if negative { -x } else { x }
+}
+
+fn check_a<T: Float>(a: T) -> Result<(), Error> {
+    if !a.is_finite() {
+        return Err(invalid("a", "must be finite"));
+    }
+    if a < T::ZERO {
+        return Err(invalid("a", "must be at least 0"));
+    }
+    if a > T::ONE.scale_pow2(32) {
+        return Err(invalid("a", "must be at most 2^32"));
+    }
+    Ok(())
+}
+
+fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
+    if !mean.is_finite() {
+        return Err(invalid("mean", "must be finite"));
+    }
+    if !standard_deviation.is_finite() {
+        return Err(invalid("standard_deviation", "must be finite"));
+    }
+    if standard_deviation < T::ZERO {
+        return Err(invalid("standard_deviation", "must be at least 0"));
+    }
+    Ok(())
+}
+
+/// A standard normal sample (mean 0, variance 1) by the 256-layer ziggurat.
+///
+/// One word `w` sets the layer `i = w & 0xFF`, the sign (bit 8), and the uniform
+/// `u` (the top `M` bits of `w` as a multiple of `2^-M`, `M` =
+/// [`Float::MANTISSA_DIGITS`]), in `[0, 1)`. `X` and `F` are the ziggurat table rounded
+/// to `T`. `x = u * X[i]`. When `x < X[i + 1]` the result is `x` with that sign. Layer 0
+/// otherwise returns [`normal_tail`] at `X[1]` (the tail starts at `r`, about 3.654),
+/// with the same sign. Any other layer draws `u2` from [`uniform_open`] and accepts when
+/// `F[i] + u2 * (F[i + 1] - F[i]) < exp(-((1/2) * x) * x)`, written
+/// `(-(HALF * x) * x)`.
+///
+/// The tail uses [`uniform_fine`], so a sample reaches about 41 in `f64` and about 17 in
+/// `f32`.
+///
+/// # Errors
+///
+/// [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds, including a tail that
+/// itself does not accept.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::normal::standard_normal;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let z = standard_normal::<f64, _>(&mut Zero).unwrap();
+/// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error> {
+    for _ in 0..ROUND_LIMIT {
+        let word = rng.next_u64();
+        let index = usize::try_from(word & 0xFF).unwrap_or_default();
+        let negative = (word >> 8) & 1 == 1;
+        let above = index.saturating_add(1);
+        let x = layer_uniform::<T>(word) * table_at::<T>(&ZIGGURAT_X, index);
+        if x < table_at::<T>(&ZIGGURAT_X, above) {
+            return Ok(with_sign(x, negative));
+        }
+        if index == 0 {
+            let tail = normal_tail(table_at::<T>(&ZIGGURAT_X, 1), rng)?;
+            return Ok(with_sign(tail, negative));
+        }
+        let u2 = uniform_open::<T>(rng.next_u64());
+        let left = table_at::<T>(&ZIGGURAT_F, index);
+        let right = table_at::<T>(&ZIGGURAT_F, above);
+        let y = left + u2 * (right - left);
+        if y < (-(T::HALF * x) * x).exp() {
+            return Ok(with_sign(x, negative));
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "standard_normal rejected every round",
+    })
+}
+
+/// A normal sample with the given mean and standard deviation.
+///
+/// The sample is `mean + standard_deviation * z` with `z` from [`standard_normal`].
+/// `mean` must be finite. `standard_deviation` must be finite and at least 0. Both are
+/// checked before any draw, `mean` first. A standard deviation of 0 still draws `z` and
+/// returns `mean`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"mean"` or `"standard_deviation"` when an input check fails
+/// (no word is drawn). [`Error::NoValue`] when the affine result is not finite.
+/// [`Error::NoConvergence`] from [`standard_normal`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::normal::normal;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let y = normal::<f64, _>(2.0, 3.0, &mut Zero).unwrap();
+/// assert_eq!(y.to_bits(), 2.0_f64.to_bits());
+/// ```
+pub fn normal<T: Float, R: RandomSource>(
+    mean: T,
+    standard_deviation: T,
+    rng: &mut R,
+) -> Result<T, Error> {
+    check_normal(mean, standard_deviation)?;
+    let z = standard_normal(rng)?;
+    let y = mean + standard_deviation * z;
+    if y.is_finite() {
+        Ok(y)
+    } else {
+        Err(Error::NoValue {
+            reason: "normal result is not finite",
+        })
+    }
+}
+
+/// A standard normal sample conditioned on `x > a`, by exponential rejection.
+///
+/// `lam = (a + sqrt(a * a + 4)) * (1/2)`. Each round draws two [`uniform_fine`] values
+/// and sets `e = -ln(u1)`, `x = a + e / lam`, `d = x - lam`. The round accepts when
+/// `ln(u2) <= -(HALF * d) * d`. Both uniforms are [`uniform_fine`], so an accepted value
+/// reaches about `lam + 37.6` in `f64` and about `lam + 13.2` in `f32`.
+///
+/// `a` must be finite and in `0..=2^32`. The check runs before any draw.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"a"` when `a` is not finite, is negative, or is above `2^32`
+/// (no word is drawn). [`Error::NoConvergence`] after [`ROUND_LIMIT`] rejected rounds.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_sampling::normal::normal_tail;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Half;
+/// impl RandomSource for Half {
+///     fn next_u64(&mut self) -> u64 {
+///         1_u64 << 63
+///     }
+/// }
+/// let y = normal_tail::<f64, _>(0.0, &mut Half).unwrap();
+/// assert!(y > 0.2 && y < 0.4);
+/// ```
+pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error> {
+    check_a(a)?;
+    let lam = (a + (a * a + T::from_u32(4)).sqrt()) * T::HALF;
+    for _ in 0..ROUND_LIMIT {
+        let e = -uniform_fine::<T, R>(rng).ln();
+        let t = e / lam;
+        let x = a + t;
+        let u = uniform_fine::<T, R>(rng);
+        let d = x - lam;
+        if u.ln() <= -(T::HALF * d) * d {
+            return Ok(x);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "normal_tail rejected every round",
+    })
+}
