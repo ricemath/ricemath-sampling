@@ -151,6 +151,9 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 /// let mut x = [0.0_f64; 4];
 /// latin_hypercube_centred(2, &mut x, &mut [0; 2], &mut Bits).unwrap();
 /// ```
+/// # See also
+/// - [`latin_hypercube`]: the jittered version.
+/// - [`jittered_grid`]: a grid design.
 pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
     n: usize,
     out: &mut [T],
@@ -189,9 +192,13 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
 /// Fills `out` with a jittered grid in `[0, 1)^d`, in lexicographic cell order.
 ///
 /// The last coordinate changes fastest. Each coordinate is `(cell + uniform_open) / k`.
+/// # Usage
+/// Use it for one random point in each cell of a `k^d` grid; `out` holds `k^d * d` values.
+/// Common mistake: the point count is `k^d`, which grows fast with `d`; use
+/// [`latin_hypercube`] for many dimensions.
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `k`, `d` or `out` for invalid dimensions or length.
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_sampling::stratified::jittered_grid;
 /// use ricemath_sampling::uniform::RandomSource;
@@ -200,6 +207,9 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
 /// let mut x = [0.0_f64; 8];
 /// jittered_grid(2, 2, &mut x, &mut Bits).unwrap();
 /// ```
+/// # See also
+/// - [`stratified`]: one dimension.
+/// - [`latin_hypercube`]: a design whose size does not grow with `d`.
 pub fn jittered_grid<T: Float, R: RandomSource>(
     k: u32,
     d: usize,
