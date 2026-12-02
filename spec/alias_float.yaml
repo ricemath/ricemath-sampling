@@ -1,0 +1,28 @@
+# Spec for float-weight integer scaling and alias table construction.
+name: alias_float
+module: alias
+status: implemented
+row: SAMPLING-ALIAS-FROM-FLOAT-WEIGHTS
+functions: [alias_weights_from_float, alias_build_float]
+signatures: |
+  pub fn alias_weights_from_float<T: Float>(weights: &[T], scaled: &mut [u64]) -> Result<u32, Error>
+  pub fn alias_build_float<T: Float>(weights: &[T], scaled: &mut [u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
+summary: "exact common binary scaling of finite nonnegative float weights, then integer alias construction"
+fixture: ../data/alias_float.tsv alias_weights_from_float
+formula: "For each weight sig_i * 2^exp_i, choose largest common shift s with sum floor(sig_i * 2^(exp_i+s)) < 2^64; integer alias table then has exact probabilities for scaled weights"
+range_note: "weights nonempty, finite, nonnegative and not all zero; scaled and alias work slices match n"
+citations:
+  - source: "none"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact integer decomposition and alias mass transfer"
+    test: tests/alias_float.rs
+  - route: X
+    what: "Python integer fractions from float.as_integer_ratio"
+    test: tests/alias_float.rs
+  - route: P
+    what: "frequencies over 100000 draws and invariance under power-of-two scaling"
+    test: tests/alias_float.rs
+types: [f32, f64]
