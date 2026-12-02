@@ -8,12 +8,17 @@ import (
 	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
 )
 
+func requireSampling(t *testing.T, ok bool, context ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(context...)
+	}
+}
+
 func requireNamed(t *testing.T, err error, name string) {
 	t.Helper()
 	var e *InvalidInputError
-	if !errors.As(err, &e) || e.Name != name {
-		t.Fatalf("want InvalidInput:%s, got %v", name, err)
-	}
+	requireSampling(t, !(!errors.As(err, &e) || e.Name != name), "want InvalidInput:%s, got %v", name, err)
 }
 
 func stratifiedReplay[T Float](t *testing.T) {
@@ -42,9 +47,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 			return out[i], nil
 		})
 		t.Logf("%s f%d: %+v", tc.name, digits[T](), report)
-		if report.Rows != tc.rows || report.ErrorRows != tc.errors || report.XRows != tc.rows-tc.errors {
-			t.Fatal(report)
-		}
+		requireSampling(t, !(report.Rows != tc.rows || report.ErrorRows != tc.errors || report.XRows != tc.rows-tc.errors), report)
 	}
 	file := choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv")
 	report := replayReport{}
@@ -72,17 +75,11 @@ func stratifiedReplay[T Float](t *testing.T) {
 			requireNamed(t, err, row[3])
 			continue
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Abs(float64(out[i])-number(row[4])) > number(row[6])*float64(epsilon[T]())*number(row[5]) {
-			t.Fatalf("%v: %v", row, out[i])
-		}
+		requireSampling(t, !(err != nil), err)
+		requireSampling(t, !(math.Abs(float64(out[i])-number(row[4])) > number(row[6])*float64(epsilon[T]())*number(row[5])), "%v: %v", row, out[i])
 	}
 	t.Logf("%s: %+v", file, report)
-	if report.Rows != 90 {
-		t.Fatal(report)
-	}
+	requireSampling(t, !(report.Rows != 90), report)
 }
 
 // Given generated rows, when all four designs run, then both precisions match the oracles.
@@ -110,7 +107,5 @@ func TestStratifiedLatinHypercubeJitteredGridInvalidArguments(t *testing.T) {
 	}{{0, 0, "k"}, {1, 0, "d"}, {1, -1, "d"}, {2, 32, "d"}, {2, 2, "out"}, {1, int(^uint(0) >> 1), "out"}} {
 		requireNamed(t, JitteredGrid[float64](tc.k, tc.d, nil, r), tc.name)
 	}
-	if r.words != 0 {
-		t.Fatal("invalid input drew words")
-	}
+	requireSampling(t, !(r.words != 0), "invalid input drew words")
 }

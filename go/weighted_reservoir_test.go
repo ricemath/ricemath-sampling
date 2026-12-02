@@ -28,9 +28,7 @@ func weightedReplay[T Float](t *testing.T) {
 		return items[:n], nil
 	})
 	t.Logf("weighted_reservoir_offer f%d: %+v", digits[T](), report)
-	if report.Rows != 42 || report.ErrorRows != 2 {
-		t.Fatal(report)
-	}
+	requireSampling(t, !(report.Rows != 42 || report.ErrorRows != 2), report)
 }
 
 // Given integer fixture rows, when weighted offers replay, then both precisions match.
@@ -45,23 +43,15 @@ func TestWeightedReservoirOfferZeroWeightUniqueAndBounded(t *testing.T) {
 	items, keys, n := make([]uint64, 3), make([]float64, 3), 0
 	for i, w := range []float64{0, 1, 0, 2, 3, 0} {
 		before := r.words
-		if err := WeightedReservoirOffer(items, keys, &n, uint64(i), w, r); err != nil {
-			t.Fatal(err)
-		}
-		if n > 3 || (w <= 0 && r.words != before) {
-			t.Fatal(n, r.words)
-		}
+		requireSampling(t, WeightedReservoirOffer(items, keys, &n, uint64(i), w, r) == nil, "unexpected sampler error")
+		requireSampling(t, !(n > 3 || (w <= 0 && r.words != before)), n, r.words)
 		for j, x := range items[:n] {
 			for _, y := range items[:j] {
-				if x == y {
-					t.Fatal(items)
-				}
+				requireSampling(t, !(x == y), items)
 			}
 		}
 	}
-	if n != 3 {
-		t.Fatal(n)
-	}
+	requireSampling(t, !(n != 3), n)
 }
 
 // Given invalid arguments, when offered, then validation order, names and state match Rust.
@@ -74,9 +64,7 @@ func TestWeightedReservoirOfferInvalidInputsNameArgument(t *testing.T) {
 		r := &bernoulliSource{source: &splitMix64{}}
 		items, keys, n := make([]uint64, tc.items), make([]float64, tc.keys), tc.n
 		requireNamed(t, WeightedReservoirOffer(items, keys, &n, 1, tc.w, r), tc.name)
-		if n != tc.n || r.words != 0 {
-			t.Fatal("invalid offer changed state")
-		}
+		requireSampling(t, !(n != tc.n || r.words != 0), "invalid offer changed state")
 	}
 }
 
@@ -109,7 +97,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("Go mapping without Rust function: %s", name)
 		}
 	}
-	if len(ports) != 45 || len(seen) != 45 {
-		t.Fatalf("ports=%d Rust=%d", len(ports), len(seen))
-	}
+	requireSampling(t, !(len(ports) != 45 || len(seen) != 45), "ports=%d Rust=%d", len(ports), len(seen))
 }

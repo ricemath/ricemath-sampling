@@ -30,9 +30,7 @@ func TestChooseSortedReservoirOfferReplay(t *testing.T) {
 			return out[:min(n, uint64(len(out)))], nil
 		})
 		t.Logf("%s: %+v", tc.name, report)
-		if report.Rows != tc.rows || report.ErrorRows != tc.errors {
-			t.Fatal(report)
-		}
+		requireSampling(t, !(report.Rows != tc.rows || report.ErrorRows != tc.errors), report)
 	}
 }
 
@@ -60,37 +58,25 @@ func skipReplay[T Float](t *testing.T) {
 				w := T(number(a[1]))
 				bits := math.Float64bits(float64(w))
 				_, _, err = ReservoirSkipNext(k, &w, r)
-				if math.Float64bits(float64(w)) != bits {
-					t.Fatal("invalid skip changed weight")
-				}
+				requireSampling(t, !(math.Float64bits(float64(w)) != bits), "invalid skip changed weight")
 			}
-			if r.state != before {
-				t.Fatal("invalid skip drew words")
-			}
+			requireSampling(t, !(r.state != before), "invalid skip drew words")
 			report.ErrorRows++
 			requireNamed(t, err, row[3])
 			continue
 		}
 		w, err := ReservoirSkipStart[T](k, r)
-		if err != nil {
-			t.Fatal(err)
-		}
+		requireSampling(t, !(err != nil), err)
 		var skip, slot uint64
 		for range index {
 			skip, slot, err = ReservoirSkipNext(k, &w, r)
-			if err != nil {
-				t.Fatal(err)
-			}
+			requireSampling(t, !(err != nil), err)
 		}
 		oracle := math.Float64frombits(integer(row[6]))
-		if skip != integer(row[4]) || slot != integer(row[5]) || math.Abs(float64(w)-oracle) > number(row[7])*float64(epsilon[T]())*math.Abs(oracle) || r.NextU64() != integer(row[8]) {
-			t.Fatalf("%v: %d %d %v", row, skip, slot, w)
-		}
+		requireSampling(t, !(skip != integer(row[4]) || slot != integer(row[5]) || math.Abs(float64(w)-oracle) > number(row[7])*float64(epsilon[T]())*math.Abs(oracle) || r.NextU64() != integer(row[8])), "%v: %d %d %v", row, skip, slot, w)
 	}
 	t.Logf("reservoir_skip f%d: %+v", digits[T](), report)
-	if report.Rows != 222 || report.ErrorRows != 6 {
-		t.Fatal(report)
-	}
+	requireSampling(t, !(report.Rows != 222 || report.ErrorRows != 6), report)
 }
 
 // Given Algorithm L rows, when start and next replay, then skips, slots, weights and next words match.
@@ -107,23 +93,15 @@ func TestChooseSortedReservoirOfferReservoirSkipNextErrors(t *testing.T) {
 	requireNamed(t, ChooseSorted(0, items, r), "out")
 	requireNamed(t, ReservoirOffer(nil, &seen, 1, r), "items")
 	requireNamed(t, ReservoirOffer(items, &seen, 1, r), "seen")
-	if err := ChooseSorted(0, nil, r); err != nil {
-		t.Fatal(err)
-	}
-	if r.words != 0 || items[0] != 7 || seen != math.MaxUint64 {
-		t.Fatal("error changed state")
-	}
+	requireSampling(t, ChooseSorted(0, nil, r) == nil, "unexpected sampler error")
+	requireSampling(t, !(r.words != 0 || items[0] != 7 || seen != math.MaxUint64), "error changed state")
 	w := 0.5
 	zero := &fixedSource{word: 0}
 	_, _, err := ReservoirSkipNext(3, &w, zero)
-	if !errors.Is(err, ErrNoConvergence) || math.Float64bits(w) != math.Float64bits(0.5) {
-		t.Fatal(err, w)
-	}
+	requireSampling(t, !(!errors.Is(err, ErrNoConvergence) || math.Float64bits(w) != math.Float64bits(0.5)), err, w)
 	w = math.SmallestNonzeroFloat64
 	_, _, err = ReservoirSkipNext(1, &w, &fixedSource{word: 1})
-	if !errors.Is(err, ErrNoValue) || math.Float64bits(w) != math.Float64bits(math.SmallestNonzeroFloat64) {
-		t.Fatal(err, w)
-	}
+	requireSampling(t, !(!errors.Is(err, ErrNoValue) || math.Float64bits(w) != math.Float64bits(math.SmallestNonzeroFloat64)), err, w)
 }
 
 type fixedSource struct{ word uint64 }
