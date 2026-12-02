@@ -729,8 +729,24 @@ mod tests {
             }
         };
     }
-    integer_float_cases!(integer_f64, f64, rm_sampling_bernoulli, rm_sampling_geometric, rm_sampling_weighted_reservoir_offer, rm_sampling_stratified, rm_sampling_latin_hypercube);
-    integer_float_cases!(integer_f32, f32, rm_sampling_bernoulli_f32, rm_sampling_geometric_f32, rm_sampling_weighted_reservoir_offer_f32, rm_sampling_stratified_f32, rm_sampling_latin_hypercube_f32);
+    integer_float_cases!(
+        integer_f64,
+        f64,
+        rm_sampling_bernoulli,
+        rm_sampling_geometric,
+        rm_sampling_weighted_reservoir_offer,
+        rm_sampling_stratified,
+        rm_sampling_latin_hypercube
+    );
+    integer_float_cases!(
+        integer_f32,
+        f32,
+        rm_sampling_bernoulli_f32,
+        rm_sampling_geometric_f32,
+        rm_sampling_weighted_reservoir_offer_f32,
+        rm_sampling_stratified_f32,
+        rm_sampling_latin_hypercube_f32
+    );
     #[test]
     #[rustfmt::skip]
     fn integer_replay() {
