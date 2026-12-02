@@ -498,19 +498,19 @@ mod tests {
             .detail()
         };
         // SAFETY: detail is an aligned, writable local value.
-        let code = unsafe { finish(result, &mut detail) };
+        let code = unsafe { finish(result, &raw mut detail) };
         assert_eq!(text(&detail.reason), "the library had an internal error");
         assert_eq!(detail.code, 5);
         assert_eq!(code, RM_SAMPLING_PANIC);
         assert_eq!(out, 17);
     }
-    fn text(bytes: &[c_char]) -> std::string::String {
-        let raw: std::vec::Vec<u8> = bytes
+    fn text(bytes: &[c_char]) -> String {
+        let raw: Vec<u8> = bytes
             .iter()
             .take_while(|&&c| c != 0)
             .map(|&c| c.to_ne_bytes()[0])
             .collect();
-        std::string::String::from_utf8(raw).expect("utf8")
+        String::from_utf8(raw).expect("utf8")
     }
     fn junk() -> RmSamplingErrorDetail {
         RmSamplingErrorDetail {
@@ -681,15 +681,22 @@ mod tests {
                                 1.0,
                                 Some(splitmix),
                                 ctx,
-                                &mut out,
-                                &mut d
+                                &raw mut out,
+                                &raw mut d
                             )
                         );
                         check(&d, 257, "mean", "must be finite");
                     } else {
                         status!(
                             513,
-                            rm_sampling_weibull(1.5, -1.0, Some(splitmix), ctx, &mut out, &mut d)
+                            rm_sampling_weibull(
+                                1.5,
+                                -1.0,
+                                Some(splitmix),
+                                ctx,
+                                &raw mut out,
+                                &raw mut d
+                            )
                         );
                         check(&d, 513, "scale", "must be finite and positive");
                     }
