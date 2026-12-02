@@ -5,22 +5,20 @@ mod common;
 mod rng;
 use ricemath_sampling::bernoulli::multinomial;
 use ricemath_sampling::{Error, Float, RandomSource};
-struct Count(rng::SplitMix64, usize);
+struct Count(Option<rng::SplitMix64>, usize);
 impl RandomSource for Count {
     fn next_u64(&mut self) -> u64 {
         self.1 += 1;
-        self.0.next_u64()
+        self.0.as_mut().map_or(u64::MAX, RandomSource::next_u64)
     }
 }
 #[test]
 fn replay() {
     common::replay::<f64, _>("gamma", |v, a| {
         let (mut source, index) = rng::seeded(v);
-        let mut last = 0.0;
-        for _ in 0..=index {
-            last = ricemath_sampling::gamma::gamma(a[0], a[1], &mut source)?;
-        }
-        Ok(last)
+        (0..=index).try_fold(0.0, |_, _| {
+            ricemath_sampling::gamma::gamma(a[0], a[1], &mut source)
+        })
     });
     replay_rows::<f32>("f32/");
     replay_rows::<f64>("f64/");
@@ -43,7 +41,7 @@ fn replay_rows<T: Float>(kind: &str) {
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
         let mut out = vec![u64::MAX; len.parse().unwrap()];
-        let mut source = Count(rng::seeded(variant).0, 0);
+        let mut source = Count(Some(rng::seeded(variant).0), 0);
         let result = multinomial(n.parse().unwrap(), &weights, &mut out, &mut source);
         assert_eq!(source.1, words.parse::<usize>().unwrap(), "{line}");
         if *error == "-" {
@@ -96,7 +94,7 @@ fn moments<T: Float>() {
         [T::ZERO, T::ZERO, T::ONE],
     ] {
         let mut out = [0; 3];
-        let mut source = Count(first.clone(), 0);
+        let mut source = Count(Some(first.clone()), 0);
         multinomial(100, &weights, &mut out, &mut source).unwrap();
         assert_eq!(source.1, 0);
         for (w, count) in weights.into_iter().zip(out) {
@@ -106,14 +104,8 @@ fn moments<T: Float>() {
 }
 #[test]
 fn binomial_errors_pass_through() {
-    struct Stalled;
-    impl RandomSource for Stalled {
-        fn next_u64(&mut self) -> u64 {
-            u64::MAX
-        }
-    }
     assert!(matches!(
-        multinomial(100, &[1.0_f64, 1.0], &mut [0; 2], &mut Stalled),
+        multinomial(100, &[1.0_f64, 1.0], &mut [0; 2], &mut Count(None, 0)),
         Err(Error::NoConvergence { .. })
     ));
 }
