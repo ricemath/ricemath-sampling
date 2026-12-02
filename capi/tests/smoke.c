@@ -29,9 +29,8 @@ static uint64_t splitmix64(void *ctx)
 #define SAMPLE(fn, ...) (CHECK(fn(__VA_ARGS__, splitmix64, &s, &x, NULL) == 0), CHECK(isfinite(x)))
 #define CASES(T, S) static void samples##S(void) { \
     struct source s = {1, 0}; \
-    T x = (T)0; T points[12] = {0}; T keys[2] = {0}; \
-    uint64_t items[2] = {0}; uint64_t g = 0; \
-    uint32_t perm[4] = {0}; \
+    T x = (T)0, points[12] = {0}, keys[2] = {0}; \
+    uint64_t items[2] = {0}, g = 0; uint32_t perm[4] = {0}; \
     size_t len = 0; int32_t b = -1; \
     CHECK(rm_sampling_standard_normal##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
     CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
@@ -50,8 +49,7 @@ static uint64_t splitmix64(void *ctx)
     SAMPLE(rm_sampling_student_t##S, (T)3); \
     CHECK(rm_sampling_bernoulli##S((T)0.3, splitmix64, &s, &b, NULL) == 0 && (b == 0 || b == 1)); \
     CHECK(rm_sampling_geometric##S((T)0.25, splitmix64, &s, &g, NULL) == 0); \
-    CHECK(rm_sampling_weighted_reservoir_offer##S(items, 2, keys, 2, &len, 1, (T)1, splitmix64, &s, NULL) == 0); \
-    CHECK(len == 1 && items[0] == 1 && isfinite(keys[0])); \
+    CHECK(rm_sampling_weighted_reservoir_offer##S(items, 2, keys, 2, &len, 1, (T)1, splitmix64, &s, NULL) == 0 && len == 1 && items[0] == 1 && isfinite(keys[0])); \
     CHECK(rm_sampling_stratified##S(points, 8, splitmix64, &s, NULL) == 0); \
     for (size_t i = 0; i < 8; ++i) { \
         CHECK(points[i] >= (T)i / (T)8 && points[i] <= (T)(i + 1) / (T)8); \
@@ -64,8 +62,7 @@ CASES(float, _f32)
 static void exact(void)
 {
     struct source s = {0, 0};
-    double result = -99.0;
-    float xf = 0.0f;
+    double result = -99.0; float xf = 0.0f;
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;
     int32_t trial = -1;
     CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
@@ -86,16 +83,12 @@ static void exact(void)
         CHECK(count == 1);
     }
     CHECK(rm_sampling_reservoir_offer(shuffled, 4, &seen, 7, splitmix64, &s, NULL) == 0 && seen == 1);
-}
-static void aliases(void)
-{
-    struct source s = {1, 0};
     const uint64_t weights[4] = {1, 2, 3, 4}; uint64_t threshold[4] = {0}; uint64_t total = 0;
     uint32_t alias[4] = {0}; uint32_t work[4] = {0};
     size_t index = 99;
     CHECK(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 3, &total, NULL) == 1793);
-    CHECK(rm_sampling_alias_build((const uint64_t[]){7}, 1, threshold, 1, alias, 1, work, 1, &total, NULL) == 0);
-    CHECK(total == 7 && threshold[0] == 7 && alias[0] == 0);
+    CHECK(rm_sampling_alias_build((const uint64_t[]){7}, 1, threshold, 1, alias, 1, work, 1, &total, NULL) == 0 &&
+          total == 7 && threshold[0] == 7 && alias[0] == 0);
     CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
     /* A total wider than 32 bits detects a narrowed header argument. */
     total = UINT64_C(1) << 40; threshold[0] = total;
@@ -118,7 +111,7 @@ static void errors(void)
 int main(void)
 {
     const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
-    exact(); aliases(); samples(); samples_f32(); errors();
+    exact(); samples(); samples_f32(); errors();
     for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_sampling_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_sampling_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_sampling_version()) > 0);

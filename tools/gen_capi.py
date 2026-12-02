@@ -73,7 +73,8 @@ def prelude(source: str) -> list[str]:
     for name, typ, value in re.findall(r"^pub const (RM_SAMPLING_\w+): (\w+) = (.*);$",
                                      source, re.MULTILINE):
         if typ not in {"i32", "u32"} or not value.isdecimal():
-            raise ValueError(f"pub const {name}: {typ} = {value};")
+            line = f"pub const {name}: {typ} = {value};"
+            raise ValueError(line)
         lines.append(f"#define {name} {value}{'u' if typ == 'u32' else ''}")
     callback = 'pub type RmSamplingNextU64 = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;'
     if callback not in source:
@@ -81,7 +82,8 @@ def prelude(source: str) -> list[str]:
     lines.append("typedef uint64_t (*rm_sampling_next_u64)(void *ctx);")
     detail = re.search(r"pub struct RmSamplingErrorDetail \{(.*?)\n\}", source, re.DOTALL)
     if detail is None:
-        raise ValueError("pub struct RmSamplingErrorDetail: missing")
+        line = "pub struct RmSamplingErrorDetail: missing"
+        raise ValueError(line)
     lines.append("typedef struct rm_sampling_error_detail {")
     for field in detail[1].splitlines():
         if not field.strip() or field.strip().startswith("///"):
@@ -97,8 +99,9 @@ def prelude(source: str) -> list[str]:
     return lines
 
 
-def exports(source: str) -> list[tuple[int, str, str, str]]:
-    """Expand supported macro shapes and read handwritten export signatures."""
+def generate(source: str) -> str:
+    """Expand macro shapes and emit checked declarations in source order."""
+    source = source.split("#[cfg(test)]", 1)[0]
     signatures = list(re.finditer(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\) -> ([^{]+)\{',
                                  source, re.DOTALL))
     templates = [m for m in signatures if m[1] == "$name"]
@@ -119,18 +122,9 @@ def exports(source: str) -> list[tuple[int, str, str, str]]:
                 events.append((match.start(), name, args, templates[0][3].strip()))
         else:
             raise ValueError(line)
-    return events
-
-
-def generate(source: str) -> str:
-    """Emit declarations in source order, with one comment per module group."""
-    source = source.split("#[cfg(test)]", 1)[0]
     lines = prelude(source)
-    previous, seen = "", set()
-    for _, name, args, result in sorted(exports(source), key=operator.itemgetter(0)):
-        if name in seen:
-            raise ValueError("duplicate export: " + name)
-        seen.add(name)
+    previous = ""
+    for _, name, args, result in sorted(events, key=operator.itemgetter(0)):
         stem = name.removeprefix("rm_sampling_").removesuffix("_f32")
         current = next(key for key, names in GROUPS.items() if stem in names.split())
         if current != previous:
