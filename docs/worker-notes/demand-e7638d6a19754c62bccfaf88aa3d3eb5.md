@@ -6,3 +6,4 @@ Run focused Go tests and the declared project gate; preserve all generated fixtu
 Read Rust methods and tests, Go helpers, fixture headers, and gate configuration. Added tests for every replay and requested Rust property; checking that the missing APIs fail before implementation.
 The test-first run failed on the absent public APIs as expected. Implemented all ten functions, preserving draw/check order and exact integer arithmetic; running focused replays and property tests now.
 All focused tests passed: 429/425 inversion rows, 59 integer alias rows, 52 float-weight rows, and every requested Rust property port. Formatting and race/lint verification are in progress; no fixtures or shared helpers changed.
+Lint found three integer-conversion checks and one switch-style issue; fixed these without exceptions. The default lint cache is read-only, so subsequent lint and gate runs use a temporary cache directory.
