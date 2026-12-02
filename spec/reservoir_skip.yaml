@@ -1,0 +1,27 @@
+name: reservoir_skip
+module: subset
+status: implemented
+row: SAMPLING-RESERVOIR-SKIP-ALGORITHM-L
+functions: [reservoir_skip_start, reservoir_skip_next]
+signatures: |
+  pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> Result<T, Error>
+  pub fn reservoir_skip_next<T: Float, R: RandomSource>(k: u64, w: &mut T, rng: &mut R) -> Result<(u64, u64), Error>
+summary: "Uniform stream reservoir using geometric skips (Algorithm L); caller fills the first k slots"
+fixture: ../data/reservoir_skip.tsv reservoir_skip_next
+formula: "start W=exp(ln(U)/k); next skip=geometric(W), slot=uniform_below(k), W*=exp(ln(U)/k); U=uniform_fine, in that order"
+range_note: "k >= 1 (k), finite 0 < W < 1 (w); skip overflow is NoValue; rounding can produce endpoint weights"
+citations:
+  - source: "Li (1994), ACM TOMS, Algorithm L"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit word replay, exact skip and slot, W within row k * eps * abs(W), next word exact; errors before draws"
+    test: tests/reservoir_skip.rs
+  - route: X
+    what: "float64 mirror: 20000 streams, N=50, k=5; scipy.stats.chisquare inclusion p > 0.001"
+    test: tests/reservoir_skip.rs
+  - route: P
+    what: "weight support and monotonicity, slot support, same-seed replay; N=40, k=4, 20000 streams, inclusion within five sigma"
+    test: tests/reservoir_skip.rs
+types: [f32, f64]

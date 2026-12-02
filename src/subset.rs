@@ -33,7 +33,8 @@
 //! `items[..min(n, k)]` in storage order.
 
 use crate::error::{Error, invalid};
-use crate::uniform::{RandomSource, uniform_below};
+use crate::float::Float;
+use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 
 /// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
 /// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
@@ -160,4 +161,68 @@ pub fn reservoir_offer<R: RandomSource>(
     }
     *seen += 1;
     Ok(())
+}
+
+/// Start Li's Algorithm L with `W = exp(ln(uniform_fine) / k)`.
+/// # Usage
+/// Fill a reservoir with the first `k` stream items, then retain this weight
+/// between calls to [`reservoir_skip_next`]. Counts and weight are dimensionless.
+/// This draws one fine uniform value and uses no allocation.
+/// # Errors
+/// [`Error::InvalidInput`] names `k` when zero, before any draw.
+/// # Examples
+/// ```
+/// use ricemath_sampling::{subset::reservoir_skip_start, RandomSource};
+/// struct Max;
+/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
+/// let w = reservoir_skip_start::<f64, _>(1, &mut Max).unwrap();
+/// assert!(w > 0.0 && w < 1.0);
+/// ```
+/// # See also
+/// [`reservoir_skip_next`] advances the reservoir; [`reservoir_offer`] offers each item.
+pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> Result<T, Error> {
+    if k == 0 {
+        return Err(invalid("k", "must be positive"));
+    }
+    Ok((uniform_fine::<T, R>(rng).ln() / T::from_f64(exact_from_u64::<f64>(k))).exp())
+}
+
+/// Advance Algorithm L: draw a geometric skip, a slot below `k`, then update `W`.
+/// # Usage
+/// Initialize with [`reservoir_skip_start`]. Skip the returned number of stream
+/// items, then place the next item in the returned reservoir slot. Keep `k` fixed.
+/// Expected draws through stream length `N` are `O(k * (1 + ln(N / k)))`.
+/// Finite precision can round a starting weight to one or an updated weight to zero;
+/// a later call rejects these endpoints. Very small weights can overflow the skip.
+/// # Errors
+/// [`Error::InvalidInput`] names `k` when zero, then `w` unless finite in `(0, 1)`.
+/// Checks precede draws. [`Error::NoValue`] from [`crate::geometric`] and
+/// [`Error::NoConvergence`] from [`uniform_below`] propagate; errors leave `w` unchanged.
+/// # Examples
+/// ```
+/// use ricemath_sampling::{subset::reservoir_skip_next, RandomSource};
+/// struct Max;
+/// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
+/// let mut w = 0.5_f64;
+/// let (skip, slot) = reservoir_skip_next(5, &mut w, &mut Max).unwrap();
+/// assert_eq!((skip, slot), (0, 4));
+/// assert!(w > 0.0 && w <= 0.5);
+/// ```
+/// # See also
+/// [`reservoir_skip_start`] initializes the weight; [`reservoir_offer`] uses Algorithm R.
+pub fn reservoir_skip_next<T: Float, R: RandomSource>(
+    k: u64,
+    w: &mut T,
+    rng: &mut R,
+) -> Result<(u64, u64), Error> {
+    if k == 0 {
+        return Err(invalid("k", "must be positive"));
+    }
+    if !w.is_finite() || *w <= T::ZERO || *w >= T::ONE {
+        return Err(invalid("w", "must be finite and in (0, 1)"));
+    }
+    let skip = crate::bernoulli::geometric(*w, rng)?;
+    let slot = uniform_below(k, rng)?;
+    *w = *w * (uniform_fine::<T, R>(rng).ln() / T::from_f64(exact_from_u64::<f64>(k))).exp();
+    Ok((skip, slot))
 }
