@@ -20,6 +20,7 @@ func (r *splitMix64) NextU64() uint64 {
 	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
 	return z ^ (z >> 31)
 }
+
 func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
@@ -107,12 +108,12 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, []st
 		got, err := f(r[1], parseList(r[2], func(s string) string { return s }))
 		want := r[3]
 		switch {
-case want != "-":
+		case want != "-":
 			state.ErrorRows++
 			state.check(errorMatches(want, err), "expected %s, got %v", want, err)
 		case err != nil:
 			state.check(false, "unexpected error %v", err)
-		} else {
+		default:
 			check(got, r, state)
 		}
 	}
