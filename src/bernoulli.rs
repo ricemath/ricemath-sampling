@@ -432,7 +432,10 @@ pub fn multinomial<T: Float, R: RandomSource>(
         || !total.is_finite()
         || total <= T::ZERO
     {
-        return Err(invalid("weights", "must be nonempty, finite, nonnegative with a finite positive sum"));
+        return Err(invalid(
+            "weights",
+            "must be nonempty, finite, nonnegative with a finite positive sum",
+        ));
     }
     if out.len() != weights.len() {
         return Err(invalid("out", "length must match weights"));
@@ -440,7 +443,9 @@ pub fn multinomial<T: Float, R: RandomSource>(
     let mut left = n;
     let mut suffix = weights;
     for slot in out {
-        let Some((&weight, tail)) = suffix.split_first() else { break };
+        let Some((&weight, tail)) = suffix.split_first() else {
+            break;
+        };
         *slot = if tail.is_empty() {
             left
         } else if left == 0 || weight <= T::ZERO {
