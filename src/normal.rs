@@ -599,13 +599,11 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
 /// Supply 1 through `u32::MAX` entries. For volume samples use [`unit_ball`].
 /// # Errors
 /// [`Error::InvalidInput`] `"out"` for an unsupported length, before any draw.
-/// [`Error::NoConvergence`] after [`ROUND_LIMIT`] zero norms; [`standard_normal`] errors
-/// pass through. An error may leave `out` partially changed.
+/// [`Error::NoConvergence`] after [`ROUND_LIMIT`] zero norms; normal errors pass through.
 /// # Examples
 /// ```
 /// use ricemath_sampling::{RandomSource, normal::unit_sphere};
-/// struct Half;
-/// impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// struct Half; impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
 /// let mut out = [0.0_f64; 1]; unit_sphere(&mut out, &mut Half).unwrap();
 /// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
 /// ```
@@ -637,8 +635,7 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
     })
 }
 /// A uniform point in the unit ball in `out.len()` dimensions.
-/// First draw [`unit_sphere`], then one more word for `U = `[`uniform_open`], and multiply
-/// every component by `exp(ln(U) / d)` with `d = out.len()`.
+/// Draw [`unit_sphere`], then one word for [`uniform_open`]; scale by `exp(ln(U) / d)`.
 /// # Usage
 /// Supply 1 through `u32::MAX` entries. A uniform radius would bias samples to the center.
 /// # Errors
@@ -647,8 +644,7 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
 /// # Examples
 /// ```
 /// use ricemath_sampling::{RandomSource, normal::unit_ball};
-/// struct Half;
-/// impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// struct Half; impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
 /// let mut out = [0.0_f64; 2]; unit_ball(&mut out, &mut Half).unwrap();
 /// assert!(out.iter().map(|x| x * x).sum::<f64>() <= 1.0);
 /// ```

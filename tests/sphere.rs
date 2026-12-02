@@ -35,13 +35,13 @@ fn replay<T: Float>(text: &str) {
         };
         if r[3] != "-" {
             counts[2] += 1;
-            assert!(matches!(
-                (r[3], got),
-                (
-                    "InvalidInput:out",
-                    Err(Error::InvalidInput { name: "out", .. })
-                ) | ("NoConvergence", Err(Error::NoConvergence { .. }))
-            ));
+            match got {
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(r[3], format!("InvalidInput:{name}"))
+                }
+                Err(Error::NoConvergence { .. }) => assert_eq!(r[3], "NoConvergence"),
+                got => panic!("{line}: {got:?}"),
+            }
             continue;
         }
         counts[usize::from(ball)] += 1;
@@ -60,14 +60,9 @@ fn replay<T: Float>(text: &str) {
 fn replay_data_files() {
     replay::<f64>(include_str!("data/sphere.tsv"));
     replay::<f32>(include_str!("data/sphere_f32.tsv"));
-    // Exercise the shared replay helper and the underlying normal sampler as well.
     let report = common::replay::<f64, _>("standard_normal", |v, _| {
         let (mut g, i) = rng::seeded(v);
-        let mut z = 0.0;
-        for _ in 0..=i {
-            z = standard_normal(&mut g)?;
-        }
-        Ok(z)
+        (0..=i).try_fold(0.0, |_, _| standard_normal(&mut g))
     });
     assert!(report.rows > 0);
 }
