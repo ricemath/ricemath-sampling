@@ -43,42 +43,22 @@ func parseList[V any](s string, parse func(string) V) []V {
 }
 
 func seeded(v string) (*splitMix64, int) {
-	seed, index := "", "0"
+	fields := map[byte]string{'i': "0"}
 	for _, part := range strings.Split(v, "/") {
-		if len(part) < 2 {
-			continue
-		}
-		if _, err := strconv.ParseUint(part[1:], 10, 64); err != nil {
-			continue
-		}
-		switch part[0] {
-		case 's':
-			seed = part[1:]
-		case 'i':
-			index = part[1:]
+		if len(part) > 1 {
+			if _, err := strconv.ParseUint(part[1:], 10, 64); err == nil {
+				fields[part[0]] = part[1:]
+			}
 		}
 	}
-	return &splitMix64{integer(seed)}, indexNumber(index)
+	return &splitMix64{integer(fields['s'])}, indexNumber(fields['i'])
 }
 
-type (
-	replayReport struct {
-		Rows, ErrorRows, XRows int
-		Worst                  float64
-	}
-	replayLogger interface{ Errorf(string, ...any) }
-	replayState  struct {
-		replayReport
-		failures []string
-		at       string
-	}
-)
-
-func (s *replayState) check(ok bool, format string, args ...any) {
-	if !ok {
-		s.failures = append(s.failures, s.at+": "+fmt.Sprintf(format, args...))
-	}
+type replayReport struct {
+	Rows, ErrorRows, XRows int
+	Worst                  float64
 }
+type replayLogger interface{ Errorf(string, ...any) }
 
 func errorMatches(want string, err error) bool {
 	var invalid *InvalidInputError
@@ -88,34 +68,35 @@ func errorMatches(want string, err error) bool {
 	return (want == "NoValue" && errors.Is(err, ErrNoValue)) || (want == "NoConvergence" && errors.Is(err, ErrNoConvergence))
 }
 
-// runReplay collects every failure into one Errorf, including missing rows.
-// Argument strings preserve full-width integers; errors match kind and input name.
-func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayState)) replayReport {
-	table := must(fixture.Read("../tests/fixtures/" + name))
-	state := &replayState{}
-	for _, r := range table.Rows {
+// runReplay collects all failed rows into one Errorf, including missing rows.
+// Arguments preserve full-width integers; errors match kind and input name.
+func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayReport) bool) replayReport {
+	report := replayReport{}
+	var failures []string
+	for _, r := range must(fixture.Read("../tests/fixtures/" + name)).Rows {
 		if r[0] != function {
 			continue
 		}
-		state.Rows++
-		state.at = fmt.Sprintf("%s %s variant=%s args=%s", name, function, r[1], r[2])
+		report.Rows++
 		got, err := f(r[1], r[2])
-		want := r[3]
-		switch {
-		case want != "-":
-			state.ErrorRows++
-			state.check(errorMatches(want, err), "expected %s, got %v", want, err)
-		case err != nil:
-			state.check(false, "unexpected error %v", err)
-		default:
-			check(got, r, state)
+		ok := false
+		if r[3] != "-" {
+			report.ErrorRows++
+			ok = errorMatches(r[3], err)
+		} else if err == nil {
+			ok = check(got, r, &report)
+		}
+		if !ok {
+			failures = append(failures, fmt.Sprintf("%s %s variant=%s args=%s: got %v error %v; expected %s error %s", name, function, r[1], r[2], got, err, r[4], r[3]))
 		}
 	}
-	state.check(state.Rows > 0, "no rows of %s", function)
-	if len(state.failures) > 0 {
-		t.Errorf("failed rows (%d):\n%s", len(state.failures), strings.Join(state.failures, "\n"))
+	if report.Rows == 0 {
+		failures = append(failures, "no rows of "+function)
 	}
-	return state.replayReport
+	if len(failures) > 0 {
+		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
+	}
+	return report
 }
 
 // replay accepts every float argument shape as a variant and ordered, T-rounded
@@ -128,7 +109,7 @@ func replay[T Float](t replayLogger, function string, f func(string, []T) (T, er
 	}, checkFloat[T])
 }
 
-func checkFloat[T Float](value T, r []string, state *replayState) {
+func checkFloat[T Float](value T, r []string, state *replayReport) bool {
 	y, o := float64(value), number(r[4])
 	unit := float64(epsilon[T]()) * number(r[6])
 	bound := number(r[7]) * unit
@@ -136,17 +117,18 @@ func checkFloat[T Float](value T, r []string, state *replayState) {
 		state.Worst = math.Max(state.Worst, math.Abs(y-o)/unit)
 	}
 	exact := bound <= 0 && math.Float64bits(y) == math.Float64bits(o)
-	state.check(exact || (bound > 0 && math.Abs(y-o) <= bound), "route O got %g oracle %g bound %g", y, o, bound)
+	ok := exact || (bound > 0 && math.Abs(y-o) <= bound)
 	if r[8] != "-" {
 		state.XRows++
 		x := number(r[8])
-		state.check(math.Abs(y-x) <= bound+math.Abs(x-o), "route X got %g x %g", y, x)
+		ok = math.Abs(y-x) <= bound+math.Abs(x-o) && ok
 	}
+	return ok
 }
 
 // replayInts compares successful lists exactly, as tests/common/ints.rs does.
 func replayInts(t replayLogger, function string, f func(string, []string) ([]uint64, error)) replayReport {
-	return runReplay(t, "integers.tsv", function, func(v, a string) ([]uint64, error) { return f(v, parseList(a, func(s string) string { return s })) }, func(got []uint64, r []string, s *replayState) {
-		s.check(slices.Equal(got, parseList(r[4], integer)), "expected %s, got %v", r[4], got)
+	return runReplay(t, "integers.tsv", function, func(v, a string) ([]uint64, error) { return f(v, parseList(a, func(s string) string { return s })) }, func(got []uint64, r []string, _ *replayReport) bool {
+		return slices.Equal(got, parseList(r[4], integer))
 	})
 }
