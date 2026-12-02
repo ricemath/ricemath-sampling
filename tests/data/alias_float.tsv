@@ -1,0 +1,4 @@
+# generator: tools/oracle/gen_alias_float.py 1.0
+# exact rule: largest common shift with sum floor(sig_i * 2^(exp_i + shift)) < 2^64
+# type	weights	error	o
+type	weights	error	o
