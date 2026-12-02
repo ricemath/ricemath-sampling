@@ -99,7 +99,7 @@ def main() -> None:
              [1.0, 2.0**-53, 3.0], [-1.0], [math.inf], [0.0, 0.0], []]
     rows = [f"# generator: tools/oracle/gen_alias_float.py {VERSION}; python {platform.python_version()}; date {args.date}",
             "# exact rule: largest integer shift s for which sum floor(sig_i * 2^(exp_i+s)) < 2^64",
-            "# type\tweights\terror\to", "type\tweights\terror\to"]
+            "# function\ttype\tweights\terror\to", "function\ttype\tweights\terror\to"]
     for typ in ("f64", "f32"):
         for values in cases:
             if typ == "f32":
@@ -107,13 +107,17 @@ def main() -> None:
             error = "-"
             if not values or any(not math.isfinite(x) or x < 0 for x in values) or not any(values):
                 error = "InvalidInput:weights"
-                out = "-"
+                weights_out = "-"
+                build_out = "-"
             else:
                 ints, lost = scaled(values)
                 total, threshold, alias = methods.alias_build(ints.copy())
                 methods.alias_sample(threshold, alias, total, methods.SplitMix64(17))
-                out = ",".join(map(str, [lost, *ints, total, *threshold, *alias]))
-            rows.append(f"{typ}\t{','.join(map(repr, values)) or '-'}\t{error}\t{out}")
+                weights_out = ",".join(map(str, [lost, *ints]))
+                build_out = ",".join(map(str, [total, *threshold, *alias]))
+            weights = ','.join(map(repr, values)) or '-'
+            rows.append(f"alias_weights_from_float\t{typ}\t{weights}\t{error}\t{weights_out}")
+            rows.append(f"alias_build_float\t{typ}\t{weights}\t{error}\t{build_out}")
     OUT.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
