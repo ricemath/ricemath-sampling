@@ -42,38 +42,32 @@ func inversionEnergy[T Float](upper bool, p T) T {
 	return -ln1p(-p)
 }
 
-// Exponential returns e/rate in inverse rate units, e=-ln(p) or -ln1p(-p).
-// InvalidInputError rejects nonpositive/nonfinite rate; NoValueError rejects nonfinite results.
+// Exponential returns -ln(U)/rate in inverse rate units; InvalidInputError: nonpositive/nonfinite rate; NoValueError: overflow.
 func Exponential[T Float](rate T, rng RandomSource) (T, error) {
 	return inversion("exponential", "rate", rate, T(1), rng)
 }
 
-// Weibull returns scale*e^(1/shape) in scale units, e=-ln(p) or -ln1p(-p).
-// InvalidInputError checks positive finite shape then scale; NoValueError rejects nonfinite results.
+// Weibull returns scale*(-ln(U))^(1/shape) in scale units; InvalidInputError: nonpositive/nonfinite shape or scale; NoValueError: overflow.
 func Weibull[T Float](shape, scale T, rng RandomSource) (T, error) {
 	return inversion("weibull", "shape", shape, scale, rng)
 }
 
-// Gumbel returns location-scale*ln(g) in location units, g the opposite-tail energy.
-// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
+// Gumbel returns location-scale*ln(-ln(U)) in location units; InvalidInputError: nonfinite location or nonpositive/nonfinite scale; NoValueError: overflow.
 func Gumbel[T Float](location, scale T, rng RandomSource) (T, error) {
 	return inversion("gumbel", "location", location, scale, rng)
 }
 
-// Logistic returns location +/- scale*(ln(p)-ln1p(-p)) in location units.
-// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
+// Logistic returns location+scale*ln(U/(1-U)) in location units; InvalidInputError: nonfinite location or nonpositive/nonfinite scale; NoValueError: overflow.
 func Logistic[T Float](location, scale T, rng RandomSource) (T, error) {
 	return inversion("logistic", "location", location, scale, rng)
 }
 
-// Cauchy returns location +/- scale/tan(PI*p) in location units.
-// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
+// Cauchy returns location+scale*tan(PI*(U-1/2)) in location units; InvalidInputError: nonfinite location or nonpositive/nonfinite scale; NoValueError: overflow.
 func Cauchy[T Float](location, scale T, rng RandomSource) (T, error) {
 	return inversion("cauchy", "location", location, scale, rng)
 }
 
-// Pareto returns scale*exp(e/shape) in scale units, e=-ln(p) or -ln1p(-p).
-// InvalidInputError checks positive finite shape then scale; NoValueError rejects nonfinite results.
+// Pareto returns scale*U^(-1/shape) in scale units; InvalidInputError: nonpositive/nonfinite shape or scale; NoValueError: overflow.
 func Pareto[T Float](shape, scale T, rng RandomSource) (T, error) {
 	return inversion("pareto", "shape", shape, scale, rng)
 }

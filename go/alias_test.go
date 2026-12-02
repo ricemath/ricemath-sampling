@@ -33,6 +33,9 @@ func TestAliasBuildAliasSampleReplay(t *testing.T) {
 				return aliasOutput(total, threshold, alias), err
 			}
 			last, err := sampleAt(v, func(r RandomSource) (int, error) { return AliasSample(threshold, alias, total, r) })
+			if last < 0 {
+				t.Fatal("negative alias index")
+			}
 			return []uint64{uint64(last)}, err
 		})
 		checkReport(t, report, choose(name == "alias_build", 11, 48), choose(name == "alias_build", 3, 0), 0)
