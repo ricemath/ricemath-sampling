@@ -6,20 +6,16 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: 0 success; else kind + 256 * (position + 1), with zero-based argument
- * position when known, or kind alone. Kinds: 1 invalid_input, 2 no_value,
- * 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
- * rm_sampling_error_kind and rm_sampling_error_kind_name decode the code.
- * The library has no generator: next_u64(ctx) must supply 64 uniform random
- * bits per call. ctx is passed through and may be null. Sample quality is
- * the quality of the source. Scalar outputs are written only on code 0;
- * an in/out buffer holds what the sampler leaves. Required null pointers
- * give code 4 even for a buffer of length 0; no random word is drawn.
- * There is no state in the library: calls may run on any thread at the same
- * time when each has its own ctx. Returned strings are static; do not free.
- * A null detail is allowed, never gives code 4, and does not change the code.
- * On code 0 the detail struct is all zero. Use one struct per call in
- * progress; it must not overlap another argument. */
+/* Codes: 0 success; else kind + 256 * (zero-based argument position + 1), or kind alone.
+ * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic,
+ * 6 unknown_error. rm_sampling_error_kind and rm_sampling_error_kind_name decode codes.
+ * No generator: next_u64(ctx) supplies 64 uniform random bits per call; source quality
+ * determines sample quality. ctx is passed through and may be null. Scalar outputs
+ * are written only on code 0; in/out buffers hold what the sampler leaves.
+ * Required null pointers give code 4 even for length 0; no word is drawn.
+ * No library state: concurrent calls use their own ctx. Returned strings are static;
+ * do not free. Null detail is allowed, never gives code 4 and does not change codes.
+ * On code 0 detail is all zero; use one struct per call in progress, disjoint from arguments. */
 #define RM_SAMPLING_OK 0
 #define RM_SAMPLING_INVALID_INPUT 1
 #define RM_SAMPLING_NO_VALUE 2
