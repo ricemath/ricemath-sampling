@@ -67,32 +67,32 @@ static uint64_t splitmix64(void *ctx)
 int main(void)
 {
     struct source s = {0, 0};
-    double x = -99.0;
+    double result = -99.0;
     float xf = 0.0f;
-    uint64_t n = 99, chosen[5] = {0}, items[10], seen = 0;
+    uint64_t n = 99, chosen[5] = {0}, shuffled[10], seen = 0;
     uint64_t weights[4] = {1, 2, 3, 4}, threshold[4] = {0}, total = 0;
     uint32_t alias[4] = {0}, work[4] = {0};
     size_t index = 99;
-    int32_t b = -1;
+    int32_t trial = -1;
     const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
     CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
-    CHECK(rm_sampling_uniform_open(0, &x, NULL) == 0);
-    CHECK(x >= ldexp(1.0, -53) && x <= ldexp(1.0, -53));
+    CHECK(rm_sampling_uniform_open(0, &result, NULL) == 0);
+    CHECK(result >= ldexp(1.0, -53) && result <= ldexp(1.0, -53));
     CHECK(rm_sampling_uniform_open_f32(UINT64_MAX, &xf, NULL) == 0);
     CHECK(xf >= 1.0f - 0x1p-24f && xf <= 1.0f - 0x1p-24f);
     CHECK(rm_sampling_uniform_below(1, splitmix64, &s, &n, NULL) == 0 && n == 0);
-    CHECK(rm_sampling_bernoulli_ratio(0, 1, splitmix64, &s, &b, NULL) == 0 && b == 0);
-    CHECK(rm_sampling_bernoulli_ratio(1, 1, splitmix64, &s, &b, NULL) == 0 && b == 1);
+    CHECK(rm_sampling_bernoulli_ratio(0, 1, splitmix64, &s, &trial, NULL) == 0 && trial == 0);
+    CHECK(rm_sampling_bernoulli_ratio(1, 1, splitmix64, &s, &trial, NULL) == 0 && trial == 1);
     CHECK(rm_sampling_choose_sorted(5, chosen, 5, splitmix64, &s, NULL) == 0);
     for (size_t i = 0; i < 5; ++i) { CHECK(chosen[i] == (uint64_t)i); }
-    for (size_t i = 0; i < 10; ++i) { items[i] = (uint64_t)i; }
-    CHECK(rm_sampling_shuffle_u64(items, 10, splitmix64, &s, NULL) == 0);
+    for (size_t i = 0; i < 10; ++i) { shuffled[i] = (uint64_t)i; }
+    CHECK(rm_sampling_shuffle_u64(shuffled, 10, splitmix64, &s, NULL) == 0);
     for (uint64_t i = 0; i < 10; ++i) {
         unsigned count = 0;
-        for (size_t j = 0; j < 10; ++j) { if (items[j] == i) { ++count; } }
+        for (size_t j = 0; j < 10; ++j) { if (shuffled[j] == i) { ++count; } }
         CHECK(count == 1);
     }
-    CHECK(rm_sampling_reservoir_offer(items, 4, &seen, 7, splitmix64, &s, NULL) == 0 && seen == 1);
+    CHECK(rm_sampling_reservoir_offer(shuffled, 4, &seen, 7, splitmix64, &s, NULL) == 0 && seen == 1);
     CHECK(rm_sampling_alias_build((const uint64_t[]){7}, 1, threshold, 1, alias, 1, work, 1, &total, NULL) == 0);
     CHECK(total == 7 && threshold[0] == 7 && alias[0] == 0);
     CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
@@ -101,17 +101,17 @@ int main(void)
     CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
     CASES(double, );
     CASES(float, _f32);
-    s.state = 1; s.calls = 0; x = -99.0;
-    CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &x, NULL) == 257);
-    CHECK(x >= -99.0 && x <= -99.0 && s.calls == 0);
+    s.state = 1; s.calls = 0; result = -99.0;
+    CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &result, NULL) == 257);
+    CHECK(result >= -99.0 && result <= -99.0 && s.calls == 0);
     CHECK(rm_sampling_error_kind(257) == 1);
     CHECK(strcmp(rm_sampling_error_kind_name(257), "invalid_input") == 0);
-    CHECK(rm_sampling_normal(0.0, 1.0, NULL, &s, &x, NULL) == 772);
+    CHECK(rm_sampling_normal(0.0, 1.0, NULL, &s, &result, NULL) == 772);
     CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, NULL, NULL) == 1284);
     CHECK(s.calls == 0);
     CHECK(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 3, &total, NULL) == 1793);
     s.state = 13;
-    CHECK(rm_sampling_pareto(0.002, 1.0, splitmix64, &s, &x, NULL) == 2);
+    CHECK(rm_sampling_pareto(0.002, 1.0, splitmix64, &s, &result, NULL) == 2);
     for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_sampling_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_sampling_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_sampling_version()) > 0);
