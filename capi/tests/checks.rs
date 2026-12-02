@@ -34,7 +34,7 @@ fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
     a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
 macro_rules! invalid {
-    ($count:ident, $t:ty, $c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+]) => {{ (|| {
+    ($count:ident, $t:ty, $c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+]) => {{ let mut check = || {
         let names = &[$($name,)+ "next_u64", "ctx", "out"];
         for (k, name) in [$($name),+].iter().enumerate() {
             let mut named = false;
@@ -60,7 +60,7 @@ macro_rules! invalid {
             }
             assert!(named, "{} {name}", stringify!($c));
         }
-    })() }};
+    }; check() }};
 }
 macro_rules! parameter_cases {
     ($count:ident, $(($c64:ident, $c32:ident, $core:ident, $m64:expr, $m32:expr, [$($name:literal => $i:literal),+])),+ $(,)?) => {
@@ -123,7 +123,7 @@ macro_rules! argument {
     ($null:expr, $name:expr, cb($v:expr)) => { if $null == $name { None } else { Some($v) } };
 }
 macro_rules! null_case {
-    ($rows:ident, $calls:ident, $source:ident, $f:ident($($name:ident: $kind:ident($value:expr)),* $(,)?)) => {{ (|| {
+    ($rows:ident, $calls:ident, $source:ident, $f:ident($($name:ident: $kind:ident($value:expr)),* $(,)?)) => {{ let mut check = || {
         $rows.push(stringify!($f));
         let names = &[$(stringify!($name)),*];
         let kinds = &[$(stringify!($kind)),*];
@@ -146,7 +146,7 @@ macro_rules! null_case {
                 $calls += 1;
             }
         }
-    })() }};
+    }; check() }};
 }
 #[test]
 #[rustfmt::skip]
