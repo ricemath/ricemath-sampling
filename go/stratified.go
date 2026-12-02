@@ -1,7 +1,6 @@
 package sampling
 
-// Stratified fills dimensionless strata with (i+U)/n, drawing one UniformOpen per index.
-// InvalidInputError names out unless its length is in 1..2^32; checks precede draws.
+// Stratified fills dimensionless strata with (i+U)/n, drawing one UniformOpen per index. InvalidInputError names out unless its length is in 1..2^32; checks precede draws.
 func Stratified[T Float](out []T, rng RandomSource) error {
 	n := len(out)
 	if n == 0 || uint64(n) >= 1<<32 {
@@ -26,8 +25,7 @@ func latinLengths(n, out, perm int) error {
 	return nil
 }
 
-// LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n.
-// Each coordinate resets and shuffles perm before drawing UniformOpen for each point.
+// LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n. Each coordinate resets and shuffles perm before drawing UniformOpen for each point.
 // InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	if err := latinLengths(n, len(out), len(perm)); err != nil {
@@ -48,8 +46,7 @@ func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) er
 	return nil
 }
 
-// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n).
-// Each coordinate resets and shuffles perm, with no uniform offset draws.
+// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n). Each coordinate resets and shuffles perm, with no uniform offset draws.
 // InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	if err := latinLengths(n, len(out), len(perm)); err != nil {
@@ -71,8 +68,7 @@ func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSou
 	return nil
 }
 
-// JitteredGrid fills dimensionless coordinates with (cell+U)/k in lexicographic cell order.
-// The last coordinate changes fastest; each coordinate draws one UniformOpen.
+// JitteredGrid fills dimensionless coordinates with (cell+U)/k in lexicographic cell order. The last coordinate changes fastest; each coordinate draws one UniformOpen.
 // InvalidInputError names k, d or out in order for zero dimensions, k^d>=2^32 or wrong length.
 func JitteredGrid[T Float](k uint32, d int, out []T, rng RandomSource) error {
 	if k == 0 {
