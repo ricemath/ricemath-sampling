@@ -73,6 +73,16 @@ fn replay<T: Float>(text: &str) {
 fn replay_data_files() {
     replay::<f64>(include_str!("data/multivariate_normal.tsv"));
     replay::<f32>(include_str!("data/multivariate_normal_f32.tsv"));
+    // With mean 0 and factor 1 the sample is the standard normal value of the shared fixture.
+    let one = common::replay::<f64, _>("standard_normal", |variant, _| {
+        let (mut g, index) = rng::seeded(variant);
+        let mut out = [0.0_f64];
+        for _ in 0..=index {
+            multivariate_normal(&[0.0], &[1.0], &mut out, &mut g)?;
+        }
+        Ok(out[0])
+    });
+    assert!(one.rows > 0);
 }
 /// A symmetric positive definite matrix of size `n` (a Hilbert-like one plus a diagonal).
 fn spd<T: Float>(n: usize) -> Vec<T> {
@@ -97,7 +107,10 @@ fn route_p<T: Float>() {
             for k in 0..n {
                 s += lower[i * n + k].to_f64() * lower[j * n + k].to_f64();
             }
-            assert!((s - cov[i * n + j].to_f64()).abs() <= bound, "L L^T {i} {j}");
+            assert!(
+                (s - cov[i * n + j].to_f64()).abs() <= bound,
+                "L L^T {i} {j}"
+            );
             if j > i {
                 assert_eq!(lower[i * n + j].to_f64().to_bits(), 0);
             }
@@ -124,11 +137,17 @@ fn route_p<T: Float>() {
     let count = f64::from(draws);
     for i in 0..n {
         let var = cov[i * n + i].to_f64();
-        assert!((sum[i] / count).abs() <= 4.0 * (var / count).sqrt(), "mean {i}");
+        assert!(
+            (sum[i] / count).abs() <= 4.0 * (var / count).sqrt(),
+            "mean {i}"
+        );
         for j in 0..n {
             let c = cov[i * n + j].to_f64();
             let se = ((var * cov[j * n + j].to_f64() + c * c) / count).sqrt();
-            assert!((prod[i][j] / count - c).abs() <= 4.5 * se, "covariance {i} {j}");
+            assert!(
+                (prod[i][j] / count - c).abs() <= 4.5 * se,
+                "covariance {i} {j}"
+            );
         }
     }
 }
@@ -140,12 +159,21 @@ fn errors<T: Float>() {
     let start = format!("{g:?}");
     let mut out = [T::ZERO; 2];
     let id = [T::ONE, T::ZERO, T::ZERO, T::ONE];
-    named(multivariate_normal(&[T::ONE], &[T::ONE; 2], &mut out[..1], &mut g), "lower");
-    named(multivariate_normal(&[T::ONE; 2], &id, &mut out[..1], &mut g), "out");
+    named(
+        multivariate_normal(&[T::ONE], &[T::ONE; 2], &mut out[..1], &mut g),
+        "lower",
+    );
+    named(
+        multivariate_normal(&[T::ONE; 2], &id, &mut out[..1], &mut g),
+        "out",
+    );
     named(cholesky_lower(&id, 0, &mut []), "n");
     named(cholesky_lower(&id, usize::MAX, &mut []), "n");
     named(cholesky_lower(&id, 2, &mut [T::ZERO; 3]), "lower");
-    named(cholesky_lower(&[T::INFINITY], 1, &mut [T::ZERO]), "covariance");
+    named(
+        cholesky_lower(&[T::INFINITY], 1, &mut [T::ZERO]),
+        "covariance",
+    );
     assert_eq!(format!("{g:?}"), start, "an input error drew a word");
     assert!(out.iter().all(|v| v.to_f64().to_bits() == 0));
     // A result above the largest value: some seed gives z > 0, so NoValue.
