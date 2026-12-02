@@ -3,12 +3,9 @@
 use core::{ffi::c_void, ptr};
 use ricemath_sampling::{self as core_api, Error, RandomSource};
 use ricemath_sampling_capi::*;
-
 #[derive(Debug)]
-struct Source {
-    state: u64,
-    calls: usize,
-}
+#[rustfmt::skip]
+struct Source { state: u64, calls: usize }
 impl RandomSource for Source {
     fn next_u64(&mut self) -> u64 {
         self.calls += 1;
@@ -36,7 +33,6 @@ fn detail(mark: bool) -> RmSamplingErrorDetail {
 fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
     a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
-
 macro_rules! invalid {
     ($count:ident, $t:ty, $c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+]) => {{
         let names = &[$($name,)+ "next_u64", "ctx", "out"];
@@ -67,8 +63,9 @@ macro_rules! invalid {
     }};
 }
 macro_rules! parameter_cases {
-    ($count:ident, $t:ty, $(($c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+])),+ $(,)?) => {
-        $(invalid!($count, $t, $c, $core, $marker, [$($name => $i),+]);)+
+    ($count:ident, $(($c64:ident, $c32:ident, $core:ident, $m64:expr, $m32:expr, [$($name:literal => $i:literal),+])),+ $(,)?) => {
+        $(invalid!($count, f64, $c64, $core, $m64, [$($name => $i),+]);
+          invalid!($count, f32, $c32, $core, $m32, [$($name => $i),+]);)+
     };
 }
 #[rustfmt::skip]
@@ -78,21 +75,11 @@ macro_rules! weighted_invalid {
             let names = &["items", "items_len", "keys", "keys_len", "len", "item", "weight", "next_u64", "ctx"];
             let (mut items, mut keys, mut len) = ([77], [<$t>::from(123.0_f32)], 0);
             let mut rust = Source { state: 1, calls: 0 };
-            let e = core_api::weighted_reservoir_offer(&mut items, &mut keys, &mut len, 9, weight, &mut rust,).unwrap_err();
+            let e = core_api::weighted_reservoir_offer(&mut items, &mut keys, &mut len, 9, weight, &mut rust).unwrap_err();
             let mut c = Source { state: 1, calls: 0 };
             let mut d = detail(true);
             // SAFETY: all buffers and scalars are disjoint live values of the stated lengths.
-            let code = unsafe { $c(items.as_mut_ptr(),
-                    1,
-                    keys.as_mut_ptr(),
-                    1,
-                    &mut len,
-                    9,
-                    weight,
-                    Some(splitmix),
-                    ptr::from_mut(&mut c).cast(),
-                    &mut d,
-                ) };
+            let code = unsafe { $c(items.as_mut_ptr(), 1, keys.as_mut_ptr(), 1, &mut len, 9, weight, Some(splitmix), ptr::from_mut(&mut c).cast(), &mut d) };
             assert_eq!(code, error_code(&e, names));
             assert_eq!(code, 1 + 256 * 7);
             assert!(same_detail(&d, &fault_of(&e, names).detail()));
@@ -107,37 +94,21 @@ macro_rules! weighted_invalid {
 #[rustfmt::skip]
 fn nonfinite_parameters() {
     let mut count = 0;
-    parameter_cases!(count, f64,
-        (rm_sampling_normal, normal, -123.0_f64, ["mean" => 0, "standard_deviation" => 1]),
-        (rm_sampling_normal_tail, normal_tail, -123.0_f64, ["a" => 0]),
-        (rm_sampling_exponential, exponential, -123.0_f64, ["rate" => 0]),
-        (rm_sampling_weibull, weibull, -123.0_f64, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_gumbel, gumbel, -123.0_f64, ["location" => 0, "scale" => 1]),
-        (rm_sampling_logistic, logistic, -123.0_f64, ["location" => 0, "scale" => 1]),
-        (rm_sampling_cauchy, cauchy, -123.0_f64, ["location" => 0, "scale" => 1]),
-        (rm_sampling_pareto, pareto, -123.0_f64, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_gamma, gamma, -123.0_f64, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_beta, beta, -123.0_f64, ["a" => 0, "b" => 1]),
-        (rm_sampling_chi_squared, chi_squared, -123.0_f64, ["degrees_of_freedom" => 0]),
-        (rm_sampling_student_t, student_t, -123.0_f64, ["degrees_of_freedom" => 0]),
-        (rm_sampling_bernoulli, bernoulli, 123_i32, ["p" => 0]),
-        (rm_sampling_geometric, geometric, 123_u64, ["p" => 0]),
-    );
-    parameter_cases!(count, f32,
-        (rm_sampling_normal_f32, normal, -123.0_f32, ["mean" => 0, "standard_deviation" => 1]),
-        (rm_sampling_normal_tail_f32, normal_tail, -123.0_f32, ["a" => 0]),
-        (rm_sampling_exponential_f32, exponential, -123.0_f32, ["rate" => 0]),
-        (rm_sampling_weibull_f32, weibull, -123.0_f32, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_gumbel_f32, gumbel, -123.0_f32, ["location" => 0, "scale" => 1]),
-        (rm_sampling_logistic_f32, logistic, -123.0_f32, ["location" => 0, "scale" => 1]),
-        (rm_sampling_cauchy_f32, cauchy, -123.0_f32, ["location" => 0, "scale" => 1]),
-        (rm_sampling_pareto_f32, pareto, -123.0_f32, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_gamma_f32, gamma, -123.0_f32, ["shape" => 0, "scale" => 1]),
-        (rm_sampling_beta_f32, beta, -123.0_f32, ["a" => 0, "b" => 1]),
-        (rm_sampling_chi_squared_f32, chi_squared, -123.0_f32, ["degrees_of_freedom" => 0]),
-        (rm_sampling_student_t_f32, student_t, -123.0_f32, ["degrees_of_freedom" => 0]),
-        (rm_sampling_bernoulli_f32, bernoulli, 123_i32, ["p" => 0]),
-        (rm_sampling_geometric_f32, geometric, 123_u64, ["p" => 0]),
+    parameter_cases!(count,
+        (rm_sampling_normal, rm_sampling_normal_f32, normal, -123.0_f64, -123.0_f32, ["mean" => 0, "standard_deviation" => 1]),
+        (rm_sampling_normal_tail, rm_sampling_normal_tail_f32, normal_tail, -123.0_f64, -123.0_f32, ["a" => 0]),
+        (rm_sampling_exponential, rm_sampling_exponential_f32, exponential, -123.0_f64, -123.0_f32, ["rate" => 0]),
+        (rm_sampling_weibull, rm_sampling_weibull_f32, weibull, -123.0_f64, -123.0_f32, ["shape" => 0, "scale" => 1]),
+        (rm_sampling_gumbel, rm_sampling_gumbel_f32, gumbel, -123.0_f64, -123.0_f32, ["location" => 0, "scale" => 1]),
+        (rm_sampling_logistic, rm_sampling_logistic_f32, logistic, -123.0_f64, -123.0_f32, ["location" => 0, "scale" => 1]),
+        (rm_sampling_cauchy, rm_sampling_cauchy_f32, cauchy, -123.0_f64, -123.0_f32, ["location" => 0, "scale" => 1]),
+        (rm_sampling_pareto, rm_sampling_pareto_f32, pareto, -123.0_f64, -123.0_f32, ["shape" => 0, "scale" => 1]),
+        (rm_sampling_gamma, rm_sampling_gamma_f32, gamma, -123.0_f64, -123.0_f32, ["shape" => 0, "scale" => 1]),
+        (rm_sampling_beta, rm_sampling_beta_f32, beta, -123.0_f64, -123.0_f32, ["a" => 0, "b" => 1]),
+        (rm_sampling_chi_squared, rm_sampling_chi_squared_f32, chi_squared, -123.0_f64, -123.0_f32, ["degrees_of_freedom" => 0]),
+        (rm_sampling_student_t, rm_sampling_student_t_f32, student_t, -123.0_f64, -123.0_f32, ["degrees_of_freedom" => 0]),
+        (rm_sampling_bernoulli, rm_sampling_bernoulli_f32, bernoulli, 123_i32, 123_i32, ["p" => 0]),
+        (rm_sampling_geometric, rm_sampling_geometric_f32, geometric, 123_u64, 123_u64, ["p" => 0]),
     );
     weighted_invalid!(count, f64, rm_sampling_weighted_reservoir_offer);
     weighted_invalid!(count, f32, rm_sampling_weighted_reservoir_offer_f32);
