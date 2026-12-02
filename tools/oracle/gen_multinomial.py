@@ -8,18 +8,20 @@ import math
 import pathlib
 import platform
 import sys
+from functools import partial
+from typing import TYPE_CHECKING
 
-import mpmath
-import numpy as np
-import scipy
-from scipy import stats
+if TYPE_CHECKING:
+    from methods import Num, Sampler
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-m, b, tables = map(importlib.import_module, ("methods", "gen_poisson_binomial", "tables"))
+# Only the oracle environment needs these optional packages.
+mpmath, np, scipy, stats, m, b, tables = map(importlib.import_module,
+    ("mpmath", "numpy", "scipy", "scipy.stats", "methods", "gen_poisson_binomial", "tables"))
 
 
-def compensated(s: m.Sampler, weights: list[m.Num]) -> m.Num:
+def compensated(s: Sampler, weights: list[Num]) -> Num:
     """Sum with a compensated running addition, matching the specified associations."""
     total = correction = s.a.c(0)
     for weight in weights:
@@ -28,7 +30,7 @@ def compensated(s: m.Sampler, weights: list[m.Num]) -> m.Num:
     return total
 
 
-def draw(s: m.Sampler, n: int, weights: list[float]) -> list[int]:
+def draw(s: Sampler, n: int, weights: list[float]) -> list[int]:
     """Draw each conditional binomial, then assign the remaining trials."""
     weights = [s.a.c(w) for w in weights]
     out = []
@@ -40,7 +42,7 @@ def draw(s: m.Sampler, n: int, weights: list[float]) -> list[int]:
     return [*out, n]
 
 
-def check_distribution(s: m.Sampler, n: int, weights: list[float]) -> None:
+def check_distribution(s: Sampler, n: int, weights: list[float]) -> None:
     """Pool rare cells before a chi-square check against scipy's multinomial pmf."""
     cells = [(*prefix, n - sum(prefix)) for prefix in
              itertools.product(range(n + 1), repeat=len(weights) - 1) if sum(prefix) <= n]
@@ -60,20 +62,18 @@ def main() -> None:
     """Validate independent routes before writing the generated fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date, mpmath.mp.dps = parser.parse_args().date, 60
+    date = parser.parse_args().date
     _, _, xs, fs, _ = tables.table()
     rows, dropped = [], 0
     for typ in (m.F64, m.F32):
-        def sampler(kind: str, seed: int, typ: m.Typ = typ) -> m.Sampler:
-            """Build the existing independent binomial sampler with typed tables."""
-            return m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed),
-                             [typ.round(x) for x in xs], [typ.round(f) for f in fs])
+        sampler = partial(m.Sampler, typ=typ, zig_x=[typ.round(x) for x in xs],
+                          zig_f=[typ.round(f) for f in fs])
         cases = [(0, [1, 2]), (1, [1]), (10, [1, 1, 1]), (20, [0.2, 0, 0.8]),
                  (100, [1, 2, 3, 4]), (1000, [1e-6, 1, 1]),
                  (10**6, [0.5, 0.25, 0.25]), (50, [1e300, 1e300])]
         cases += [(2**typ.m, []), (1, []), (1, [-1, 2]), (1, [math.nan]),
                   (1, [math.inf]), (1, [0, 0]), (1, [typ.max, typ.max])]
-        for n, inputs in [*cases, (1, [1, 2])]:
+        for n, inputs in (*cases, (1, [1, 2])):
             with np.errstate(all="ignore"):
                 weights = [typ.round(w) for w in inputs]
             length = 1 if (n, weights) == (1, [1, 2]) else len(weights)
@@ -83,7 +83,8 @@ def main() -> None:
             for seed in (1, 2, 8, 13):
                 value, words = "-", 0
                 if error == "-":
-                    exact, mirror = sampler("mp", seed), sampler(typ.name, seed)
+                    exact, mirror = (sampler(a=m.Arith(kind), rng=m.SplitMix64(seed))
+                                     for kind in ("mp", typ.name))
                     o, x = draw(exact, n, weights), draw(mirror, n, weights)
                     if (o != x or exact.rng.count != mirror.rng.count
                             or [v for v, _ in exact.decisions] != [v for v, _ in mirror.decisions]
@@ -97,7 +98,7 @@ def main() -> None:
                             + ",".join(map(str, weights))
                             + f"\t{length}\t{label}\t{value}\t{words}")
         for n, weights in cases[:4]:
-            check_distribution(sampler(typ.name, 89), n, weights)
+            check_distribution(sampler(a=m.Arith(typ.name), rng=m.SplitMix64(89)), n, weights)
     header = [f"# gen_multinomial.py v1; date {date}; Python {platform.python_version()}",
               f"# mpmath {mpmath.__version__}/60d;numpy {np.__version__};scipy {scipy.__version__}",
               f"# O: counts, words, decisions equal typed mirror; dropped {dropped} unstable rows.",
@@ -109,4 +110,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mpmath.workdps(60):
+        main()
