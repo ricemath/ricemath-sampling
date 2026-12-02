@@ -165,6 +165,8 @@ supplies the random source as a function pointer. It uses `unsafe` only at the C
 while the Rust crate has no unsafe code, and it is not published.
 See [docs/c-api.md](docs/c-api.md) for build commands, the interface and a runnable example.
 
+A pure Go port of every function is in `go/` (package `sampling`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Licence
 
 MIT OR Apache-2.0.
