@@ -128,3 +128,15 @@ func replayInts(t replayLogger, function string, f func(string, []string) ([]uin
 		return slices.Equal(got, parseList(r[4], integer))
 	})
 }
+
+// sampleAt preserves the fixture's inclusive sample index and stops on error.
+func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
+	r, index := seeded(v)
+	for range index {
+		if _, err := draw(r); err != nil {
+			var zero V
+			return zero, err
+		}
+	}
+	return draw(r)
+}
