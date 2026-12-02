@@ -160,7 +160,7 @@ func TestShuffleUniformPermutation(t *testing.T) {
 		require(t, i == v, items)
 	}
 	count := &constantSource{word: ^uint64(0)}
- require(t, Shuffle(items,count)==nil && count.calls==99,count)
+	require(t, Shuffle(items, count) == nil && count.calls == 99, count)
 	for _, v := range [][]int{nil, {1}} {
 		require(t, Shuffle(v, count) == nil && count.calls == 99, source)
 	}

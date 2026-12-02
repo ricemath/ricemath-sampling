@@ -8,7 +8,7 @@ import "math"
 // evaluated in float64 then rounded. Fixture tolerances apply, not bit identity.
 func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
 
-func epsilon[T Float]() T { return scalePow2(T(1),1-digits[T]()) }
+func epsilon[T Float]() T          { return scalePow2(T(1), 1-digits[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }
 func fmin[T Float](x, y T) T {
