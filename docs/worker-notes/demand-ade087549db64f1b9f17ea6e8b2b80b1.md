@@ -6,3 +6,4 @@ Resolved compile issues in const version construction and replay macros; checkin
 Both float replay suites pass; refining lint-clean safety comments and keeping single-line draw declarations for the later header generator.
 Strict workspace clippy and all five C ABI tests pass; the gate has passed fixture, specification, formatting and lint checks and is running workspace tests.
 Workspace tests pass; consolidated uniform replay into the common macro to meet the 400-line budget and added a focused panic-output preservation test.
+Final review keeps replay expectations independent of the export macro; core no_std tests are passing and the gate is proceeding to documentation.

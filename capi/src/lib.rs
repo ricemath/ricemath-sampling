@@ -231,7 +231,7 @@ mod tests {
         }};
     }
     macro_rules! replay {
-        ($t:ty, $c:ident, $($core:ident)::+ $(, $arg:expr)*) => {
+        ($t:ty, $c:ident, $core:expr $(, $arg:expr)*) => {
             for seed in [1, 2, 3] {
                 let mut c = Words { state: seed, calls: 0 };
                 let mut rust = Words { state: seed, calls: 0 };
@@ -239,8 +239,7 @@ mod tests {
                 // SAFETY: the callback context and output are exclusive live values.
                 let code = unsafe { $c($($arg,)* Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out) };
                 assert_eq!(code, 0);
-                let expected: Result<$t, Error> = draw!(@call $($core)::+, $t, &mut rust $(, $arg)*);
-                let expected = expected.expect("valid sample");
+                let expected: $t = ($core)($($arg,)* &mut rust).expect("valid sample");
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(c, rust);
             }
@@ -266,7 +265,9 @@ mod tests {
                     replay!($t, $beta, ricemath_sampling::beta, 2.0, 5.0);
                     replay!($t, $chi, ricemath_sampling::chi_squared, 3.0);
                     replay!($t, $student, ricemath_sampling::student_t, 3.0);
-                    replay!($t, $fine, ricemath_sampling::uniform::uniform_fine);
+                    replay!($t, $fine, |rng| Ok::<$t, Error>(
+                        ricemath_sampling::uniform::uniform_fine(rng)
+                    ));
                     let mut out: $t = -99.0;
                     for bits in [0, 1 << 63, u64::MAX] {
                         status!(0, $open(bits, &mut out));
