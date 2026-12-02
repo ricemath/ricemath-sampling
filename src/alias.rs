@@ -300,3 +300,85 @@ pub fn alias_sample<R: RandomSource>(
     }
     Ok(choice)
 }
+
+/// Converts finite nonnegative float weights to exact integer weights with a shared binary shift.
+///
+/// The largest shift whose floored weights sum below `2^64` is used. The result is exact up to
+/// discarded low bits; the return value counts weights whose fractional bits were discarded.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` named `weights` for an empty slice, invalid value, or all-zero input;
+/// returns `InvalidInput` named `scaled` when output length differs.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::alias::alias_weights_from_float;
+/// let mut scaled = [0; 2];
+/// assert_eq!(alias_weights_from_float(&[0.5_f64, 0.25], &mut scaled), Ok(0));
+/// assert_eq!(scaled, [2, 1]);
+/// ```
+pub fn alias_weights_from_float<T: crate::float::Float>(
+    weights: &[T],
+    scaled: &mut [u64],
+) -> Result<u32, Error> {
+    if weights.is_empty() {
+        return Err(invalid("weights", "must not be empty"));
+    }
+    if scaled.len() != weights.len() {
+        return Err(invalid("scaled", "length must equal the number of weights"));
+    }
+    for &weight in weights {
+        if !weight.is_finite() || weight < T::ZERO {
+            return Err(invalid("weights", "must be finite and nonnegative"));
+        }
+    }
+    if !weights.iter().any(|weight| *weight > T::ZERO) {
+        return Err(invalid("weights", "sum must be positive"));
+    }
+    let mut shift = -2200_i32;
+    loop {
+        let mut sum = 0_u128;
+        for &weight in weights {
+            let (sig, exp) = weight.decompose();
+            let power = exp.saturating_add(shift);
+            let term = if sig == 0 || power < 0 { 0 } else if power >= 128 { u128::MAX } else { u128::from(sig) << u32::try_from(power).unwrap_or(0) };
+            sum = sum.saturating_add(term);
+            if sum >= (1_u128 << 64) { break; }
+        }
+        if sum >= (1_u128 << 64) { shift -= 1; break; }
+        shift += 1;
+    }
+    let mut lost = 0_u32;
+    for (index, &weight) in weights.iter().enumerate() {
+        let (sig, exp) = weight.decompose();
+        let power = exp.saturating_add(shift);
+        let (value, discarded) = if sig == 0 { (0, false) }
+        else if power >= 0 { (u128::from(sig) << u32::try_from(power).unwrap_or(0), false) }
+        else { let bits = u32::try_from(power.saturating_neg()).unwrap_or(u32::MAX); (u128::from(if bits >= 64 { 0 } else { sig >> bits }), bits >= 64 || (bits > 0 && (sig & ((1_u64 << bits) - 1)) != 0)) };
+        scaled[index] = u64::try_from(value).map_err(|_| invalid("weights", "scaled sum exceeds range"))?;
+        if discarded { lost = lost.saturating_add(1); }
+    }
+    Ok(lost)
+}
+
+/// Converts float weights and builds their alias table in caller-provided slices.
+///
+/// # Errors
+///
+/// Returns input errors from [`alias_weights_from_float`] or [`alias_build`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::alias::alias_build_float;
+/// let (mut scaled, mut threshold, mut alias, mut work) = ([0; 2], [0; 2], [0; 2], [0; 2]);
+/// assert_eq!(alias_build_float(&[0.5_f64, 0.25], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(3));
+/// ```
+pub fn alias_build_float<T: crate::float::Float>(
+    weights: &[T], scaled: &mut [u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32],
+) -> Result<u64, Error> {
+    alias_weights_from_float(weights, scaled)?;
+    alias_build(scaled, threshold, alias, work)
+}
