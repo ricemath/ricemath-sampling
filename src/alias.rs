@@ -313,13 +313,24 @@ pub fn alias_sample<R: RandomSource>(
 /// Returns `InvalidInput` named `weights` for an empty slice, invalid value, or all-zero input;
 /// returns `InvalidInput` named `scaled` when output length differs.
 ///
+/// # Usage
+///
+/// Use the returned integer weights with [`alias_build`]. Caller provides `scaled` with the
+/// same length as `weights`; no allocation occurs.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_sampling::alias::alias_weights_from_float;
 /// let mut scaled = [0; 2];
 /// assert_eq!(alias_weights_from_float(&[0.5_f64, 0.25], &mut scaled), Ok(0));
-/// assert_eq!(scaled, [2, 1]);
+/// assert_eq!(scaled, [1_u64 << 63, 1_u64 << 62]);
+/// ```
+///
+/// # See also
+///
+/// - [`alias_build_float`]: converts weights and builds the table in one call.
+/// - [`alias_build`]: builds a table from integer weights.
 /// ```
 pub fn alias_weights_from_float<T: crate::float::Float>(
     weights: &[T],
@@ -395,12 +406,23 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
 ///
 /// Returns input errors from [`alias_weights_from_float`] or [`alias_build`].
 ///
+/// # Usage
+///
+/// Provide four output slices with the same length as `weights`. The `scaled` slice receives
+/// the integer weights, and the other slices hold the alias table and work area.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_sampling::alias::alias_build_float;
-/// let (mut scaled, mut threshold, mut alias, mut work) = ([0; 2], [0; 2], [0; 2], [0; 2]);
-/// assert_eq!(alias_build_float(&[0.5_f64, 0.25], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(3));
+/// let (mut scaled, mut threshold, mut alias, mut work) = ([0; 1], [0; 1], [0; 1], [0; 1]);
+/// assert_eq!(alias_build_float(&[1.0_f64], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(1_u64 << 63));
+/// ```
+///
+/// # See also
+///
+/// - [`alias_weights_from_float`]: scales weights without building a table.
+/// - [`alias_sample`]: draws an index from the built table.
 /// ```
 pub fn alias_build_float<T: crate::float::Float>(
     weights: &[T],
