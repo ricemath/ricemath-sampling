@@ -39,7 +39,7 @@ func scalePow2[T Float](x T, n int) T { return T(math.Ldexp(float64(x), n)) }
 func digits[T Float]() int            { return choose(is32[T](), 24, 53) }
 
 func decompose[T Float](v T) (uint64, int) {
-	if !(isFinite(v) && abs(v) > 0) {
+	if !isFinite(v) || abs(v) <= 0 {
 		return 0, 0
 	}
 	word, m, bias := math.Float64bits(float64(v))&^(uint64(1)<<63), 52, 1075
