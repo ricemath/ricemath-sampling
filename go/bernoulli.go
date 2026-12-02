@@ -114,7 +114,7 @@ func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 	}
 }
 
-// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing.
+// BernoulliRatio returns a dimensionless trial with P(true)=numerator/denominator. InvalidInputError checks denominator >=1 then numerator <=denominator; UniformBelow errors propagate.
 func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, error) {
 	if err := checkInputs(
 		inputCheck{denominator == 0, "denominator", "must be at least 1"},
