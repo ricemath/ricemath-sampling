@@ -155,7 +155,8 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
             args = f"{int(r.args[0])};" + ",".join(shared.text(p) for p in r.args[1:])
         else:
             # error rows keep len(mean) in scale; value rows have n + n * n arguments
-            cut = int(r.scale) if r.error != "-" else round((math.sqrt(4 * len(r.args) + 1) - 1) / 2)
+            n = round((math.sqrt(4 * len(r.args) + 1) - 1) / 2)
+            cut = int(r.scale) if r.error != "-" else n
             args = ",".join(shared.text(p) for p in r.args[:cut]) + ";" + ",".join(
                 shared.text(p) for p in r.args[cut:])
         fields = [r.function, r.variant, args, r.error]
