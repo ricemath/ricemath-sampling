@@ -388,3 +388,72 @@ pub fn hypergeometric<R: RandomSource>(
     }
     Ok(if flip_draws { successes - hits } else { hits })
 }
+/// Multinomial counts in caller storage by conditional [`binomial`] samples.
+/// # Usage
+/// Recomputes compensated suffix sums without allocation (quadratic time), draws
+/// binomials in order, skips zero weights/trials, then stores the remainder.
+/// # Errors
+/// Checks `n < 2^M`, nonempty finite nonnegative weights with finite positive sum,
+/// then matching lengths before draws/writes. Binomial errors pass through and
+/// can leave earlier counts written. Here `M` is `T::MANTISSA_DIGITS`.
+/// # Examples
+/// ```
+/// use ricemath_sampling::{bernoulli::multinomial, RandomSource};
+/// # struct Source;
+/// # impl RandomSource for Source { fn next_u64(&mut self) -> u64 { 42 } }
+/// let mut out = [0; 3];
+/// multinomial(10, &[0.0_f64, 1.0, 0.0], &mut out, &mut Source)?;
+/// # Ok::<(), ricemath_sampling::Error>(())
+/// ```
+/// # See also
+/// [`binomial`] samples each conditional count with `min(weight / suffix_sum, 1)`.
+pub fn multinomial<T: Float, R: RandomSource>(
+    n: u64,
+    weights: &[T],
+    out: &mut [u64],
+    rng: &mut R,
+) -> Result<(), Error> {
+    if n >= (1_u64 << T::MANTISSA_DIGITS) {
+        return Err(invalid("n", "must be below 2^MANTISSA_DIGITS"));
+    }
+    let total = multinomial_sum(weights);
+    if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO)
+        || !total.is_finite()
+        || total <= T::ZERO
+    {
+        return Err(invalid(
+            "weights",
+            "need finite nonnegative weights and positive finite sum",
+        ));
+    }
+    if out.len() != weights.len() {
+        return Err(invalid("out", "length must match weights"));
+    }
+    let mut left = n;
+    let mut suffix = weights;
+    for slot in out {
+        let Some((&weight, tail)) = suffix.split_first() else {
+            break;
+        };
+        *slot = if tail.is_empty() {
+            left
+        } else if left == 0 || weight <= T::ZERO {
+            0
+        } else {
+            binomial(left, (weight / multinomial_sum(suffix)).min(T::ONE), rng)?
+        };
+        left -= *slot;
+        suffix = tail;
+    }
+    Ok(())
+}
+fn multinomial_sum<T: Float>(weights: &[T]) -> T {
+    let (mut sum, mut correction) = (T::ZERO, T::ZERO);
+    for &weight in weights {
+        let adjusted = weight - correction;
+        let updated = sum + adjusted;
+        correction = (updated - sum) - adjusted;
+        sum = updated;
+    }
+    sum
+}

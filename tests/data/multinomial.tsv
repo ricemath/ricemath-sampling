@@ -1,0 +1,134 @@
+# gen_multinomial.py v1; date 2026-12-01; Python 3.14.4
+# mpmath 1.4.1/60d;numpy 2.5.5;scipy 1.18.1
+# O: counts, words, decisions equal typed mirror; dropped 0 unstable rows.
+# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.
+# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.
+# function	variant	n	weights	out_len	error	counts	words
+multinomial	f64/s1	0	1.0,2.0	2	-	0,0	0
+multinomial	f64/s2	0	1.0,2.0	2	-	0,0	0
+multinomial	f64/s8	0	1.0,2.0	2	-	0,0	0
+multinomial	f64/s13	0	1.0,2.0	2	-	0,0	0
+multinomial	f64/s1	1	1.0	1	-	1	0
+multinomial	f64/s2	1	1.0	1	-	1	0
+multinomial	f64/s8	1	1.0	1	-	1	0
+multinomial	f64/s13	1	1.0	1	-	1	0
+multinomial	f64/s1	10	1.0,1.0,1.0	3	-	1,4,5	19
+multinomial	f64/s2	10	1.0,1.0,1.0	3	-	2,6,2	18
+multinomial	f64/s8	10	1.0,1.0,1.0	3	-	2,4,4	18
+multinomial	f64/s13	10	1.0,1.0,1.0	3	-	3,1,6	17
+multinomial	f64/s1	20	0.2,0.0,0.8	3	-	2,0,18	16
+multinomial	f64/s2	20	0.2,0.0,0.8	3	-	4,0,16	16
+multinomial	f64/s8	20	0.2,0.0,0.8	3	-	2,0,18	16
+multinomial	f64/s13	20	0.2,0.0,0.8	3	-	1,0,19	17
+multinomial	f64/s1	100	1.0,2.0,3.0,4.0	4	-	8,18,25,49	86
+multinomial	f64/s2	100	1.0,2.0,3.0,4.0	4	-	16,16,30,38	86
+multinomial	f64/s8	100	1.0,2.0,3.0,4.0	4	-	11,26,31,32	85
+multinomial	f64/s13	100	1.0,2.0,3.0,4.0	4	-	9,23,35,33	89
+multinomial	f64/s1	1000	1e-06,1.0,1.0	3	-	0,506,494	102
+multinomial	f64/s2	1000	1e-06,1.0,1.0	3	-	0,491,509	101
+multinomial	f64/s8	1000	1e-06,1.0,1.0	3	-	0,496,504	104
+multinomial	f64/s13	1000	1e-06,1.0,1.0	3	-	0,495,505	104
+multinomial	f64/s1	1000000	0.5,0.25,0.25	3	-	499328,250363,250309	214
+multinomial	f64/s2	1000000	0.5,0.25,0.25	3	-	500260,249932,249808	215
+multinomial	f64/s8	1000000	0.5,0.25,0.25	3	-	499304,250121,250575	217
+multinomial	f64/s13	1000000	0.5,0.25,0.25	3	-	499405,250229,250366	220
+multinomial	f64/s1	50	1e+300,1e+300	2	-	20,30	24
+multinomial	f64/s2	50	1e+300,1e+300	2	-	27,23	24
+multinomial	f64/s8	50	1e+300,1e+300	2	-	22,28	24
+multinomial	f64/s13	50	1e+300,1e+300	2	-	18,32	25
+multinomial	f64/s1	9007199254740992		0	InvalidInput:n	-	0
+multinomial	f64/s2	9007199254740992		0	InvalidInput:n	-	0
+multinomial	f64/s8	9007199254740992		0	InvalidInput:n	-	0
+multinomial	f64/s13	9007199254740992		0	InvalidInput:n	-	0
+multinomial	f64/s1	1		0	InvalidInput:weights	-	0
+multinomial	f64/s2	1		0	InvalidInput:weights	-	0
+multinomial	f64/s8	1		0	InvalidInput:weights	-	0
+multinomial	f64/s13	1		0	InvalidInput:weights	-	0
+multinomial	f64/s1	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f64/s2	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f64/s8	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f64/s13	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f64/s1	1	nan	1	InvalidInput:weights	-	0
+multinomial	f64/s2	1	nan	1	InvalidInput:weights	-	0
+multinomial	f64/s8	1	nan	1	InvalidInput:weights	-	0
+multinomial	f64/s13	1	nan	1	InvalidInput:weights	-	0
+multinomial	f64/s1	1	inf	1	InvalidInput:weights	-	0
+multinomial	f64/s2	1	inf	1	InvalidInput:weights	-	0
+multinomial	f64/s8	1	inf	1	InvalidInput:weights	-	0
+multinomial	f64/s13	1	inf	1	InvalidInput:weights	-	0
+multinomial	f64/s1	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f64/s2	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f64/s8	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f64/s13	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f64/s1	1	1.7976931348623157e+308,1.7976931348623157e+308	2	InvalidInput:weights	-	0
+multinomial	f64/s2	1	1.7976931348623157e+308,1.7976931348623157e+308	2	InvalidInput:weights	-	0
+multinomial	f64/s8	1	1.7976931348623157e+308,1.7976931348623157e+308	2	InvalidInput:weights	-	0
+multinomial	f64/s13	1	1.7976931348623157e+308,1.7976931348623157e+308	2	InvalidInput:weights	-	0
+multinomial	f64/s1	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f64/s2	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f64/s8	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f64/s13	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f32/s1	0	1.0,2.0	2	-	0,0	0
+multinomial	f32/s2	0	1.0,2.0	2	-	0,0	0
+multinomial	f32/s8	0	1.0,2.0	2	-	0,0	0
+multinomial	f32/s13	0	1.0,2.0	2	-	0,0	0
+multinomial	f32/s1	1	1.0	1	-	1	0
+multinomial	f32/s2	1	1.0	1	-	1	0
+multinomial	f32/s8	1	1.0	1	-	1	0
+multinomial	f32/s13	1	1.0	1	-	1	0
+multinomial	f32/s1	10	1.0,1.0,1.0	3	-	1,4,5	19
+multinomial	f32/s2	10	1.0,1.0,1.0	3	-	2,6,2	18
+multinomial	f32/s8	10	1.0,1.0,1.0	3	-	2,4,4	18
+multinomial	f32/s13	10	1.0,1.0,1.0	3	-	3,1,6	17
+multinomial	f32/s1	20	0.20000000298023224,0.0,0.800000011920929	3	-	2,0,18	16
+multinomial	f32/s2	20	0.20000000298023224,0.0,0.800000011920929	3	-	4,0,16	16
+multinomial	f32/s8	20	0.20000000298023224,0.0,0.800000011920929	3	-	2,0,18	16
+multinomial	f32/s13	20	0.20000000298023224,0.0,0.800000011920929	3	-	1,0,19	17
+multinomial	f32/s1	100	1.0,2.0,3.0,4.0	4	-	8,18,25,49	86
+multinomial	f32/s2	100	1.0,2.0,3.0,4.0	4	-	16,16,30,38	86
+multinomial	f32/s8	100	1.0,2.0,3.0,4.0	4	-	11,26,31,32	85
+multinomial	f32/s13	100	1.0,2.0,3.0,4.0	4	-	9,23,35,33	89
+multinomial	f32/s1	1000	9.999999974752427e-07,1.0,1.0	3	-	0,506,494	102
+multinomial	f32/s2	1000	9.999999974752427e-07,1.0,1.0	3	-	0,491,509	101
+multinomial	f32/s8	1000	9.999999974752427e-07,1.0,1.0	3	-	0,496,504	104
+multinomial	f32/s13	1000	9.999999974752427e-07,1.0,1.0	3	-	0,495,505	104
+multinomial	f32/s1	1000000	0.5,0.25,0.25	3	-	499328,250363,250309	214
+multinomial	f32/s2	1000000	0.5,0.25,0.25	3	-	500260,249932,249808	215
+multinomial	f32/s8	1000000	0.5,0.25,0.25	3	-	499304,250121,250575	217
+multinomial	f32/s13	1000000	0.5,0.25,0.25	3	-	499405,250229,250366	220
+multinomial	f32/s1	50	inf,inf	2	InvalidInput:weights	-	0
+multinomial	f32/s2	50	inf,inf	2	InvalidInput:weights	-	0
+multinomial	f32/s8	50	inf,inf	2	InvalidInput:weights	-	0
+multinomial	f32/s13	50	inf,inf	2	InvalidInput:weights	-	0
+multinomial	f32/s1	16777216		0	InvalidInput:n	-	0
+multinomial	f32/s2	16777216		0	InvalidInput:n	-	0
+multinomial	f32/s8	16777216		0	InvalidInput:n	-	0
+multinomial	f32/s13	16777216		0	InvalidInput:n	-	0
+multinomial	f32/s1	1		0	InvalidInput:weights	-	0
+multinomial	f32/s2	1		0	InvalidInput:weights	-	0
+multinomial	f32/s8	1		0	InvalidInput:weights	-	0
+multinomial	f32/s13	1		0	InvalidInput:weights	-	0
+multinomial	f32/s1	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f32/s2	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f32/s8	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f32/s13	1	-1.0,2.0	2	InvalidInput:weights	-	0
+multinomial	f32/s1	1	nan	1	InvalidInput:weights	-	0
+multinomial	f32/s2	1	nan	1	InvalidInput:weights	-	0
+multinomial	f32/s8	1	nan	1	InvalidInput:weights	-	0
+multinomial	f32/s13	1	nan	1	InvalidInput:weights	-	0
+multinomial	f32/s1	1	inf	1	InvalidInput:weights	-	0
+multinomial	f32/s2	1	inf	1	InvalidInput:weights	-	0
+multinomial	f32/s8	1	inf	1	InvalidInput:weights	-	0
+multinomial	f32/s13	1	inf	1	InvalidInput:weights	-	0
+multinomial	f32/s1	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f32/s2	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f32/s8	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f32/s13	1	0.0,0.0	2	InvalidInput:weights	-	0
+multinomial	f32/s1	1	3.4028234663852886e+38,3.4028234663852886e+38	2	InvalidInput:weights	-	0
+multinomial	f32/s2	1	3.4028234663852886e+38,3.4028234663852886e+38	2	InvalidInput:weights	-	0
+multinomial	f32/s8	1	3.4028234663852886e+38,3.4028234663852886e+38	2	InvalidInput:weights	-	0
+multinomial	f32/s13	1	3.4028234663852886e+38,3.4028234663852886e+38	2	InvalidInput:weights	-	0
+multinomial	f32/s1	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f32/s2	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f32/s8	1	1.0,2.0	1	InvalidInput:out	-	0
+multinomial	f32/s13	1	1.0,2.0	1	InvalidInput:out	-	0
