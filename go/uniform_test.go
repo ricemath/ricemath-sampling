@@ -179,7 +179,7 @@ func TestFloatHelpers(t *testing.T) {
 		require(t, math.Abs(v-2) < 1e-15, v)
 	}
 	require(t, isNaN(math.NaN()) && !isFinite(math.Inf(1)) && isFinite(1.0) && isNaN(fmin(1.0, math.NaN())) && isNaN(fmax(1.0, math.NaN())), "flags")
-	require(t, fmin(math.NaN(), 2.0) > 1 && fmax(math.NaN(), 2.0) > 1 && math.Abs(exp_m1(0.0)+ln_1p(0.0)+sin(0.0)+tan(0.0)+cos(0.0)-1) < 1e-15, "wrappers")
+	require(t, fmin(math.NaN(), 2.0) > 1 && fmax(math.NaN(), 2.0) > 1 && math.Abs(expM1(0.0)+ln1p(0.0)+sin(0.0)+tan(0.0)+cos(0.0)-1) < 1e-15, "wrappers")
 	sig, e := decompose(-0.75)
 	require(t, sig == 3<<51 && e == -53, sig, e)
 	sig, e = decompose(float32(math.SmallestNonzeroFloat32))

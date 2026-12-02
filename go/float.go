@@ -32,12 +32,10 @@ func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
 
-//nolint:revive // Match the Rust Float method named in the port contract.
-func exp_m1[T Float](x T) T { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T     { return T(math.Log(float64(x))) }
+func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T    { return T(math.Log(float64(x))) }
 
-//nolint:revive // Match the Rust Float method named in the port contract.
-func ln_1p[T Float](x T) T            { return T(math.Log1p(float64(x))) }
+func ln1p[T Float](x T) T             { return T(math.Log1p(float64(x))) }
 func sin[T Float](x T) T              { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T              { return T(math.Cos(float64(x))) }
 func tan[T Float](x T) T              { return T(math.Tan(float64(x))) }
