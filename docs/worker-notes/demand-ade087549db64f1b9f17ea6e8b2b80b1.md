@@ -5,3 +5,4 @@ Wrote the tests first and confirmed the base fails because the C package is abse
 Resolved compile issues in const version construction and replay macros; checking focused replay tests and strict workspace lints.
 Both float replay suites pass; refining lint-clean safety comments and keeping single-line draw declarations for the later header generator.
 Strict workspace clippy and all five C ABI tests pass; the gate has passed fixture, specification, formatting and lint checks and is running workspace tests.
+Workspace tests pass; consolidated uniform replay into the common macro to meet the 400-line budget and added a focused panic-output preservation test.
