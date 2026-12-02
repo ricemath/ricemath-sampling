@@ -76,9 +76,8 @@ unsafe fn sample<T>(
         return named_code(RM_SAMPLING_NULL_POINTER, "out", names);
     }
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(operation)) {
-        Ok(value) => value,
-        Err(_) => return RM_SAMPLING_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(operation)) else {
+        return RM_SAMPLING_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = operation();
@@ -102,7 +101,7 @@ macro_rules! draw {
     (@one $doc:literal, $name:ident, $t:ty, $($core:ident)::+ $(, $p:ident)*) => {
         #[doc = $doc]
         /// # Safety
-        /// out must be aligned and writable; next_u64 must be callable with ctx.
+        /// `out` must be aligned and writable; `next_u64` must be callable with `ctx`.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($p: $t,)* next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut $t) -> i32 {
             let names = &[$(stringify!($p),)* "next_u64", "ctx", "out"];
@@ -125,20 +124,34 @@ macro_rules! draw {
     };
 }
 
-draw! { "Draw a standard normal sample.", rm_sampling_standard_normal, rm_sampling_standard_normal_f32, ricemath_sampling::normal::standard_normal }
-draw! { "Draw a normal sample.", rm_sampling_normal, rm_sampling_normal_f32, ricemath_sampling::normal::normal, mean, standard_deviation }
-draw! { "Draw a normal tail sample.", rm_sampling_normal_tail, rm_sampling_normal_tail_f32, ricemath_sampling::normal::normal_tail, a }
-draw! { "Draw a exponential sample.", rm_sampling_exponential, rm_sampling_exponential_f32, ricemath_sampling::inversion::exponential, rate }
-draw! { "Draw a weibull sample.", rm_sampling_weibull, rm_sampling_weibull_f32, ricemath_sampling::inversion::weibull, shape, scale }
-draw! { "Draw a gumbel sample.", rm_sampling_gumbel, rm_sampling_gumbel_f32, ricemath_sampling::inversion::gumbel, location, scale }
-draw! { "Draw a logistic sample.", rm_sampling_logistic, rm_sampling_logistic_f32, ricemath_sampling::inversion::logistic, location, scale }
-draw! { "Draw a cauchy sample.", rm_sampling_cauchy, rm_sampling_cauchy_f32, ricemath_sampling::inversion::cauchy, location, scale }
-draw! { "Draw a pareto sample.", rm_sampling_pareto, rm_sampling_pareto_f32, ricemath_sampling::inversion::pareto, shape, scale }
-draw! { "Draw a gamma sample.", rm_sampling_gamma, rm_sampling_gamma_f32, ricemath_sampling::gamma::gamma, shape, scale }
-draw! { "Draw a beta sample.", rm_sampling_beta, rm_sampling_beta_f32, ricemath_sampling::gamma::beta, a, b }
-draw! { "Draw a chi squared sample.", rm_sampling_chi_squared, rm_sampling_chi_squared_f32, ricemath_sampling::gamma::chi_squared, degrees_of_freedom }
-draw! { "Draw a student t sample.", rm_sampling_student_t, rm_sampling_student_t_f32, ricemath_sampling::gamma::student_t, degrees_of_freedom }
-draw! { "Draw a fine uniform sample.", rm_sampling_uniform_fine, rm_sampling_uniform_fine_f32, ricemath_sampling::uniform::uniform_fine }
+#[rustfmt::skip]
+draw!("Draw a standard normal sample.", rm_sampling_standard_normal, rm_sampling_standard_normal_f32, ricemath_sampling::normal::standard_normal);
+#[rustfmt::skip]
+draw!("Draw a normal sample.", rm_sampling_normal, rm_sampling_normal_f32, ricemath_sampling::normal::normal, mean, standard_deviation);
+#[rustfmt::skip]
+draw!("Draw a normal tail sample.", rm_sampling_normal_tail, rm_sampling_normal_tail_f32, ricemath_sampling::normal::normal_tail, a);
+#[rustfmt::skip]
+draw!("Draw an exponential sample.", rm_sampling_exponential, rm_sampling_exponential_f32, ricemath_sampling::inversion::exponential, rate);
+#[rustfmt::skip]
+draw!("Draw a weibull sample.", rm_sampling_weibull, rm_sampling_weibull_f32, ricemath_sampling::inversion::weibull, shape, scale);
+#[rustfmt::skip]
+draw!("Draw a gumbel sample.", rm_sampling_gumbel, rm_sampling_gumbel_f32, ricemath_sampling::inversion::gumbel, location, scale);
+#[rustfmt::skip]
+draw!("Draw a logistic sample.", rm_sampling_logistic, rm_sampling_logistic_f32, ricemath_sampling::inversion::logistic, location, scale);
+#[rustfmt::skip]
+draw!("Draw a cauchy sample.", rm_sampling_cauchy, rm_sampling_cauchy_f32, ricemath_sampling::inversion::cauchy, location, scale);
+#[rustfmt::skip]
+draw!("Draw a pareto sample.", rm_sampling_pareto, rm_sampling_pareto_f32, ricemath_sampling::inversion::pareto, shape, scale);
+#[rustfmt::skip]
+draw!("Draw a gamma sample.", rm_sampling_gamma, rm_sampling_gamma_f32, ricemath_sampling::gamma::gamma, shape, scale);
+#[rustfmt::skip]
+draw!("Draw a beta sample.", rm_sampling_beta, rm_sampling_beta_f32, ricemath_sampling::gamma::beta, a, b);
+#[rustfmt::skip]
+draw!("Draw a chi squared sample.", rm_sampling_chi_squared, rm_sampling_chi_squared_f32, ricemath_sampling::gamma::chi_squared, degrees_of_freedom);
+#[rustfmt::skip]
+draw!("Draw a student t sample.", rm_sampling_student_t, rm_sampling_student_t_f32, ricemath_sampling::gamma::student_t, degrees_of_freedom);
+#[rustfmt::skip]
+draw!("Draw a fine uniform sample.", rm_sampling_uniform_fine, rm_sampling_uniform_fine_f32, ricemath_sampling::uniform::uniform_fine);
 draw!(@open rm_sampling_uniform_open, f64);
 draw!(@open rm_sampling_uniform_open_f32, f32);
 
@@ -210,6 +223,13 @@ mod tests {
     unsafe extern "C" fn constant(_: *mut c_void) -> u64 {
         1 << 63
     }
+    macro_rules! status {
+        ($expected:expr, $function:ident($($arg:expr),* $(,)?)) => {{
+            // SAFETY: tests supply live aligned outputs and valid callback contexts, or null pointers checked before access.
+            let code = unsafe { $function($($arg),*) };
+            assert_eq!(code, $expected);
+        }};
+    }
     macro_rules! replay {
                     ($t:ty, $c:ident, $core:path $(, $arg:expr)*) => {
                         for seed in [1, 2, 3] {
@@ -227,104 +247,84 @@ mod tests {
                 }
     macro_rules! cases {
         ($test:ident, $t:ty, $normal:ident, $tail:ident, $std:ident, $exp:ident, $wei:ident, $gum:ident, $log:ident, $cau:ident, $par:ident, $gam:ident, $beta:ident, $chi:ident, $student:ident, $open:ident, $fine:ident, $overflow:expr) => {
-            #[test]
-            fn $test() {
-                replay!($t, $std, ricemath_sampling::standard_normal);
-                replay!($t, $normal, ricemath_sampling::normal, 0.0, 1.0);
-                replay!($t, $tail, ricemath_sampling::normal_tail, 2.0);
-                replay!($t, $exp, ricemath_sampling::exponential, 1.0);
-                replay!($t, $wei, ricemath_sampling::weibull, 1.5, 2.0);
-                replay!($t, $gum, ricemath_sampling::gumbel, 0.0, 1.0);
-                replay!($t, $log, ricemath_sampling::logistic, 0.0, 1.0);
-                replay!($t, $cau, ricemath_sampling::cauchy, 0.0, 1.0);
-                replay!($t, $par, ricemath_sampling::pareto, 2.0, 1.0);
-                replay!($t, $gam, ricemath_sampling::gamma, 0.4, 1.0);
-                replay!($t, $gam, ricemath_sampling::gamma, 3.5, 2.0);
-                replay!($t, $beta, ricemath_sampling::beta, 2.0, 5.0);
-                replay!($t, $chi, ricemath_sampling::chi_squared, 3.0);
-                replay!($t, $student, ricemath_sampling::student_t, 3.0);
-                for seed in [1, 2, 3] {
-                    let mut c = Words {
-                        state: seed,
-                        calls: 0,
-                    };
-                    let mut rust = Words {
-                        state: seed,
-                        calls: 0,
-                    };
+            mod $test {
+                use super::*;
+                #[test]
+                fn replay() {
+                    replay!($t, $std, ricemath_sampling::standard_normal);
+                    replay!($t, $normal, ricemath_sampling::normal, 0.0, 1.0);
+                    replay!($t, $tail, ricemath_sampling::normal_tail, 2.0);
+                    replay!($t, $exp, ricemath_sampling::exponential, 1.0);
+                    replay!($t, $wei, ricemath_sampling::weibull, 1.5, 2.0);
+                    replay!($t, $gum, ricemath_sampling::gumbel, 0.0, 1.0);
+                    replay!($t, $log, ricemath_sampling::logistic, 0.0, 1.0);
+                    replay!($t, $cau, ricemath_sampling::cauchy, 0.0, 1.0);
+                    replay!($t, $par, ricemath_sampling::pareto, 2.0, 1.0);
+                    replay!($t, $gam, ricemath_sampling::gamma, 0.4, 1.0);
+                    replay!($t, $gam, ricemath_sampling::gamma, 3.5, 2.0);
+                    replay!($t, $beta, ricemath_sampling::beta, 2.0, 5.0);
+                    replay!($t, $chi, ricemath_sampling::chi_squared, 3.0);
+                    replay!($t, $student, ricemath_sampling::student_t, 3.0);
+                    for seed in [1, 2, 3] {
+                        let mut c = Words {
+                            state: seed,
+                            calls: 0,
+                        };
+                        let mut rust = Words {
+                            state: seed,
+                            calls: 0,
+                        };
+                        let mut out: $t = -99.0;
+                        status!(
+                            0,
+                            $fine(Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out)
+                        );
+                        assert_eq!(
+                            out.to_bits(),
+                            ricemath_sampling::uniform_fine::<$t, _>(&mut rust).to_bits()
+                        );
+                        assert_eq!(c, rust);
+                    }
                     let mut out: $t = -99.0;
-                    // SAFETY: both pointers reference exclusive live values.
-                    assert_eq!(
-                        unsafe { $fine(Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out) },
-                        0
+                    for bits in [0, 1 << 63, u64::MAX] {
+                        status!(0, $open(bits, &mut out));
+                        assert_eq!(
+                            out.to_bits(),
+                            ricemath_sampling::uniform_open::<$t>(bits).to_bits()
+                        );
+                    }
+                }
+                #[test]
+                fn errors() {
+                    let mut out: $t = -99.0;
+                    let mut c = Words { state: 1, calls: 0 };
+                    let ctx = ptr::from_mut(&mut c).cast();
+                    status!(257, $normal(<$t>::NAN, 1.0, Some(splitmix), ctx, &mut out));
+                    status!(513, $wei(1.5, -1.0, Some(splitmix), ctx, &mut out));
+                    status!(257, $chi(0.0, Some(splitmix), ctx, &mut out));
+                    status!(772, $normal(0.0, 1.0, None, ctx, &mut out));
+                    status!(
+                        1284,
+                        $normal(0.0, 1.0, Some(splitmix), ctx, ptr::null_mut())
                     );
-                    assert_eq!(
-                        out.to_bits(),
-                        ricemath_sampling::uniform_fine::<$t, _>(&mut rust).to_bits()
-                    );
+                    status!(772, $normal(0.0, 1.0, None, ctx, ptr::null_mut()));
+                    status!(516, $open(0, ptr::null_mut()));
+                    assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
+                    assert_eq!(c.calls, 0);
+                    c.state = $overflow;
+                    let mut rust = Words {
+                        state: $overflow,
+                        calls: 0,
+                    };
+                    status!(2, $par(0.002, 1.0, Some(splitmix), ctx, &mut out));
+                    assert!(matches!(
+                        ricemath_sampling::pareto::<$t, _>(0.002, 1.0, &mut rust),
+                        Err(Error::NoValue { .. })
+                    ));
+                    assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
                     assert_eq!(c, rust);
+                    status!(0, $fine(Some(constant), ptr::null_mut(), &mut out));
                 }
-                let mut out: $t = -99.0;
-                for bits in [0, 1 << 63, u64::MAX] {
-                    // SAFETY: out is aligned and writable.
-                    assert_eq!(unsafe { $open(bits, &mut out) }, 0);
-                    assert_eq!(
-                        out.to_bits(),
-                        ricemath_sampling::uniform_open::<$t>(bits).to_bits()
-                    );
-                }
-                out = -99.0;
-                let mut c = Words { state: 1, calls: 0 };
-                let ctx = ptr::from_mut(&mut c).cast();
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(
-                    unsafe { $normal(<$t>::NAN, 1.0, Some(splitmix), ctx, &mut out) },
-                    257
-                );
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(
-                    unsafe { $wei(1.5, -1.0, Some(splitmix), ctx, &mut out) },
-                    513
-                );
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(unsafe { $chi(0.0, Some(splitmix), ctx, &mut out) }, 257);
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(unsafe { $normal(0.0, 1.0, None, ctx, &mut out) }, 772);
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(
-                    unsafe { $normal(0.0, 1.0, Some(splitmix), ctx, ptr::null_mut()) },
-                    1284
-                );
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(
-                    unsafe { $normal(0.0, 1.0, None, ctx, ptr::null_mut()) },
-                    772
-                );
-                // SAFETY: pointers are valid, or null to exercise validation before access.
-                assert_eq!(unsafe { $open(0, ptr::null_mut()) }, 516);
-                assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
-                assert_eq!(c.calls, 0);
-                c.state = $overflow;
-                let mut rust = Words {
-                    state: $overflow,
-                    calls: 0,
-                };
-                // SAFETY: ctx and out reference exclusive live values.
-                assert_eq!(
-                    unsafe { $par(0.002, 1.0, Some(splitmix), ctx, &mut out) },
-                    2
-                );
-                assert!(matches!(
-                    ricemath_sampling::pareto::<$t, _>(0.002, 1.0, &mut rust),
-                    Err(Error::NoValue { .. })
-                ));
-                assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
-                assert_eq!(c, rust);
-                // SAFETY: constant ignores the null context, and out is writable.
-                assert_eq!(
-                    unsafe { $fine(Some(constant), ptr::null_mut(), &mut out) },
-                    0
-                );
             }
         };
     }
@@ -353,16 +353,12 @@ mod tests {
             .chain([(99, "unknown")])
         {
             // SAFETY: the export returns a static NUL-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_sampling_error_kind_name(code)) }.to_str(),
-                Ok(name)
-            );
+            let text = unsafe { CStr::from_ptr(rm_sampling_error_kind_name(code)) };
+            assert_eq!(text.to_str(), Ok(name));
         }
         // SAFETY: version returns a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_sampling_version()) }.to_str(),
-            Ok(ricemath_sampling::VERSION)
-        );
+        let version = unsafe { CStr::from_ptr(rm_sampling_version()) };
+        assert_eq!(version.to_str(), Ok(ricemath_sampling::VERSION));
         assert_eq!(
             RM_SAMPLING_BELOW_ROUND_LIMIT,
             ricemath_sampling::BELOW_ROUND_LIMIT
