@@ -3,3 +3,4 @@ Read the plan, C ownership/error contract, and pure Go signatures before writing
 Write agreement and concurrency tests first, then wrappers and benchmarks; validate with the project gate.
 Document measured benchmarks and any ABI limitations without changing the plan or shared code.
 Read the ABI and replay helpers; wrote the floating agreement, concurrency, callback panic, and benchmark tests first. The uint64 callback cannot signal NaN; use bounded zero draws after recovery and re-panic on return.
+The first focused test failed on missing wrapper symbols as intended. Implemented the ABI wrappers and per-call handle/error state; building the static library before replay verification.
