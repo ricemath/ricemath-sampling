@@ -8,3 +8,4 @@ Tests written first: design fixtures/properties/errors, subset frequencies, weig
 Missing-symbol failure confirmed before implementation. Nine functions now written; focused race tests running. I added skip data replays because these two functions use a separate generated oracle.
 Focused race tests passed all implementation behavior; skip replay initially omitted the first row because its header is commented. Fixed the test parser without changing fixtures. Next: full gate.
 Focused race tests now pass: 78 float rows per precision, 90 grid rows per precision, 222 skip rows per precision, 26 subset/reservoir integer rows, and 42 weighted rows per precision. All 45 Rust public functions map to Go. Full gate is in Rust tests.
+Added focused edge cases for rejection propagation, unchanged caller state, weighted ties, and first-minimum replacement. No property-test ports omitted. Gate continues; source code remains dependency-free.

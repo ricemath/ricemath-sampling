@@ -172,3 +172,24 @@ func TestChooseSortedReservoirOfferReservoirSkipNextErrors(t *testing.T) {
 type fixedSource struct{ word uint64 }
 
 func (r *fixedSource) NextU64() uint64 { return r.word }
+
+// Given a rejecting source, when exact integer draws fail, then caller state stays unchanged.
+func TestChooseSortedReservoirOfferLatinHypercubeRejection(t *testing.T) {
+	zero := &fixedSource{}
+	out := []uint64{7}
+	seen := uint64(2)
+	if err := ChooseSorted(3, out, zero); !errors.Is(err, ErrNoConvergence) {
+		t.Fatal(err)
+	}
+	if err := ReservoirOffer(out, &seen, 9, zero); !errors.Is(err, ErrNoConvergence) {
+		t.Fatal(err)
+	}
+	if out[0] != 7 || seen != 2 {
+		t.Fatal(out, seen)
+	}
+	for _, f := range []func(int, []float64, []uint32, RandomSource) error{LatinHypercube[float64], LatinHypercubeCentred[float64]} {
+		if err := f(3, make([]float64, 3), make([]uint32, 3), zero); !errors.Is(err, ErrNoConvergence) {
+			t.Fatal(err)
+		}
+	}
+}
