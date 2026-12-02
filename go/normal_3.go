@@ -28,10 +28,7 @@ func checkMultivariate[T Float](mean, lower, out []T) error {
 	return nil
 }
 
-// MultivariateNormal writes mean+L*z in mean units, drawing independent standard
-// normals in forward order and transforming backwards. InvalidInputError checks
-// mean, lower (finite n*n entries and positive diagonal), then out length.
-// NoValueError reports a nonfinite result; NoConvergenceError propagates rejection.
+// MultivariateNormal writes mean+L*z in mean units, drawing independent standard normals in forward order and transforming backwards. InvalidInputError checks mean, lower (finite n*n entries and positive diagonal), then out length. NoValueError reports a nonfinite result; NoConvergenceError propagates rejection.
 func MultivariateNormal[T Float](mean, lower, out []T, rng RandomSource) error {
 	if err := checkMultivariate(mean, lower, out); err != nil {
 		return err
@@ -58,9 +55,7 @@ func MultivariateNormal[T Float](mean, lower, out []T, rng RandomSource) error {
 	return nil
 }
 
-// UnitSphere writes dimensionless z/sqrt(sum(z²)), a uniform sphere point.
-// The squared norm uses compensated summation. InvalidInputError names out for
-// lengths outside [1,2^32-1]; NoConvergenceError reports rejected normals or zero norms.
+// UnitSphere writes dimensionless z/sqrt(sum(z²)), a uniform sphere point. The squared norm uses compensated summation. InvalidInputError names out for lengths outside [1,2^32-1]; NoConvergenceError reports rejected normals or zero norms.
 func UnitSphere[T Float](out []T, rng RandomSource) error {
 	if len(out) == 0 || uint64(len(out)) > 0xffffffff {
 		return &InvalidInputError{Name: "out", Reason: "length must be from 1 through u32::MAX"}
@@ -89,9 +84,7 @@ func UnitSphere[T Float](out []T, rng RandomSource) error {
 	return &NoConvergenceError{Reason: "unit_sphere drew only zero norms"}
 }
 
-// UnitBall writes a dimensionless uniform ball point, UnitSphere*exp(ln(u)/d).
-// InvalidInputError names out for unsupported length; NoConvergenceError propagates
-// sphere rejection. The radius uses one UniformOpen word after the direction.
+// UnitBall writes a dimensionless uniform ball point, UnitSphere*exp(ln(u)/d). InvalidInputError names out for unsupported length; NoConvergenceError propagates sphere rejection. The radius uses one UniformOpen word after the direction.
 func UnitBall[T Float](out []T, rng RandomSource) error {
 	if uint64(len(out)) > 0xffffffff {
 		return &InvalidInputError{Name: "out", Reason: "length exceeds u32::MAX"}

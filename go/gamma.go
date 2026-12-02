@@ -118,9 +118,7 @@ func FisherF[T Float](d1, d2 T, rng RandomSource) (T, error) {
 	return gammaFamily("fisher_f", "d1", "d2", d1, d2, rng)
 }
 
-// Dirichlet writes dimensionless gamma(alpha[i],1) draws divided by their sum.
-// InvalidInputError checks nonempty positive finite alpha then out length.
-// NoValueError reports a zero/nonfinite sum; NoConvergenceError propagates rejection.
+// Dirichlet writes dimensionless gamma(alpha[i],1) draws divided by their sum. InvalidInputError checks nonempty positive finite alpha then out length. NoValueError reports a zero/nonfinite sum; NoConvergenceError propagates rejection.
 func Dirichlet[T Float](alpha, out []T, rng RandomSource) error {
 	if len(alpha) == 0 {
 		return &InvalidInputError{Name: "alpha", Reason: "must not be empty"}
