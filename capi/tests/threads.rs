@@ -72,7 +72,7 @@ macro_rules! record {
 }
 #[rustfmt::skip]
 macro_rules! float_rows {
-    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{ (|| {
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{ let mut check = || {
         let a: Vec<$t> = $row.args.iter().map(|s| parse(s)).collect();
         for _ in 0..=part($row.variant, 'i').unwrap_or(0) {
             let mut out: $t = -123.0;
@@ -84,11 +84,11 @@ macro_rules! float_rows {
                 _ => panic!("unknown function"),
             }, vec![u64::from(out.to_bits())]) { break; }
         }
-    })() }};
+    }; check() }};
 }
 #[rustfmt::skip]
 macro_rules! weighted_rows {
-    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{ (|| {
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{ let mut check = || {
         let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
         let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
         for (i, weight) in $row.args.iter().enumerate() {
@@ -97,7 +97,7 @@ macro_rules! weighted_rows {
                 $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), parse(weight), Some(splitmix), ctx, &mut d),
                 items.iter().copied().chain(keys.iter().map(|x| u64::from(x.to_bits()))).chain([u64::try_from(len).unwrap()]).collect()) { break; }
         }
-    })() }};
+    }; check() }};
 }
 #[rustfmt::skip]
 fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
