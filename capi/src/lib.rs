@@ -310,8 +310,9 @@ macro_rules! boundary {
             $(if $pointer.is_null() { return Err(null_fault(stringify!($pointer), names)); })*
             $(let next = $next.ok_or_else(|| null_fault(stringify!($next), names))?;
             let mut $rng = CallbackSource { next, ctx: $ctx };)?
+            let operation = || $body;
             // SAFETY: output is checked by sample; caller guarantees its alignment and writability.
-            unsafe { sample($out, names, || $body) }
+            unsafe { sample($out, names, operation) }
         })();
         // SAFETY: caller guarantees a non-null detail is aligned, writable, and disjoint.
         unsafe { finish(result, $detail) }
@@ -665,31 +666,52 @@ mod tests {
     #[rustfmt::skip]
     macro_rules! integer_float_cases {
         ($test:ident, $t:ty, $ber:ident, $geo:ident, $weighted:ident, $strata:ident, $latin:ident) => {
+            mod $test {
+                use super::*;
             #[test]
-            fn $test() {
+            fn trials() {
                 for seed in [1, 2] {
                     let mut c = Words { state: seed, calls: 0 };
                     let mut r = Words { state: seed, calls: 0 };
                     let ctx = ptr::from_mut(&mut c).cast();
                     let (p, q): ($t, $t) = (0.3, 0.25);
                     let mut b = -9;
-                    status!(0, $ber(0.3, Some(splitmix), ctx, &mut b, ptr::null_mut()));
+                    status!(0, $ber(0.3, Some(splitmix), ctx, &raw mut b, ptr::null_mut()));
                     assert_eq!(b, i32::from(ricemath_sampling::bernoulli(p, &mut r).expect("trial")));
                     let mut g = 99;
-                    status!(0, $geo(0.25, Some(splitmix), ctx, &mut g, ptr::null_mut()));
+                    status!(0, $geo(0.25, Some(splitmix), ctx, &raw mut g, ptr::null_mut()));
                     assert_eq!(g, ricemath_sampling::geometric(q, &mut r).expect("geometric"));
                     assert_eq!(c, r);
+                }
+            }
+            #[test]
+            fn weighted() {
+                for seed in [1, 2] {
+                    let mut c = Words { state: seed, calls: 0 };
+                    let mut r = Words { state: seed, calls: 0 };
+                    let ctx = ptr::from_mut(&mut c).cast();
                     let (mut items, mut expected) = ([0; 2], [0; 2]);
                     let (mut keys, mut ek): ([$t; 2], [$t; 2]) = ([0.0; 2], [0.0; 2]);
                     let (mut len, mut el) = (0, 0);
                     for item in 1..=4_u32 {
                         let weight = <$t>::from(u16::try_from(item).expect("small"));
-                        status!(0, $weighted(items.as_mut_ptr(), 2, keys.as_mut_ptr(), 2, &mut len, u64::from(item), weight, Some(splitmix), ctx, ptr::null_mut()));
+                        status!(0, $weighted(items.as_mut_ptr(), 2, keys.as_mut_ptr(), 2, &raw mut len, u64::from(item), weight, Some(splitmix), ctx, ptr::null_mut()));
                         ricemath_sampling::weighted_reservoir_offer(&mut expected, &mut ek, &mut el, u64::from(item), weight, &mut r).expect("offer");
                         assert_eq!((items, len), (expected, el));
                         assert_eq!(keys.map(<$t>::to_bits), ek.map(<$t>::to_bits));
                         assert_eq!(c, r);
                     }
+                    status!(1793, $weighted(items.as_mut_ptr(), 2, keys.as_mut_ptr(), 2, &raw mut len, 8, -1.0, Some(splitmix), ctx, ptr::null_mut()));
+                    assert_eq!(len, el);
+                    assert_eq!(c, r);
+                }
+            }
+            #[test]
+            fn strata() {
+                for seed in [1, 2] {
+                    let mut c = Words { state: seed, calls: 0 };
+                    let mut r = Words { state: seed, calls: 0 };
+                    let ctx = ptr::from_mut(&mut c).cast();
                     let (mut out, mut eo): ([$t; 8], [$t; 8]) = ([0.0; 8], [0.0; 8]);
                     status!(0, $strata(out.as_mut_ptr(), 8, Some(splitmix), ctx, ptr::null_mut()));
                     ricemath_sampling::stratified(&mut eo, &mut r).expect("strata");
@@ -702,10 +724,8 @@ mod tests {
                     assert_eq!(out.map(<$t>::to_bits), eo.map(<$t>::to_bits));
                     assert_eq!(perm, ep);
                     assert_eq!(c, r);
-                    status!(1793, $weighted(items.as_mut_ptr(), 2, keys.as_mut_ptr(), 2, &mut len, 8, -1.0, Some(splitmix), ctx, ptr::null_mut()));
-                    assert_eq!(len, el);
-                    assert_eq!(c, r);
                 }
+            }
             }
         };
     }
@@ -719,11 +739,11 @@ mod tests {
             let mut r = Words { state: seed, calls: 0 };
             let ctx = ptr::from_mut(&mut c).cast();
             let mut b = -9;
-            status!(0, rm_sampling_bernoulli_ratio(1, 3, Some(splitmix), ctx, &mut b, ptr::null_mut()));
+            status!(0, rm_sampling_bernoulli_ratio(1, 3, Some(splitmix), ctx, &raw mut b, ptr::null_mut()));
             assert_eq!(b, i32::from(ricemath_sampling::bernoulli_ratio(1, 3, &mut r).expect("ratio")));
             assert_eq!(c, r);
             let mut out = 99;
-            status!(0, rm_sampling_uniform_below(10, Some(splitmix), ctx, &mut out, ptr::null_mut()));
+            status!(0, rm_sampling_uniform_below(10, Some(splitmix), ctx, &raw mut out, ptr::null_mut()));
             assert_eq!(out, ricemath_sampling::uniform_below(10, &mut r).expect("below"));
             assert_eq!(c, r);
             let mut items = core::array::from_fn::<_, 10, _>(|i| u64::try_from(i).expect("small"));
@@ -737,20 +757,29 @@ mod tests {
             ricemath_sampling::choose_sorted(10, &mut ec, &mut r).expect("subset");
             assert_eq!(chosen, ec);
             assert_eq!(c, r);
+        }
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn reservoir_and_alias_replay() {
+        for seed in [1, 2] {
+            let mut c = Words { state: seed, calls: 0 };
+            let mut r = Words { state: seed, calls: 0 };
+            let ctx = ptr::from_mut(&mut c).cast();
             let (mut items, mut expected, mut seen, mut es) = ([0; 4], [0; 4], 0, 0);
             for item in 0..20 {
-                status!(0, rm_sampling_reservoir_offer(items.as_mut_ptr(), 4, &mut seen, item, Some(splitmix), ctx, ptr::null_mut()));
+                status!(0, rm_sampling_reservoir_offer(items.as_mut_ptr(), 4, &raw mut seen, item, Some(splitmix), ctx, ptr::null_mut()));
                 ricemath_sampling::reservoir_offer(&mut expected, &mut es, item, &mut r).expect("reservoir");
                 assert_eq!((items, seen), (expected, es));
                 assert_eq!(c, r);
             }
             let (mut t, mut a, mut w, mut total) = ([0; 4], [0; 4], [0; 4], 0);
             let (mut et, mut ea, mut ew) = ([0; 4], [0; 4], [0; 4]);
-            status!(0, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 4, &mut total, ptr::null_mut()));
+            status!(0, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 4, &raw mut total, ptr::null_mut()));
             let sum = ricemath_sampling::alias_build(&[1,2,3,4], &mut et, &mut ea, &mut ew).expect("table");
             assert_eq!((t, a, w, total), (et, ea, ew, sum));
             let mut index = 99;
-            status!(0, rm_sampling_alias_sample(t.as_ptr(), 4, a.as_ptr(), 4, total, Some(splitmix), ctx, &mut index, ptr::null_mut()));
+            status!(0, rm_sampling_alias_sample(t.as_ptr(), 4, a.as_ptr(), 4, total, Some(splitmix), ctx, &raw mut index, ptr::null_mut()));
             assert_eq!(index, ricemath_sampling::alias_sample(&et, &ea, sum, &mut r).expect("index"));
             assert_eq!(c, r);
         }
@@ -763,20 +792,28 @@ mod tests {
         let (mut out, mut t, mut a, mut w) = (99, [0; 4], [0; 4], [0; 4]);
         let mut d = junk();
         for details in [&raw mut d, ptr::null_mut()] {
-            status!(257, rm_sampling_uniform_below(0, Some(splitmix), ctx, &mut out, details));
+            status!(257, rm_sampling_uniform_below(0, Some(splitmix), ctx, &raw mut out, details));
             if !details.is_null() { check(&d, 257, "n", "must be at least 1"); }
-            status!(1793, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 3, &mut out, details));
+            status!(1793, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 3, &raw mut out, details));
             if !details.is_null() { check(&d, 1793, "work", "length must equal the number of weights"); }
             let mut index = 99;
-            status!(260, rm_sampling_alias_sample(ptr::null(), 4, a.as_ptr(), 4, 10, Some(splitmix), ctx, &mut index, details));
+            status!(260, rm_sampling_alias_sample(ptr::null(), 4, a.as_ptr(), 4, 10, Some(splitmix), ctx, &raw mut index, details));
             if !details.is_null() { check(&d, 260, "threshold", "the pointer is null"); }
             assert_eq!(index, 99);
         }
         assert_eq!(out, 99);
         status!(513, rm_sampling_choose_sorted(3, t.as_mut_ptr(), 4, Some(splitmix), ctx, ptr::null_mut()));
         let mut b = -9;
-        status!(513, rm_sampling_bernoulli_ratio(1, 0, Some(splitmix), ctx, &mut b, ptr::null_mut()));
+        status!(513, rm_sampling_bernoulli_ratio(1, 0, Some(splitmix), ctx, &raw mut b, ptr::null_mut()));
         assert_eq!(b, -9);
+        assert_eq!(c.calls, 0);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn integer_nulls() {
+        let mut c = Words { state: 1, calls: 0 };
+        let ctx = ptr::from_mut(&mut c).cast();
+        let (mut out, mut t, mut a, mut w) = (99, [0; 4], [0; 4], [0; 4]);
         for position in [1, 3, 5, 7, 9] {
             status!(4 + 256 * position, rm_sampling_alias_build(if position == 1 { ptr::null() } else { [1,2,3,4].as_ptr() }, 4, if position == 3 { ptr::null_mut() } else { t.as_mut_ptr() }, 4, if position == 5 { ptr::null_mut() } else { a.as_mut_ptr() }, 4, if position == 7 { ptr::null_mut() } else { w.as_mut_ptr() }, 4, if position == 9 { ptr::null_mut() } else { &raw mut out }, ptr::null_mut()));
         }
@@ -785,8 +822,8 @@ mod tests {
             status!(4 + 256 * position, rm_sampling_latin_hypercube(4, if position == 2 { ptr::null_mut() } else { points.as_mut_ptr() }, 12, if position == 4 { ptr::null_mut() } else { a.as_mut_ptr() }, 4, if position == 6 { None } else { Some(splitmix) }, ctx, ptr::null_mut()));
             status!(4 + 256 * position, rm_sampling_latin_hypercube_f32(4, if position == 2 { ptr::null_mut() } else { [0.0_f32; 12].as_mut_ptr() }, 12, if position == 4 { ptr::null_mut() } else { a.as_mut_ptr() }, 4, if position == 6 { None } else { Some(splitmix) }, ctx, ptr::null_mut()));
         }
-        status!(516, rm_sampling_uniform_below(10, None, ctx, &mut out, ptr::null_mut()));
-        status!(260, rm_sampling_alias_build(ptr::null(), 0, t.as_mut_ptr(), 0, a.as_mut_ptr(), 0, w.as_mut_ptr(), 0, &mut out, ptr::null_mut()));
+        status!(516, rm_sampling_uniform_below(10, None, ctx, &raw mut out, ptr::null_mut()));
+        status!(260, rm_sampling_alias_build(ptr::null(), 0, t.as_mut_ptr(), 0, a.as_mut_ptr(), 0, w.as_mut_ptr(), 0, &raw mut out, ptr::null_mut()));
         assert_eq!(c.calls, 0);
     }
     #[cfg(feature = "std")]
