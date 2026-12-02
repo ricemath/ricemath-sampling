@@ -93,7 +93,7 @@ static void exact(void)
 static void aliases(void)
 {
     struct source s = {1, 0};
-    uint64_t weights[4] = {1, 2, 3, 4}; uint64_t threshold[4] = {0}; uint64_t total = 0;
+    const uint64_t weights[4] = {1, 2, 3, 4}; uint64_t threshold[4] = {0}; uint64_t total = 0;
     uint32_t alias[4] = {0}; uint32_t work[4] = {0};
     size_t index = 99;
     CHECK(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 3, &total, NULL) == 1793);
