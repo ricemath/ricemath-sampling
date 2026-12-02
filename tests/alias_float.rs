@@ -27,7 +27,11 @@ fn fixture_file_has_rows() {
                 row[1].split(',').map(|v| v.parse().unwrap()).collect()
             };
             if row[0] == "f32" {
-                let weights: Vec<f32> = weights64.iter().map(|v| *v as f32).collect();
+                let weights: Vec<f32> = if row[1] == "-" {
+                    Vec::new()
+                } else {
+                    row[1].split(',').map(|v| v.parse().unwrap()).collect()
+                };
                 let mut scaled = vec![0; weights.len()];
                 let result = alias_weights_from_float(&weights, &mut scaled);
                 if invalid {
