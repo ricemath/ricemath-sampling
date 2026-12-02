@@ -3,7 +3,6 @@
 
 use core::ffi::{c_char, c_void};
 use ricemath_sampling::{Error, RandomSource};
-
 // The core functions return errors and do not panic; a static library is the last Rust
 // artifact of a firmware image, so it must hold the handler; firmware links one Rust
 // static library only.
@@ -31,7 +30,6 @@ pub const RM_SAMPLING_PANIC: i32 = 5;
 pub const RM_SAMPLING_UNKNOWN_ERROR: i32 = 6;
 /// Equals `ricemath_sampling::BELOW_ROUND_LIMIT`.
 pub const RM_SAMPLING_BELOW_ROUND_LIMIT: u32 = 64;
-
 /// Gives 64 uniform random bits per call; ctx is passed unchanged and may be null.
 pub type RmSamplingNextU64 = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;
 
@@ -318,7 +316,11 @@ mod tests {
     fn panic_preserves_output() {
         let mut out = 17_u64;
         // SAFETY: out is an aligned, writable local value.
-        let code = unsafe { sample(&mut out, &["out"], || panic!("boundary test")) };
+        let code = unsafe {
+            sample(ptr::from_mut(&mut out), &["out"], || {
+                panic!("boundary test")
+            })
+        };
         assert_eq!(code, RM_SAMPLING_PANIC);
         assert_eq!(out, 17);
     }
