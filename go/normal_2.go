@@ -128,7 +128,7 @@ func CholeskyLower[T Float](covariance []T, n int, lower []T) error {
 				s -= T(lower[i*n+k] * lower[j*n+k])
 			}
 			if i == j {
-				if !(s > 0 && isFinite(s)) {
+				if s <= 0 || !isFinite(s) {
 					return &InvalidInputError{Name: "covariance", Reason: "must be positive definite"}
 				}
 				lower[i*n+i] = sqrt(s)
