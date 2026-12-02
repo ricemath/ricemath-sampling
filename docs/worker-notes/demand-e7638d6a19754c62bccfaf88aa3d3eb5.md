@@ -5,3 +5,4 @@ Consolidated integer replay setup and removed optional property ports; focused r
 All fixture replays passed; retained AliasBuild argument-error cases and scaled-length precedence. Omitted optional property ports to meet the enforced 400-line budget; full gate started.
 The four Go files now total 389 lines; fixture counts and typed error checks remain. Final focused race run and gate are checking the reduced implementation.
 The first gate stopped on import formatting; a reused exact-report assertion also rejected valid bounded float errors. Restored the tolerance-aware report assertions, formatted imports, and restarted the gate.
+Focused race tests passed. Gate reached Go linting but staticcheck could not write its default cache; rerunning with temporary writable lint caches, without repository changes.
