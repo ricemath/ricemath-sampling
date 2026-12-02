@@ -5,3 +5,4 @@ Only the six task files and this required progress record will change; the launc
 
 Source review complete: CodeGraph index is empty; direct reads establish the exact Rust checks and arithmetic. Next I will write replay and property tests before implementation.
 Tests written first: design fixtures/properties/errors, subset frequencies, weighted fixtures/properties, skip replays, and the 45-function audit. Next: verify missing-symbol failure and implement.
+Missing-symbol failure confirmed before implementation. Nine functions now written; focused race tests running. I added skip data replays because these two functions use a separate generated oracle.
