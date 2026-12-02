@@ -64,7 +64,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     rows = []
     for kind in ("f64", "f32"):
         for k in (1, 2, 5, 100):
@@ -83,9 +82,9 @@ def main() -> None:
                     fn = "reservoir_skip_next" if step else "reservoir_skip_start"
                     rows.append(f"{fn}\t{kind}/s{seed}/i{step}\t{k}\t-\t{skip}\t{slot}"
                                 f"\t{bits(w)}\t32\t{source.next()}")
-    for fn, k, w, error in [("start", 0, "0.5", "k"), ("next", 0, "NaN", "k"),
+    for fn, k, w, error in (("start", 0, "0.5", "k"), ("next", 0, "NaN", "k"),
                             ("next", 1, "0", "w"), ("next", 1, "1", "w"),
-                            ("next", 1, "NaN", "w"), ("next", 1, "inf", "w")]:
+                            ("next", 1, "NaN", "w"), ("next", 1, "inf", "w")):
         rows.append(f"reservoir_skip_{fn}\terror/s1/i0\t{k},{w}\t{error}\t0\t0\t0\t0\t0")
     header = [f"# gen_reservoir_skip.py v1; date {date}; Python {sys.version.split()[0]}",
               f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
@@ -97,4 +96,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
