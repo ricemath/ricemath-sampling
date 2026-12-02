@@ -170,3 +170,50 @@ func TestNormalRoundLimitIs1000(t *testing.T) {
 	normalRoundLimit[float64](t)
 	normalRoundLimit[float32](t)
 }
+
+// A forced first word selects a branch; subsequent draws come from the delegate.
+type normalFirstWord struct {
+	word  uint64
+	first bool
+	rest  RandomSource
+}
+
+func (r *normalFirstWord) NextU64() uint64 {
+	if !r.first {
+		r.first = true
+		return r.word
+	}
+	return r.rest.NextU64()
+}
+
+func normalBranchEdges[T Float](t *testing.T) {
+	for _, negative := range []bool{false, true} {
+		// The largest layer-zero proposal misses its rectangle and enters the tail.
+		word := (^uint64(0) &^ 0x1ff) | choose(negative, uint64(0x100), uint64(0))
+		rest := &constantSource{word: 1 << 63}
+		r := &normalFirstWord{word: word, rest: rest}
+		got := must(StandardNormal[T](r))
+		expectedSource := &constantSource{word: 1 << 63}
+		expected := must(NormalTail(tableAt[T](&zigguratX, 1), expectedSource))
+		if negative {
+			expected = -expected
+		}
+		require(t, math.Float64bits(float64(got)) == math.Float64bits(float64(expected)) && rest.calls == expectedSource.calls, got, expected, rest)
+	}
+	tail := &rejectingTail{}
+	r := &normalFirstWord{word: ^uint64(0) &^ 0x1ff, rest: tail}
+	_, err := StandardNormal[T](r)
+	var convergence *NoConvergenceError
+	require(t, errors.As(err, &convergence) && convergence.Reason == "normal_tail rejected every round" && tail.calls == 4*RoundLimit, err, tail)
+	_, err = Normal(T(4), T(0), &constantSource{word: ^uint64(0)})
+	require(t, errors.As(err, &convergence) && convergence.Reason == "standard_normal rejected every round", err)
+	largest := fromF64[T](choose(is32[T](), float64(math.MaxFloat32), math.MaxFloat64))
+	_, err = Normal(largest, largest, &constantSource{word: (1 << 63) | 1})
+	var noValue *NoValueError
+	require(t, errors.As(err, &noValue) && noValue.Reason == "normal result is not finite", err)
+}
+
+func TestStandardNormalBranchEdges(t *testing.T) {
+	normalBranchEdges[float64](t)
+	normalBranchEdges[float32](t)
+}
