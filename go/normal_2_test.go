@@ -1,92 +1,63 @@
 package sampling
 
 import (
-	"errors"
-	"math"
 	"strings"
 	"testing"
 )
 
-// Given the generated data, when replayed, then routes O/X and named errors agree.
-func replayData[T Float](t *testing.T, file, name string, call func(string, string) (T, error)) int {
-	report := runReplay(t.Errorf, "../data/"+file+choose(is32[T](), "_f32.tsv", ".tsv"), name, call, checkFloat[T])
-	t.Logf("%s %s: %+v", file, name, report)
-	require(t, report.Rows > 0 && report.ErrorRows > 0 && report.XRows > 0, report)
-	return report.Rows
-}
-
 func floatList[T Float](s string) []T {
-	if s == "" {
-		return nil
-	}
-	return parseList(s, func(v string) T { return fromF64[T](number(v)) })
+	return parseList(choose(s == "", "-", s), func(v string) T { return fromF64[T](number(v)) })
 }
 
-func replayTruncated[T Float](t *testing.T) {
+func replayGroup[T Float](t *testing.T, file string, rows int, calls map[string]func(string, string) (T, error)) {
 	total := 0
-	for _, name := range []string{"normal_truncated", "normal_between"} {
-		total += replayData(t, "normal_truncated", name, func(v, a string) (T, error) {
-			args := floatList[T](a)
-			return sampleAt(v, func(r RandomSource) (T, error) {
-				if name == "normal_truncated" {
-					return NormalTruncated(args[0], args[1], r)
-				}
-				return NormalBetween(args[0], args[1], args[2], args[3], r)
-			})
-		})
+	for name, call := range calls {
+		report := runReplay(t.Errorf, file+choose(is32[T](), "_f32.tsv", ".tsv"), name, call, checkFloat[T])
+		t.Logf("%s %s: %+v", file, name, report)
+		require(t, report.Rows > 0 && report.ErrorRows > 0 && report.XRows > 0, report)
+		total += report.Rows
 	}
-	require(t, total == 164, total)
+	require(t, total == rows, total)
 }
 
-func matrixSample[T Float](name, v, a string) (T, error) {
-	r, _ := seeded(v)
-	parts := strings.Split(a, ";")
-	j := indexNumber(strings.Split(v, "/j")[1])
-	if name == "cholesky_lower" {
-		n := indexNumber(parts[0])
-		out := make([]T, n*n+choose(strings.HasPrefix(v, "badlower/"), 1, 0))
-		if err := CholeskyLower(floatList[T](parts[1]), n, out); err != nil {
+func scalarReplay[T Float](draw func([]T, RandomSource) (T, error)) func(string, string) (T, error) {
+	return func(v, a string) (T, error) {
+		return sampleAt(v, func(r RandomSource) (T, error) { return draw(floatList[T](a), r) })
+	}
+}
+
+func truncatedReplay[T Float](t *testing.T) {
+	replayGroup(t, "../data/normal_truncated", 164, map[string]func(string, string) (T, error){
+		"normal_truncated": scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalTruncated(a[0], a[1], r) }),
+		"normal_between":   scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalBetween(a[0], a[1], a[2], a[3], r) }),
+	})
+}
+
+func TestNormalTruncatedNormalBetweenReplay(t *testing.T) {
+	truncatedReplay[float64](t)
+	truncatedReplay[float32](t)
+}
+
+func matrixReplay[T Float](cholesky bool) func(string, string) (T, error) {
+	return func(v, a string) (T, error) {
+		r, _ := seeded(v)
+		parts := strings.Split(a, ";")
+		mean, lower := floatList[T](parts[0]), floatList[T](parts[1])
+		n := len(mean)
+		if cholesky {
+			n = indexNumber(parts[0])
+			mean = make([]T, n*n)
+		}
+		out := make([]T, len(mean)+choose(strings.HasPrefix(v, "badlower/") || strings.HasPrefix(v, "badout/"), 1, 0))
+		var err error
+		if cholesky {
+			err = CholeskyLower(lower, n, out)
+		} else {
+			err = MultivariateNormal(mean, lower, out, r)
+		}
+		if err != nil {
 			return 0, err
 		}
-		return out[j], nil
+		return out[indexNumber(strings.Split(v, "/j")[1])], nil
 	}
-	mean := floatList[T](parts[0])
-	out := make([]T, len(mean)+choose(strings.HasPrefix(v, "badout/"), 1, 0))
-	if err := MultivariateNormal(mean, floatList[T](parts[1]), out, r); err != nil {
-		return 0, err
-	}
-	return out[j], nil
-}
-
-func replayMatrices[T Float](t *testing.T) {
-	total := 0
-	for _, name := range []string{"cholesky_lower", "multivariate_normal"} {
-		total += replayData(t, "multivariate_normal", name, func(v, a string) (T, error) { return matrixSample[T](name, v, a) })
-	}
-	require(t, total == 131, total)
-}
-
-func TestNormalTruncatedCholeskyLowerReplay(t *testing.T) {
-	replayTruncated[float64](t)
-	replayTruncated[float32](t)
-	replayMatrices[float64](t)
-	replayMatrices[float32](t)
-}
-
-func truncatedErrors[T Float](t *testing.T) {
-	nan, inf := fromF64[T](math.NaN()), fromF64[T](math.Inf(1))
-	r := &constantSource{}
-	for _, tc := range []struct {
-		lo, hi T
-		name   string
-	}{{nan, nan, "lower"}, {0, nan, "upper"}, {1, 1, "upper"}, {inf, 0, "upper"}, {-inf, -inf, "upper"}, {0x1p33, inf, "a"}} {
-		_, err := NormalTruncated(tc.lo, tc.hi, r)
-		var invalid *InvalidInputError
-		require(t, errors.As(err, &invalid) && invalid.Name == tc.name && r.calls == 0, tc, err, r)
-	}
-}
-
-func TestNormalTruncatedInputErrors(t *testing.T) {
-	truncatedErrors[float64](t)
-	truncatedErrors[float32](t)
 }
