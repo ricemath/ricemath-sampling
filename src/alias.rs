@@ -345,22 +345,46 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
         for &weight in weights {
             let (sig, exp) = weight.decompose();
             let power = exp.saturating_add(shift);
-            let term = if sig == 0 || power < 0 { 0 } else if power >= 128 { u128::MAX } else { u128::from(sig) << u32::try_from(power).unwrap_or(0) };
+            let term = if sig == 0 || power < 0 {
+                0
+            } else if power >= 128 {
+                u128::MAX
+            } else {
+                u128::from(sig) << u32::try_from(power).unwrap_or(0)
+            };
             sum = sum.saturating_add(term);
-            if sum >= (1_u128 << 64) { break; }
+            if sum >= (1_u128 << 64) {
+                break;
+            }
         }
-        if sum >= (1_u128 << 64) { shift -= 1; break; }
+        if sum >= (1_u128 << 64) {
+            shift -= 1;
+            break;
+        }
         shift += 1;
     }
     let mut lost = 0_u32;
     for (index, &weight) in weights.iter().enumerate() {
         let (sig, exp) = weight.decompose();
         let power = exp.saturating_add(shift);
-        let (value, discarded) = if sig == 0 { (0, false) }
-        else if power >= 0 { (u128::from(sig) << u32::try_from(power).unwrap_or(0), false) }
-        else { let bits = u32::try_from(power.saturating_neg()).unwrap_or(u32::MAX); (u128::from(if bits >= 64 { 0 } else { sig >> bits }), bits >= 64 || (bits > 0 && (sig & ((1_u64 << bits) - 1)) != 0)) };
-        scaled[index] = u64::try_from(value).map_err(|_| invalid("weights", "scaled sum exceeds range"))?;
-        if discarded { lost = lost.saturating_add(1); }
+        let (value, discarded) = if sig == 0 {
+            (0, false)
+        } else if power >= 0 {
+            (u128::from(sig) << u32::try_from(power).unwrap_or(0), false)
+        } else {
+            let bits = u32::try_from(power.saturating_neg()).unwrap_or(u32::MAX);
+            (
+                u128::from(if bits >= 64 { 0 } else { sig >> bits }),
+                bits >= 64 || (bits > 0 && (sig & ((1_u64 << bits) - 1)) != 0),
+            )
+        };
+        if let Some(slot) = scaled.get_mut(index) {
+            *slot =
+                u64::try_from(value).map_err(|_| invalid("weights", "scaled sum exceeds range"))?;
+        }
+        if discarded {
+            lost = lost.saturating_add(1);
+        }
     }
     Ok(lost)
 }
@@ -379,7 +403,11 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
 /// assert_eq!(alias_build_float(&[0.5_f64, 0.25], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(3));
 /// ```
 pub fn alias_build_float<T: crate::float::Float>(
-    weights: &[T], scaled: &mut [u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32],
+    weights: &[T],
+    scaled: &mut [u64],
+    threshold: &mut [u64],
+    alias: &mut [u32],
+    work: &mut [u32],
 ) -> Result<u64, Error> {
     alias_weights_from_float(weights, scaled)?;
     alias_build(scaled, threshold, alias, work)

@@ -25,9 +25,9 @@ def scaled(values: list[float]) -> tuple[list[int], int]:
         trailing = (abs(num) & -abs(num)).bit_length() - 1 if num else 0
         parts.append((num >> trailing, den))
         exponents.append(trailing - denominator_power)
-    shift = max(-exp for exp in exponents)
+    shift = -2200
     while True:
-        current = [num << (shift + exp) if shift >= exp else num >> (exp - shift) for (num, _), exp in zip(parts, exponents, strict=True)]
+        current = [num << (shift + exp) if shift + exp >= 0 else num >> -(shift + exp) for (num, _), exp in zip(parts, exponents, strict=True)]
         if sum(current) >= 1 << 64:
             shift -= 1
             break
