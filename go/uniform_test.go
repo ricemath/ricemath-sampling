@@ -42,8 +42,8 @@ func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
 
 func replayUniform[T Float](t *testing.T) {
 	t.Helper()
-	checkReport(t, replay(t, "uniform_open", func(v string, _ []T) (T, error) { return openAt[T](v), nil }), 12, 0, 0)
-	checkReport(t, replay(t, "uniform_fine", func(v string, _ []T) (T, error) {
+	checkReport(t, replay(t.Errorf, "uniform_open", func(v string, _ []T) (T, error) { return openAt[T](v), nil }), 12, 0, 0)
+	checkReport(t, replay(t.Errorf, "uniform_fine", func(v string, _ []T) (T, error) {
 		return sampleAt(v, func(r RandomSource) (T, error) { return UniformFine[T](r), nil })
 	}), 29, 0, 29)
 }
@@ -63,8 +63,8 @@ func sequence(n int) []uint64 {
 }
 
 func TestReplayIntegers(t *testing.T) {
-	checkReport(t, replayInts(t, "uniform_below", belowAt), 101, 1, 0)
-	checkReport(t, replayInts(t, "shuffle", func(v string, a []string) ([]uint64, error) {
+	checkReport(t, replayInts(t.Errorf, "uniform_below", belowAt), 101, 1, 0)
+	checkReport(t, replayInts(t.Errorf, "shuffle", func(v string, a []string) ([]uint64, error) {
 		r, _ := seeded(v)
 		items := sequence(indexNumber(a[0]))
 		return items, Shuffle(items, r)
@@ -72,13 +72,14 @@ func TestReplayIntegers(t *testing.T) {
 }
 
 func TestRandomSourceMatchesOracle(t *testing.T) {
-	checkReport(t, replayInts(t, "splitmix64", func(v string, _ []string) ([]uint64, error) {
+	checkReport(t, replayInts(t.Errorf, "splitmix64", func(v string, _ []string) ([]uint64, error) {
 		r, _ := seeded(v)
 		return []uint64{r.NextU64(), r.NextU64(), r.NextU64(), r.NextU64()}, nil
 	}), 3, 0, 0)
 }
 
 func TestUniformOpenEndsAndSymmetry(t *testing.T) {
+	require(t, math.Float64bits(exactFromU64[float64]((1<<53)-1)) == math.Float64bits((1<<53)-1) && math.Float32bits(exactFromU64[float32]((1<<24)-1)) == math.Float32bits((1<<24)-1), "conversion")
 	require(t, math.Float64bits(UniformOpen[float64](0)) == math.Float64bits(0x1p-53) && math.Float64bits(UniformOpen[float64](^uint64(0))) == math.Float64bits(1-0x1p-53) && math.Float32bits(UniformOpen[float32](0)) == math.Float32bits(0x1p-24) && math.Float32bits(UniformOpen[float32](^uint64(0))) == math.Float32bits(1-0x1p-24), "endpoints")
 	r := &splitMix64{11}
 	for range 1000 {
@@ -88,6 +89,10 @@ func TestUniformOpenEndsAndSymmetry(t *testing.T) {
 }
 
 func TestUniformFineRangeAndBinades(t *testing.T) {
+	zero := &constantSource{}
+	require(t, math.Float64bits(UniformFine[float64](zero)) == math.Float64bits(0x1p-1022) && zero.calls == 17, zero)
+	zero.calls = 0
+	require(t, math.Float32bits(UniformFine[float32](zero)) == math.Float32bits(0x1p-126) && zero.calls == 3, zero)
 	r := &splitMix64{5}
 	counts := [4]int{}
 	sum := 0.0
@@ -150,28 +155,16 @@ func TestShuffleUniformPermutation(t *testing.T) {
 	require(t, Shuffle([]int(nil), count) == nil && Shuffle([]int{1}, count) == nil && count.calls == 99, count)
 }
 
-func TestUniformExactConversionAndZeroSourceEnds(t *testing.T) {
-	require(t, math.Float64bits(exactFromU64[float64]((1<<53)-1)) == math.Float64bits((1<<53)-1) && math.Float32bits(exactFromU64[float32]((1<<24)-1)) == math.Float32bits((1<<24)-1), "conversion")
-	r := &constantSource{}
-	require(t, math.Float64bits(UniformFine[float64](r)) == math.Float64bits(0x1p-1022) && r.calls == 17, r)
-	r.calls = 0
-	require(t, math.Float32bits(UniformFine[float32](r)) == math.Float32bits(0x1p-126) && r.calls == 3, r)
-}
-
-type replayFailure struct{ messages []string }
-
-func (r *replayFailure) Errorf(format string, args ...any) {
-	r.messages = append(r.messages, fmt.Sprintf(format, args...))
-}
-
 func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
+	var messages []string
+	capture := replayLogger(func(format string, args ...any) { messages = append(messages, fmt.Sprintf(format, args...)) })
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		r := &replayFailure{}
-		replay(r, "uniform_open", func(v string, _ []float64) (float64, error) { return openAt[float64](v) * factor, nil })
-		require(t, len(r.messages) == 1 && strings.HasPrefix(r.messages[0], "failed rows"), r)
+		messages = nil
+		replay(capture, "uniform_open", func(v string, _ []float64) (float64, error) { return openAt[float64](v) * factor, nil })
+		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows"), messages)
 	}
-	r := &replayFailure{}
-	replay(r, "missing", func(_ string, _ []float64) (float64, error) { return 0, nil })
-	replayInts(r, "missing", belowAt)
-	require(t, len(r.messages) == 2, r)
+	messages = nil
+	replay(capture, "missing", func(_ string, _ []float64) (float64, error) { return 0, nil })
+	replayInts(capture, "missing", belowAt)
+	require(t, len(messages) == 2, messages)
 }

@@ -28,15 +28,12 @@ func UniformOpen[T Float](bits uint64) T {
 // An all-zero source terminates at the smallest positive normal value.
 func UniformFine[T Float](rng RandomSource) T {
 	m, limit := digits[T](), choose(is32[T](), 125, 1021)
-	zeros := 0
-	for zeros < limit {
-		w := rng.NextU64()
-		zeros += bits.LeadingZeros64(w)
-		if w != 0 {
-			break
-		}
+	zeros, w := 0, rng.NextU64()
+	for w == 0 && zeros+64 < limit {
+		zeros += 64
+		w = rng.NextU64()
 	}
-	zeros = min(zeros, limit)
+	zeros = min(zeros+bits.LeadingZeros64(w), limit)
 	t := rng.NextU64() >> (65 - m)
 	return scalePow2(exactFromU64[T]((uint64(1)<<(m-1))|t), -m-zeros)
 }
