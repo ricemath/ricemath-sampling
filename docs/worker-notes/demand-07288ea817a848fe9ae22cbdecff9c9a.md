@@ -6,3 +6,4 @@ Wrote uniform tests first and invoked the focused suite before implementation; n
 The initial test run failed for missing APIs as intended. Implementation and replay helpers are written; focused race tests and strict Go lint are running. Reviewing line limits and helper coverage next.
 Both float types replayed all 41 rows exactly; all 101 below and 18 shuffle fixture rows passed. Fixed a property-test source that legitimately exhausted rejection, and consolidated shared replay logic without changing tolerance formulas.
 Strict lint now reports only formatting/style in the shared runner; applying the final switch-style correction. Started the full repository gate while checking test coverage and the size bound.
+Go lint and all race tests passed. Full gate exposed that even justified Go lint exceptions count against the protected baseline; renamed the two wrappers to idiomatic expM1/ln1p and removed exceptions rather than changing protected files.
