@@ -3,10 +3,7 @@ package sampling
 import "math/bits"
 
 // RandomSource supplies dimensionless independent uniform words; no errors or quality checks.
-type RandomSource interface {
-	// NextU64 returns the next independent uniform 64 bits.
-	NextU64() uint64
-}
+type RandomSource interface{ NextU64() uint64 }
 
 // BelowRoundLimit is the maximum number of words drawn by UniformBelow.
 const BelowRoundLimit = 64
@@ -18,8 +15,7 @@ func exactFromU64[T Float](v uint64) T {
 // UniformOpen returns dimensionless (2*j+1)*2^-M, j=bits>>(65-M), M=53 or 24.
 // It uses no source, never returns 0 or 1, and has no errors.
 func UniformOpen[T Float](bits uint64) T {
-	m := digits[T]()
-	return scalePow2(exactFromU64[T](2*(bits>>(65-m))+1), -m)
+	return scalePow2(exactFromU64[T](2*(bits>>(65-digits[T]()))+1), -digits[T]())
 }
 
 // UniformFine returns dimensionless (2^(M-1)+t)*2^(-M-z) in (0,1), without errors.
