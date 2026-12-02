@@ -58,7 +58,7 @@ type replayReport struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
 }
-type replayLogger interface{ Errorf(string, ...any) }
+type replayLogger func(string, ...any)
 
 func errorMatches(want string, err error) bool {
 	var invalid *InvalidInputError
@@ -94,7 +94,7 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, stri
 		failures = append(failures, "no rows of "+function)
 	}
 	if len(failures) > 0 {
-		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
+		t("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	return report
 }
