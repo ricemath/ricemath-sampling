@@ -326,7 +326,7 @@ macro_rules! boundary {
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_bernoulli(p: f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
+    boundary!(detail, [p, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
 }
 /// Draw the number of failures before the first success.
 /// # Safety
@@ -335,7 +335,7 @@ pub unsafe extern "C" fn rm_sampling_bernoulli(p: f64, next_u64: RmSamplingNextU
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_geometric(p: f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
+    boundary!(detail, [p, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
 }
 /// Draw a dimensionless Bernoulli trial, written as 0 or 1.
 /// # Safety
@@ -344,7 +344,7 @@ pub unsafe extern "C" fn rm_sampling_geometric(p: f64, next_u64: RmSamplingNextU
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_bernoulli_f32(p: f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
+    boundary!(detail, [p, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
 }
 /// Draw the number of failures before the first success.
 /// # Safety
@@ -353,7 +353,7 @@ pub unsafe extern "C" fn rm_sampling_bernoulli_f32(p: f32, next_u64: RmSamplingN
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_geometric_f32(p: f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
+    boundary!(detail, [p, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
 }
 /// Draw an exact ratio trial, written as 0 or 1.
 /// # Safety
@@ -362,7 +362,7 @@ pub unsafe extern "C" fn rm_sampling_geometric_f32(p: f32, next_u64: RmSamplingN
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_bernoulli_ratio(numerator: u64, denominator: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [numerator, denominator, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli_ratio(numerator, denominator, &mut rng).map(i32::from))
+    boundary!(detail, [numerator, denominator, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli_ratio(numerator, denominator, &mut rng).map(i32::from))
 }
 /// Draw an unbiased integer in [0, n).
 /// # Safety
@@ -371,7 +371,7 @@ pub unsafe extern "C" fn rm_sampling_bernoulli_ratio(numerator: u64, denominator
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_uniform_below(n: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [n, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::uniform_below(n, &mut rng))
+    boundary!(detail, [n, next_u64, ctx, out], [], out, [next_u64, ctx => rng], ricemath_sampling::uniform_below(n, &mut rng))
 }
 /// Shuffle u64 items; shuffle an index array to permute caller data.
 /// # Safety
@@ -434,7 +434,7 @@ pub unsafe extern "C" fn rm_sampling_alias_build(weights: *const u64, weights_le
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_alias_sample(threshold: *const u64, threshold_len: usize, alias: *const u32, alias_len: usize, total: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut usize, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [threshold, threshold_len, alias, alias_len, total, next_u64, ctx, out], [threshold, alias, out], out, [next_u64, ctx => rng], ricemath_sampling::alias_sample(buffer!(const threshold, threshold_len), buffer!(const alias, alias_len), total, &mut rng))
+    boundary!(detail, [threshold, threshold_len, alias, alias_len, total, next_u64, ctx, out], [threshold, alias], out, [next_u64, ctx => rng], ricemath_sampling::alias_sample(buffer!(const threshold, threshold_len), buffer!(const alias, alias_len), total, &mut rng))
 }
 /// Fill ordered dimensionless strata of [0, 1), subject to rounding.
 /// # Safety
@@ -678,6 +678,7 @@ mod tests {
                     let mut b = -9;
                     status!(0, $ber(0.3, Some(splitmix), ctx, &raw mut b, ptr::null_mut()));
                     assert_eq!(b, i32::from(ricemath_sampling::bernoulli(p, &mut r).expect("trial")));
+                    assert_eq!(c, r);
                     let mut g = 99;
                     status!(0, $geo(0.25, Some(splitmix), ctx, &raw mut g, ptr::null_mut()));
                     assert_eq!(g, ricemath_sampling::geometric(q, &mut r).expect("geometric"));
@@ -810,14 +811,19 @@ mod tests {
         for details in [&raw mut d, ptr::null_mut()] {
             status!(257, rm_sampling_uniform_below(0, Some(splitmix), ctx, &raw mut out, details));
             if !details.is_null() { check(&d, 257, "n", "must be at least 1"); }
+            d = junk();
             status!(1793, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 3, &raw mut out, details));
             if !details.is_null() { check(&d, 1793, "work", "length must equal the number of weights"); }
             let mut index = 99;
+            d = junk();
             status!(260, rm_sampling_alias_sample(ptr::null(), 4, a.as_ptr(), 4, 10, Some(splitmix), ctx, &raw mut index, details));
             if !details.is_null() { check(&d, 260, "threshold", "the pointer is null"); }
             assert_eq!(index, 99);
         }
         assert_eq!(out, 99);
+        d = junk();
+        status!(0, rm_sampling_alias_build([1,2,3,4].as_ptr(), 4, t.as_mut_ptr(), 4, a.as_mut_ptr(), 4, w.as_mut_ptr(), 4, &raw mut out, &raw mut d));
+        check(&d, 0, "", "");
         status!(513, rm_sampling_choose_sorted(3, t.as_mut_ptr(), 4, Some(splitmix), ctx, ptr::null_mut()));
         let mut b = -9;
         status!(513, rm_sampling_bernoulli_ratio(1, 0, Some(splitmix), ctx, &raw mut b, ptr::null_mut()));
@@ -839,6 +845,9 @@ mod tests {
             status!(4 + 256 * position, rm_sampling_latin_hypercube_f32(4, if position == 2 { ptr::null_mut() } else { [0.0_f32; 12].as_mut_ptr() }, 12, if position == 4 { ptr::null_mut() } else { a.as_mut_ptr() }, 4, if position == 6 { None } else { Some(splitmix) }, ctx, ptr::null_mut()));
         }
         status!(516, rm_sampling_uniform_below(10, None, ctx, &raw mut out, ptr::null_mut()));
+        status!(516, rm_sampling_uniform_below(10, None, ctx, ptr::null_mut(), ptr::null_mut()));
+        status!(1540, rm_sampling_alias_sample(t.as_ptr(), 4, a.as_ptr(), 4, 10, None, ctx, ptr::null_mut(), ptr::null_mut()));
+        status!(516, rm_sampling_latin_hypercube(0, ptr::null_mut(), 0, a.as_mut_ptr(), 0, Some(splitmix), ctx, ptr::null_mut()));
         status!(260, rm_sampling_alias_build(ptr::null(), 0, t.as_mut_ptr(), 0, a.as_mut_ptr(), 0, w.as_mut_ptr(), 0, &raw mut out, ptr::null_mut()));
         assert_eq!(c.calls, 0);
     }
