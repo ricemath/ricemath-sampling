@@ -3,10 +3,9 @@ package sampling
 import (
 	"errors"
 	"math"
+	"os"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
 )
 
 // Given exact integer fixtures, when subsets and reservoirs run, then results and errors match.
@@ -83,7 +82,11 @@ func TestChooseSortedReservoirOfferSupportAndFrequencies(t *testing.T) {
 func skipReplay[T Float](t *testing.T) {
 	t.Helper()
 	report := replayReport{}
-	for _, row := range must(fixture.Read("../tests/data/reservoir_skip.tsv")).Rows {
+	for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/reservoir_skip.tsv"))), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		row := strings.Split(line, "\t")
 		if row[3] == "-" && strings.HasPrefix(row[1], "f32/") != is32[T]() {
 			continue
 		}
@@ -93,11 +96,19 @@ func skipReplay[T Float](t *testing.T) {
 		k := integer(a[0])
 		if row[3] != "-" {
 			var err error
+			before := r.state
 			if row[0] == "reservoir_skip_start" {
 				_, err = ReservoirSkipStart[T](k, r)
 			} else {
 				w := T(number(a[1]))
+				bits := math.Float64bits(float64(w))
 				_, _, err = ReservoirSkipNext(k, &w, r)
+				if math.Float64bits(float64(w)) != bits {
+					t.Fatal("invalid skip changed weight")
+				}
+			}
+			if r.state != before {
+				t.Fatal("invalid skip drew words")
 			}
 			report.ErrorRows++
 			requireNamed(t, err, row[3])
