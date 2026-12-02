@@ -4,3 +4,4 @@ I will preserve Rust draw order and arithmetic, use existing Go helpers, and run
 Only the six task files and this required progress record will change; the launcher owns commits.
 
 Source review complete: CodeGraph index is empty; direct reads establish the exact Rust checks and arithmetic. Next I will write replay and property tests before implementation.
+Tests written first: design fixtures/properties/errors, subset frequencies, weighted fixtures/properties, skip replays, and the 45-function audit. Next: verify missing-symbol failure and implement.
