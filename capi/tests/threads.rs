@@ -72,7 +72,7 @@ macro_rules! record {
 }
 #[rustfmt::skip]
 macro_rules! float_rows {
-    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{ (|| {
         let a: Vec<$t> = $row.args.iter().map(|s| parse(s)).collect();
         for _ in 0..=part($row.variant, 'i').unwrap_or(0) {
             let mut out: $t = -123.0;
@@ -81,14 +81,14 @@ macro_rules! float_rows {
                 "normal" => $normal(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
                 "gamma" => $gamma(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
                 "pareto" => $pareto(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
-                _ => unreachable!(),
+                _ => panic!("unknown function"),
             }, vec![u64::from(out.to_bits())]) { break; }
         }
-    }};
+    })() }};
 }
 #[rustfmt::skip]
 macro_rules! weighted_rows {
-    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{ (|| {
         let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
         let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
         for (i, weight) in $row.args.iter().enumerate() {
@@ -97,7 +97,7 @@ macro_rules! weighted_rows {
                 $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), parse(weight), Some(splitmix), ctx, &mut d),
                 items.iter().copied().chain(keys.iter().map(|x| u64::from(x.to_bits()))).chain([u64::try_from(len).unwrap()]).collect()) { break; }
         }
-    }};
+    })() }};
 }
 #[rustfmt::skip]
 fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
@@ -120,10 +120,10 @@ fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
             for _ in 0..=part(row.variant, 'i').unwrap_or(0) {
                 let mut out = 123_usize;
                 let ctx = ptr::from_mut(&mut source).cast();
-                if !record!(samples, source, expected, d, rm_sampling_alias_sample(threshold.as_ptr(), n, alias.as_ptr(), n, total, Some(splitmix), ctx, &mut out, &mut d), vec![u64::try_from(out).unwrap()]) { break; }
+                if !record!(samples, source, expected, d, rm_sampling_alias_sample(threshold.as_ptr(), n, alias.as_ptr(), n, total, Some(splitmix), ctx, ptr::from_mut(&mut out), ptr::from_mut(&mut d)), vec![u64::try_from(out).unwrap()]) { break; }
             }
         }
-        _ => unreachable!(),
+        _ => panic!("unknown function"),
     }
     assert_eq!(samples.last().unwrap().code != 0, row.error != "-", "{row:?}");
     if let Some(expected) = expected { assert_eq!(samples.len(), expected.len()); }
