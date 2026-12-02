@@ -133,6 +133,7 @@ bound, and the method used. The owner then decides on a new generator run.
 | GAMMA-FAMILY | `gamma`: 4 functions | NORMAL-ZIGGURAT |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 27 functions (f64 and f32) with a caller random source, error details, generated header, C test, fixture replay through C, input checks, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
@@ -140,7 +141,7 @@ seven rows without a dependency run in parallel without conflicts.
 Later, not in 0.1: Poisson, binomial and hypergeometric samples (exact methods on the gamma and beta
 samplers); the normal truncated to `[a, b]`; multivariate normal and Dirichlet samples; von Mises; an
 alias table from float weights; a built-in generator; Latin hypercube variants (centred, maximin) and
-orthogonal arrays; a speed comparison with other crates; the Python package, calculator pages, a C ABI and
+orthogonal arrays; a speed comparison with other crates; the Python package, calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Not measured or not done in the seed

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_sampling.h`, every sampler in f64 and f32 with a caller random source and an optional error detail struct, not published).
+
 ## 0.1.0 (not yet published)
 
 - Exact uniforms and permutations: `uniform_open`, `uniform_fine`, `uniform_below`, `shuffle`.
