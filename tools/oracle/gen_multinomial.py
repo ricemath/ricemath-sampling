@@ -106,8 +106,8 @@ def main() -> None:
         for n, weights in cases[:4]:
             check_distribution(sampler(typ.name, 89), n, weights)
     header = [f"# gen_multinomial.py v1; date {date}; Python {platform.python_version()}",
-              f"# mpmath {mpmath.__version__} (60 digits); numpy {np.__version__}; "
-              f"scipy {scipy.__version__}",
+              (f"# mpmath {mpmath.__version__} (60 digits); numpy {np.__version__}; "
+              f"scipy {scipy.__version__}"),
               f"# O: counts, words, decisions equal typed mirror; dropped {dropped} unstable rows.",
               "# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.",
               "# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.",
