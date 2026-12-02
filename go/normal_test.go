@@ -95,9 +95,13 @@ func normalInputErrors[T Float](t *testing.T) {
 		mean, sd     T
 		name, reason string
 	}{
-		{nan, 1, "mean", "must be finite"}, {inf, 1, "mean", "must be finite"}, {-inf, nan, "mean", "must be finite"},
-		{0, nan, "standard_deviation", "must be finite"}, {0, inf, "standard_deviation", "must be finite"},
-		{0, -inf, "standard_deviation", "must be finite"}, {0, -1, "standard_deviation", "must be at least 0"},
+		{nan, 1, "mean", "must be finite"},
+		{inf, 1, "mean", "must be finite"},
+		{-inf, nan, "mean", "must be finite"},
+		{0, nan, "standard_deviation", "must be finite"},
+		{0, inf, "standard_deviation", "must be finite"},
+		{0, -inf, "standard_deviation", "must be finite"},
+		{0, -1, "standard_deviation", "must be at least 0"},
 	} {
 		_, err := Normal(tc.mean, tc.sd, r)
 		var invalid *InvalidInputError
@@ -107,8 +111,11 @@ func normalInputErrors[T Float](t *testing.T) {
 		a      T
 		reason string
 	}{
-		{nan, "must be finite"}, {inf, "must be finite"}, {-inf, "must be finite"},
-		{-1, "must be at least 0"}, {0x1p33, "must be at most 2^32"},
+		{nan, "must be finite"},
+		{inf, "must be finite"},
+		{-inf, "must be finite"},
+		{-1, "must be at least 0"},
+		{0x1p33, "must be at most 2^32"},
 	} {
 		_, err := NormalTail(tc.a, r)
 		var invalid *InvalidInputError
