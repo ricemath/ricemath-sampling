@@ -149,7 +149,7 @@ func TestShuffleUniformPermutation(t *testing.T) {
 	for _, c := range seen {
 		require(t, c > 9500 && c < 10500, seen)
 	}
-	source := &constantSource{word: 1 << 63}
+	source := &splitMix64{11}
 	items := make([]int, 100)
 	for i := range items {
 		items[i] = i
@@ -159,9 +159,10 @@ func TestShuffleUniformPermutation(t *testing.T) {
 	for i, v := range items {
 		require(t, i == v, items)
 	}
-	require(t, source.calls == 99, source)
+	count := &constantSource{word: ^uint64(0)}
+ require(t, Shuffle(items,count)==nil && count.calls==99,count)
 	for _, v := range [][]int{nil, {1}} {
-		require(t, Shuffle(v, source) == nil && source.calls == 99, source)
+		require(t, Shuffle(v, count) == nil && count.calls == 99, source)
 	}
 }
 
