@@ -1,0 +1,223 @@
+package sampling
+
+// Poisson returns counts with P(k)=exp(-mean)*mean^k/k!. InvalidInputError names mean unless finite in [0,2^M); NoConvergenceError reports round limits; split errors propagate.
+func Poisson[T Float](mean T, rng RandomSource) (uint64, error) {
+	if !isFinite(mean) || mean < 0 || mean >= scalePow2(T(1), digits[T]()) {
+		return 0, &InvalidInputError{Name: "mean", Reason: "must be finite, nonnegative and below 2^M"}
+	}
+	k := uint64(0)
+	for range 1000 {
+		if mean <= 16 {
+			if mean <= 0 {
+				return k, nil
+			}
+			sum := T(0)
+			for range 1000 {
+				sum -= ln(UniformFine[T](rng))
+				if sum > mean {
+					return k, nil
+				}
+				k++
+			}
+			break
+		}
+		m, _ := floorToU64(T(T(7)*mean) / T(8))
+		x, err := Gamma(T(m), T(1), rng)
+		if err != nil {
+			return 0, err
+		}
+		if x < mean {
+			k += m
+			mean -= x
+		} else {
+			b, err := Binomial(m-1, mean/x, rng)
+			if err != nil {
+				return 0, err
+			}
+			return k + b, nil
+		}
+	}
+	return 0, &NoConvergenceError{Reason: "Poisson round limit reached"}
+}
+
+// Binomial returns counts with P(k)=C(n,k)*p^k*(1-p)^(n-k). InvalidInputError checks n <2^M then finite p in [0,1]; beta errors propagate.
+func Binomial[T Float](n uint64, p T, rng RandomSource) (uint64, error) {
+	if err := checkInputs(
+		inputCheck{n >= uint64(1)<<digits[T](), "n", "must be below 2^MANTISSA_DIGITS"},
+		inputCheck{!isFinite(p) || p < 0 || p > 1, "p", "must be finite and in [0, 1]"}); err != nil {
+		return 0, err
+	}
+	k := uint64(0)
+	for {
+		if p <= 0 || n == 0 || p >= 1 {
+			return k + choose(p >= 1, n, uint64(0)), nil
+		}
+		if n <= 16 {
+			break
+		}
+		a := n/2 + 1
+		b := n + 1 - a
+		x, err := Beta(T(a), T(b), rng)
+		if err != nil {
+			return 0, err
+		}
+		if x >= p {
+			n = a - 1
+			p /= x
+		} else {
+			k += a
+			n = b - 1
+			p = (p - x) / (T(1) - x)
+		}
+	}
+	for range n {
+		hit, err := Bernoulli(p, rng)
+		if err != nil {
+			return 0, err
+		}
+		if hit {
+			k++
+		}
+	}
+	return k, nil
+}
+
+func probabilityWord(sig uint64, fracBits, index int) uint64 {
+	shift := 64*(index+1) - fracBits
+	if shift >= 64 || shift <= -64 {
+		return 0
+	}
+	if shift >= 0 {
+		return sig << uint(shift)
+	}
+	return sig >> uint(-shift)
+}
+
+// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing.
+func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
+	if !isFinite(p) || p < 0 || p > 1 {
+		return false, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 1]"}
+	}
+	if p >= 1 || p <= 0 {
+		return p >= 1, nil
+	}
+	sig, exp := decompose(p)
+	for index := 0; ; index++ {
+		word := rng.NextU64()
+		digits := probabilityWord(sig, -exp, index)
+		if word != digits {
+			return word < digits, nil
+		}
+		if 64*(index+1) >= -exp {
+			return false, nil
+		}
+	}
+}
+
+// BernoulliRatio returns a dimensionless trial with P(true)=numerator/denominator. InvalidInputError checks denominator >=1 then numerator <=denominator; UniformBelow errors propagate.
+func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, error) {
+	if err := checkInputs(
+		inputCheck{denominator == 0, "denominator", "must be at least 1"},
+		inputCheck{numerator > denominator, "numerator", "must be at most the denominator"}); err != nil {
+		return false, err
+	}
+	x, err := UniformBelow(denominator, rng)
+	if err != nil {
+		return false, err
+	}
+	return x < numerator, nil
+}
+
+// Geometric returns failures floor(ln(U)/ln(1-p)), in count units. InvalidInputError names p unless finite in (0,1]; NoValueError reports counts >=2^64; p=1 draws nothing.
+func Geometric[T Float](p T, rng RandomSource) (uint64, error) {
+	if !isFinite(p) || p <= 0 || p > 1 {
+		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and in (0, 1]"}
+	}
+	if p >= 1 {
+		return 0, nil
+	}
+	failures := ln(UniformFine[T](rng)) / ln1p(-p)
+	if x, ok := floorToU64(failures); ok {
+		return x, nil
+	}
+	return 0, &NoValueError{Reason: "geometric: the value is not below 2^64"}
+}
+
+// Hypergeometric returns counts with P(k)=C(successes,k)*C(population-successes,draws-k)/C(population,draws). InvalidInputError checks successes, draws <=population then population <2^32; NoConvergenceError propagates.
+func Hypergeometric(population, successes, draws uint64, rng RandomSource) (uint64, error) {
+	if err := checkInputs(
+		inputCheck{successes > population, "successes", "must be at most population"},
+		inputCheck{draws > population, "draws", "must be at most population"},
+		inputCheck{population >= 1<<32, "population", "must be below 2^32"}); err != nil {
+		return 0, err
+	}
+	count := min(draws, population-draws)
+	marked := min(successes, population-successes)
+	remaining, hits := population, uint64(0)
+	for index := uint64(0); index < count; index++ {
+		if marked == 0 {
+			break
+		}
+		if marked == remaining {
+			hits += count - index
+			break
+		}
+		hit, err := BernoulliRatio(marked, remaining, rng)
+		if err != nil {
+			return 0, err
+		}
+		if hit {
+			hits++
+			marked--
+		}
+		remaining--
+	}
+	if successes > population/2 {
+		hits = count - hits
+	}
+	if draws > population/2 {
+		return successes - hits, nil
+	}
+	return hits, nil
+}
+
+// Multinomial writes counts with E[out[i]]=n*weights[i]/sum(weights). InvalidInputError checks n <2^M, finite nonnegative weights with positive finite sum, then out length. Binomial errors propagate, leaving earlier counts written; suffix sums are compensated.
+func Multinomial[T Float](n uint64, weights []T, out []uint64, rng RandomSource) error {
+	if n >= uint64(1)<<digits[T]() {
+		return &InvalidInputError{Name: "n", Reason: "must be below 2^MANTISSA_DIGITS"}
+	}
+	total := multinomialSum(weights)
+	if !allValues(weights, func(_ int, w T) bool { return isFinite(w) && w >= 0 }) || !isFinite(total) || total <= 0 {
+		return &InvalidInputError{Name: "weights", Reason: "need finite nonnegative weights and positive finite sum"}
+	}
+	if len(out) != len(weights) {
+		return &InvalidInputError{Name: "out", Reason: "length must match weights"}
+	}
+	left := n
+	for i, weight := range weights {
+		count := uint64(0)
+		if i == len(weights)-1 {
+			count = left
+		} else if left > 0 && weight > 0 {
+			x, err := Binomial(left, fmin(weight/multinomialSum(weights[i:]), T(1)), rng)
+			if err != nil {
+				return err
+			}
+			count = x
+		}
+		out[i] = count
+		left -= count
+	}
+	return nil
+}
+
+func multinomialSum[T Float](weights []T) T {
+	sum, correction := T(0), T(0)
+	for _, weight := range weights {
+		adjusted := weight - correction
+		updated := sum + adjusted
+		correction = (updated - sum) - adjusted
+		sum = updated
+	}
+	return sum
+}
