@@ -154,8 +154,8 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
         if r.function == "cholesky_lower":
             args = f"{int(r.args[0])};" + ",".join(shared.text(p) for p in r.args[1:])
         else:
-            cut = int(r.scale) if r.error != "-" else 0
-            cut = cut if r.error != "-" else int(round((math.sqrt(4 * len(r.args) + 1) - 1) / 2))
+            # error rows keep len(mean) in scale; value rows have n + n * n arguments
+            cut = int(r.scale) if r.error != "-" else round((math.sqrt(4 * len(r.args) + 1) - 1) / 2)
             args = ",".join(shared.text(p) for p in r.args[:cut]) + ";" + ",".join(
                 shared.text(p) for p in r.args[cut:])
         fields = [r.function, r.variant, args, r.error]
