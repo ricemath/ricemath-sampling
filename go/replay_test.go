@@ -68,8 +68,7 @@ func errorMatches(want string, err error) bool {
 	return (want == "NoValue" && errors.Is(err, ErrNoValue)) || (want == "NoConvergence" && errors.Is(err, ErrNoConvergence))
 }
 
-// runReplay collects all failed rows into one Errorf, including missing rows.
-// Arguments preserve full-width integers; errors match kind and input name.
+// runReplay reports all failures once, matching error kind and input name.
 func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayReport) bool) replayReport {
 	report := replayReport{}
 	var failures []string
@@ -95,9 +94,8 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, stri
 	return report
 }
 
-// replay accepts every float argument shape as a variant and ordered, T-rounded
-// slice. Route O: |y-o|<=k*eps*scale, exact bits when bound<=0. Route X:
-// |y-x|<=bound+|x-o|. NaN never meets a bound. No tolerance is widened.
+// replay passes ordered T-rounded arguments. O: |y-o|<=k*eps*scale (exact bits
+// if bound<=0). X: |y-x|<=bound+|x-o|. NaN fails; tolerances are unchanged.
 func replay[T Float](t replayLogger, function string, f func(string, []T) (T, error)) replayReport {
 	name := choose(is32[T](), "values_f32.tsv", "values.tsv")
 	return runReplay(t, name, function, func(v, a string) (T, error) {
@@ -122,14 +120,12 @@ func checkFloat[T Float](value T, r []string, state *replayReport) bool {
 	return ok
 }
 
-// replayInts compares successful lists exactly, as tests/common/ints.rs does.
 func replayInts(t replayLogger, function string, f func(string, []string) ([]uint64, error)) replayReport {
 	return runReplay(t, "integers.tsv", function, func(v, a string) ([]uint64, error) { return f(v, parseList(a, func(s string) string { return s })) }, func(got []uint64, r []string, _ *replayReport) bool {
 		return slices.Equal(got, parseList(r[4], integer))
 	})
 }
 
-// sampleAt preserves the fixture's inclusive sample index and stops on error.
 func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
 	r, index := seeded(v)
 	for range index {
