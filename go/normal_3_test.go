@@ -46,6 +46,7 @@ func normalVectorEdges[T Float](t *testing.T) {
 		err  error
 	}{
 		{"n", CholeskyLower([]T{1}, -1, []T{0})},
+		{"covariance", CholeskyLower([]T{1}, int(math.Sqrt(float64(^uint(0)>>1)))+1, []T{0})},
 		{"n", CholeskyLower([]T{1}, int(^uint(0)>>1), []T{0})},
 		{"mean", MultivariateNormal([]T{nan}, []T{1}, out, r)},
 		{"lower", MultivariateNormal([]T{1}, []T{nan}, out, r)},

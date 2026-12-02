@@ -89,13 +89,13 @@ func NormalBetween[T Float](mean, stdDev, lower, upper T, rng RandomSource) (T, 
 }
 
 func checkCovariance[T Float](covariance []T, n int, lower []T) error {
-	if n <= 0 || n > int(^uint(0)>>1)/n {
+	if n <= 0 || uint(n) > ^uint(0)/uint(n) {
 		return &InvalidInputError{Name: "n", Reason: "must be at least 1 and n * n must fit"}
 	}
-	if len(covariance) != n*n {
+	if uint(len(covariance)) != uint(n)*uint(n) {
 		return &InvalidInputError{Name: "covariance", Reason: "must have n * n entries"}
 	}
-	if len(lower) != n*n {
+	if uint(len(lower)) != uint(n)*uint(n) {
 		return &InvalidInputError{Name: "lower", Reason: "must have n * n entries"}
 	}
 	for _, c := range covariance {
