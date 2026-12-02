@@ -25,8 +25,9 @@ func ExampleUniformOpen() {
 	value := sampling.UniformOpen[float64](0)
 	fmt.Printf("uniform_open %.10g\n", value)
 	// docs:end
+
 	// Output:
-	// pending
+	// uniform_open 1.110223025e-16
 }
 
 func ExampleAliasBuild() {
@@ -40,7 +41,7 @@ func ExampleAliasBuild() {
 	}
 	fmt.Printf("alias total %d threshold %v alias %v\n", total, threshold, alias)
 	// Output:
-	// pending
+	// alias total 7 threshold [7] alias [0]
 }
 
 func ExampleStandardNormal() {
@@ -51,7 +52,7 @@ func ExampleStandardNormal() {
 	}
 	fmt.Printf("standard_normal %.10g\n", value)
 	// Output:
-	// pending
+	// standard_normal 0.6167767155
 }
 
 func ExampleNormalTruncated() {
@@ -62,7 +63,7 @@ func ExampleNormalTruncated() {
 	}
 	fmt.Printf("normal_truncated %.10g\n", value)
 	// Output:
-	// pending
+	// normal_truncated 0.819337362
 }
 
 func Example_errors() {
@@ -76,6 +77,9 @@ func Example_errors() {
 	}
 	fmt.Printf("%v\n", err)
 	// docs:end
+
 	// Output:
-	// pending
+	// invalid input: true
+	// argument rate: must be finite and positive
+	// invalid input rate: must be finite and positive
 }
