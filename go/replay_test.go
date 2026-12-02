@@ -128,7 +128,7 @@ func checkFloat[T Float](value T, r []string, state *replayState) {
 	y, o := float64(value), number(r[4])
 	unit := float64(epsilon[T]()) * number(r[6])
 	bound := number(r[7]) * unit
-	if unit > 0 {
+	if unit > 0 && !math.IsNaN(y-o) {
 		state.Worst = math.Max(state.Worst, math.Abs(y-o)/unit)
 	}
 	exact := bound <= 0 && math.Float64bits(y) == math.Float64bits(o)
