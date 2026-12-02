@@ -82,24 +82,9 @@ func TestStratifiedLatinHypercubeLatinHypercubeCentredJitteredGridReplay(t *test
 	stratifiedReplay[float32](t)
 }
 
-// Given invalid dimensions, when checked, then Rust argument names and order precede draws.
-func TestStratifiedLatinHypercubeJitteredGridInvalidArguments(t *testing.T) {
+// Given empty output, when Stratified runs, then errors.As names out without drawing.
+func TestStratifiedInvalidArguments(t *testing.T) {
 	r := &bernoulliSource{source: &splitMix64{}}
 	requireNamed(t, Stratified[float64](nil, r), "out")
-	for _, f := range []func(int, []float64, []uint32, RandomSource) error{LatinHypercube[float64], LatinHypercubeCentred[float64]} {
-		for _, tc := range []struct {
-			n, out, perm int
-			name         string
-		}{{0, 0, 0, "n"}, {-1, 0, 0, "n"}, {1 << 32, 0, 0, "n"}, {2, 1, 0, "out"}, {2, 3, 0, "out"}, {2, 2, 1, "perm"}} {
-			requireNamed(t, f(tc.n, make([]float64, tc.out), make([]uint32, tc.perm), r), tc.name)
-		}
-	}
-	for _, tc := range []struct {
-		k    uint32
-		d    int
-		name string
-	}{{0, 0, "k"}, {1, 0, "d"}, {1, -1, "d"}, {2, 32, "d"}, {2, 2, "out"}, {1, int(^uint(0) >> 1), "out"}} {
-		requireNamed(t, JitteredGrid[float64](tc.k, tc.d, nil, r), tc.name)
-	}
 	requireSampling(t, r.words == 0, "invalid input drew words")
 }

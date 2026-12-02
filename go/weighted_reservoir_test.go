@@ -1,9 +1,11 @@
 package sampling
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -55,15 +57,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
 			name := match[1]
 			seen[name] = true
-			if ports[name] == nil {
-				t.Errorf("missing Go port for %s", name)
-			}
 		}
 	}
-	for name := range ports {
-		if !seen[name] {
-			t.Errorf("Go mapping without Rust function: %s", name)
-		}
-	}
+	requireSampling(t, slices.Equal(slices.Sorted(maps.Keys(ports)), slices.Sorted(maps.Keys(seen))), "Rust and Go function sets differ", seen)
+
 	requireSampling(t, len(ports) == 45 && len(seen) == 45, "ports, Rust", len(ports), len(seen))
 }

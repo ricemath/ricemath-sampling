@@ -34,7 +34,6 @@ func TestChooseSortedReservoirOfferReplay(t *testing.T) {
 }
 
 func skipReplay[T Float](t *testing.T) {
-	t.Helper()
 	report := replayReport{}
 	for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/reservoir_skip.tsv"))), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
@@ -46,29 +45,26 @@ func skipReplay[T Float](t *testing.T) {
 		}
 		report.Rows++
 		r, index := seeded(row[1])
-		a := parseList(row[2], func(s string) string { return s })
+		a := strings.Split(row[2], ",")
 		k := integer(a[0])
+		w, err := ReservoirSkipStart[T](k, r)
+		var skip, slot uint64
 		if row[3] != "-" {
-			var err error
-			if row[0] == "reservoir_skip_start" {
-				_, err = ReservoirSkipStart[T](k, r)
-			} else {
-				w := T(number(a[1]))
+			if row[0] == "reservoir_skip_next" {
+				w = T(number(a[1]))
 				_, _, err = ReservoirSkipNext(k, &w, r)
 			}
 			report.ErrorRows++
 			requireNamed(t, err, row[3])
-			continue
+		} else {
+			requireSampling(t, err == nil, row, err)
+			for range index {
+				skip, slot, err = ReservoirSkipNext(k, &w, r)
+				requireSampling(t, err == nil, row, err)
+			}
+			oracle := math.Float64frombits(integer(row[6]))
+			requireSampling(t, skip == integer(row[4]) && slot == integer(row[5]) && math.Abs(float64(w)-oracle) <= number(row[7])*float64(epsilon[T]())*math.Abs(oracle) && r.NextU64() == integer(row[8]), row, skip, slot, w)
 		}
-		w, err := ReservoirSkipStart[T](k, r)
-		requireSampling(t, err == nil, err)
-		var skip, slot uint64
-		for range index {
-			skip, slot, err = ReservoirSkipNext(k, &w, r)
-			requireSampling(t, err == nil, err)
-		}
-		oracle := math.Float64frombits(integer(row[6]))
-		requireSampling(t, !(skip != integer(row[4]) || slot != integer(row[5]) || math.Abs(float64(w)-oracle) > number(row[7])*float64(epsilon[T]())*math.Abs(oracle) || r.NextU64() != integer(row[8])), row, skip, slot, w)
 	}
 	t.Logf("reservoir_skip f%d: %+v", digits[T](), report)
 	requireSampling(t, report.Rows == 222 && report.ErrorRows == 6, report)
