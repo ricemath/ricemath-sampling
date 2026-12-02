@@ -7,8 +7,7 @@ package samplingcgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sampling_capi.a -ldl -lpthread -lm
 #include "ricemath_sampling.h"
 extern uint64_t rmGoNext(uintptr_t handle);
-uint64_t rmSamplingGoBridge(void *ctx) { return rmGoNext((uintptr_t)ctx); }
-static void *context(uintptr_t handle) { return (void *)handle; }
+uint64_t rmSamplingGoBridge(void *ctx) { return rmGoNext(*(uintptr_t *)ctx); }
 #define DEFINE_SAMPLE(T, S) \
 static int32_t sample##S(int op, T a, T b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, T *out, rm_sampling_error_detail *d) { \
  switch(op) { \
@@ -56,7 +55,8 @@ func invoke(rng sampling.RandomSource, names string, f func(C.rm_sampling_next_u
 	handle := cgo.NewHandle(state)
 	defer handle.Delete()
 	var detail C.rm_sampling_error_detail
-	code := f(C.rm_sampling_next_u64(C.rmSamplingGoBridge), C.context(C.uintptr_t(handle)), &detail)
+	token := C.uintptr_t(handle)
+	code := f(C.rm_sampling_next_u64(C.rmSamplingGoBridge), unsafe.Pointer(&token), &detail)
 	if state.failed {
 		panic(state.value)
 	}
