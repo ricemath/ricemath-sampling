@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import importlib
 import pathlib
-import platform
 import sys
 
 import mpmath
@@ -32,9 +31,7 @@ def sample(population: int, successes: int, draws: int, source: m.SplitMix64) ->
             hits += count - index
             break
         hit = int(m.below(remaining, source) < marked)
-        hits += hit
-        marked -= hit
-        remaining -= 1
+        hits, marked, remaining = hits + hit, marked - hit, remaining - 1
     if flip_marks:
         hits = count - hits
     return successes - hits if flip_draws else hits
@@ -47,8 +44,7 @@ def check_law(args: tuple[int, int, int]) -> None:
     support = np.arange(low, high + 1)
     probabilities = stats.hypergeom.pmf(support, population, successes, draws)
     edges = np.unique(support[np.searchsorted(np.cumsum(probabilities), np.arange(1, 10) / 10)])
-    if high - low < 10:
-        edges = support[:-1]
+    edges = support[:-1] if high - low < 10 else edges
     bins = np.r_[-np.inf, edges + 0.5, np.inf]
     expected = np.histogram(support, bins, weights=probabilities)[0]
     source = m.SplitMix64(89)
@@ -82,7 +78,7 @@ def main() -> None:
                             + ",".join(map(str, args)) + f"\t{label}\t{value}")
     for args in CASES[1:]:
         check_law(args)
-    header = [f"# gen_hypergeometric.py v1; date {date}; Python {platform.python_version()}",
+    header = [f"# gen_hypergeometric.py v1; date {date}; Python {sys.version.split()[0]}",
               f"# mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
               "# Precision: exact Python integers; O replay tolerance is zero, no dropped rows.",
               "# Rule: complement draws then successes; below(n_left) < s_left; undo in reverse.",
