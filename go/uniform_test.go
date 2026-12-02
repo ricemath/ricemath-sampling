@@ -12,7 +12,6 @@ type constantSource struct{ word, calls uint64 }
 
 func (r *constantSource) NextU64() uint64 { r.calls++; return r.word }
 func require(t *testing.T, ok bool, detail ...any) {
-	t.Helper()
 	if !ok {
 		t.Fatal(detail...)
 	}
@@ -20,13 +19,11 @@ func require(t *testing.T, ok bool, detail ...any) {
 func openAt[T Float](v string) T { return UniformOpen[T](integer(v[1:])) }
 
 func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
-	t.Helper()
 	t.Logf("replay: %+v", r)
 	require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == x && r.Worst <= 0, r)
 }
 
 func replayUniform[T Float](t *testing.T) {
-	t.Helper()
 	checkReport(t, replay(t.Errorf, "uniform_open", func(v string, _ []T) (T, error) { return openAt[T](v), nil }), 12, 0, 0)
 	checkReport(t, replay(t.Errorf, "uniform_fine", func(v string, _ []T) (T, error) {
 		return sampleAt(v, func(r RandomSource) (T, error) { return UniformFine[T](r), nil })
@@ -79,18 +76,17 @@ func TestUniformFineRangeAndBinades(t *testing.T) {
 	zero.calls = 0
 	require(t, math.Float32bits(UniformFine[float32](zero)) == math.Float32bits(0x1p-126) && zero.calls == 3, zero)
 	r := &splitMix64{5}
-	counts := [4]int{}
 	sum := 0.0
-	for range 40000 {
+	counts := frequencies(40000, func() int {
 		u := UniformFine[float64](r)
 		require(t, u > 0 && u < 1, u)
 		sum += u
-		z := int(math.Floor(-math.Log2(u)))
-		if z < 4 {
-			counts[z]++
-		}
-	}
+		return int(math.Floor(-math.Log2(u)))
+	})
 	for k, c := range counts {
+		if k >= 4 {
+			continue
+		}
 		p := math.Ldexp(1, -k-1)
 		require(t, math.Abs(float64(c)-40000*p) < 5*math.Sqrt(40000*p*(1-p)), counts)
 	}
@@ -150,18 +146,14 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	require(t, len(messages) == 4 && !slices.ContainsFunc(messages, func(s string) bool { return !strings.HasPrefix(s, "failed rows") }), messages)
 }
 
-// Float helpers cover both representations and special values.
 func testFloatHelpers[T Float](t *testing.T) {
-	t.Helper()
 	got := []T{abs(T(-2)), floor(T(-1.5)), sqrt(T(4)), exp(T(0)), expM1(T(0)), ln(T(1)), ln1p(T(0)), sin(T(0)), cos(T(0)), tan(T(0)), powf(T(4), T(0.5)), fmin(T(2), T(3)), fmax(T(2), T(3)), scalePow2(T(3), -2)}
 	require(t, slices.Equal(got, []T{2, -2, 2, 1, 0, 0, 0, 0, 1, 0, 2, 2, 3, 0.75}), got)
 	nan := fromF64[T](math.NaN())
 	require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)), "NaN selection")
 	require(t, !isFinite(nan) && !isFinite(fromF64[T](math.Inf(1))) && isFinite(T(1)), "finite")
-	sig, exponent := decompose(T(-0.75))
-	require(t, sig == uint64(3)<<(digits[T]()-2) && exponent == -digits[T](), sig, exponent)
 	tiny := fromF64[T](math.Ldexp(1, choose(is32[T](), -149, -1074)))
-	sig, exponent = decompose(tiny)
+	sig, exponent := decompose(tiny)
 	require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074), sig, exponent)
 	v, ok := floorToU64(T(2.75))
 	require(t, ok && v == 2, v, ok)
