@@ -9,3 +9,4 @@ Missing-symbol failure confirmed before implementation. Nine functions now writt
 Focused race tests passed all implementation behavior; skip replay initially omitted the first row because its header is commented. Fixed the test parser without changing fixtures. Next: full gate.
 Focused race tests now pass: 78 float rows per precision, 90 grid rows per precision, 222 skip rows per precision, 26 subset/reservoir integer rows, and 42 weighted rows per precision. All 45 Rust public functions map to Go. Full gate is in Rust tests.
 Added focused edge cases for rejection propagation, unchanged caller state, weighted ties, and first-minimum replacement. No property-test ports omitted. Gate continues; source code remains dependency-free.
+Final scope review shows only the six assigned Go files plus the mandatory worker notes. Rust host/no_std tests and C checks pass so far. Added edge tests before the gate reached Go; awaiting lint and full race suite.
