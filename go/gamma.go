@@ -13,8 +13,7 @@ func unitGamma[T Float](alpha T, rng RandomSource) (T, error) {
 		if err != nil {
 			return 0, err
 		}
-		lu := ln(UniformFine[T](rng))
-		return g * exp(lu/alpha), nil
+		return g * exp(ln(UniformFine[T](rng))/alpha), nil
 	}
 	d := alpha - T(1)/T(3)
 	c := T(1) / sqrt(T(9)*d)
