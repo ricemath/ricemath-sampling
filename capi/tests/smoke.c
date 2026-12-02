@@ -1,0 +1,121 @@
+/* C99 ABI and sampler checks, using an independent caller-owned random source. */
+#include "ricemath_sampling.h"
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+
+struct source { uint64_t state, calls; };
+static unsigned checks = 0;
+static int failed = 0;
+static void check(int pass, const char *name)
+{
+    ++checks;
+    if (!pass) { printf("FAILED: %s\n", name); failed = 1; }
+}
+#define CHECK(expr) check((expr), #expr)
+static uint64_t splitmix64(void *ctx)
+{
+    struct source *s = ctx;
+    uint64_t z;
+    ++s->calls;
+    s->state += UINT64_C(0x9E3779B97F4A7C15);
+    z = s->state;
+    z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+    z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
+    return z ^ (z >> 31);
+}
+#define SAMPLE(fn, ...) do { \
+    CHECK(fn(__VA_ARGS__, splitmix64, &s, &x, NULL) == 0); \
+    CHECK(isfinite(x)); \
+} while (0)
+#define CASES(T, S) do { \
+    T x = (T)0, points[12] = {0}, keys[2] = {0}; \
+    uint64_t items[2] = {0}, g = 0; \
+    uint32_t perm[4] = {0}; \
+    size_t len = 0; int32_t b = -1; \
+    CHECK(rm_sampling_standard_normal##S(splitmix64, &s, &x, NULL) == 0); \
+    CHECK(isfinite(x)); \
+    CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0); \
+    CHECK(isfinite(x)); \
+    SAMPLE(rm_sampling_normal##S, (T)0, (T)1); \
+    SAMPLE(rm_sampling_normal_tail##S, (T)2); \
+    SAMPLE(rm_sampling_exponential##S, (T)1); \
+    SAMPLE(rm_sampling_weibull##S, (T)1.5, (T)2); \
+    SAMPLE(rm_sampling_gumbel##S, (T)0, (T)1); \
+    SAMPLE(rm_sampling_logistic##S, (T)0, (T)1); \
+    SAMPLE(rm_sampling_cauchy##S, (T)0, (T)1); \
+    SAMPLE(rm_sampling_pareto##S, (T)2, (T)1); \
+    SAMPLE(rm_sampling_gamma##S, (T)0.4, (T)1); \
+    SAMPLE(rm_sampling_gamma##S, (T)3.5, (T)2); \
+    SAMPLE(rm_sampling_beta##S, (T)2, (T)5); \
+    SAMPLE(rm_sampling_chi_squared##S, (T)3); \
+    SAMPLE(rm_sampling_student_t##S, (T)3); \
+    CHECK(rm_sampling_bernoulli##S((T)0.3, splitmix64, &s, &b, NULL) == 0); \
+    CHECK(b == 0 || b == 1); \
+    CHECK(rm_sampling_geometric##S((T)0.25, splitmix64, &s, &g, NULL) == 0); \
+    CHECK(rm_sampling_weighted_reservoir_offer##S(items, 2, keys, 2, &len, 1, (T)1, splitmix64, &s, NULL) == 0); \
+    CHECK(len == 1 && items[0] == 1 && isfinite(keys[0])); \
+    CHECK(rm_sampling_stratified##S(points, 8, splitmix64, &s, NULL) == 0); \
+    for (size_t i = 0; i < 8; ++i) { \
+        CHECK(points[i] >= (T)i / (T)8 && points[i] <= (T)(i + 1) / (T)8); \
+    } \
+    CHECK(rm_sampling_latin_hypercube##S(4, points, 12, perm, 4, splitmix64, &s, NULL) == 0); \
+    for (size_t i = 0; i < 12; ++i) { CHECK(isfinite(points[i])); } \
+} while (0)
+int main(void)
+{
+    struct source s = {0, 0};
+    double x = -99.0;
+    float xf = 0.0f;
+    uint64_t n = 99, chosen[5] = {0}, items[10], seen = 0;
+    uint64_t weights[4] = {1, 2, 3, 4}, threshold[4] = {0}, total = 0;
+    uint32_t alias[4] = {0}, work[4] = {0};
+    size_t index = 99;
+    int32_t b = -1;
+    const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
+    CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
+    CHECK(rm_sampling_uniform_open(0, &x, NULL) == 0);
+    CHECK(x >= ldexp(1.0, -53) && x <= ldexp(1.0, -53));
+    CHECK(rm_sampling_uniform_open_f32(UINT64_MAX, &xf, NULL) == 0);
+    CHECK(xf >= 1.0f - 0x1p-24f && xf <= 1.0f - 0x1p-24f);
+    CHECK(rm_sampling_uniform_below(1, splitmix64, &s, &n, NULL) == 0 && n == 0);
+    CHECK(rm_sampling_bernoulli_ratio(0, 1, splitmix64, &s, &b, NULL) == 0 && b == 0);
+    CHECK(rm_sampling_bernoulli_ratio(1, 1, splitmix64, &s, &b, NULL) == 0 && b == 1);
+    CHECK(rm_sampling_choose_sorted(5, chosen, 5, splitmix64, &s, NULL) == 0);
+    for (size_t i = 0; i < 5; ++i) { CHECK(chosen[i] == (uint64_t)i); }
+    for (size_t i = 0; i < 10; ++i) { items[i] = (uint64_t)i; }
+    CHECK(rm_sampling_shuffle_u64(items, 10, splitmix64, &s, NULL) == 0);
+    for (uint64_t i = 0; i < 10; ++i) {
+        unsigned count = 0;
+        for (size_t j = 0; j < 10; ++j) { if (items[j] == i) { ++count; } }
+        CHECK(count == 1);
+    }
+    CHECK(rm_sampling_reservoir_offer(items, 4, &seen, 7, splitmix64, &s, NULL) == 0 && seen == 1);
+    CHECK(rm_sampling_alias_build((const uint64_t[]){7}, 1, threshold, 1, alias, 1, work, 1, &total, NULL) == 0);
+    CHECK(total == 7 && threshold[0] == 7 && alias[0] == 0);
+    CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
+    /* A total wider than 32 bits detects a narrowed header argument. */
+    total = UINT64_C(1) << 40; threshold[0] = total;
+    CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
+    CASES(double, );
+    CASES(float, _f32);
+    s.state = 1; s.calls = 0; x = -99.0;
+    CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &x, NULL) == 257);
+    CHECK(x >= -99.0 && x <= -99.0 && s.calls == 0);
+    CHECK(rm_sampling_error_kind(257) == 1);
+    CHECK(strcmp(rm_sampling_error_kind_name(257), "invalid_input") == 0);
+    CHECK(rm_sampling_normal(0.0, 1.0, NULL, &s, &x, NULL) == 772);
+    CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, NULL, NULL) == 1284);
+    CHECK(s.calls == 0);
+    CHECK(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 3, &total, NULL) == 1793);
+    s.state = 13;
+    CHECK(rm_sampling_pareto(0.002, 1.0, splitmix64, &s, &x, NULL) == 2);
+    for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_sampling_error_kind_name(i), names[i]) == 0); }
+    CHECK(strcmp(rm_sampling_error_kind_name(99), "unknown") == 0);
+    CHECK(strlen(rm_sampling_version()) > 0);
+    CHECK(RM_SAMPLING_BELOW_ROUND_LIMIT == 64u);
+    printf("%u checks\n", checks);
+    return failed;
+}
