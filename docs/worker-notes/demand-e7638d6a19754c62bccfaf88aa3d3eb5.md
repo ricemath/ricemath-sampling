@@ -6,3 +6,4 @@ All fixture replays passed; retained AliasBuild argument-error cases and scaled-
 The four Go files now total 389 lines; fixture counts and typed error checks remain. Final focused race run and gate are checking the reduced implementation.
 The first gate stopped on import formatting; a reused exact-report assertion also rejected valid bounded float errors. Restored the tolerance-aware report assertions, formatted imports, and restarted the gate.
 Focused race tests passed. Gate reached Go linting but staticcheck could not write its default cache; rerunning with temporary writable lint caches, without repository changes.
+- 2026-12-02T19:14:29Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-e7638d6a19754c62bccfaf88aa3d3eb5.md, go/alias.go, go/alias_test.go, go/inversion.go, go/inversion_test.go.
