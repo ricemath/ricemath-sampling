@@ -16,7 +16,7 @@ func checkMultivariate[T Float](mean, lower, out []T) error {
 	}
 	if !bad {
 		for i := 0; i < n; i++ {
-			bad = bad || !(lower[i*n+i] > 0)
+			bad = bad || lower[i*n+i] <= 0
 		}
 	}
 	if bad {
