@@ -6,7 +6,7 @@
 # scale: |o| + the sizes of the terms of the method (inversion: + sum over the parameters a and the tail probability p of |a do/da|)
 # k: the smallest power of two >= 4 * (largest error of the float mirror of the stated method in this type, numpy, in units of eps * scale), at least 16
 # x (route X): scipy.stats ppf / isf at the same p (inversion samplers), else the float64 mirror of the method; check |y - x| <= k * eps * scale + |x - o|; x farther than 1e-06 * scale from o is dropped
-# route S: largest relative difference to route O 0.00e+00 over 0 rows; mean n1 0.17 se; mean rho09 1.67 se; mean rho999 1.67 se; mean n3 0.79 se; mean hilbert5 1.63 se; largest error of the float mirror (units of eps * scale): cholesky_lower f64 1.44, multivariate_normal f64 0.28
+# route S: largest relative difference to route O 0.00e+00 over 0 rows; mean n1 0.17 se; mean rho09 1.67 se; mean rho999 1.67 se; mean n3 0.79 se; mean hilbert5 1.63 se; largest error of the float mirror (units of eps * scale): cholesky_lower f64 0.00, multivariate_normal f64 0.28
 # rows not written: none
 function	variant	args	error	o	o_dec	scale	k	x
 cholesky_lower	n1/s1/j0	1;2.25	-	1.5	1.5	1.5	16	1.5
