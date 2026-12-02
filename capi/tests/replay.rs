@@ -84,16 +84,16 @@ macro_rules! scalar {
     }};
 }
 macro_rules! floats {
-    ($fn:ident, $t:ty, $open:ident, $strata:ident, $latin:ident, $(($name:literal, $core:ident, $c:ident, [$($p:literal => $i:literal),*])),*) => {
+    ($fn:ident, $t:ty, $open:ident, $fine:ident, $strata:ident, $latin:ident, $(($name:literal, $core:ident, $c:ident, [$($p:literal => $i:literal),*])),*) => {
         #[rustfmt::skip]
         fn $fn(f: &str, v: &str, a: &[&str], s: &mut Replay) -> Result<(), Error> {
             let index = usize::try_from(part(v, 'i').unwrap_or(0)).unwrap();
             match f {
-                "uniform_open" => scalar!(s, ["bits", "out"], Ok::<$t, Error>(core_api::uniform_open(parse(&v[1..]))), $open(parse(&v[1..])), -123.0 as $t),
+                "uniform_open" => scalar!(s, ["bits", "out"], Ok::<$t, Error>(core_api::uniform_open(parse(&v[1..]))), $open(parse(&v[1..])), <$t>::from(-123.0_f32)),
                 "stratified" | "latin_hypercube" => {
                     let n = size(a[0]);
                     let len = if f == "stratified" { n } else { n * size(a[1]) };
-                    let (mut x, mut y, mut p, mut q) = (vec![0.0 as $t; len], vec![0.0 as $t; len], vec![0; n], vec![0; n]);
+                    let (mut x, mut y, mut p, mut q) = (vec![<$t>::from(0.0_f32); len], vec![<$t>::from(0.0_f32); len], vec![0; n], vec![0; n]);
                     let r = if f == "stratified" {
                         checked!(s, d, ["out", "out_len", "next_u64", "ctx"], core_api::stratified(&mut x, &mut s.rust), $strata(y.as_mut_ptr(), len, Some(splitmix), s.context(), d))
                     } else {
@@ -104,13 +104,12 @@ macro_rules! floats {
                     r
                 }
                 "uniform_fine" => {
-                    for _ in 0..=index { scalar!(s, ["next_u64", "ctx", "out"], Ok::<$t, Error>(core_api::uniform_fine(&mut s.rust)), paste_fine!($t)(Some(splitmix), s.context()), -123.0 as $t)?; }
+                    for _ in 0..=index { scalar!(s, ["next_u64", "ctx", "out"], Ok::<$t, Error>(core_api::uniform_fine(&mut s.rust)), $fine(Some(splitmix), s.context()), <$t>::from(-123.0_f32))?; }
                     Ok(())
                 }
                 $($name => {
-                    $(let $core = (); let _ = $core;)*
                     for _ in 0..=index {
-                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core($(parse::<$t>(a[$i]),)* &mut s.rust), $c($(parse::<$t>(a[$i]),)* Some(splitmix), s.context()), -123.0 as $t)?;
+                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core($(parse::<$t>(a[$i]),)* &mut s.rust), $c($(parse::<$t>(a[$i]),)* Some(splitmix), s.context()), <$t>::from(-123.0_f32))?;
                     }
                     Ok(())
                 },)*
@@ -118,4 +117,127 @@ macro_rules! floats {
             }
         }
     };
+}
+macro_rules! float_table {
+    ($fn:ident, $t:ty, $open:ident, $fine:ident, $strata:ident, $latin:ident, $($c:ident),*) => {
+        float_table!(@expand $fn, $t, $open, $fine, $strata, $latin; $($c),*);
+    };
+    (@expand $fn:ident, $t:ty, $open:ident, $fine:ident, $strata:ident, $latin:ident;
+        $sn:ident, $n:ident, $nt:ident, $e:ident, $w:ident, $gu:ident, $l:ident, $ca:ident, $p:ident, $ga:ident, $b:ident, $ch:ident, $st:ident) => {
+        floats!($fn, $t, $open, $fine, $strata, $latin,
+            ("standard_normal", standard_normal, $sn, []),
+            ("normal", normal, $n, ["mean" => 0, "standard_deviation" => 1]),
+            ("normal_tail", normal_tail, $nt, ["a" => 0]),
+            ("exponential", exponential, $e, ["rate" => 0]),
+            ("weibull", weibull, $w, ["shape" => 0, "scale" => 1]),
+            ("gumbel", gumbel, $gu, ["location" => 0, "scale" => 1]),
+            ("logistic", logistic, $l, ["location" => 0, "scale" => 1]),
+            ("cauchy", cauchy, $ca, ["location" => 0, "scale" => 1]),
+            ("pareto", pareto, $p, ["shape" => 0, "scale" => 1]),
+            ("gamma", gamma, $ga, ["shape" => 0, "scale" => 1]),
+            ("beta", beta, $b, ["a" => 0, "b" => 1]),
+            ("chi_squared", chi_squared, $ch, ["degrees_of_freedom" => 0]),
+            ("student_t", student_t, $st, ["degrees_of_freedom" => 0]));
+    };
+}
+float_table!(float64, f64, rm_sampling_uniform_open, rm_sampling_uniform_fine, rm_sampling_stratified, rm_sampling_latin_hypercube,
+    rm_sampling_standard_normal, rm_sampling_normal, rm_sampling_normal_tail, rm_sampling_exponential, rm_sampling_weibull,
+    rm_sampling_gumbel, rm_sampling_logistic, rm_sampling_cauchy, rm_sampling_pareto, rm_sampling_gamma, rm_sampling_beta,
+    rm_sampling_chi_squared, rm_sampling_student_t);
+float_table!(float32, f32, rm_sampling_uniform_open_f32, rm_sampling_uniform_fine_f32, rm_sampling_stratified_f32, rm_sampling_latin_hypercube_f32,
+    rm_sampling_standard_normal_f32, rm_sampling_normal_f32, rm_sampling_normal_tail_f32, rm_sampling_exponential_f32, rm_sampling_weibull_f32,
+    rm_sampling_gumbel_f32, rm_sampling_logistic_f32, rm_sampling_cauchy_f32, rm_sampling_pareto_f32, rm_sampling_gamma_f32, rm_sampling_beta_f32,
+    rm_sampling_chi_squared_f32, rm_sampling_student_t_f32);
+
+macro_rules! typed_integers {
+    ($fn:ident, $t:ty, $bernoulli:ident, $geometric:ident, $weighted:ident) => {
+        #[rustfmt::skip]
+        fn $fn(f: &str, v: &str, a: &[&str], s: &mut Replay) -> Result<(), Error> {
+            let index = usize::try_from(part(v, 'i').unwrap_or(0)).unwrap();
+            if f == "weighted_reservoir_offer" {
+                let k = usize::try_from(part(v, 'k').unwrap()).unwrap();
+                let (mut x, mut y, mut keys, mut ckeys, mut len, mut clen) = (vec![0; k], vec![0; k], vec![<$t>::from(0.0_f32); k], vec![<$t>::from(0.0_f32); k], 0, 0);
+                for (i, w) in a.iter().enumerate() {
+                    let item = u64::try_from(i).unwrap();
+                    let r = checked!(s, d, ["items", "items_len", "keys", "keys_len", "len", "item", "weight", "next_u64", "ctx"],
+                        core_api::weighted_reservoir_offer(&mut x, &mut keys, &mut len, item, parse::<$t>(w), &mut s.rust),
+                        $weighted(y.as_mut_ptr(), k, ckeys.as_mut_ptr(), k, &mut clen, item, parse::<$t>(w), Some(splitmix), s.context(), d));
+                    s.ok &= x == y && equal(&keys, &ckeys) && len == clen;
+                    r?;
+                }
+            } else {
+                for _ in 0..=index {
+                    if f == "bernoulli" {
+                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::bernoulli(parse::<$t>(a[0]), &mut s.rust).map(i32::from), $bernoulli(parse::<$t>(a[0]), Some(splitmix), s.context()), 123_i32)?;
+                    } else {
+                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::geometric(parse::<$t>(a[0]), &mut s.rust), $geometric(parse::<$t>(a[0]), Some(splitmix), s.context()), 123_u64)?;
+                    }
+                }
+            }
+            Ok(())
+        }
+    };
+}
+typed_integers!(int64, f64, rm_sampling_bernoulli, rm_sampling_geometric, rm_sampling_weighted_reservoir_offer);
+typed_integers!(int32, f32, rm_sampling_bernoulli_f32, rm_sampling_geometric_f32, rm_sampling_weighted_reservoir_offer_f32);
+
+#[rustfmt::skip]
+fn integers(f: &str, v: &str, a: &[&str], s: &mut Replay) -> Result<(), Error> {
+    let index = usize::try_from(part(v, 'i').unwrap_or(0)).unwrap();
+    match f {
+        "bernoulli" | "geometric" | "weighted_reservoir_offer" => {
+            if v.starts_with("f32/") { int32(f, v, a, s) } else { int64(f, v, a, s) }
+        }
+        "uniform_below" | "bernoulli_ratio" => {
+            for _ in 0..=index {
+                if f == "uniform_below" {
+                    scalar!(s, ["n", "next_u64", "ctx", "out"], core_api::uniform_below(parse(a[0]), &mut s.rust), rm_sampling_uniform_below(parse(a[0]), Some(splitmix), s.context()), 123_u64)?;
+                } else {
+                    scalar!(s, ["numerator", "denominator", "next_u64", "ctx", "out"], core_api::bernoulli_ratio(parse(a[0]), parse(a[1]), &mut s.rust).map(i32::from), rm_sampling_bernoulli_ratio(parse(a[0]), parse(a[1]), Some(splitmix), s.context()), 123_i32)?;
+                }
+            }
+            Ok(())
+        }
+        "shuffle" | "choose_sorted" | "reservoir_offer" => {
+            let n: u64 = parse(a[0]);
+            let mut x: Vec<u64> = if f == "shuffle" { (0..n).collect() } else { vec![0; size(a[1])] };
+            let mut y = x.clone();
+            let k = x.len();
+            let (mut seen, mut cseen) = (0, 0);
+            let result = if f == "shuffle" {
+                checked!(s, d, ["items", "items_len", "next_u64", "ctx"], core_api::shuffle(&mut x, &mut s.rust), rm_sampling_shuffle_u64(y.as_mut_ptr(), k, Some(splitmix), s.context(), d))
+            } else if f == "choose_sorted" {
+                checked!(s, d, ["n", "out", "out_len", "next_u64", "ctx"], core_api::choose_sorted(n, &mut x, &mut s.rust), rm_sampling_choose_sorted(n, y.as_mut_ptr(), k, Some(splitmix), s.context(), d))
+            } else {
+                (|| {
+                    for item in 0..n {
+                        let r = checked!(s, d, ["items", "items_len", "seen", "item", "next_u64", "ctx"], core_api::reservoir_offer(&mut x, &mut seen, item, &mut s.rust), rm_sampling_reservoir_offer(y.as_mut_ptr(), k, &mut cseen, item, Some(splitmix), s.context(), d));
+                        s.ok &= x == y && seen == cseen;
+                        r?;
+                    }
+                    Ok(())
+                })()
+            };
+            s.ok &= x == y && seen == cseen;
+            result
+        }
+        "alias_build" | "alias_sample" => {
+            let weights: Vec<u64> = a.iter().map(|s| parse(s)).collect();
+            let n = weights.len();
+            let (mut t, mut al, mut work) = (vec![0; n], vec![0; n], vec![0; n]);
+            if f == "alias_build" {
+                let (mut ct, mut ca, mut cw, mut total) = (t.clone(), al.clone(), work.clone(), 123_u64);
+                let r = checked!(s, d, ["weights", "weights_len", "threshold", "threshold_len", "alias", "alias_len", "work", "work_len", "out"], core_api::alias_build(&weights, &mut t, &mut al, &mut work), rm_sampling_alias_build(weights.as_ptr(), n, ct.as_mut_ptr(), n, ca.as_mut_ptr(), n, cw.as_mut_ptr(), n, &mut total, d));
+                s.ok &= total == *r.as_ref().unwrap_or(&123) && t == ct && al == ca && work == cw;
+                r.map(|_| ())
+            } else {
+                let total = core_api::alias_build(&weights, &mut t, &mut al, &mut work).unwrap();
+                for _ in 0..=index {
+                    scalar!(s, ["threshold", "threshold_len", "alias", "alias_len", "total", "next_u64", "ctx", "out"], core_api::alias_sample(&t, &al, total, &mut s.rust), rm_sampling_alias_sample(t.as_ptr(), n, al.as_ptr(), n, total, Some(splitmix), s.context()), 123_usize)?;
+                }
+                Ok(())
+            }
+        }
+        _ => panic!("unknown integer function {f}"),
+    }
 }
