@@ -2,3 +2,4 @@ Implement the optional cgo package over the existing C ABI, within the assigned 
 Read the plan, C ownership/error contract, and pure Go signatures before writing tests.
 Write agreement and concurrency tests first, then wrappers and benchmarks; validate with the project gate.
 Document measured benchmarks and any ABI limitations without changing the plan or shared code.
+Read the ABI and replay helpers; wrote the floating agreement, concurrency, callback panic, and benchmark tests first. The uint64 callback cannot signal NaN; use bounded zero draws after recovery and re-panic on return.
