@@ -2,9 +2,8 @@ package sampling
 
 import "math"
 
-// Abs/floor are exact and sqrt correctly rounded, also for float32. Scaling
-// is exact for normal results. Other math wrappers use Go algorithms rather
-// than libm (float32 via float64); agreement is within fixture tolerances.
+// Abs/floor are exact, sqrt correctly rounded (also float32), scaling exact for normal results.
+// Other wrappers use Go algorithms, not libm (float32 via float64); fixture tolerances apply.
 func is32[T Float]() bool          { return T(1+0x1p-24) == T(1) }
 func epsilon[T Float]() T          { return scalePow2(T(1), 1-digits[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
