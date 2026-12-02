@@ -24,18 +24,10 @@ func inversion[T Float](kind, name string, a, scale T, rng RandomSource) (T, err
 		value = a - T(scale*ln(inversionEnergy(!upper, p)))
 	case "logistic":
 		d := T(scale * T(ln(p)-ln1p(-p)))
-		if upper {
-			value = a - d
-		} else {
-			value = a + d
-		}
+		value = choose(upper, a-d, a+d)
 	case "cauchy":
 		d := scale / tan(T(math.Pi)*p)
-		if upper {
-			value = a + d
-		} else {
-			value = a - d
-		}
+		value = choose(upper, a+d, a-d)
 	}
 	if !isFinite(value) {
 		return 0, &NoValueError{Reason: "inversion result is not finite"}
