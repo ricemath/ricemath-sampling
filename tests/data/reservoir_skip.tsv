@@ -1,6 +1,6 @@
 # gen_reservoir_skip.py v1; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: 60 digits; drop seeds with different float floors; bound = row k * eps * abs(W).
+# O: 60 digits; drop differing float floors; bound = row k * eps * abs(W).
 # X p=0.5382112699802778; scipy chisquare, N=50, k=5, 20000 streams; p > 0.001.
 # function	variant	args	error	skip	slot	W_f64_bits	k	next_word
 reservoir_skip_start	f64/s1/i0	1	-	0	0	4606037521616754926	32	17911839290282890590
