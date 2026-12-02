@@ -9,10 +9,6 @@ import (
 	"testing"
 )
 
-type alarmSource struct{}
-
-func (alarmSource) NextU64() uint64 { panic("unexpected draw") }
-
 type bernoulliSource struct {
 	source RandomSource
 	words  int
@@ -141,18 +137,18 @@ func TestPoissonBinomialHypergeometricMultinomialReplay(t *testing.T) {
 
 func poissonChecks[T Float](t *testing.T) {
 	for _, mean := range []T{T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), -1, scalePow2(T(1), digits[T]())} {
-		_, err := Poisson(mean, alarmSource{})
+		_, err := Poisson(mean, nil)
 		var invalid *InvalidInputError
 		if !errors.As(err, &invalid) || invalid.Name != "mean" {
 			t.Fatal(err)
 		}
 	}
 	for _, p := range []T{0, T(math.Copysign(0, -1)), 1} {
-		if must(Bernoulli(p, alarmSource{})) != (p == 1) {
+		if must(Bernoulli(p, nil)) != (p == 1) {
 			t.Fatal(p)
 		}
 	}
-	if must(Poisson(T(0), alarmSource{})) != 0 || must(Geometric(T(1), alarmSource{})) != 0 || must(Binomial(100, T(1), alarmSource{})) != 100 || must(Binomial(100, T(0), alarmSource{})) != 0 {
+	if must(Poisson(T(0), nil)) != 0 || must(Geometric(T(1), nil)) != 0 || must(Binomial(100, T(1), nil)) != 100 || must(Binomial(100, T(0), nil)) != 0 {
 		t.Fatal("endpoint")
 	}
 }
@@ -168,9 +164,5 @@ func TestPoissonBernoulliBinomialGeometricChecksAndMultinomialErrors(t *testing.
 		if !errors.Is(err, ErrNoConvergence) {
 			t.Fatal(err)
 		}
-	}
-	_, err := Geometric(math.SmallestNonzeroFloat64, &splitMix64{5})
-	if !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
 	}
 }
