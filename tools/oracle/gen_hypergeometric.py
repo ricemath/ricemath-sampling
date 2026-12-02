@@ -1,14 +1,17 @@
 """Generate exact hypergeometric replays and check their law against scipy."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import pathlib
 import platform
 import sys
+
 import mpmath
 import numpy as np
 import scipy
 from scipy import stats
+
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 m = importlib.import_module("methods")
@@ -16,16 +19,12 @@ CASES = [(1, 1, 1), (10, 3, 4), (10, 7, 8), (50, 25, 25), (1000, 1, 999),
          (10**5, 400, 300), (10**6, 5 * 10**5, 10), (2**31, 2**30, 1000)]
 
 
-
 def sample(population: int, successes: int, draws: int, source: m.SplitMix64) -> int:
     """Use exact integer trials after draw and success complementation, in that order."""
-    remaining, marked, count = population, successes, draws
+    remaining, hits = population, 0
+    count = min(draws, population - draws)
+    marked = min(successes, population - successes)
     flip_draws, flip_marks = draws > population // 2, successes > population // 2
-    if flip_draws:
-        count = population - count
-    if flip_marks:
-        marked = population - marked
-    hits = 0
     for index in range(count):
         if marked == 0:
             break
@@ -41,13 +40,10 @@ def sample(population: int, successes: int, draws: int, source: m.SplitMix64) ->
     return successes - hits if flip_draws else hits
 
 
-
 def check_law(args: tuple[int, int, int]) -> None:
     """Route S/X: pool scipy pmf bins and compare 4000 mirror samples by chi-square."""
     population, successes, draws = args
     low, high = max(0, draws + successes - population), min(draws, successes)
-    if low == high:
-        return
     support = np.arange(low, high + 1)
     probabilities = stats.hypergeom.pmf(support, population, successes, draws)
     edges = np.unique(support[np.searchsorted(np.cumsum(probabilities), np.arange(1, 10) / 10)])
@@ -62,7 +58,6 @@ def check_law(args: tuple[int, int, int]) -> None:
     assert np.all(observed[~mask] == 0)
     expected = expected[mask] / expected.sum() * 4000
     assert stats.chisquare(observed[mask], expected).pvalue > 0.001, args
-
 
 
 def main() -> None:
@@ -85,7 +80,7 @@ def main() -> None:
                 label = "-" if error == "-" else f"InvalidInput:{error}"
                 rows.append(f"hypergeometric\tcase{case}/s{seed}/i{index}\t"
                             + ",".join(map(str, args)) + f"\t{label}\t{value}")
-    for args in CASES:
+    for args in CASES[1:]:
         check_law(args)
     header = [f"# gen_hypergeometric.py v1; date {date}; Python {platform.python_version()}",
               f"# mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
@@ -95,7 +90,6 @@ def main() -> None:
               "# function\tvariant\targs\terror\to"]
     (HERE.parent.parent / "tests/data/hypergeometric.tsv").write_text(
         "\n".join(header + rows) + "\n", encoding="utf-8")
-
 
 
 if __name__ == "__main__":

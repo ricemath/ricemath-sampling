@@ -334,28 +334,20 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 /// Use [`bernoulli_ratio`] with remaining counts until none or all are marked; undo
 /// in reverse order. Endpoints draw no words; other trials use [`uniform_below`].
 /// Time: O(min(draws, population - draws)); storage: O(1).
-///
 /// # Usage
-///
-/// Counts must be at most `population < 2^32`; zero is permitted.
-///
+/// Sample without replacement; counts must be at most `population < 2^32`.
 /// # Errors
-///
 /// [`Error::InvalidInput`] names `"successes"`, `"draws"`, then `"population"`
 /// for the checks above, before drawing any word. [`Error::NoConvergence`]
 /// propagates if an integer trial reaches its rejection limit.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_sampling::{bernoulli::hypergeometric, RandomSource};
 /// struct NoDraw;
 /// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
 /// assert_eq!(hypergeometric(10, 3, 10, &mut NoDraw), Ok(3));
 /// ```
-///
 /// # See also
-///
 /// [`binomial`] counts independent trials with replacement.
 pub fn hypergeometric<R: RandomSource>(
     population: u64,
@@ -374,16 +366,8 @@ pub fn hypergeometric<R: RandomSource>(
     }
     let flip_draws = draws > population / 2;
     let flip_marks = successes > population / 2;
-    let count = if flip_draws {
-        population - draws
-    } else {
-        draws
-    };
-    let mut marked = if flip_marks {
-        population - successes
-    } else {
-        successes
-    };
+    let count = draws.min(population - draws);
+    let mut marked = successes.min(population - successes);
     let (mut remaining, mut hits) = (population, 0);
     for index in 0..count {
         if marked == 0 {
