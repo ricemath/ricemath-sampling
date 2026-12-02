@@ -23,23 +23,18 @@ unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     // SAFETY: the context is an exclusive, live Source for the duration of the call.
     unsafe { &mut *ctx.cast::<Source>() }.next_u64()
 }
+#[rustfmt::skip]
 fn detail(mark: bool) -> RmSamplingErrorDetail {
     RmSamplingErrorDetail {
-        code: i32::from(mark),
-        set: u32::from(mark),
-        expected: u64::from(mark),
-        found: u64::from(mark),
-        index: u64::from(mark),
-        expected_value: f64::from(u32::from(mark)),
-        found_value: f64::from(u32::from(mark)),
-        field: [core::ffi::c_char::from(mark); 32],
-        reason: [core::ffi::c_char::from(mark); 128],
+        code: i32::from(mark), set: u32::from(mark),
+        expected: u64::from(mark), found: u64::from(mark), index: u64::from(mark),
+        expected_value: f64::from(u32::from(mark)), found_value: f64::from(u32::from(mark)),
+        field: [core::ffi::c_char::from(mark); 32], reason: [core::ffi::c_char::from(mark); 128],
     }
 }
+#[rustfmt::skip]
 fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
-    a == b
-        && a.expected_value.to_bits() == b.expected_value.to_bits()
-        && a.found_value.to_bits() == b.found_value.to_bits()
+    a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
 fn parse<T: core::str::FromStr>(text: &str) -> T
 where
@@ -75,92 +70,62 @@ impl Sample {
             && same_detail(&self.detail, &other.detail)
     }
 }
+#[rustfmt::skip]
 macro_rules! record {
-    ($samples:ident, $source:ident, $d:ident, $call:expr, $bits:expr) => {{
+    ($samples:ident, $source:ident, $expected:ident, $d:ident, $call:expr, $bits:expr) => {{
         let mut $d = detail(true);
         // SAFETY: each call has live, disjoint buffers, detail and its own callback source.
         let code = unsafe { $call };
-        if code == 0 {
-            assert!(same_detail(&$d, &detail(false)));
+        if code == 0 { assert!(same_detail(&$d, &detail(false))); }
+        let actual = Sample { code, bits: $bits, state: $source.state, detail: $d };
+        if let Some(expected) = $expected {
+            assert!(actual.same(&expected[$samples.len()]), "{actual:?} != {:?}", expected[$samples.len()]);
         }
-        $samples.push(Sample {
-            code,
-            bits: $bits,
-            state: $source.state,
-            detail: $d,
-        });
+        $samples.push(actual);
         code == 0
     }};
 }
+#[rustfmt::skip]
 macro_rules! float_rows {
-    ($row:ident, $source:ident, $samples:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{
         let a: Vec<$t> = $row.args.iter().map(|s| parse(s)).collect();
         for _ in 0..=part($row.variant, 'i').unwrap_or(0) {
             let mut out: $t = -123.0;
             let ctx = ptr::from_mut(&mut $source).cast();
-            if !record!(
-                $samples,
-                $source,
-                d,
-                match $row.function {
-                    "normal" => $normal(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
-                    "gamma" => $gamma(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
-                    "pareto" => $pareto(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
-                    _ => unreachable!(),
-                },
-                vec![u64::from(out.to_bits())]
-            ) {
-                break;
-            }
-        }
-    }};
-}
-macro_rules! weighted_rows {
-    ($row:ident, $source:ident, $samples:ident, $t:ty, $offer:ident) => {{
-        let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
-        let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
-        for (i, weight) in $row.args.iter().enumerate() {
-            let ctx = ptr::from_mut(&mut $source).cast();
-            if !record!(
-                $samples,
-                $source,
-                d,
-                $offer(
-                    items.as_mut_ptr(),
-                    k,
-                    keys.as_mut_ptr(),
-                    k,
-                    &mut len,
-                    u64::try_from(i).unwrap(),
-                    parse(weight),
-                    Some(splitmix),
-                    ctx,
-                    &mut d
-                ),
-                items
-                    .iter()
-                    .copied()
-                    .chain(keys.iter().map(|x| u64::from(x.to_bits())))
-                    .chain([u64::try_from(len).unwrap()])
-                    .collect()
-            ) {
-                break;
-            }
+            if !record!($samples, $source, $expected, d, match $row.function {
+                "normal" => $normal(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                "gamma" => $gamma(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                "pareto" => $pareto(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                _ => unreachable!(),
+            }, vec![u64::from(out.to_bits())]) { break; }
         }
     }};
 }
 #[rustfmt::skip]
-fn run(row: &Row) -> Vec<Sample> {
+macro_rules! weighted_rows {
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{
+        let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
+        let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
+        for (i, weight) in $row.args.iter().enumerate() {
+            let ctx = ptr::from_mut(&mut $source).cast();
+            if !record!($samples, $source, $expected, d,
+                $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), parse(weight), Some(splitmix), ctx, &mut d),
+                items.iter().copied().chain(keys.iter().map(|x| u64::from(x.to_bits()))).chain([u64::try_from(len).unwrap()]).collect()) { break; }
+        }
+    }};
+}
+#[rustfmt::skip]
+fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
     let mut source = Source { state: part(row.variant, 's').unwrap_or(0), calls: 0 };
     let mut samples = Vec::new();
     match row.function {
         "normal" | "gamma" | "pareto" => {
-            if row.narrow { float_rows!(row, source, samples, f32, rm_sampling_normal_f32, rm_sampling_gamma_f32, rm_sampling_pareto_f32); }
-            else { float_rows!(row, source, samples, f64, rm_sampling_normal, rm_sampling_gamma, rm_sampling_pareto); }
+            if row.narrow { float_rows!(row, source, samples, expected, f32, rm_sampling_normal_f32, rm_sampling_gamma_f32, rm_sampling_pareto_f32); }
+            else { float_rows!(row, source, samples, expected, f64, rm_sampling_normal, rm_sampling_gamma, rm_sampling_pareto); }
         }
         "weighted_reservoir_offer" => {
-            if row.variant.starts_with("f32/") { weighted_rows!(row, source, samples, f32, rm_sampling_weighted_reservoir_offer_f32); }
-            else { weighted_rows!(row, source, samples, f64, rm_sampling_weighted_reservoir_offer); }
+            if row.variant.starts_with("f32/") { weighted_rows!(row, source, samples, expected, f32, rm_sampling_weighted_reservoir_offer_f32); }
+            else { weighted_rows!(row, source, samples, expected, f64, rm_sampling_weighted_reservoir_offer); }
         }
         "alias_sample" => {
             let weights: Vec<u64> = row.args.iter().map(|s| parse(s)).collect();
@@ -170,15 +135,17 @@ fn run(row: &Row) -> Vec<Sample> {
             for _ in 0..=part(row.variant, 'i').unwrap_or(0) {
                 let mut out = 123_usize;
                 let ctx = ptr::from_mut(&mut source).cast();
-                if !record!(samples, source, d, rm_sampling_alias_sample(threshold.as_ptr(), n, alias.as_ptr(), n, total, Some(splitmix), ctx, &mut out, &mut d), vec![u64::try_from(out).unwrap()]) { break; }
+                if !record!(samples, source, expected, d, rm_sampling_alias_sample(threshold.as_ptr(), n, alias.as_ptr(), n, total, Some(splitmix), ctx, &mut out, &mut d), vec![u64::try_from(out).unwrap()]) { break; }
             }
         }
         _ => unreachable!(),
     }
     assert_eq!(samples.last().unwrap().code != 0, row.error != "-", "{row:?}");
+    if let Some(expected) = expected { assert_eq!(samples.len(), expected.len()); }
     samples
 }
 #[test]
+#[rustfmt::skip]
 fn independent_sources_across_threads() {
     let mut rows = Vec::new();
     for (text, narrow) in [
@@ -192,35 +159,16 @@ fn independent_sources_across_threads() {
         for line in lines {
             let fields: Vec<_> = line.split('\t').collect();
             let function = fields[col("function")];
-            if ![
-                "normal",
-                "gamma",
-                "pareto",
-                "alias_sample",
-                "weighted_reservoir_offer",
-            ]
-            .contains(&function)
-            {
-                continue;
-            }
-            rows.push(Row {
-                function,
-                variant: fields[col("variant")],
-                args: fields[col("args")].split(',').collect(),
-                error: fields[col("error")],
-                narrow,
-            });
+            if !["normal", "gamma", "pareto", "alias_sample", "weighted_reservoir_offer"].contains(&function) { continue; }
+            rows.push(Row { function, variant: fields[col("variant")],
+                args: fields[col("args")].split(',').collect(), error: fields[col("error")], narrow });
         }
     }
-    assert!(
-        rows.iter()
-            .any(|r| r.function == "normal" && r.error.starts_with("InvalidInput:"))
-    );
-    assert!(
-        rows.iter()
-            .any(|r| r.function == "pareto" && r.error == "NoValue")
-    );
-    let expected: Vec<_> = rows.iter().map(run).collect();
+    for narrow in [false, true] {
+        assert!(rows.iter().any(|r| r.narrow == narrow && r.function == "normal" && r.error.starts_with("InvalidInput:")));
+        assert!(rows.iter().any(|r| r.narrow == narrow && r.function == "pareto" && r.error == "NoValue"));
+    }
+    let expected: Vec<_> = rows.iter().map(|r| run(r, None)).collect();
     std::thread::scope(|scope| {
         for thread in 0..4 {
             let (rows, expected) = (&rows, &expected);
@@ -228,24 +176,12 @@ fn independent_sources_across_threads() {
                 for _ in 0..3 {
                     for offset in 0..rows.len() {
                         let index = (offset + thread * rows.len() / 4) % rows.len();
-                        let actual = run(&rows[index]);
-                        assert_eq!(actual.len(), expected[index].len());
-                        for (actual, expected) in actual.iter().zip(&expected[index]) {
-                            assert!(
-                                actual.same(expected),
-                                "thread {thread} {:?}: {actual:?} != {expected:?}",
-                                rows[index]
-                            );
-                        }
+                        run(&rows[index], Some(&expected[index]));
                     }
                 }
             });
         }
     });
-    println!(
-        "thread rows: {}; sequential C calls: {}; concurrent C calls: {}",
-        rows.len(),
-        expected.iter().map(Vec::len).sum::<usize>(),
-        12 * expected.iter().map(Vec::len).sum::<usize>()
-    );
+    let calls = expected.iter().map(Vec::len).sum::<usize>();
+    println!("thread rows: {}; sequential C calls: {calls}; concurrent C calls: {}", rows.len(), 12 * calls);
 }
