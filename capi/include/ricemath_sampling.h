@@ -8,11 +8,11 @@ extern "C" {
 #endif
 /* Codes: 0 success; else kind + 256 * (zero-based argument position + 1), or kind alone.
  * Kinds: 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic,
- * 6 unknown_error. rm_sampling_error_kind and rm_sampling_error_kind_name decode codes.
+ * 6 unknown_error; decode with rm_sampling_error_kind and rm_sampling_error_kind_name.
  * No generator: next_u64(ctx) supplies 64 uniform random bits per call; source quality
- * determines sample quality. ctx is passed through and may be null. Scalar outputs
- * are written only on code 0; in/out buffers hold what the sampler leaves.
- * Required null pointers give code 4 even for length 0; no word is drawn.
+ * determines sample quality. ctx is passed through, possibly null. Scalar outputs change
+ * only on code 0; in/out buffers hold what samplers leave. Required null pointers give
+ * code 4 even for length 0; no word is drawn.
  * No library state: concurrent calls use their own ctx. Returned strings are static;
  * do not free. Null detail is allowed, never gives code 4 and does not change codes.
  * On code 0 detail is all zero; use one struct per call in progress, disjoint from arguments. */
