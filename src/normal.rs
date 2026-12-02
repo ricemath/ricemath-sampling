@@ -419,6 +419,22 @@ pub fn normal_between<T: Float, R: RandomSource>(
     }
 }
 
+/// The entry `index` of a slice whose length the caller checked (an error, not a panic).
+fn entry<T: Float>(items: &[T], index: usize) -> Result<T, Error> {
+    items
+        .get(index)
+        .copied()
+        .ok_or_else(|| invalid("index", "outside the matrix"))
+}
+
+/// Set the entry `index` of a slice whose length the caller checked.
+fn set_entry<T: Float>(items: &mut [T], index: usize, value: T) -> Result<(), Error> {
+    *items
+        .get_mut(index)
+        .ok_or_else(|| invalid("index", "outside the matrix"))? = value;
+    Ok(())
+}
+
 /// The lower Cholesky factor `L` of a symmetric positive definite matrix, so that `L L^T`
 /// equals `covariance`.
 ///
@@ -470,7 +486,7 @@ pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> 
     }
     for i in 0..n {
         for j in 0..i {
-            if covariance[i * n + j] != covariance[j * n + i] {
+            if entry(covariance, i * n + j)? != entry(covariance, j * n + i)? {
                 return Err(invalid("covariance", "must be exactly symmetric"));
             }
         }
@@ -478,17 +494,17 @@ pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> 
     lower.fill(T::ZERO);
     for i in 0..n {
         for j in 0..=i {
-            let mut s = covariance[i * n + j];
+            let mut s = entry(covariance, i * n + j)?;
             for k in 0..j {
-                s = s - lower[i * n + k] * lower[j * n + k];
+                s = s - entry(lower, i * n + k)? * entry(lower, j * n + k)?;
             }
             if i == j {
                 if !(s > T::ZERO && s.is_finite()) {
                     return Err(invalid("covariance", "must be positive definite"));
                 }
-                lower[i * n + i] = s.sqrt();
+                set_entry(lower, i * n + i, s.sqrt())?;
             } else {
-                lower[i * n + j] = s / lower[j * n + j];
+                set_entry(lower, i * n + j, s / entry(lower, j * n + j)?)?;
             }
         }
     }
@@ -547,7 +563,7 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
     }
     if n.checked_mul(n) != Some(lower.len())
         || lower.iter().any(|l| !l.is_finite())
-        || (0..n).any(|i| !(lower[i * n + i] > T::ZERO))
+        || (0..n).any(|i| !lower.get(i * n + i).is_some_and(|&d| d > T::ZERO))
     {
         return Err(invalid(
             "lower",
@@ -563,15 +579,15 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
     for i in (0..n).rev() {
         let mut acc = T::ZERO;
         for j in 0..=i {
-            acc = acc + lower[i * n + j] * out[j];
+            acc = acc + entry(lower, i * n + j)? * entry(out, j)?;
         }
-        let y = mean[i] + acc;
+        let y = entry(mean, i)? + acc;
         if !y.is_finite() {
             return Err(Error::NoValue {
                 reason: "multivariate_normal result is not finite",
             });
         }
-        out[i] = y;
+        set_entry(out, i, y)?;
     }
     Ok(())
 }
