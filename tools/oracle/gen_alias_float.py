@@ -1,0 +1,92 @@
+"""Generate exact float-weight alias fixtures without using the Rust implementation."""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import math
+import pathlib
+import platform
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+OUT = ROOT / "tests" / "data" / "alias_float.tsv"
+VERSION = "1.0"
+
+
+def scaled(values: list[float]) -> tuple[list[int], int]:
+    """Scale binary floats by exact integer significand/exponent arithmetic."""
+    parts = [value.as_integer_ratio() for value in values]
+    exponents = [den.bit_length() - 1 for _, den in parts]
+    shift = max(-exp for exp in exponents)
+    while True:
+        current = [num << max(shift - exp, 0) for (num, _), exp in zip(parts, exponents, strict=True)]
+        if sum(current) >= 1 << 64:
+            shift -= 1
+            break
+        shift += 1
+    out = []
+    lost = 0
+    for (num, _), exp in zip(parts, exponents, strict=True):
+        power = shift - exp
+        if power >= 0:
+            out.append(num << power)
+        else:
+            divisor = 1 << -power
+            out.append(num // divisor)
+            lost += int(num % divisor != 0)
+    return out, lost
+
+
+def build(weights: list[int]) -> tuple[list[int], list[int], int]:
+    """Build table independently with integer mass transfer."""
+    n = len(weights)
+    total = sum(weights)
+    small = [i for i, w in enumerate(weights) if w * n < total]
+    large = [i for i, w in enumerate(weights) if w * n >= total]
+    threshold = [0] * n
+    alias = list(range(n))
+    while small and large:
+        low, high = small.pop(), large.pop()
+        threshold[low] = weights[low] * n
+        alias[low] = high
+        weights[high] -= total - threshold[low]
+        if weights[high] * n < total:
+            small.append(high)
+        else:
+            large.append(high)
+    for i in small + large:
+        threshold[i] = total
+    return threshold, alias, total
+
+
+def main() -> None:
+    """Write fixture rows for f32 and f64 cases."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    cases = [[1.0], [0.5, 0.25, 0.25], [0.1, 0.2, 0.7], [1e-300, 1.0], [1e300] * 3,
+             [0.0, 3.5, 0.0], [1.0 / k for k in range(1, 1001)], [math.ulp(0.0), 1.0],
+             [1.0, 2.0**-53, 3.0], [-1.0], [math.inf], [0.0, 0.0], []]
+    rows = [f"# generator: tools/oracle/gen_alias_float.py {VERSION}; python {platform.python_version()}; date {args.date}",
+            "# exact rule: largest integer shift s for which sum floor(sig_i * 2^(exp_i+s)) < 2^64",
+            "# type\tweights\terror\to", "type\tweights\terror\to"]
+    for typ in ("f64", "f32"):
+        for values in cases:
+            if typ == "f32":
+                values = [float(__import__("struct").unpack("!f", __import__("struct").pack("!f", x))[0]) for x in values]
+            error = "-"
+            if not values or any(not math.isfinite(x) or x < 0 for x in values) or not any(values):
+                error = "InvalidInput:weights"
+                out = "-"
+            else:
+                ints, lost = scaled(values)
+                threshold, alias, total = build(ints.copy())
+                out = ",".join(map(str, [lost, *ints, total, *threshold, *alias]))
+            rows.append(f"{typ}\t{','.join(map(repr, values)) or '-'}\t{error}\t{out}")
+    OUT.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
