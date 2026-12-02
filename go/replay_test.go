@@ -118,10 +118,7 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, stri
 // slice. Route O: |y-o|<=k*eps*scale, exact bits when bound<=0. Route X:
 // |y-x|<=bound+|x-o|. NaN never meets a bound. No tolerance is widened.
 func replay[T Float](t replayLogger, function string, f func(string, []T) (T, error)) replayReport {
-	name := "values.tsv"
-	if is32[T]() {
-		name = "values_f32.tsv"
-	}
+	name := choose(is32[T](), "values_f32.tsv", "values.tsv")
 	return runReplay(t, name, function, func(v, a string) (T, error) {
 		return f(v, parseList(a, func(s string) T { return fromF64[T](number(s)) }))
 	}, checkFloat[T])

@@ -4,7 +4,10 @@ import "math/bits"
 
 // RandomSource supplies independent uniform 64-bit words; quality is unchecked.
 // Words are dimensionless and NextU64 cannot report an error.
-type RandomSource interface{ NextU64() uint64 }
+type RandomSource interface {
+	// NextU64 returns the next independent uniform 64 bits.
+	NextU64() uint64
+}
 
 // BelowRoundLimit is the maximum number of words drawn by UniformBelow.
 const BelowRoundLimit = 64
@@ -26,10 +29,7 @@ func UniformOpen[T Float](bits uint64) T {
 // (2^(M-1)+t)*2^(-M-z), with z capped at 1021 or 125. No errors occur;
 // even an all-zero source terminates at the smallest positive normal value.
 func UniformFine[T Float](rng RandomSource) T {
-	m, limit := digits[T](), 1021
-	if is32[T]() {
-		limit = 125
-	}
+	m, limit := digits[T](), choose(is32[T](), 125, 1021)
 	zeros := 0
 	for zeros < limit {
 		w := rng.NextU64()
