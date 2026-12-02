@@ -17,11 +17,17 @@ VERSION = "1.0"
 
 def scaled(values: list[float]) -> tuple[list[int], int]:
     """Scale binary floats by exact integer significand/exponent arithmetic."""
-    parts = [value.as_integer_ratio() for value in values]
-    exponents = [den.bit_length() - 1 for _, den in parts]
+    parts = []
+    exponents = []
+    for value in values:
+        num, den = value.as_integer_ratio()
+        denominator_power = den.bit_length() - 1
+        trailing = (abs(num) & -abs(num)).bit_length() - 1 if num else 0
+        parts.append((num >> trailing, den))
+        exponents.append(trailing - denominator_power)
     shift = max(-exp for exp in exponents)
     while True:
-        current = [num << (shift - exp) if shift >= exp else num >> (exp - shift) for (num, _), exp in zip(parts, exponents, strict=True)]
+        current = [num << (shift + exp) if shift >= exp else num >> (exp - shift) for (num, _), exp in zip(parts, exponents, strict=True)]
         if sum(current) >= 1 << 64:
             shift -= 1
             break
@@ -29,7 +35,7 @@ def scaled(values: list[float]) -> tuple[list[int], int]:
     out = []
     lost = 0
     for (num, _), exp in zip(parts, exponents, strict=True):
-        power = shift - exp
+        power = shift + exp
         if power >= 0:
             out.append(num << power)
         else:
