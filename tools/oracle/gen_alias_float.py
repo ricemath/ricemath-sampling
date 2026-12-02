@@ -9,6 +9,9 @@ import pathlib
 import platform
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import methods
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OUT = ROOT / "tests" / "data" / "alias_float.tsv"
@@ -107,7 +110,8 @@ def main() -> None:
                 out = "-"
             else:
                 ints, lost = scaled(values)
-                threshold, alias, total = build(ints.copy())
+                total, threshold, alias = methods.alias_build(ints.copy())
+                methods.alias_sample(threshold, alias, total, methods.SplitMix64(17))
                 out = ",".join(map(str, [lost, *ints, total, *threshold, *alias]))
             rows.append(f"{typ}\t{','.join(map(repr, values)) or '-'}\t{error}\t{out}")
     OUT.write_text("\n".join(rows) + "\n", encoding="utf-8")
