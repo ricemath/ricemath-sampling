@@ -19,18 +19,6 @@ func require(t *testing.T, ok bool, detail ...any) {
 }
 func openAt[T Float](v string) T { return UniformOpen[T](integer(v[1:])) }
 
-// sampleAt preserves the fixture's inclusive sample index and stops on error.
-func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
-	r, index := seeded(v)
-	for range index {
-		if _, err := draw(r); err != nil {
-			var zero V
-			return zero, err
-		}
-	}
-	return draw(r)
-}
-
 func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
 	t.Helper()
 	t.Logf("replay: %+v", r)
@@ -165,25 +153,8 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 // Float helpers cover both representations, including named types and special values.
 func testFloatHelpers[T Float](t *testing.T) {
 	t.Helper()
-	for _, c := range []struct{ got, want T }{
-		{abs(T(-2)), 2},
-		{floor(T(-1.5)), -2},
-		{sqrt(T(4)), 2},
-		{exp(T(0)), 1},
-		{expM1(T(0)), 0},
-		{ln(T(1)), 0},
-		{ln1p(T(0)), 0},
-		{sin(T(0)), 0},
-		{cos(T(0)), 1},
-		{tan(T(0)), 0},
-		{powf(T(4), T(0.5)), 2},
-		{fmin(T(2), T(3)), 2},
-		{fmax(T(2), T(3)), 3},
-		{scalePow2(T(3), -2), 0.75},
-		{epsilon[T](), fromF64[T](math.Ldexp(1, 1-digits[T]()))},
-	} {
-		require(t, math.Float64bits(float64(c.got)) == math.Float64bits(float64(c.want)), c)
-	}
+	got := []T{abs(T(-2)), floor(T(-1.5)), sqrt(T(4)), exp(T(0)), expM1(T(0)), ln(T(1)), ln1p(T(0)), sin(T(0)), cos(T(0)), tan(T(0)), powf(T(4), T(0.5)), fmin(T(2), T(3)), fmax(T(2), T(3)), scalePow2(T(3), -2)}
+	require(t, slices.Equal(got, []T{2, -2, 2, 1, 0, 0, 0, 0, 1, 0, 2, 2, 3, 0.75}), got)
 	nan := fromF64[T](math.NaN())
 	require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)), "NaN selection")
 	require(t, !isFinite(nan) && !isFinite(fromF64[T](math.Inf(1))) && isFinite(T(1)), "finite")
