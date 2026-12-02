@@ -9,46 +9,30 @@ package samplingcgo
 extern uint64_t rmGoNext(uintptr_t handle);
 uint64_t bridge(void *ctx) { return rmGoNext((uintptr_t)ctx); }
 static void *context(uintptr_t handle) { return (void *)handle; }
-static int32_t sample(int op, double a, double b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, double *out, rm_sampling_error_detail *d) {
- switch(op) {
- case 0: return rm_sampling_standard_normal(next,ctx,out,d);
- case 1: return rm_sampling_normal(a,b,next,ctx,out,d);
- case 2: return rm_sampling_normal_tail(a,next,ctx,out,d);
- case 3: return rm_sampling_exponential(a,next,ctx,out,d);
- case 4: return rm_sampling_weibull(a,b,next,ctx,out,d);
- case 5: return rm_sampling_gumbel(a,b,next,ctx,out,d);
- case 6: return rm_sampling_logistic(a,b,next,ctx,out,d);
- case 7: return rm_sampling_cauchy(a,b,next,ctx,out,d);
- case 8: return rm_sampling_pareto(a,b,next,ctx,out,d);
- case 9: return rm_sampling_gamma(a,b,next,ctx,out,d);
- case 10: return rm_sampling_beta(a,b,next,ctx,out,d);
- case 11: return rm_sampling_chi_squared(a,next,ctx,out,d);
- case 12: return rm_sampling_student_t(a,next,ctx,out,d);
- case 13: return rm_sampling_uniform_fine(next,ctx,out,d);
- case 14: return rm_sampling_uniform_open(bits,out,d);
- default: return RM_SAMPLING_UNKNOWN_ERROR;
- }
+#define DEFINE_SAMPLE(T, S) \
+static int32_t sample##S(int op, T a, T b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, T *out, rm_sampling_error_detail *d) { \
+ switch(op) { \
+ case 0: return rm_sampling_standard_normal##S(next,ctx,out,d); \
+ case 1: return rm_sampling_normal##S(a,b,next,ctx,out,d); \
+ case 2: return rm_sampling_normal_tail##S(a,next,ctx,out,d); \
+ case 3: return rm_sampling_exponential##S(a,next,ctx,out,d); \
+ case 4: return rm_sampling_weibull##S(a,b,next,ctx,out,d); \
+ case 5: return rm_sampling_gumbel##S(a,b,next,ctx,out,d); \
+ case 6: return rm_sampling_logistic##S(a,b,next,ctx,out,d); \
+ case 7: return rm_sampling_cauchy##S(a,b,next,ctx,out,d); \
+ case 8: return rm_sampling_pareto##S(a,b,next,ctx,out,d); \
+ case 9: return rm_sampling_gamma##S(a,b,next,ctx,out,d); \
+ case 10: return rm_sampling_beta##S(a,b,next,ctx,out,d); \
+ case 11: return rm_sampling_chi_squared##S(a,next,ctx,out,d); \
+ case 12: return rm_sampling_student_t##S(a,next,ctx,out,d); \
+ case 13: return rm_sampling_uniform_fine##S(next,ctx,out,d); \
+ case 14: return rm_sampling_uniform_open##S(bits,out,d); \
+ default: return RM_SAMPLING_UNKNOWN_ERROR; \
+ } \
 }
-static int32_t sample_f32(int op, float a, float b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, float *out, rm_sampling_error_detail *d) {
- switch(op) {
- case 0: return rm_sampling_standard_normal_f32(next,ctx,out,d);
- case 1: return rm_sampling_normal_f32(a,b,next,ctx,out,d);
- case 2: return rm_sampling_normal_tail_f32(a,next,ctx,out,d);
- case 3: return rm_sampling_exponential_f32(a,next,ctx,out,d);
- case 4: return rm_sampling_weibull_f32(a,b,next,ctx,out,d);
- case 5: return rm_sampling_gumbel_f32(a,b,next,ctx,out,d);
- case 6: return rm_sampling_logistic_f32(a,b,next,ctx,out,d);
- case 7: return rm_sampling_cauchy_f32(a,b,next,ctx,out,d);
- case 8: return rm_sampling_pareto_f32(a,b,next,ctx,out,d);
- case 9: return rm_sampling_gamma_f32(a,b,next,ctx,out,d);
- case 10: return rm_sampling_beta_f32(a,b,next,ctx,out,d);
- case 11: return rm_sampling_chi_squared_f32(a,next,ctx,out,d);
- case 12: return rm_sampling_student_t_f32(a,next,ctx,out,d);
- case 13: return rm_sampling_uniform_fine_f32(next,ctx,out,d);
- case 14: return rm_sampling_uniform_open_f32(bits,out,d);
- default: return RM_SAMPLING_UNKNOWN_ERROR;
- }
-}
+DEFINE_SAMPLE(double, )
+DEFINE_SAMPLE(float, _f32)
+#undef DEFINE_SAMPLE
 */
 import "C"
 
