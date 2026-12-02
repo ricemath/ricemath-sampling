@@ -118,7 +118,7 @@ macro_rules! float_rows {
 macro_rules! weighted_rows {
     ($row:ident, $source:ident, $samples:ident, $t:ty, $offer:ident) => {{
         let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
-        let (mut items, mut keys, mut len) = (vec![0; k], vec![0.0 as $t; k], 0);
+        let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
         for (i, weight) in $row.args.iter().enumerate() {
             let ctx = ptr::from_mut(&mut $source).cast();
             if !record!(
