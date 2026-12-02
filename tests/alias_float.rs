@@ -9,7 +9,7 @@ const FIXTURE: &str = include_str!("data/alias_float.tsv");
 
 fn fixture_rows() -> Vec<Vec<&'static str>> {
     let mut lines = FIXTURE.lines().filter(|line| !line.starts_with('#'));
-    assert_eq!(lines.next(), Some("type\tweights\terror\to"));
+    assert_eq!(lines.next(), Some("function\ttype\tweights\terror\to"));
     lines.map(|line| line.split('\t').collect()).collect()
 }
 
@@ -18,62 +18,89 @@ fn fixture_file_has_rows() {
     let rows = fixture_rows();
     assert!(rows.len() >= 20);
     for row in rows {
-        assert_eq!(row.len(), 4);
-        let invalid = row[2] != "-";
-        if row[0] == "f64" || row[0] == "f32" {
-            let weights64: Vec<f64> = if row[1] == "-" {
+        assert_eq!(row.len(), 5);
+        let invalid = row[3] != "-";
+        if row[1] == "f64" || row[1] == "f32" {
+            let weights64: Vec<f64> = if row[2] == "-" {
                 Vec::new()
             } else {
-                row[1].split(',').map(|v| v.parse().unwrap()).collect()
+                row[2].split(',').map(|v| v.parse().unwrap()).collect()
             };
-            if row[0] == "f32" {
-                let weights: Vec<f32> = if row[1] == "-" {
+            if row[1] == "f32" {
+                let weights: Vec<f32> = if row[2] == "-" {
                     Vec::new()
                 } else {
-                    row[1].split(',').map(|v| v.parse().unwrap()).collect()
+                    row[2].split(',').map(|v| v.parse().unwrap()).collect()
                 };
                 let mut scaled = vec![0; weights.len()];
-                let result = alias_weights_from_float(&weights, &mut scaled);
+                let result = if row[0] == "alias_weights_from_float" {
+                    alias_weights_from_float(&weights, &mut scaled).map(u64::from)
+                } else {
+                    let mut threshold = vec![0; weights.len()];
+                    let mut alias = vec![0; weights.len()];
+                    let mut work = vec![0; weights.len()];
+                    alias_build_float(&weights, &mut scaled, &mut threshold, &mut alias, &mut work)
+                };
                 if invalid {
                     assert!(matches!(result, Err(Error::InvalidInput { .. })));
                     continue;
                 }
-                let lost = result.unwrap();
+                let mut actual = if row[0] == "alias_weights_from_float" {
+                    vec![result.unwrap()]
+                } else {
+                    vec![result.unwrap()]
+                };
+                if row[0] == "alias_weights_from_float" {
+                    actual.extend(scaled.iter().copied());
+                } else {
+                    let mut threshold = vec![0; weights.len()];
+                    let mut alias = vec![0; weights.len()];
+                    let mut work = vec![0; weights.len()];
+                    let total = alias_build_float(
+                        &weights,
+                        &mut scaled,
+                        &mut threshold,
+                        &mut alias,
+                        &mut work,
+                    )
+                    .unwrap();
+                    actual[0] = total;
+                    actual.extend(threshold);
+                    actual.extend(alias.into_iter().map(u64::from));
+                }
+                let expected: Vec<u64> = row[4].split(',').map(|v| v.parse().unwrap()).collect();
+                assert_eq!(actual, expected, "weights {weights:?}");
+                continue;
+            }
+            let weights = weights64;
+            let mut scaled = vec![0; weights.len()];
+            let result = if row[0] == "alias_weights_from_float" {
+                alias_weights_from_float(&weights, &mut scaled).map(u64::from)
+            } else {
+                let mut threshold = vec![0; weights.len()];
+                let mut alias = vec![0; weights.len()];
+                let mut work = vec![0; weights.len()];
+                alias_build_float(&weights, &mut scaled, &mut threshold, &mut alias, &mut work)
+            };
+            if invalid {
+                assert!(matches!(result, Err(Error::InvalidInput { .. })));
+                continue;
+            }
+            let mut actual = vec![result.unwrap()];
+            if row[0] == "alias_weights_from_float" {
+                actual.extend(scaled.iter().copied());
+            } else {
                 let mut threshold = vec![0; weights.len()];
                 let mut alias = vec![0; weights.len()];
                 let mut work = vec![0; weights.len()];
                 let total =
                     alias_build_float(&weights, &mut scaled, &mut threshold, &mut alias, &mut work)
                         .unwrap();
-                let expected: Vec<u64> = row[3].split(',').map(|v| v.parse().unwrap()).collect();
-                let mut actual = vec![u64::from(lost)];
-                actual.extend(scaled.iter().copied());
-                actual.push(total);
+                actual[0] = total;
                 actual.extend(threshold);
-                actual.extend(alias.iter().copied().map(u64::from));
-                assert_eq!(actual, expected, "weights {weights:?}");
-                continue;
+                actual.extend(alias.into_iter().map(u64::from));
             }
-            let weights = weights64;
-            let mut scaled = vec![0; weights.len()];
-            let result = alias_weights_from_float(&weights, &mut scaled);
-            if invalid {
-                assert!(matches!(result, Err(Error::InvalidInput { .. })));
-                continue;
-            }
-            let lost = result.unwrap();
-            let mut threshold = vec![0; weights.len()];
-            let mut alias = vec![0; weights.len()];
-            let mut work = vec![0; weights.len()];
-            let total =
-                alias_build_float(&weights, &mut scaled, &mut threshold, &mut alias, &mut work)
-                    .unwrap();
-            let expected: Vec<u64> = row[3].split(',').map(|v| v.parse().unwrap()).collect();
-            let mut actual = vec![u64::from(lost)];
-            actual.extend(scaled.iter().copied());
-            actual.push(total);
-            actual.extend(threshold);
-            actual.extend(alias.iter().copied().map(u64::from));
+            let expected: Vec<u64> = row[4].split(',').map(|v| v.parse().unwrap()).collect();
             assert_eq!(actual, expected, "weights {weights:?}");
         }
     }
