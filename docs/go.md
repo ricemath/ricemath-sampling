@@ -28,21 +28,11 @@ require github.com/ricemath/ricemath-sampling-rust/go v0.0.0
 replace github.com/ricemath/ricemath-sampling-rust/go => /absolute/path/to/clone/go
 ```
 
-Import the module path in your Go code:
-
-```go
-import "github.com/ricemath/ricemath-sampling-rust/go"
-```
-
 `Float` is the type set `~float32 | ~float64`, including named types. Choose `sampling.UniformOpen[float32](bits)` or `[float64](bits)`. Functions such as `StandardNormal` need an explicit type; most infer it from arguments.
 
 `RandomSource.NextU64() uint64` must supply independent uniform words; source quality determines sample quality. `UniformOpen` takes a word directly; table construction draws none. No production generator is supplied. Use separate sources and mutable buffers for concurrent calls.
 
 ## API
-
-Arguments follow Rust order: slices replace slices, `int` replaces `usize`, and pointers replace mutable scalar references. `Shuffle` accepts any element type. Fallible scalar calls return a value and `error`; buffer calls return `error`. `ReservoirSkipNext` returns `(skip, slot, error)` and updates `*w`. `UniformOpen` and `UniformFine` return only a value.
-
-These tables map every Rust function, public type and error variant; function names are relative to their Rust module.
 
 | Rust module | Rust function | Go function |
 |---|---|---|
@@ -106,8 +96,6 @@ These tables map every Rust function, public type and error variant; function na
 | Crate version | `Version` |
 
 The API is unit-neutral. Locations, scales and samples have quantity units; rates have inverse units; probabilities, shapes and degrees of freedom are dimensionless. Standard normals, uniform coordinates, sphere/ball points, trials, counts and indices are dimensionless. Covariances have squared quantity units; Cholesky factors have quantity units. Alias weights share a unit; weighted-reservoir keys have inverse-weight units.
-
-Allocate buffers in the caller. Retain alias thresholds, aliases and total together; float construction also needs `scaled`. Initialize reservoir `seen` or weighted-reservoir length to zero and retain state between offers. Retain `w` from `ReservoirSkipStart` for `ReservoirSkipNext`. Matrices are row-major, Latin hypercubes point-major. Function comments specify domains, buffer lengths and draw order.
 
 ## Errors
 

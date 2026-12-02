@@ -13,15 +13,6 @@ import (
 
 const docsOutputMarker = "<!-- expected output of go/example_test.go -->"
 
-func readGoDoc(t *testing.T) string {
-	t.Helper()
-	data, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
-}
-
 func docOutputDifference(doc, want string) error {
 	_, after, found := strings.Cut(doc, docsOutputMarker+"\n```text\n")
 	if !found {
@@ -49,7 +40,7 @@ func docOutputDifference(doc, want string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readGoDoc(t)
+	doc := string(must(os.ReadFile("../docs/go.md")))
 	source := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", source, parser.ParseComments))
@@ -105,7 +96,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readGoDoc(t)
+	doc := string(must(os.ReadFile("../docs/go.md")))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "weighted_reservoir_test.go", nil, 0))
 	count := 0
