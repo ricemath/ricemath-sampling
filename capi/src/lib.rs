@@ -167,7 +167,15 @@ fn null_fault(name: &'static str, names: &[&str]) -> Fault {
 // The export guarantees that a non-null detail is aligned and writable.
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSamplingErrorDetail) -> i32 {
     let (code, value) = match result {
-        Ok(()) => (RM_SAMPLING_OK, Fault { code: 0, field: "", reason: "" }.detail()),
+        Ok(()) => (
+            RM_SAMPLING_OK,
+            Fault {
+                code: 0,
+                field: "",
+                reason: "",
+            }
+            .detail(),
+        ),
         Err(fault) => (fault.code, fault.detail()),
     };
     if !detail.is_null() {
@@ -395,7 +403,7 @@ mod tests {
                     ));
                     let mut out: $t = -99.0;
                     for bits in [0, 1 << 63, u64::MAX] {
-                        status!(0, $open(bits, &mut out, ptr::null_mut(), ptr::null_mut()));
+                        status!(0, $open(bits, &mut out, ptr::null_mut()));
                         assert_eq!(
                             out.to_bits(),
                             ricemath_sampling::uniform_open::<$t>(bits).to_bits()
@@ -407,15 +415,41 @@ mod tests {
                     let mut out: $t = -99.0;
                     let mut c = Words { state: 1, calls: 0 };
                     let ctx = ptr::from_mut(&mut c).cast();
-                    status!(257, $normal(<$t>::NAN, 1.0, Some(splitmix), ctx, &mut out, ptr::null_mut(), ptr::null_mut()));
-                    status!(513, $wei(1.5, -1.0, Some(splitmix), ctx, &mut out, ptr::null_mut(), ptr::null_mut()));
-                    status!(257, $chi(0.0, Some(splitmix), ctx, &mut out, ptr::null_mut(), ptr::null_mut()));
-                    status!(772, $normal(0.0, 1.0, None, ctx, &mut out, ptr::null_mut(), ptr::null_mut()));
+                    status!(
+                        257,
+                        $normal(
+                            <$t>::NAN,
+                            1.0,
+                            Some(splitmix),
+                            ctx,
+                            &mut out,
+                            ptr::null_mut()
+                        )
+                    );
+                    status!(
+                        513,
+                        $wei(1.5, -1.0, Some(splitmix), ctx, &mut out, ptr::null_mut())
+                    );
+                    status!(
+                        257,
+                        $chi(0.0, Some(splitmix), ctx, &mut out, ptr::null_mut())
+                    );
+                    status!(772, $normal(0.0, 1.0, None, ctx, &mut out, ptr::null_mut()));
                     status!(
                         1284,
-                        $normal(0.0, 1.0, Some(splitmix), ctx, ptr::null_mut())
+                        $normal(
+                            0.0,
+                            1.0,
+                            Some(splitmix),
+                            ctx,
+                            ptr::null_mut(),
+                            ptr::null_mut()
+                        )
                     );
-                    status!(772, $normal(0.0, 1.0, None, ctx, ptr::null_mut(), ptr::null_mut()));
+                    status!(
+                        772,
+                        $normal(0.0, 1.0, None, ctx, ptr::null_mut(), ptr::null_mut())
+                    );
                     status!(516, $open(0, ptr::null_mut(), ptr::null_mut()));
                     assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
                     assert_eq!(c.calls, 0);
@@ -424,14 +458,20 @@ mod tests {
                         state: $overflow,
                         calls: 0,
                     };
-                    status!(2, $par(0.002, 1.0, Some(splitmix), ctx, &mut out, ptr::null_mut(), ptr::null_mut()));
+                    status!(
+                        2,
+                        $par(0.002, 1.0, Some(splitmix), ctx, &mut out, ptr::null_mut())
+                    );
                     assert!(matches!(
                         ricemath_sampling::pareto::<$t, _>(0.002, 1.0, &mut rust),
                         Err(Error::NoValue { .. })
                     ));
                     assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
                     assert_eq!(c, rust);
-                    status!(0, $fine(Some(constant), ptr::null_mut(), &mut out, ptr::null_mut(), ptr::null_mut()));
+                    status!(
+                        0,
+                        $fine(Some(constant), ptr::null_mut(), &mut out, ptr::null_mut())
+                    );
                 }
             }
         };
@@ -443,13 +483,219 @@ mod tests {
     fn panic_preserves_output() {
         let mut out = 17_u64;
         // SAFETY: out is an aligned, writable local value.
-        let code = unsafe {
-            sample(ptr::from_mut(&mut out, ptr::null_mut()), &["out"], || {
+        let result = unsafe {
+            sample(ptr::from_mut(&mut out), &["out"], || {
                 panic!("boundary test")
             })
         };
+        let mut detail = RmSamplingErrorDetail {
+            code: -1,
+            ..Fault {
+                code: 0,
+                field: "",
+                reason: "",
+            }
+            .detail()
+        };
+        // SAFETY: detail is an aligned, writable local value.
+        let code = unsafe { finish(result, &mut detail) };
+        assert_eq!(text(&detail.reason), "the library had an internal error");
+        assert_eq!(detail.code, 5);
         assert_eq!(code, RM_SAMPLING_PANIC);
         assert_eq!(out, 17);
+    }
+    fn text(bytes: &[c_char]) -> std::string::String {
+        let raw: std::vec::Vec<u8> = bytes
+            .iter()
+            .take_while(|&&c| c != 0)
+            .map(|&c| c.to_ne_bytes()[0])
+            .collect();
+        std::string::String::from_utf8(raw).expect("utf8")
+    }
+    fn junk() -> RmSamplingErrorDetail {
+        RmSamplingErrorDetail {
+            code: -7,
+            set: 99,
+            expected: 5,
+            found: 6,
+            index: 7,
+            expected_value: 1.5,
+            found_value: 2.5,
+            field: [0x41; 32],
+            reason: [0x42; 128],
+        }
+    }
+    fn check(d: &RmSamplingErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!(d.set, 0);
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+        assert_eq!(text(&d.field), field);
+        assert_eq!(text(&d.reason), reason);
+        let f = field.len();
+        let r = reason.len();
+        assert!(d.field.iter().skip(f).all(|&c| c == 0));
+        assert!(d.reason.iter().skip(r).all(|&c| c == 0));
+    }
+    macro_rules! detail_cases {
+        ($test:ident, $t:ty, $normal:ident, $wei:ident, $par:ident, $open:ident, $seed:expr) => {
+            #[test]
+            fn $test() {
+                let mut c = Words { state: 1, calls: 0 };
+                let ctx: *mut c_void = ptr::from_mut(&mut c).cast();
+                let mut out: $t = -99.0;
+                let marker = out.to_bits();
+                let mut d = junk();
+                status!(
+                    257,
+                    $normal(<$t>::NAN, 1.0, Some(splitmix), ctx, &mut out, &mut d)
+                );
+                check(&d, 257, "mean", "must be finite");
+                d = junk();
+                status!(513, $wei(1.5, -1.0, Some(splitmix), ctx, &mut out, &mut d));
+                check(&d, 513, "scale", "must be finite and positive");
+                d = junk();
+                status!(772, $normal(0.0, 1.0, None, ctx, &mut out, &mut d));
+                check(&d, 772, "next_u64", "the pointer is null");
+                d = junk();
+                status!(
+                    1284,
+                    $normal(0.0, 1.0, Some(splitmix), ctx, ptr::null_mut(), &mut d)
+                );
+                check(&d, 1284, "out", "the pointer is null");
+                d = junk();
+                status!(516, $open(0, ptr::null_mut(), &mut d));
+                check(&d, 516, "out", "the pointer is null");
+                assert_eq!(c.calls, 0);
+                let mut c2 = Words {
+                    state: $seed,
+                    calls: 0,
+                };
+                let ctx2: *mut c_void = ptr::from_mut(&mut c2).cast();
+                d = junk();
+                status!(2, $par(0.002, 1.0, Some(splitmix), ctx2, &mut out, &mut d));
+                check(&d, 2, "", "inversion result is not finite");
+                // Null detail: same code, no output write.
+                status!(
+                    257,
+                    $normal(
+                        <$t>::NAN,
+                        1.0,
+                        Some(splitmix),
+                        ctx,
+                        &mut out,
+                        ptr::null_mut()
+                    )
+                );
+                status!(772, $normal(0.0, 1.0, None, ctx, &mut out, ptr::null_mut()));
+                assert_eq!(out.to_bits(), marker);
+                // Success clears the struct.
+                d = junk();
+                status!(0, $normal(0.0, 1.0, Some(splitmix), ctx, &mut out, &mut d));
+                check(&d, 0, "", "");
+            }
+        };
+    }
+    detail_cases! { detail_f64, f64, rm_sampling_normal, rm_sampling_weibull, rm_sampling_pareto, rm_sampling_uniform_open, 13 }
+    detail_cases! { detail_f32, f32, rm_sampling_normal_f32, rm_sampling_weibull_f32, rm_sampling_pareto_f32, rm_sampling_uniform_open_f32, 1 }
+    #[test]
+    fn detail_layout() {
+        use core::mem::offset_of;
+        assert_eq!(size_of::<RmSamplingErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmSamplingErrorDetail, reason), 80);
+    }
+    #[test]
+    fn fault_of_cases() {
+        let e = Error::InvalidInput {
+            name: "scale",
+            reason: "must be finite and positive",
+        };
+        check(
+            &fault_of(&e, &["shape", "scale"]).detail(),
+            513,
+            "scale",
+            "must be finite and positive",
+        );
+        check(
+            &fault_of(&e, &["rate"]).detail(),
+            1,
+            "scale",
+            "must be finite and positive",
+        );
+        let v = Error::NoValue {
+            reason: "inversion result is not finite",
+        };
+        check(
+            &fault_of(&v, &[]).detail(),
+            2,
+            "",
+            "inversion result is not finite",
+        );
+        let n = Error::NoConvergence {
+            reason: "uniform_below: every word was rejected",
+        };
+        check(
+            &fault_of(&n, &[]).detail(),
+            3,
+            "",
+            "uniform_below: every word was rejected",
+        );
+    }
+    #[test]
+    fn text_copy_cuts() {
+        for (len, want) in [(31, 31), (32, 31), (40, 31)] {
+            let t = "a".repeat(len);
+            let mut buf = [0; 32];
+            copy_text(&t, &mut buf);
+            assert_eq!(text(&buf).len(), want);
+            assert_eq!(buf.last(), Some(&0));
+        }
+        let t = format!("{}\u{e9}{}", "a".repeat(30), "b");
+        let mut buf = [0; 32];
+        copy_text(&t, &mut buf);
+        assert_eq!(text(&buf).len(), 30);
+        assert_eq!(buf.last(), Some(&0));
+    }
+    #[test]
+    fn threads_have_own_details() {
+        std::thread::scope(|scope| {
+            for k in 0..4_u64 {
+                scope.spawn(move || {
+                    let mut c = Words { state: k, calls: 0 };
+                    let ctx: *mut c_void = ptr::from_mut(&mut c).cast();
+                    let mut out = 0.0_f64;
+                    let mut d = junk();
+                    if k % 2 == 0 {
+                        status!(
+                            257,
+                            rm_sampling_normal(
+                                f64::NAN,
+                                1.0,
+                                Some(splitmix),
+                                ctx,
+                                &mut out,
+                                &mut d
+                            )
+                        );
+                        check(&d, 257, "mean", "must be finite");
+                    } else {
+                        status!(
+                            513,
+                            rm_sampling_weibull(1.5, -1.0, Some(splitmix), ctx, &mut out, &mut d)
+                        );
+                        check(&d, 513, "scale", "must be finite and positive");
+                    }
+                });
+            }
+        });
     }
     #[test]
     fn codes_and_metadata() {
