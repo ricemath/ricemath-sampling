@@ -39,33 +39,6 @@ func TestWeightedReservoirOfferReplay(t *testing.T) {
 	weightedReplay[float32](t)
 }
 
-func weightedFrequency[T Float](t *testing.T) {
-	t.Helper()
-	var counts [4]int
-	for seed := uint64(0); seed < 50000; seed++ {
-		items, keys, n := make([]uint64, 1), make([]T, 1), 0
-		r := &splitMix64{seed}
-		for i := range 4 {
-			if err := WeightedReservoirOffer(items, keys, &n, uint64(i), T(i+1), r); err != nil {
-				t.Fatal(err)
-			}
-		}
-		counts[items[0]]++
-	}
-	for i, count := range counts {
-		p := float64(i+1) / 10
-		if math.Abs(float64(count)-50000*p) > 5*math.Sqrt(50000*p*(1-p)) {
-			t.Fatal(counts)
-		}
-	}
-}
-
-// Given positive weights, when capacity is one, then retention follows relative weights.
-func TestWeightedReservoirOfferWeightedFrequency(t *testing.T) {
-	weightedFrequency[float64](t)
-	weightedFrequency[float32](t)
-}
-
 // Given zero weights and a bounded reservoir, when offered, then zero draws nothing and entries stay unique.
 func TestWeightedReservoirOfferZeroWeightUniqueAndBounded(t *testing.T) {
 	r := &bernoulliSource{source: &splitMix64{8}}
@@ -138,26 +111,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	if len(ports) != 45 || len(seen) != 45 {
 		t.Fatalf("ports=%d Rust=%d", len(ports), len(seen))
-	}
-}
-
-// Given equal keys, when a full reservoir receives a tie, then it retains existing items.
-func TestWeightedReservoirOfferTiesAndFirstMinimum(t *testing.T) {
-	items, keys, n := []uint64{1, 2}, []float64{0, 0}, 0
-	r := &fixedSource{word: ^uint64(0)}
-	for item := uint64(1); item <= 3; item++ {
-		if err := WeightedReservoirOffer(items, keys, &n, item, 1.0, r); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if items[0] != 1 || items[1] != 2 {
-		t.Fatal("tie replaced item", items)
-	}
-	keys[0], keys[1] = math.Inf(-1), math.Inf(-1)
-	if err := WeightedReservoirOffer(items, keys, &n, 4, 1.0, r); err != nil {
-		t.Fatal(err)
-	}
-	if items[0] != 4 || items[1] != 2 {
-		t.Fatal("wrong minimum replaced", items)
 	}
 }

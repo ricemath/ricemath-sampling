@@ -28,31 +28,19 @@ func latinLengths(n, out, perm int) error {
 // LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n. Each coordinate resets and shuffles perm before drawing UniformOpen for each point.
 // InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
-	if err := latinLengths(n, len(out), len(perm)); err != nil {
-		return err
-	}
-	d := len(out) / n
-	for j := range d {
-		for i := range perm {
-			perm[i] = uint32(i)
-		}
-		if err := Shuffle(perm, rng); err != nil {
-			return err
-		}
-		for i, stratum := range perm {
-			out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(n)
-		}
-	}
-	return nil
+	return latinHypercube(n, out, perm, rng, false)
 }
 
-// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n). Each coordinate resets and shuffles perm, with no uniform offset draws.
+// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws.
 // InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
+	return latinHypercube(n, out, perm, rng, true)
+}
+
+func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centred bool) error {
 	if err := latinLengths(n, len(out), len(perm)); err != nil {
 		return err
 	}
-	denominator := T(n) * 2
 	d := len(out) / n
 	for j := range d {
 		for i := range perm {
@@ -62,7 +50,11 @@ func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSou
 			return err
 		}
 		for i, stratum := range perm {
-			out[i*d+j] = (T(T(stratum)*2) + 1) / denominator
+			if centred {
+				out[i*d+j] = (T(T(stratum)*2) + 1) / (T(n) * 2)
+			} else {
+				out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(n)
+			}
 		}
 	}
 	return nil
