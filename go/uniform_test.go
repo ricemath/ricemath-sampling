@@ -1,7 +1,6 @@
 package sampling
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -23,15 +22,13 @@ func openAt[T Float](v string) T { return UniformOpen[T](integer(v[1:])) }
 // sampleAt preserves the fixture's inclusive sample index and stops on error.
 func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
 	r, index := seeded(v)
-	var last V
-	var err error
-	for i := 0; i <= index; i++ {
-		last, err = draw(r)
-		if err != nil {
-			break
+	for range index {
+		if _, err := draw(r); err != nil {
+			var zero V
+			return zero, err
 		}
 	}
-	return last, err
+	return draw(r)
 }
 
 func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
@@ -132,10 +129,9 @@ func TestUniformBelowRangeBiasAndErrors(t *testing.T) {
 	require(t, len(counts) == 7 && chi < 30, chi)
 	zero := &constantSource{}
 	_, err := UniformBelow(0, zero)
-	var invalid *InvalidInputError
-	require(t, errors.As(err, &invalid) && invalid.Name == "n" && zero.calls == 0, err, zero)
+	require(t, errorMatches("InvalidInput:n", err) && zero.calls == 0, err, zero)
 	_, err = UniformBelow(3, zero)
-	require(t, errors.Is(err, ErrNoConvergence) && zero.calls == BelowRoundLimit, err, zero)
+	require(t, errorMatches("NoConvergence", err) && zero.calls == BelowRoundLimit, err, zero)
 	v, err := UniformBelow(1, zero)
 	require(t, err == nil && v == 0 && zero.calls == BelowRoundLimit+1, v, err, zero)
 }
@@ -159,12 +155,9 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	var messages []string
 	capture := replayLogger(func(format string, args ...any) { messages = append(messages, fmt.Sprintf(format, args...)) })
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		messages = nil
 		replay(capture, "uniform_open", func(v string, _ []float64) (float64, error) { return openAt[float64](v) * factor, nil })
-		require(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows"), messages)
 	}
-	messages = nil
 	replay(capture, "missing", func(_ string, _ []float64) (float64, error) { return 0, nil })
 	replayInts(capture, "missing", belowAt)
-	require(t, len(messages) == 2, messages)
+	require(t, len(messages) == 4 && !slices.ContainsFunc(messages, func(s string) bool { return !strings.HasPrefix(s, "failed rows") }), messages)
 }

@@ -79,13 +79,9 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, stri
 		}
 		report.Rows++
 		got, err := f(r[1], r[2])
-		ok := false
-		if r[3] != "-" {
-			report.ErrorRows++
-			ok = errorMatches(r[3], err)
-		} else if err == nil {
-			ok = check(got, r, &report)
-		}
+		wantError := r[3] != "-"
+		report.ErrorRows += choose(wantError, 1, 0)
+		ok := (wantError && errorMatches(r[3], err)) || (!wantError && err == nil && check(got, r, &report))
 		if !ok {
 			failures = append(failures, fmt.Sprintf("%s %s variant=%s args=%s: got %v error %v; expected %s error %s", name, function, r[1], r[2], got, err, r[4], r[3]))
 		}
