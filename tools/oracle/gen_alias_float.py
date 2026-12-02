@@ -75,7 +75,7 @@ def main() -> None:
     for typ in ("f64", "f32"):
         for values in cases:
             if typ == "f32":
-                values = [float(__import__("struct").unpack("!f", __import__("struct").pack("!f", x))[0]) for x in values]
+                values = [float(__import__("struct").unpack("!f", __import__("struct").pack("!f", x))[0]) if abs(x) <= 3.4028234663852886e38 else math.inf for x in values]
             error = "-"
             if not values or any(not math.isfinite(x) or x < 0 for x in values) or not any(values):
                 error = "InvalidInput:weights"
