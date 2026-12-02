@@ -52,7 +52,7 @@ func TestErrors(t *testing.T) {
 		}
 		wrapped := fmt.Errorf("sample: %w", tc.err)
 		for _, target := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
-			if errors.Is(wrapped, target) != (target == tc.sentinel) {
+			if errors.Is(wrapped, target) != errors.Is(target, tc.sentinel) {
 				t.Fatalf("Is(%v, %v)", wrapped, target)
 			}
 		}
@@ -145,6 +145,9 @@ func TestFixtureFloats(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFixtureFloatLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;2.5", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1.25, 2.5}) {
 		t.Fatalf("list: %v, %v", values, err)
