@@ -1,12 +1,5 @@
 package sampling
 
-func positiveGamma[T Float](value T, name string) error {
-	if !isFinite(value) || value <= 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and positive"}
-	}
-	return nil
-}
-
 func finiteGammaValue[T Float](value T, reason string) (T, error) {
 	if !isFinite(value) {
 		return 0, &NoValueError{Reason: reason}
@@ -45,12 +38,10 @@ func unitGamma[T Float](alpha T, rng RandomSource) (T, error) {
 
 // gammaPair validates both inputs before drawing either factor, in argument order.
 func gammaPair[T Float](a, b T, names [2]string, rng RandomSource, first, second func(T, RandomSource) (T, error), combine func(T, T) T, reason string) (T, error) {
-	for i, v := range [2]T{a, b} {
-		if names[i] != "" {
-			if err := positiveGamma(v, names[i]); err != nil {
-				return 0, err
-			}
-		}
+	if err := checkInputs(
+		inputCheck{!isFinite(a) || a <= 0, names[0], "must be finite and positive"},
+		inputCheck{names[1] != "" && (!isFinite(b) || b <= 0), names[1], "must be finite and positive"}); err != nil {
+		return 0, err
 	}
 	x, err := first(a, rng)
 	if err != nil {
@@ -92,16 +83,10 @@ func FisherF[T Float](d1, d2 T, rng RandomSource) (T, error) {
 
 // Dirichlet writes dimensionless gamma(alpha[i],1) draws divided by their sum. InvalidInputError checks nonempty positive finite alpha then out length. NoValueError reports a zero/nonfinite sum; NoConvergenceError propagates rejection.
 func Dirichlet[T Float](alpha, out []T, rng RandomSource) error {
-	if len(alpha) == 0 {
-		return &InvalidInputError{Name: "alpha", Reason: "must not be empty"}
-	}
-	for _, a := range alpha {
-		if err := positiveGamma(a, "alpha"); err != nil {
-			return err
-		}
-	}
-	if len(out) != len(alpha) {
-		return &InvalidInputError{Name: "out", Reason: "must have the length of alpha"}
+	if err := checkInputs(
+		inputCheck{len(alpha) == 0 || !allValues(alpha, func(_ int, v T) bool { return isFinite(v) && v > 0 }), "alpha", choose(len(alpha) == 0, "must not be empty", "must be finite and positive")},
+		inputCheck{len(out) != len(alpha), "out", "must have the length of alpha"}); err != nil {
+		return err
 	}
 	sum := T(0)
 	for i, a := range alpha {
