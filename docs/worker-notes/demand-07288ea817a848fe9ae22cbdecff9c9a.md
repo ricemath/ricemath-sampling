@@ -5,3 +5,4 @@ The launcher owns commits; this note records validation and any remaining limita
 Wrote uniform tests first and invoked the focused suite before implementation; now implementing exact operations and replay contracts from the Rust helpers.
 The initial test run failed for missing APIs as intended. Implementation and replay helpers are written; focused race tests and strict Go lint are running. Reviewing line limits and helper coverage next.
 Both float types replayed all 41 rows exactly; all 101 below and 18 shuffle fixture rows passed. Fixed a property-test source that legitimately exhausted rejection, and consolidated shared replay logic without changing tolerance formulas.
+Strict lint now reports only formatting/style in the shared runner; applying the final switch-style correction. Started the full repository gate while checking test coverage and the size bound.

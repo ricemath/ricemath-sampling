@@ -106,10 +106,11 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, []st
 		state.at = fmt.Sprintf("%s %s variant=%s args=%s", name, function, r[1], r[2])
 		got, err := f(r[1], parseList(r[2], func(s string) string { return s }))
 		want := r[3]
-		if want != "-" {
+		switch {
+case want != "-":
 			state.ErrorRows++
 			state.check(errorMatches(want, err), "expected %s, got %v", want, err)
-		} else if err != nil {
+		case err != nil:
 			state.check(false, "unexpected error %v", err)
 		} else {
 			check(got, r, state)
