@@ -13,11 +13,10 @@ func aliasWeightsTotal(weights []uint64) (uint64, error) {
 	}
 	total := uint64(0)
 	for _, w := range weights {
-		var carry uint64
-		total, carry = bits.Add64(total, w, 0)
-		if carry != 0 {
+		if w > ^uint64(0)-total {
 			return 0, aliasInvalid("weights", "sum must be below 2^64")
 		}
+		total += w
 	}
 	if total == 0 {
 		return 0, aliasInvalid("weights", "sum must be at least 1")
@@ -25,30 +24,24 @@ func aliasWeightsTotal(weights []uint64) (uint64, error) {
 	return total, nil
 }
 
-// AliasBuild builds dimensionless exact probabilities P(i)=weights[i]/sum(weights).
-// It returns the sum and writes caller slices without allocating. InvalidInputError
-// checks weights (nonempty, length below 2^32, sum in 1..2^64), then threshold,
-// alias, work (equal lengths), before writing anything.
+// AliasBuild writes dimensionless P(i)=weights[i]/sum(weights) without allocation.
+// InvalidInputError checks weights, threshold, alias, work in order; returns the sum.
 func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, error) {
 	total, err := aliasWeightsTotal(weights)
 	if err != nil {
 		return 0, err
 	}
 	n := len(weights)
-	for _, s := range []struct {
-		name   string
-		length int
-	}{{"threshold", len(threshold)}, {"alias", len(alias)}, {"work", len(work)}} {
-		if s.length != n {
-			return 0, aliasInvalid(s.name, "length must equal the number of weights")
+	for i, length := range []int{len(threshold), len(alias), len(work)} {
+		if length != n {
+			return 0, aliasInvalid([]string{"threshold", "alias", "work"}[i], "length must equal the number of weights")
 		}
 	}
 	small, large := 0, 0
 	for i, w := range weights {
 		hi, lo := bits.Mul64(w, uint64(n))
 		if hi == 0 && lo < total {
-			work[small] = uint32(i)
-			threshold[i] = lo
+			work[small], threshold[i] = uint32(i), lo
 			small++
 		} else {
 			work[n-1-large] = uint32(i)
@@ -80,8 +73,7 @@ func aliasPair(weights, threshold []uint64, alias, work []uint32, total uint64, 
 		lo, borrow = bits.Sub64(lo, total-threshold[l], 0)
 		hi, _ = bits.Sub64(hi, 0, borrow)
 		if hi == 0 && lo < total {
-			threshold[g] = lo
-			large, work[small], small, rest = large-1, g, small+1, false
+			threshold[g], large, work[small], small, rest = lo, large-1, g, small+1, false
 		} else {
 			rest = true
 		}
@@ -89,10 +81,8 @@ func aliasPair(weights, threshold []uint64, alias, work []uint32, total uint64, 
 	return small, large
 }
 
-// AliasSample returns a dimensionless index with P(i)=weights[i]/total from a built table.
-// It draws UniformBelow(n), then UniformBelow(total), even for a full column.
-// InvalidInputError checks threshold nonempty, alias length, total positive before
-// draws, and the selected alias after draws. NoConvergenceError propagates.
+// AliasSample draws a dimensionless index with P(i)=weights[i]/total using two UniformBelow calls.
+// InvalidInputError checks threshold, alias, total, then the drawn alias; NoConvergenceError propagates.
 func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSource) (int, error) {
 	if len(threshold) == 0 {
 		return 0, aliasInvalid("threshold", "must not be empty")
@@ -122,10 +112,9 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSou
 	return int(choice), nil
 }
 
-// AliasWeightsFromFloat writes floor(weight*2^s) for the largest shared binary shift
-// whose sum is below 2^64; weights have any common unit, scaled values are counts.
-// It returns the count of weights with discarded fractional bits. InvalidInputError
-// checks nonempty weights, scaled length, finite nonnegative weights, then positive sum.
+// AliasWeightsFromFloat writes floor(weight*2^s), the largest shared shift with sum below 2^64.
+// Common-unit weights become counts; returns the number losing fractional bits.
+// InvalidInputError checks weights nonempty, scaled length, weights finite/nonnegative, positive sum.
 func AliasWeightsFromFloat[T Float](weights []T, scaled []uint64) (uint32, error) {
 	if len(weights) == 0 {
 		return 0, aliasInvalid("weights", "must not be empty")
@@ -160,10 +149,8 @@ func AliasWeightsFromFloat[T Float](weights []T, scaled []uint64) (uint32, error
 		default:
 			count := uint(-power)
 			scaled[i] = sig >> count
-			if count >= 64 || sig&((uint64(1)<<count)-1) != 0 {
-				if lost < ^uint32(0) {
-					lost++
-				}
+			if (count >= 64 || sig&((uint64(1)<<count)-1) != 0) && lost < ^uint32(0) {
+				lost++
 			}
 		}
 	}
@@ -182,17 +169,16 @@ func aliasScaleOverflows[T Float](weights []T, shift int) bool {
 		if power >= 64 || sig > (^uint64(0)>>uint(power)) {
 			return true
 		}
-		var carry uint64
-		sum, carry = bits.Add64(sum, sig<<uint(power), 0)
-		if carry != 0 {
+		term := sig << uint(power)
+		if term > ^uint64(0)-sum {
 			return true
 		}
+		sum += term
 	}
 	return false
 }
 
-// AliasBuildFloat scales weights then builds P(i)=scaled[i]/sum(scaled) in caller slices.
-// Weights have any common unit; outputs are counts and dimensionless indices.
+// AliasBuildFloat builds dimensionless P(i)=scaled[i]/sum(scaled) from common-unit weights.
 // InvalidInputError propagates from AliasWeightsFromFloat, then AliasBuild, in order.
 func AliasBuildFloat[T Float](weights []T, scaled, threshold []uint64, alias, work []uint32) (uint64, error) {
 	if _, err := AliasWeightsFromFloat(weights, scaled); err != nil {
