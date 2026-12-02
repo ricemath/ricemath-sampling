@@ -21,7 +21,7 @@ def scaled(values: list[float]) -> tuple[list[int], int]:
     exponents = [den.bit_length() - 1 for _, den in parts]
     shift = max(-exp for exp in exponents)
     while True:
-        current = [num << max(shift - exp, 0) for (num, _), exp in zip(parts, exponents, strict=True)]
+        current = [num << (shift - exp) if shift >= exp else num >> (exp - shift) for (num, _), exp in zip(parts, exponents, strict=True)]
         if sum(current) >= 1 << 64:
             shift -= 1
             break
@@ -33,31 +33,50 @@ def scaled(values: list[float]) -> tuple[list[int], int]:
         if power >= 0:
             out.append(num << power)
         else:
-            divisor = 1 << -power
-            out.append(num // divisor)
-            lost += int(num % divisor != 0)
+            out.append(num >> -power)
+            lost += int((num & ((1 << -power) - 1)) != 0)
     return out, lost
 
 
 def build(weights: list[int]) -> tuple[list[int], list[int], int]:
-    """Build table independently with integer mass transfer."""
+    """Build table with exact integer mass transfer."""
     n = len(weights)
     total = sum(weights)
-    small = [i for i, w in enumerate(weights) if w * n < total]
-    large = [i for i, w in enumerate(weights) if w * n >= total]
     threshold = [0] * n
-    alias = list(range(n))
-    while small and large:
-        low, high = small.pop(), large.pop()
-        threshold[low] = weights[low] * n
-        alias[low] = high
-        weights[high] -= total - threshold[low]
-        if weights[high] * n < total:
-            small.append(high)
+    alias = [0] * n
+    work = [0] * n
+    ns = nl = 0
+    for i, weight in enumerate(weights):
+        if weight * n < total:
+            work[ns] = i
+            threshold[i] = weight * n
+            ns += 1
         else:
-            large.append(high)
-    for i in small + large:
-        threshold[i] = total
+            work[n - 1 - nl] = i
+            nl += 1
+    current = None
+    while ns and nl:
+        ns -= 1
+        low = work[ns]
+        high = work[n - nl]
+        if current is None:
+            current = weights[high] * n
+        alias[low] = high
+        current -= total - threshold[low]
+        if current < total:
+            threshold[high] = current
+            nl -= 1
+            work[ns] = high
+            ns += 1
+            current = None
+    for i in range(nl):
+        high = work[n - 1 - i]
+        threshold[high] = total
+        alias[high] = high
+    for i in range(ns):
+        high = work[i]
+        threshold[high] = total
+        alias[high] = high
     return threshold, alias, total
 
 
