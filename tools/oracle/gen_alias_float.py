@@ -101,7 +101,11 @@ def main() -> None:
         [0.0, 3.5, 0.0], [1.0 / k for k in range(1, 1001)], [math.ulp(0.0), 1.0],
         [1.0, 2.0**-53, 3.0], [-1.0], [math.inf], [0.0, 0.0], [],
     ]
-    rows = [f"# generator: tools/oracle/gen_alias_float.py {VERSION}; python {platform.python_version()}; date {args.date}",
+    header = (
+        f"# generator: tools/oracle/gen_alias_float.py {VERSION}; "
+        f"python {platform.python_version()}; date {args.date}"
+    )
+    rows = [header,
             "# exact rule: largest integer shift s for which sum floor(sig_i * 2^(exp_i+s)) < 2^64",
             "# function\ttype\tweights\terror\to", "function\ttype\tweights\terror\to"]
     for typ in ("f64", "f32"):
