@@ -2,23 +2,45 @@ package sampling
 
 import "math"
 
-func inversionPositive[T Float](value T, name string) error {
-	if !isFinite(value) || value <= 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and positive"}
+// inversion draws the side bit, then p=UniformFine/2, after ordered input checks.
+func inversion[T Float](kind, name string, a, scale T, rng RandomSource) (T, error) {
+	if !isFinite(a) || (name != "location" && a <= 0) {
+		return 0, &InvalidInputError{Name: name, Reason: choose(name == "location", "must be finite", "must be finite and positive")}
 	}
-	return nil
-}
-
-func inversionLocationScale[T Float](location, scale T) error {
-	if !isFinite(location) {
-		return &InvalidInputError{Name: "location", Reason: "must be finite"}
+	if kind != "exponential" && (!isFinite(scale) || scale <= 0) {
+		return 0, &InvalidInputError{Name: "scale", Reason: "must be finite and positive"}
 	}
-	return inversionPositive(scale, "scale")
-}
-
-func inversionTail[T Float](rng RandomSource) (bool, T) {
 	upper := rng.NextU64()>>63 != 0
-	return upper, T(0.5) * UniformFine[T](rng)
+	p := T(0.5) * UniformFine[T](rng)
+	var value T
+	switch kind {
+	case "exponential":
+		value = inversionEnergy(upper, p) / a
+	case "weibull":
+		value = scale * powf(inversionEnergy(upper, p), T(1)/a)
+	case "pareto":
+		value = scale * exp(inversionEnergy(upper, p)/a)
+	case "gumbel":
+		value = a - T(scale*ln(inversionEnergy(!upper, p)))
+	case "logistic":
+		d := T(scale * T(ln(p)-ln1p(-p)))
+		if upper {
+			value = a - d
+		} else {
+			value = a + d
+		}
+	case "cauchy":
+		d := scale / tan(T(math.Pi)*p)
+		if upper {
+			value = a + d
+		} else {
+			value = a - d
+		}
+	}
+	if !isFinite(value) {
+		return 0, &NoValueError{Reason: "inversion result is not finite"}
+	}
+	return value, nil
 }
 
 func inversionEnergy[T Float](upper bool, p T) T {
@@ -28,89 +50,38 @@ func inversionEnergy[T Float](upper bool, p T) T {
 	return -ln1p(-p)
 }
 
-func inversionFinite[T Float](value T) (T, error) {
-	if !isFinite(value) {
-		return 0, &NoValueError{Reason: "inversion result is not finite"}
-	}
-	return value, nil
-}
-
-// Exponential returns e/rate, e=-ln1p(-p) or -ln(p), in inverse rate units.
-// Rate must be finite and positive (InvalidInputError named rate); a nonfinite
-// result gives NoValueError. Unit-rate tails reach about 709.1 (float64), 88 (float32).
+// Exponential returns e/rate in inverse rate units, e=-ln(p) or -ln1p(-p).
+// InvalidInputError rejects nonpositive/nonfinite rate; NoValueError rejects nonfinite results.
 func Exponential[T Float](rate T, rng RandomSource) (T, error) {
-	if err := inversionPositive(rate, "rate"); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	return inversionFinite(inversionEnergy(upper, p) / rate)
+	return inversion("exponential", "rate", rate, T(1), rng)
 }
 
-// Weibull returns scale*e^(1/shape), with exponential energy e, in scale units.
-// Shape and scale must be finite and positive, checked in order (InvalidInputError).
-// Nonfinite results give NoValueError; tail p reaches 2^-1023 or 2^-127.
+// Weibull returns scale*e^(1/shape) in scale units, e=-ln(p) or -ln1p(-p).
+// InvalidInputError checks positive finite shape then scale; NoValueError rejects nonfinite results.
 func Weibull[T Float](shape, scale T, rng RandomSource) (T, error) {
-	if err := inversionPositive(shape, "shape"); err != nil {
-		return 0, err
-	}
-	if err := inversionPositive(scale, "scale"); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	return inversionFinite(scale * powf(inversionEnergy(upper, p), T(1)/shape))
+	return inversion("weibull", "shape", shape, scale, rng)
 }
 
-// Gumbel returns location-scale*ln(g), with opposite-tail energy g, in location units.
-// Location must be finite and scale finite and positive, checked in order
-// (InvalidInputError). Nonfinite results give NoValueError; p reaches 2^-1023 or 2^-127.
+// Gumbel returns location-scale*ln(g) in location units, g the opposite-tail energy.
+// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
 func Gumbel[T Float](location, scale T, rng RandomSource) (T, error) {
-	if err := inversionLocationScale(location, scale); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	return inversionFinite(location - T(scale*ln(inversionEnergy(!upper, p))))
+	return inversion("gumbel", "location", location, scale, rng)
 }
 
-// Logistic returns location +/- scale*(ln(p)-ln1p(-p)), in location units.
-// Location must be finite and scale finite and positive, checked in order
-// (InvalidInputError). Nonfinite results give NoValueError; unit tails reach 709.1 or 88.
+// Logistic returns location +/- scale*(ln(p)-ln1p(-p)) in location units.
+// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
 func Logistic[T Float](location, scale T, rng RandomSource) (T, error) {
-	if err := inversionLocationScale(location, scale); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	d := ln(p) - ln1p(-p)
-	if upper {
-		return inversionFinite(location - T(scale*d))
-	}
-	return inversionFinite(location + T(scale*d))
+	return inversion("logistic", "location", location, scale, rng)
 }
 
-// Cauchy returns location +/- scale/tan(PI*p), in location units.
-// Location must be finite and scale finite and positive, checked in order
-// (InvalidInputError). Nonfinite results give NoValueError; p reaches 2^-1023 or 2^-127.
+// Cauchy returns location +/- scale/tan(PI*p) in location units.
+// InvalidInputError checks finite location then positive finite scale; NoValueError rejects nonfinite results.
 func Cauchy[T Float](location, scale T, rng RandomSource) (T, error) {
-	if err := inversionLocationScale(location, scale); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	c := scale / tan(T(math.Pi)*p)
-	if upper {
-		return inversionFinite(location + c)
-	}
-	return inversionFinite(location - c)
+	return inversion("cauchy", "location", location, scale, rng)
 }
 
-// Pareto returns scale*exp(e/shape), with exponential energy e, in scale units.
-// Shape and scale must be finite and positive, checked in order (InvalidInputError).
-// Nonfinite results give NoValueError; tail p reaches 2^-1023 or 2^-127.
+// Pareto returns scale*exp(e/shape) in scale units, e=-ln(p) or -ln1p(-p).
+// InvalidInputError checks positive finite shape then scale; NoValueError rejects nonfinite results.
 func Pareto[T Float](shape, scale T, rng RandomSource) (T, error) {
-	if err := inversionPositive(shape, "shape"); err != nil {
-		return 0, err
-	}
-	if err := inversionPositive(scale, "scale"); err != nil {
-		return 0, err
-	}
-	upper, p := inversionTail[T](rng)
-	return inversionFinite(scale * exp(inversionEnergy(upper, p)/shape))
+	return inversion("pareto", "shape", shape, scale, rng)
 }
