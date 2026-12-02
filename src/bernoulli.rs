@@ -327,3 +327,81 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
         reason: "geometric: the value is not below 2^64",
     })
 }
+
+/// Exact marked count in `draws` items taken without replacement from `population`.
+///
+/// Complement draws first, then successes, when either exceeds half the population.
+/// Each remaining draw uses [`bernoulli_ratio`] with the remaining counts, stopping
+/// when none or all are marked. Undo the complements in reverse order. Endpoints
+/// draw no words; otherwise each trial uses the words of [`uniform_below`].
+/// Runtime is linear in `min(draws, population - draws)`; storage is constant.
+///
+/// # Usage
+///
+/// Use for sampling without replacement with `successes` marked items. Both counts
+/// must be at most `population`, which must be below `2^32` (zero is permitted).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"successes"`, `"draws"`, then `"population"`
+/// for the checks above, before drawing any word. [`Error::NoConvergence`]
+/// propagates if an integer trial reaches its rejection limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::{bernoulli::hypergeometric, RandomSource};
+/// struct NoDraw;
+/// impl RandomSource for NoDraw { fn next_u64(&mut self) -> u64 { panic!("no word") } }
+/// assert_eq!(hypergeometric(10, 3, 10, &mut NoDraw), Ok(3));
+/// ```
+///
+/// # See also
+///
+/// - [`binomial`]: a count of independent trials with replacement.
+pub fn hypergeometric<R: RandomSource>(
+    population: u64,
+    successes: u64,
+    draws: u64,
+    rng: &mut R,
+) -> Result<u64, Error> {
+    if successes > population {
+        return Err(invalid("successes", "must be at most population"));
+    }
+    if draws > population {
+        return Err(invalid("draws", "must be at most population"));
+    }
+    if population >= 1 << 32 {
+        return Err(invalid("population", "must be below 2^32"));
+    }
+    let flip_draws = draws > population / 2;
+    let flip_marks = successes > population / 2;
+    let count = if flip_draws {
+        population - draws
+    } else {
+        draws
+    };
+    let mut marked = if flip_marks {
+        population - successes
+    } else {
+        successes
+    };
+    let (mut remaining, mut hits) = (population, 0);
+    for index in 0..count {
+        if marked == 0 {
+            break;
+        }
+        if marked == remaining {
+            hits += count - index;
+            break;
+        }
+        let hit = u64::from(bernoulli_ratio(marked, remaining, rng)?);
+        hits += hit;
+        marked -= hit;
+        remaining -= 1;
+    }
+    if flip_marks {
+        hits = count - hits;
+    }
+    Ok(if flip_draws { successes - hits } else { hits })
+}
