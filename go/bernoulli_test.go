@@ -94,7 +94,7 @@ func TestPoissonBinomialHypergeometricMultinomialReplay(t *testing.T) {
 				} else {
 					err = multinomialRow[float64](row, got, r)
 				}
-				want = slices.Clone(got)
+				want = slices.Repeat([]uint64{math.MaxUint64}, len(got))
 				if row[5] == "-" {
 					want = parseList(row[6], integer)
 				}

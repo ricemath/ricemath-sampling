@@ -93,7 +93,7 @@ func probabilityWord(sig uint64, fracBits, index int) uint64 {
 	return sig >> uint(-shift)
 }
 
-// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing, matching words draw again.
+// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing.
 func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 	if !isFinite(p) || p < 0 || p > 1 {
 		return false, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 1]"}
@@ -114,7 +114,7 @@ func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 	}
 }
 
-// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing, matching words draw again.
+// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError names p unless finite in [0,1]; endpoints draw nothing.
 func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, error) {
 	if err := checkInputs(
 		inputCheck{denominator == 0, "denominator", "must be at least 1"},
