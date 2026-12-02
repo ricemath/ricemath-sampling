@@ -46,14 +46,8 @@ fn replay_rows<T: Float>(kind: &str) {
         assert_eq!(source.1, words.parse::<usize>().unwrap(), "{line}");
         if *error == "-" {
             result.unwrap();
-            assert_eq!(
-                out,
-                expected
-                    .split(',')
-                    .map(|s| s.parse::<u64>().unwrap())
-                    .collect::<Vec<_>>(),
-                "{line}"
-            );
+            let expected: Vec<u64> = expected.split(',').map(|s| s.parse().unwrap()).collect();
+            assert_eq!(out, expected, "{line}");
         } else {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == error.strip_prefix("InvalidInput:")),
@@ -88,11 +82,9 @@ fn moments<T: Float>() {
         let deviation = (f64::from(sum) / 20_000.0 - 60.0 * p).abs();
         assert!(deviation <= 5.0 * (60.0 * p * (1.0 - p) / 20_000.0).sqrt());
     }
-    for weights in [
-        [T::ZERO, T::ONE, T::ZERO],
-        [T::ONE, T::ZERO, T::ZERO],
-        [T::ZERO, T::ZERO, T::ONE],
-    ] {
+    for index in 0..3 {
+        let mut weights = [T::ZERO; 3];
+        weights[index] = T::ONE;
         let mut out = [0; 3];
         let mut source = Count(Some(first.clone()), 0);
         multinomial(100, &weights, &mut out, &mut source).unwrap();

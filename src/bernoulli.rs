@@ -391,8 +391,8 @@ pub fn hypergeometric<R: RandomSource>(
 
 /// Multinomial counts in caller storage by conditional [`binomial`] samples.
 /// # Usage
-/// Recomputes compensated suffix sums without allocation (quadratic time).
-/// Draws binomials in order, skips zero weights/trials, then stores the remainder.
+/// Recomputes compensated suffix sums without allocation (quadratic time), draws
+/// binomials in order, skips zero weights/trials, then stores the remainder.
 /// # Errors
 /// Checks `n < 2^M`, nonempty finite nonnegative weights with finite positive sum,
 /// then matching lengths before draws/writes. Binomial errors pass through and
@@ -419,8 +419,7 @@ pub fn multinomial<T: Float, R: RandomSource>(
         return Err(invalid("n", "must be below 2^MANTISSA_DIGITS"));
     }
     let total = multinomial_sum(weights);
-    if weights.is_empty()
-        || weights.iter().any(|&w| !w.is_finite() || w < T::ZERO)
+    if weights.iter().any(|&w| !w.is_finite() || w < T::ZERO)
         || !total.is_finite()
         || total <= T::ZERO
     {
