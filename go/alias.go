@@ -4,7 +4,9 @@ import "math/bits"
 
 func aliasInvalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
 
-func aliasWeightsTotal(weights []uint64) (uint64, error) {
+// AliasBuild writes dimensionless P(i)=weights[i]/sum(weights) without allocation.
+// InvalidInputError checks weights, threshold, alias, work in order; returns the sum.
+func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, error) {
 	if len(weights) == 0 {
 		return 0, aliasInvalid("weights", "must not be empty")
 	}
@@ -20,16 +22,6 @@ func aliasWeightsTotal(weights []uint64) (uint64, error) {
 	}
 	if total == 0 {
 		return 0, aliasInvalid("weights", "sum must be at least 1")
-	}
-	return total, nil
-}
-
-// AliasBuild writes dimensionless P(i)=weights[i]/sum(weights) without allocation.
-// InvalidInputError checks weights, threshold, alias, work in order; returns the sum.
-func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, error) {
-	total, err := aliasWeightsTotal(weights)
-	if err != nil {
-		return 0, err
 	}
 	n := len(weights)
 	for i, length := range []int{len(threshold), len(alias), len(work)} {
@@ -142,9 +134,7 @@ func AliasWeightsFromFloat[T Float](weights []T, scaled []uint64) (uint32, error
 		sig, exponent := decompose(w)
 		power := exponent + shift
 		switch {
-		case sig == 0:
-			scaled[i] = 0
-		case power >= 0:
+		case sig == 0 || power >= 0:
 			scaled[i] = sig << uint(power)
 		default:
 			count := uint(-power)
