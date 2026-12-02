@@ -47,6 +47,8 @@ def c_type(rust: str) -> str:
     for prefix, qualifier in (("*const ", "const "), ("*mut ", "")):
         if rust.startswith(prefix):
             return qualifier + c_type(rust[len(prefix):]) + " *"
+    if rust not in TYPES:
+        fail("unmapped type: " + rust)
     return TYPES[rust]
 
 
@@ -54,7 +56,7 @@ def declaration(name: str, args: str, result: str) -> str:
     """Map a signature and require the final error-detail argument."""
     parts = [p.strip() for p in args.split(",") if p.strip()]
     if name not in FIXED and (not parts or parts[-1] != "detail: *mut RmSamplingErrorDetail"):
-        raise ValueError(name + ": missing final detail argument")
+        raise ValueError("missing final detail: " + name + "(" + args + ")")
     mapped = []
     for part in parts:
         arg, typ = part.split(":", 1)
