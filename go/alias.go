@@ -59,8 +59,7 @@ func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, erro
 	for _, span := range [][2]int{{n - large, n}, {0, small}} {
 		for k := span[0]; k < span[1]; k++ {
 			i := work[k]
-			threshold[i] = total
-			alias[i] = i
+			threshold[i], alias[i] = total, i
 		}
 	}
 	return total, nil
@@ -82,10 +81,7 @@ func aliasPair(weights, threshold []uint64, alias, work []uint32, total uint64, 
 		hi, _ = bits.Sub64(hi, 0, borrow)
 		if hi == 0 && lo < total {
 			threshold[g] = lo
-			large--
-			work[small] = g
-			small++
-			rest = false
+			large, work[small], small, rest = large-1, g, small+1, false
 		} else {
 			rest = true
 		}
@@ -115,18 +111,12 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSou
 	if err != nil {
 		return 0, err
 	}
-	if i > uint64(^uint(0)>>1) {
-		return 0, aliasInvalid("threshold", "index does not fit")
-	}
 	index := int(i)
-	if index < 0 || index >= len(threshold) || index >= len(alias) {
-		return 0, aliasInvalid("threshold", "index does not fit")
-	}
 	if r < threshold[index] {
 		return index, nil
 	}
 	choice := uint64(alias[index])
-	if choice > uint64(^uint(0)>>1) || choice >= uint64(len(threshold)) {
+	if choice >= uint64(len(threshold)) {
 		return 0, aliasInvalid("alias", "must name an index below the table length")
 	}
 	return int(choice), nil
