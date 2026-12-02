@@ -11,3 +11,4 @@ The race-enabled requested replay command passed. Added explicit conversion/inde
 Go lint now reports zero issues. The implementation and tests total 656 Go lines, under the authorized 800-line cap; all requested tests fit. Waiting for the unchanged repository-wide Rust/C gate stages before final Go checks.
 The complete workspace Rust/C test suite and Rust doctests passed. The gate is now building/testing no_std; Go lint is clean and there are no pending code changes.
 The first full gate reached Go staticcheck after passing Rust/std/no_std, docs, microcontroller builds, C smoke tests and formatting. It stopped because staticcheck's default cache is read-only; rerunning with writable temporary caches, no code changes needed.
+The full gate rerun is underway with temporary staticcheck/lint caches. No test omissions, dependency changes, fixture edits, or lint exceptions were needed.
