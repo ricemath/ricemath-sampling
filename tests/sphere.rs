@@ -103,6 +103,8 @@ fn properties<T: Float>() {
             );
         }
     }
+}
+fn errors<T: Float>() {
     for ball in [false, true] {
         let mut g = Fixed(0, 0);
         assert!(matches!(
@@ -127,4 +129,6 @@ fn properties<T: Float>() {
 fn route_p_both_types() {
     properties::<f64>();
     properties::<f32>();
+    errors::<f64>();
+    errors::<f32>();
 }

@@ -593,23 +593,16 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
 }
 
 /// A uniform direction on the unit sphere in `out.len()` dimensions.
-///
 /// Draw normals in index order, compute their squared norm with compensated summation,
 /// and divide by its square root. A zero norm retries the entire vector.
-///
 /// # Usage
-///
 /// Supply one output entry per dimension, from 1 through `u32::MAX`. No scratch is needed.
 /// Common mistake: using this surface distribution for volume samples; use [`unit_ball`].
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"out"` for an unsupported length, before any draw.
 /// [`Error::NoConvergence`] after [`ROUND_LIMIT`] zero norms; [`standard_normal`] errors
 /// pass through. An error may leave `out` partially changed.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_sampling::{RandomSource, normal::unit_sphere};
 /// struct Half;
@@ -618,9 +611,7 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
 /// unit_sphere(&mut out, &mut Half).unwrap();
 /// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
 /// ```
-///
 /// # See also
-///
 /// [`unit_ball`] for volume samples; [`standard_normal`] for each unnormalized component.
 pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     if out.is_empty() || u32::try_from(out.len()).is_err() {
@@ -649,22 +640,15 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
 }
 
 /// A uniform point in the unit ball in `out.len()` dimensions.
-///
 /// First draw [`unit_sphere`], then one more word for `U = `[`uniform_open`], and multiply
 /// every component by `exp(ln(U) / d)` with `d = out.len()`.
-///
 /// # Usage
-///
 /// Supply one entry per dimension, from 1 through `u32::MAX`, for uniform volume samples.
 /// Common mistake: using a uniform radius, which puts too much mass near the center.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] `"out"` for an unsupported length, before any draw.
 /// Errors from [`unit_sphere`] pass through and may leave `out` partially changed.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_sampling::{RandomSource, normal::unit_ball};
 /// struct Half;
@@ -673,9 +657,7 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
 /// unit_ball(&mut out, &mut Half).unwrap();
 /// assert!(out.iter().map(|x| x * x).sum::<f64>() <= 1.0);
 /// ```
-///
 /// # See also
-///
 /// [`unit_sphere`] for surface samples; [`uniform_open`] for the radial probability.
 pub fn unit_ball<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let d = u32::try_from(out.len()).map_err(|_| invalid("out", "length exceeds u32::MAX"))?;

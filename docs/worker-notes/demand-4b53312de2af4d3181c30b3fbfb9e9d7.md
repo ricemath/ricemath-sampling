@@ -6,3 +6,4 @@ CodeGraph has no indexed symbols; using direct reads. Existing oracle arithmetic
 Wrote replay and distribution property tests before sampler implementation; next generate data and demonstrate the missing-API failure.
 Generator written and running: mpmath replay, compensated normalization, six seeds per dimension, scipy KS checks, generated error rows.
 Base test fails on missing sampler imports. Generated replay passes after implementation; checking properties and full gate next.
+Focused tests pass in 5.93 seconds. Gate found test-helper complexity 21/20; split error checks into their own helper without weakening lints.
