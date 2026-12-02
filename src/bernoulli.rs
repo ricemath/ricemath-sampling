@@ -389,21 +389,16 @@ pub fn hypergeometric<R: RandomSource>(
     Ok(if flip_draws { successes - hits } else { hits })
 }
 
-/// Multinomial counts of `n` trials with probabilities proportional to `weights`.
-///
+/// Multinomial counts in caller storage by conditional [`binomial`] samples.
 /// # Usage
-/// Provide nonempty finite nonnegative weights with a finite positive compensated
-/// sum, and an output slice of the same length. Requires `n < 2^MANTISSA_DIGITS`.
-/// For each category except the last, recompute the compensated suffix sum and
-/// draw a conditional [`binomial`] count with probability `min(weight / rest, 1)`.
-/// Zero remaining trials or a zero weight draw nothing; the last receives the
-/// remainder. Uses no allocation and takes quadratic time in the category count.
-///
+/// Requires `n < 2^MANTISSA_DIGITS` and matching nonempty slices. Weights must be
+/// finite and nonnegative with a finite positive compensated sum. Recomputes
+/// each suffix sum without allocation, taking quadratic time in category count.
+/// Draws conditional binomials in order; zero weights or no trials draw nothing.
+/// The last category receives the remainder.
 /// # Errors
-/// Invalid inputs name `n`, `weights`, or `out`, checked in that order before any
-/// draw or output write. Errors from [`binomial`] pass through; on a sampling
-/// error, the output can contain counts for earlier categories.
-///
+/// Checks `n`, `weights`, then `out` before draws or writes. Binomial errors pass
+/// through and can leave earlier output counts written.
 /// # Examples
 /// ```
 /// use ricemath_sampling::{bernoulli::multinomial, RandomSource};
@@ -414,9 +409,8 @@ pub fn hypergeometric<R: RandomSource>(
 /// assert_eq!(out, [0, 10, 0]);
 /// # Ok::<(), ricemath_sampling::Error>(())
 /// ```
-///
 /// # See also
-/// [`binomial`] samples the count for each conditional category.
+/// [`binomial`] samples each conditional count with `min(weight / suffix_sum, 1)`.
 pub fn multinomial<T: Float, R: RandomSource>(
     n: u64,
     weights: &[T],
@@ -434,7 +428,7 @@ pub fn multinomial<T: Float, R: RandomSource>(
     {
         return Err(invalid(
             "weights",
-            "must be nonempty, finite, nonnegative with a finite positive sum",
+            "need finite nonnegative weights and positive finite sum",
         ));
     }
     if out.len() != weights.len() {

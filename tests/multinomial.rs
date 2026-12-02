@@ -22,6 +22,10 @@ fn replay() {
         }
         Ok(last)
     });
+    replay_rows::<f32>("f32/");
+    replay_rows::<f64>("f64/");
+}
+fn replay_rows<T: Float>(kind: &str) {
     for line in include_str!("data/multinomial.tsv")
         .lines()
         .filter(|s| !s.starts_with('#'))
@@ -30,26 +34,17 @@ fn replay() {
         let [_, variant, n, weights, len, error, expected, words] = f.as_slice() else {
             panic!("bad row")
         };
-        let weights: Vec<f64> = weights
+        if !variant.starts_with(kind) {
+            continue;
+        }
+        let weights: Vec<T> = weights
             .split(',')
             .filter(|s| !s.is_empty())
-            .map(|s| s.parse().unwrap())
+            .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
         let mut out = vec![u64::MAX; len.parse().unwrap()];
         let mut source = Count(rng::seeded(variant).0, 0);
-        let result = if variant.starts_with("f32/") {
-            multinomial(
-                n.parse().unwrap(),
-                &weights
-                    .iter()
-                    .map(|&w| <f32 as Float>::from_f64(w))
-                    .collect::<Vec<_>>(),
-                &mut out,
-                &mut source,
-            )
-        } else {
-            multinomial(n.parse().unwrap(), &weights, &mut out, &mut source)
-        };
+        let result = multinomial(n.parse().unwrap(), &weights, &mut out, &mut source);
         assert_eq!(source.1, words.parse::<usize>().unwrap(), "{line}");
         if *error == "-" {
             result.unwrap();
