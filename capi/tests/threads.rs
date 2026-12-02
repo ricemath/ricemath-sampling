@@ -1,0 +1,162 @@
+//! Concurrent fixture calls with independent sources match the sequential results.
+#![cfg(test)]
+use core::{ffi::c_void, ptr};
+use ricemath_sampling as core_api;
+use ricemath_sampling_capi::*;
+#[derive(Debug)]
+struct Source(u64);
+unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
+    // SAFETY: the context is an exclusive, live Source for the duration of the call.
+    let source = unsafe { &mut *ctx.cast::<Source>() };
+    source.0 = source.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = source.0;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+#[rustfmt::skip]
+fn detail(mark: bool) -> RmSamplingErrorDetail {
+    RmSamplingErrorDetail {
+        code: i32::from(mark), set: u32::from(mark),
+        expected: u64::from(mark), found: u64::from(mark), index: u64::from(mark),
+        expected_value: f64::from(u32::from(mark)), found_value: f64::from(u32::from(mark)),
+        field: [core::ffi::c_char::from(mark); 32], reason: [core::ffi::c_char::from(mark); 128],
+    }
+}
+#[rustfmt::skip]
+fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
+    a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
+}
+fn part(variant: &str, prefix: char) -> Option<u64> {
+    variant
+        .split('/')
+        .find_map(|p| p.strip_prefix(prefix)?.parse().ok())
+}
+#[derive(Debug)]
+#[rustfmt::skip]
+struct Row { function: &'static str, variant: &'static str, args: Vec<&'static str>, error: &'static str, narrow: bool }
+#[derive(Debug)]
+#[rustfmt::skip]
+struct Sample { code: i32, bits: Vec<u64>, state: u64, detail: RmSamplingErrorDetail }
+impl Sample {
+    #[rustfmt::skip]
+    fn same(&self, other: &Self) -> bool {
+        self.code == other.code && self.bits == other.bits && self.state == other.state
+            && same_detail(&self.detail, &other.detail)
+    }
+}
+#[rustfmt::skip]
+macro_rules! record {
+    ($samples:ident, $source:ident, $expected:ident, $d:ident, $call:expr, $bits:expr) => {{
+        let mut $d = detail(true);
+        // SAFETY: each call has live, disjoint buffers, detail and its own callback source.
+        let code = unsafe { $call };
+        if code == 0 { assert!(same_detail(&$d, &detail(false))); }
+        let actual = Sample { code, bits: $bits, state: $source.0, detail: $d };
+        if let Some(expected) = $expected {
+            assert!(actual.same(&expected[$samples.len()]), "{actual:?} != {:?}", expected[$samples.len()]);
+        }
+        $samples.push(actual);
+        code == 0
+    }};
+}
+#[rustfmt::skip]
+macro_rules! float_rows {
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{ let mut check = || {
+        let a: Vec<$t> = $row.args.iter().map(|s| s.parse().unwrap()).collect();
+        for _ in 0..=part($row.variant, 'i').unwrap_or(0) {
+            let mut out: $t = -123.0;
+            let ctx = ptr::from_mut(&mut $source).cast();
+            if !record!($samples, $source, $expected, d, match $row.function {
+                "normal" => $normal(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                "gamma" => $gamma(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                "pareto" => $pareto(a[0], a[1], Some(splitmix), ctx, &mut out, &mut d),
+                _ => panic!("unknown function"),
+            }, vec![u64::from(out.to_bits())]) { break; }
+        }
+    }; check() }};
+}
+#[rustfmt::skip]
+macro_rules! weighted_rows {
+    ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $offer:ident) => {{ let mut check = || {
+        let k = usize::try_from(part($row.variant, 'k').unwrap()).unwrap();
+        let (mut items, mut keys, mut len) = (vec![0; k], vec![<$t>::from(0.0_f32); k], 0);
+        for (i, weight) in $row.args.iter().enumerate() {
+            let ctx = ptr::from_mut(&mut $source).cast();
+            if !record!($samples, $source, $expected, d,
+                $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), weight.parse().unwrap(), Some(splitmix), ctx, &mut d),
+                items.iter().copied().chain(keys.iter().map(|x| u64::from(x.to_bits()))).chain([u64::try_from(len).unwrap()]).collect()) { break; }
+        }
+    }; check() }};
+}
+#[rustfmt::skip]
+fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
+    let mut source = Source(part(row.variant, 's').unwrap_or(0));
+    let mut samples = Vec::new();
+    match row.function {
+        "normal" | "gamma" | "pareto" => {
+            if row.narrow { float_rows!(row, source, samples, expected, f32, rm_sampling_normal_f32, rm_sampling_gamma_f32, rm_sampling_pareto_f32); }
+            else { float_rows!(row, source, samples, expected, f64, rm_sampling_normal, rm_sampling_gamma, rm_sampling_pareto); }
+        }
+        "weighted_reservoir_offer" => {
+            if row.variant.starts_with("f32/") { weighted_rows!(row, source, samples, expected, f32, rm_sampling_weighted_reservoir_offer_f32); }
+            else { weighted_rows!(row, source, samples, expected, f64, rm_sampling_weighted_reservoir_offer); }
+        }
+        "alias_sample" => {
+            let weights: Vec<u64> = row.args.iter().map(|s| s.parse().unwrap()).collect();
+            let n = weights.len();
+            let (mut threshold, mut alias, mut work) = (vec![0; n], vec![0; n], vec![0; n]);
+            let total = core_api::alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+            for _ in 0..=part(row.variant, 'i').unwrap_or(0) {
+                let mut out = 123_usize;
+                let ctx = ptr::from_mut(&mut source).cast();
+                if !record!(samples, source, expected, d, rm_sampling_alias_sample(threshold.as_ptr(), n, alias.as_ptr(), n, total, Some(splitmix), ctx, ptr::from_mut(&mut out), ptr::from_mut(&mut d)), vec![u64::try_from(out).unwrap()]) { break; }
+            }
+        }
+        _ => panic!("unknown function"),
+    }
+    assert_eq!(samples.last().unwrap().code != 0, row.error != "-", "{row:?}");
+    if let Some(expected) = expected { assert_eq!(samples.len(), expected.len()); }
+    samples
+}
+#[test]
+#[rustfmt::skip]
+fn independent_sources_across_threads() {
+    let mut rows = Vec::new();
+    for (text, narrow) in [
+        (include_str!("../../tests/fixtures/values.tsv"), false),
+        (include_str!("../../tests/fixtures/values_f32.tsv"), true),
+        (include_str!("../../tests/fixtures/integers.tsv"), false),
+    ] {
+        let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name| columns.iter().position(|&c| c == name).unwrap();
+        for line in lines {
+            let fields: Vec<_> = line.split('\t').collect();
+            let function = fields[col("function")];
+            if !["normal", "gamma", "pareto", "alias_sample", "weighted_reservoir_offer"].contains(&function) { continue; }
+            rows.push(Row { function, variant: fields[col("variant")],
+                args: fields[col("args")].split(',').collect(), error: fields[col("error")], narrow });
+        }
+    }
+    for narrow in [false, true] {
+        assert!(rows.iter().any(|r| r.narrow == narrow && r.function == "normal" && r.error.starts_with("InvalidInput:")));
+        assert!(rows.iter().any(|r| r.narrow == narrow && r.function == "pareto" && r.error == "NoValue"));
+    }
+    let expected: Vec<_> = rows.iter().map(|r| run(r, None)).collect();
+    std::thread::scope(|scope| {
+        for thread in 0..4 {
+            let (rows, expected) = (&rows, &expected);
+            scope.spawn(move || {
+                for _ in 0..3 {
+                    for offset in 0..rows.len() {
+                        let index = (offset + thread * rows.len() / 4) % rows.len();
+                        run(&rows[index], Some(&expected[index]));
+                    }
+                }
+            });
+        }
+    });
+    let calls = expected.iter().map(Vec::len).sum::<usize>();
+    println!("thread rows: {}; sequential C calls: {calls}; concurrent C calls: {}", rows.len(), 12 * calls);
+}
