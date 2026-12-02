@@ -45,11 +45,10 @@ func Poisson[T Float](mean T, rng RandomSource) (uint64, error) {
 // Binomial returns successes in n trials, P(k)=C(n,k)*p^k*(1-p)^(n-k), in count units.
 // InvalidInputError checks n below 2^M then finite p in [0,1]. Beta errors propagate.
 func Binomial[T Float](n uint64, p T, rng RandomSource) (uint64, error) {
-	if n >= uint64(1)<<digits[T]() {
-		return 0, &InvalidInputError{Name: "n", Reason: "must be below 2^MANTISSA_DIGITS"}
-	}
-	if !isFinite(p) || p < 0 || p > 1 {
-		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 1]"}
+	if err := checkInputs(
+		inputCheck{n >= uint64(1)<<digits[T](), "n", "must be below 2^MANTISSA_DIGITS"},
+		inputCheck{!isFinite(p) || p < 0 || p > 1, "p", "must be finite and in [0, 1]"}); err != nil {
+		return 0, err
 	}
 	k := uint64(0)
 	for {
@@ -130,11 +129,10 @@ func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 // InvalidInputError checks denominator >=1 then numerator <=denominator, before draws.
 // UniformBelow errors propagate; valid endpoints also draw.
 func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, error) {
-	if denominator == 0 {
-		return false, &InvalidInputError{Name: "denominator", Reason: "must be at least 1"}
-	}
-	if numerator > denominator {
-		return false, &InvalidInputError{Name: "numerator", Reason: "must be at most the denominator"}
+	if err := checkInputs(
+		inputCheck{denominator == 0, "denominator", "must be at least 1"},
+		inputCheck{numerator > denominator, "numerator", "must be at most the denominator"}); err != nil {
+		return false, err
 	}
 	x, err := UniformBelow(denominator, rng)
 	if err != nil {
@@ -165,14 +163,11 @@ func Geometric[T Float](p T, rng RandomSource) (uint64, error) {
 // InvalidInputError checks successes <=population, draws <=population, then population <2^32.
 // NoConvergenceError propagates integer-trial rejection; endpoints draw nothing.
 func Hypergeometric(population, successes, draws uint64, rng RandomSource) (uint64, error) {
-	if successes > population {
-		return 0, &InvalidInputError{Name: "successes", Reason: "must be at most population"}
-	}
-	if draws > population {
-		return 0, &InvalidInputError{Name: "draws", Reason: "must be at most population"}
-	}
-	if population >= 1<<32 {
-		return 0, &InvalidInputError{Name: "population", Reason: "must be below 2^32"}
+	if err := checkInputs(
+		inputCheck{successes > population, "successes", "must be at most population"},
+		inputCheck{draws > population, "draws", "must be at most population"},
+		inputCheck{population >= 1<<32, "population", "must be below 2^32"}); err != nil {
+		return 0, err
 	}
 	count := min(draws, population-draws)
 	marked := min(successes, population-successes)
