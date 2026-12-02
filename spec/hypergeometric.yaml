@@ -1,0 +1,25 @@
+name: hypergeometric
+module: bernoulli
+status: implemented
+row: SAMPLING-HYPERGEOMETRIC-EXACT
+functions: [hypergeometric]
+signatures: "pub fn hypergeometric<R: RandomSource>(population: u64, successes: u64, draws: u64, rng: &mut R) -> Result<u64, Error>"
+summary: "Exact hypergeometric counts by integer trials without replacement"
+fixture: ../data/hypergeometric.tsv hypergeometric
+formula: "Complement draws then successes above N/2; Bernoulli(s_left/n_left); stop at none/all; undo successes then draws"
+range_note: "0 <= successes, draws <= population < 2^32; support max(0, draws + successes - population)..=min(draws, successes); endpoints draw nothing; O(min(draws, population - draws)) trials"
+citations:
+  - source: "Mathematical derivation from sampling without replacement; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Exact Python integer trials on identical words; every replay row, errors and edges, zero tolerance"
+    test: tests/hypergeometric.rs
+  - route: X
+    what: "Generator checks 4000 mirror samples per nondegenerate case against scipy hypergeom pmf by chi-square (route S); p > 0.001"
+    test: tests/hypergeometric.rs
+  - route: P
+    what: "support_moments_and_repeatability: 20000 samples per case, mean and variance within 5 sigma; endpoints_validation_and_rejection_limit: no-draw edges, named errors, rejection propagation"
+    test: tests/hypergeometric.rs
+types: [u64]
