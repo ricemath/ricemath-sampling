@@ -37,7 +37,7 @@ fn replay<T: Float>(text: &str) {
             counts[2] += 1;
             match got {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(r[3], format!("InvalidInput:{name}"))
+                    assert_eq!(r[3], format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoConvergence { .. }) => assert_eq!(r[3], "NoConvergence"),
                 got => panic!("{line}: {got:?}"),
@@ -47,9 +47,8 @@ fn replay<T: Float>(text: &str) {
         counts[usize::from(ball)] += 1;
         got.unwrap();
         let j: usize = r[1].rsplit_once("/j").unwrap().1.parse().unwrap();
-        let y = out[j].to_f64();
         let num = |s: &str| s.parse::<f64>().unwrap();
-        let (o, x) = (num(r[4]), num(r[8]));
+        let (o, x, y) = (num(r[4]), num(r[8]), out[j].to_f64());
         let bound = num(r[7]) * T::EPSILON.to_f64() * num(r[6]);
         assert!((y - o).abs() <= bound, "route O: {line}; got {y}");
         assert!((y - x).abs() <= bound + (x - o).abs(), "route X: {line}");
