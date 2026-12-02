@@ -98,10 +98,8 @@ func checkCovariance[T Float](covariance []T, n int, lower []T) error {
 		inputCheck{uint(len(lower)) != uint(n)*uint(n), "lower", "must have n * n entries"}); err != nil {
 		return err
 	}
-	for _, c := range covariance {
-		if !isFinite(c) {
-			return &InvalidInputError{Name: "covariance", Reason: "must be finite"}
-		}
+	if !finiteValues(covariance) {
+		return &InvalidInputError{Name: "covariance", Reason: "must be finite"}
 	}
 	for i := 0; i < n; i++ {
 		for j := 0; j < i; j++ {
