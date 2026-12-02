@@ -137,7 +137,10 @@ fn errors<T: Float>() {
     let mut out = [T::ZERO; 2];
     let id = [T::ONE, T::ZERO, T::ZERO, T::ONE];
     let (one, two) = ([T::ONE], [T::ONE; 2]);
-    named(multivariate_normal(&one, &two, &mut out[..1], &mut g), "lower");
+    named(
+        multivariate_normal(&one, &two, &mut out[..1], &mut g),
+        "lower",
+    );
     named(multivariate_normal(&two, &id, &mut out[..1], &mut g), "out");
     named(cholesky_lower(&id, 0, &mut []), "n");
     named(cholesky_lower(&id, usize::MAX, &mut []), "n");
