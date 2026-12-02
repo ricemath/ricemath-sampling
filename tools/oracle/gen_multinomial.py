@@ -32,10 +32,10 @@ def compensated(s: Sampler, weights: list[Num]) -> Num:
 
 def draw(s: Sampler, n: int, weights: list[float]) -> list[int]:
     """Draw each conditional binomial, then assign the remaining trials."""
-    weights = [s.a.c(w) for w in weights]
+    rounded = [s.a.c(w) for w in weights]
     out = []
-    for i, weight in enumerate(weights[:-1]):
-        p = min(weight / compensated(s, weights[i:]), s.a.c(1)) if n and weight > 0 else 0
+    for i, weight in enumerate(rounded[:-1]):
+        p = min(weight / compensated(s, rounded[i:]), s.a.c(1)) if n and weight > 0 else 0
         count = b.binomial(s, n, p) if p > 0 else 0
         out.append(count)
         n -= count
