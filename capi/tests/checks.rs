@@ -34,7 +34,7 @@ fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
     a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
 macro_rules! invalid {
-    ($count:ident, $t:ty, $c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+]) => {{
+    ($count:ident, $t:ty, $c:ident, $core:ident, $marker:expr, [$($name:literal => $i:literal),+]) => {{ (|| {
         let names = &[$($name,)+ "next_u64", "ctx", "out"];
         for (k, name) in [$($name),+].iter().enumerate() {
             let mut named = false;
@@ -60,7 +60,7 @@ macro_rules! invalid {
             }
             assert!(named, "{} {name}", stringify!($c));
         }
-    }};
+    })() }};
 }
 macro_rules! parameter_cases {
     ($count:ident, $(($c64:ident, $c32:ident, $core:ident, $m64:expr, $m32:expr, [$($name:literal => $i:literal),+])),+ $(,)?) => {
@@ -123,7 +123,7 @@ macro_rules! argument {
     ($null:expr, $name:expr, cb($v:expr)) => { if $null == $name { None } else { Some($v) } };
 }
 macro_rules! null_case {
-    ($rows:ident, $calls:ident, $source:ident, $f:ident($($name:ident: $kind:ident($value:expr)),* $(,)?)) => {{
+    ($rows:ident, $calls:ident, $source:ident, $f:ident($($name:ident: $kind:ident($value:expr)),* $(,)?)) => {{ (|| {
         $rows.push(stringify!($f));
         let names = &[$(stringify!($name)),*];
         let kinds = &[$(stringify!($kind)),*];
@@ -133,7 +133,8 @@ macro_rules! null_case {
                 let mut d = detail(true);
                 let dp = if null_detail { ptr::null_mut() } else { ptr::from_mut(&mut d) };
                 // SAFETY: only the pointer under test is null; other buffers are live and disjoint.
-                let code = unsafe { $f($(argument!(name, stringify!($name), $kind($value)),)* dp) };
+                let mut call = |null: &str, dp| unsafe { $f($(argument!(null, stringify!($name), $kind($value)),)* dp) };
+                let code = call(name, dp);
                 assert_eq!(code, 4 + 256 * (i32::try_from(k).unwrap() + 1), "{} {name}", stringify!($f));
                 assert_eq!($source.calls, 0, "{} {name}", stringify!($f));
                 if !null_detail {
@@ -145,7 +146,7 @@ macro_rules! null_case {
                 $calls += 1;
             }
         }
-    }};
+    })() }};
 }
 #[test]
 #[rustfmt::skip]
@@ -218,13 +219,11 @@ unsafe extern "C" fn constant(_: *mut c_void) -> u64 {
     1 << 63
 }
 #[test]
+#[rustfmt::skip]
 fn null_context_is_allowed() {
     let (mut out, mut d) = (123.0_f64, detail(true));
     // SAFETY: this callback ignores ctx; output and detail are disjoint writable values.
-    assert_eq!(
-        unsafe { rm_sampling_standard_normal(Some(constant), ptr::null_mut(), &mut out, &mut d) },
-        0
-    );
-    assert!(same_detail(&d, &detail(false)));
-    assert!(out.is_finite());
+    let code = unsafe { rm_sampling_standard_normal(Some(constant), ptr::null_mut(), ptr::from_mut(&mut out), ptr::from_mut(&mut d)) };
+    assert_eq!(code, 0);
+    assert!(same_detail(&d, &detail(false)) && out.is_finite());
 }
