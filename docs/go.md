@@ -187,10 +187,10 @@ One run on Intel Xeon E5-2650 v4, using the first valid fixture row of each func
 
 | Benchmark | ns/op |
 |---|---:|
-| UniformOpenGo | 1471 |
-| UniformOpenCgo | 23225 |
-| StratifiedGo | 1321 |
-| StratifiedCgo | 9728 |
+| UniformOpenGo | 1039 |
+| UniformOpenCgo | 22666 |
+| StratifiedGo | 1203 |
+| StratifiedCgo | 13072 |
 
 Command: `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`. These single-iteration measurements include first-call overhead and are smoke benchmarks, not stable throughput estimates. Stratified uses the first valid row's one-element output; larger buffers add one Go callback per random word.
 
