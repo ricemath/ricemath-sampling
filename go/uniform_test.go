@@ -164,29 +164,51 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 
 // Float helpers cover both representations, including named types and special values.
 func testFloatHelpers[T Float](t *testing.T) {
- t.Helper()
- for _, c := range []struct { got, want T }{
-  {abs(T(-2)), 2}, {floor(T(-1.5)), -2}, {sqrt(T(4)), 2},
-  {exp(T(0)), 1}, {expM1(T(0)), 0}, {ln(T(1)), 0}, {ln1p(T(0)), 0},
-  {sin(T(0)), 0}, {cos(T(0)), 1}, {tan(T(0)), 0}, {powf(T(4), T(0.5)), 2},
-  {fmin(T(2), T(3)), 2}, {fmax(T(2), T(3)), 3},
-  {scalePow2(T(3), -2), 0.75}, {epsilon[T](), fromF64[T](math.Ldexp(1, 1-digits[T]()))},
- } { require(t, math.Float64bits(float64(c.got)) == math.Float64bits(float64(c.want)), c) }
- nan := fromF64[T](math.NaN())
- require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)), "NaN selection")
- require(t, !isFinite(nan) && !isFinite(fromF64[T](math.Inf(1))) && isFinite(T(1)), "finite")
- sig, exponent := decompose(T(-0.75))
- require(t, sig == uint64(3)<<(digits[T]()-2) && exponent == -digits[T](), sig, exponent)
- tiny := fromF64[T](math.Ldexp(1, choose(is32[T](), -149, -1074)))
- sig, exponent = decompose(tiny)
- require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074), sig, exponent)
- for _, v := range []T{0, nan, fromF64[T](math.Inf(1))} { sig, exponent = decompose(v); require(t, sig == 0 && exponent == 0, v) }
- for _, v := range []T{T(-0.5), nan, fromF64[T](0x1p64)} { _, ok := floorToU64(v); require(t, !ok, v) }
- v, ok := floorToU64(T(2.75)); require(t, ok && v == 2, v, ok)
+	t.Helper()
+	for _, c := range []struct{ got, want T }{
+		{abs(T(-2)), 2},
+		{floor(T(-1.5)), -2},
+		{sqrt(T(4)), 2},
+		{exp(T(0)), 1},
+		{expM1(T(0)), 0},
+		{ln(T(1)), 0},
+		{ln1p(T(0)), 0},
+		{sin(T(0)), 0},
+		{cos(T(0)), 1},
+		{tan(T(0)), 0},
+		{powf(T(4), T(0.5)), 2},
+		{fmin(T(2), T(3)), 2},
+		{fmax(T(2), T(3)), 3},
+		{scalePow2(T(3), -2), 0.75},
+		{epsilon[T](), fromF64[T](math.Ldexp(1, 1-digits[T]()))},
+	} {
+		require(t, math.Float64bits(float64(c.got)) == math.Float64bits(float64(c.want)), c)
+	}
+	nan := fromF64[T](math.NaN())
+	require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)), "NaN selection")
+	require(t, !isFinite(nan) && !isFinite(fromF64[T](math.Inf(1))) && isFinite(T(1)), "finite")
+	sig, exponent := decompose(T(-0.75))
+	require(t, sig == uint64(3)<<(digits[T]()-2) && exponent == -digits[T](), sig, exponent)
+	tiny := fromF64[T](math.Ldexp(1, choose(is32[T](), -149, -1074)))
+	sig, exponent = decompose(tiny)
+	require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074), sig, exponent)
+	for _, v := range []T{0, nan, fromF64[T](math.Inf(1))} {
+		sig, exponent = decompose(v)
+		require(t, sig == 0 && exponent == 0, v)
+	}
+	for _, v := range []T{T(-0.5), nan, fromF64[T](0x1p64)} {
+		_, ok := floorToU64(v)
+		require(t, !ok, v)
+	}
+	v, ok := floorToU64(T(2.75))
+	require(t, ok && v == 2, v, ok)
 }
+
 func TestUniformFloatHelpers(t *testing.T) {
- type named32 float32
- type named64 float64
- testFloatHelpers[float32](t); testFloatHelpers[float64](t)
- testFloatHelpers[named32](t); testFloatHelpers[named64](t)
+	type named32 float32
+	type named64 float64
+	testFloatHelpers[float32](t)
+	testFloatHelpers[float64](t)
+	testFloatHelpers[named32](t)
+	testFloatHelpers[named64](t)
 }
