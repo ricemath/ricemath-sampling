@@ -5,6 +5,11 @@ import argparse
 import importlib
 import pathlib
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from gen_fixtures import Gen
+    from methods import Num, Sampler, Typ
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -15,7 +20,7 @@ stats = shared.stats
 DIMS = (1, 2, 3, 4, 10, 64)
 
 
-def sample(s: m.Sampler, d: int, *, ball: bool) -> list[m.Num]:
+def sample(s: Sampler, d: int, *, ball: bool) -> list[Num]:
     """Normalize normals with a compensated squared norm, then optionally scale."""
     a = s.a
     for _ in range(m.ROUND_LIMIT):
@@ -36,7 +41,7 @@ def sample(s: m.Sampler, d: int, *, ball: bool) -> list[m.Num]:
     raise m.RejectedError
 
 
-def distribution(gen: shared.Gen) -> None:
+def distribution(gen: Gen) -> None:
     """Check 4000 float64 mirror samples per dimension and sampler with scipy."""
     for d in DIMS:
         for ball in (False, True):
@@ -54,7 +59,7 @@ def distribution(gen: shared.Gen) -> None:
             gen.notes.append(f"route X {'ball' if ball else 'sphere'} d={d} KS p={p:.8g}")
 
 
-def write(gen: shared.Gen, typ: m.Typ, date: str) -> None:
+def write(gen: Gen, typ: Typ, date: str) -> None:
     """Write every component, with a bound measured from the independent float mirror."""
     rows = []
     for ball, fn in ((False, "unit_sphere"), (True, "unit_ball")):
