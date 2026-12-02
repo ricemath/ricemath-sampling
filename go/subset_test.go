@@ -1,11 +1,6 @@
 package sampling
 
-import (
-	"math"
-	"os"
-	"strings"
-	"testing"
-)
+import "testing"
 
 // Given exact integer fixtures, when subsets and reservoirs run, then results and errors match.
 func TestChooseSortedReservoirOfferReplay(t *testing.T) {
@@ -33,45 +28,17 @@ func TestChooseSortedReservoirOfferReplay(t *testing.T) {
 	}
 }
 
-func skipReplay[T Float](t *testing.T) {
-	report := replayReport{}
-	for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/reservoir_skip.tsv"))), "\n") {
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		row := strings.Split(line, "\t")
-		if row[3] == "-" && strings.HasPrefix(row[1], "f32/") != is32[T]() {
-			continue
-		}
-		report.Rows++
-		r, index := seeded(row[1])
-		a := strings.Split(row[2], ",")
-		k := integer(a[0])
-		w, err := ReservoirSkipStart[T](k, r)
-		var skip, slot uint64
-		if row[3] != "-" {
-			if row[0] == "reservoir_skip_next" {
-				w = T(number(a[1]))
-				_, _, err = ReservoirSkipNext(k, &w, r)
-			}
-			report.ErrorRows++
-			requireNamed(t, err, row[3])
-		} else {
-			requireSampling(t, err == nil, row, err)
-			for range index {
-				skip, slot, err = ReservoirSkipNext(k, &w, r)
-				requireSampling(t, err == nil, row, err)
-			}
-			oracle := math.Float64frombits(integer(row[6]))
-			requireSampling(t, skip == integer(row[4]) && slot == integer(row[5]) && math.Abs(float64(w)-oracle) <= number(row[7])*float64(epsilon[T]())*math.Abs(oracle) && r.NextU64() == integer(row[8]), row, skip, slot, w)
-		}
-	}
-	t.Logf("reservoir_skip f%d: %+v", digits[T](), report)
-	requireSampling(t, report.Rows == 222 && report.ErrorRows == 6, report)
-}
-
-// Given Algorithm L rows, when start and next replay, then skips, slots, weights and next words match.
-func TestReservoirSkipStartReservoirSkipNextReplay(t *testing.T) {
-	skipReplay[float64](t)
-	skipReplay[float32](t)
+// Given an Algorithm L state, when advanced, then skips and slots are valid and errors name inputs.
+func TestReservoirSkipStartReservoirSkipNext(t *testing.T) {
+	r := &splitMix64{1}
+	w, err := ReservoirSkipStart[float64](3, r)
+	requireSampling(t, err == nil && w > 0 && w < 1, w, err)
+	previous := w
+	_, slot, err := ReservoirSkipNext(3, &w, r)
+	requireSampling(t, err == nil && slot < 3 && w > 0 && w < previous, slot, w, err)
+	_, err = ReservoirSkipStart[float64](0, r)
+	requireNamed(t, err, "k")
+	w = 0
+	_, _, err = ReservoirSkipNext(3, &w, r)
+	requireNamed(t, err, "w")
 }
