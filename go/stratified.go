@@ -12,19 +12,6 @@ func Stratified[T Float](out []T, rng RandomSource) error {
 	return nil
 }
 
-func latinLengths(n, out, perm int) error {
-	if n <= 0 || uint64(n) >= 1<<32 {
-		return &InvalidInputError{Name: "n", Reason: "must be in 1..2^32"}
-	}
-	if out < n || out%n != 0 {
-		return &InvalidInputError{Name: "out", Reason: "length must be at least n and a multiple of n"}
-	}
-	if perm != n {
-		return &InvalidInputError{Name: "perm", Reason: "length must equal n"}
-	}
-	return nil
-}
-
 // LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n. Each coordinate resets and shuffles perm before drawing UniformOpen for each point.
 // InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
@@ -38,8 +25,14 @@ func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSou
 }
 
 func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centred bool) error {
-	if err := latinLengths(n, len(out), len(perm)); err != nil {
-		return err
+	if n <= 0 || uint64(n) >= 1<<32 {
+		return &InvalidInputError{Name: "n", Reason: "must be in 1..2^32"}
+	}
+	if len(out) < n || len(out)%n != 0 {
+		return &InvalidInputError{Name: "out", Reason: "length must be at least n and a multiple of n"}
+	}
+	if len(perm) != n {
+		return &InvalidInputError{Name: "perm", Reason: "length must equal n"}
 	}
 	d := len(out) / n
 	for j := range d {
