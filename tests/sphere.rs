@@ -5,7 +5,6 @@ mod common;
 mod rng;
 use ricemath_sampling::normal::{standard_normal, unit_ball, unit_sphere};
 use ricemath_sampling::{Error, Float, RandomSource};
-
 fn sample<T: Float, R: RandomSource>(ball: bool, out: &mut [T], g: &mut R) -> Result<(), Error> {
     if ball {
         unit_ball(out, g)
