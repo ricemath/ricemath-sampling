@@ -1,7 +1,6 @@
 package sampling
 
 import (
-	"errors"
 	"math"
 	"testing"
 
@@ -13,12 +12,6 @@ func requireSampling(t *testing.T, ok bool, context ...any) {
 	if !ok {
 		t.Fatal(context...)
 	}
-}
-
-func requireNamed(t *testing.T, err error, name string) {
-	t.Helper()
-	var e *InvalidInputError
-	requireSampling(t, errors.As(err, &e) && e.Name == name, "want InvalidInput", name, err)
 }
 
 // Given generated fixtures, when all four designs run, then both precisions match O and X.
@@ -85,6 +78,6 @@ func TestStratifiedLatinHypercubeLatinHypercubeCentredJitteredGridReplay(t *test
 // Given empty output, when Stratified runs, then errors.As names out without drawing.
 func TestStratifiedInvalidArguments(t *testing.T) {
 	r := &bernoulliSource{source: &splitMix64{}}
-	requireNamed(t, Stratified[float64](nil, r), "out")
+	requireSampling(t, errorMatches("InvalidInput:out", Stratified[float64](nil, r)), "expected out error")
 	requireSampling(t, r.words == 0, "invalid input drew words")
 }

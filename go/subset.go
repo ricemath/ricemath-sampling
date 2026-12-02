@@ -9,8 +9,7 @@ func ChooseSorted(n uint64, out []uint64, rng RandomSource) error {
 	if k > n {
 		return &InvalidInputError{Name: "out", Reason: "length must not exceed n"}
 	}
-	m := 0
-	for j := n - k; j < n; j++ {
+	for m, j := 0, n-k; j < n; m, j = m+1, j+1 {
 		v, err := UniformBelow(j+1, rng)
 		if err != nil {
 			return err
@@ -21,7 +20,6 @@ func ChooseSorted(n uint64, out []uint64, rng RandomSource) error {
 		p, _ := slices.BinarySearch(out[:m], v)
 		copy(out[p+1:m+1], out[p:m])
 		out[p] = v
-		m++
 	}
 	return nil
 }
@@ -35,15 +33,14 @@ func ReservoirOffer(items []uint64, seen *uint64, item uint64, rng RandomSource)
 	if *seen == ^uint64(0) {
 		return &InvalidInputError{Name: "seen", Reason: "must be below u64::MAX"}
 	}
-	k := uint64(len(items))
-	if *seen < k {
+	if *seen < uint64(len(items)) {
 		items[*seen] = item
 	} else {
 		j, err := UniformBelow(*seen+1, rng)
 		if err != nil {
 			return err
 		}
-		if j < k {
+		if j < uint64(len(items)) {
 			items[j] = item
 		}
 	}

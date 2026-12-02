@@ -37,8 +37,8 @@ func TestReservoirSkipStartReservoirSkipNext(t *testing.T) {
 	_, slot, err := ReservoirSkipNext(3, &w, r)
 	requireSampling(t, err == nil && slot < 3 && w > 0 && w < previous, slot, w, err)
 	_, err = ReservoirSkipStart[float64](0, r)
-	requireNamed(t, err, "k")
+	requireSampling(t, errorMatches("InvalidInput:k", err), err)
 	w = 0
 	_, _, err = ReservoirSkipNext(3, &w, r)
-	requireNamed(t, err, "w")
+	requireSampling(t, errorMatches("InvalidInput:w", err), err)
 }
