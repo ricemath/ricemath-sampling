@@ -13,3 +13,5 @@ The complete workspace Rust/C test suite and Rust doctests passed. The gate is n
 The first full gate reached Go staticcheck after passing Rust/std/no_std, docs, microcontroller builds, C smoke tests and formatting. It stopped because staticcheck's default cache is read-only; rerunning with writable temporary caches, no code changes needed.
 The full gate rerun is underway with temporary staticcheck/lint caches. No test omissions, dependency changes, fixture edits, or lint exceptions were needed.
 The gate rerun passed every preceding stage and Go staticcheck/golangci-lint (zero issues). It is now running the full Go race suite, benchmark smoke run, and cross-platform builds.
+Full Go race tests passed in 7.27 seconds and benchmark smoke passed. Waiting only for the cross-platform builds; all code and tests are complete.
+COMPLETE: tools/gate.sh exited 0 with final line GATE GREEN, using temporary writable tool caches. All ten APIs, all fixture replays, and every requested Rust test port are implemented; no omissions. Only the four named Go files and this required worker note were authored; no git writes, push, or publish were run.
