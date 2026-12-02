@@ -36,7 +36,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 			if row[0] != "stratified" && row[0] != "latin_hypercube" && !tc.grid {
 				continue
 			}
-			a := parseList(row[2], indexNumber)
+			a := parseList(row[2], func(s string) int { return int(number(s)) })
 			r, i := seeded(row[1])
 			n, d := a[0], 1
 			if len(a) > 1 {
