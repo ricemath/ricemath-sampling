@@ -1,24 +1,18 @@
 //! Concurrent fixture calls with independent sources match the sequential results.
 #![cfg(test)]
 use core::{ffi::c_void, ptr};
-use ricemath_sampling::{self as core_api, RandomSource};
+use ricemath_sampling as core_api;
 use ricemath_sampling_capi::*;
 #[derive(Debug)]
-#[rustfmt::skip]
-struct Source { state: u64, calls: usize }
-impl RandomSource for Source {
-    fn next_u64(&mut self) -> u64 {
-        self.calls += 1;
-        self.state = self.state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.state;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
-    }
-}
+struct Source(u64);
 unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     // SAFETY: the context is an exclusive, live Source for the duration of the call.
-    unsafe { &mut *ctx.cast::<Source>() }.next_u64()
+    let source = unsafe { &mut *ctx.cast::<Source>() };
+    source.0 = source.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = source.0;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
 }
 #[rustfmt::skip]
 fn detail(mark: bool) -> RmSamplingErrorDetail {
@@ -33,10 +27,6 @@ fn detail(mark: bool) -> RmSamplingErrorDetail {
 fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
     a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
-#[rustfmt::skip]
-fn parse<T: core::str::FromStr>(text: &str) -> T
-where T::Err: core::fmt::Debug,
-{ text.parse().unwrap() }
 fn part(variant: &str, prefix: char) -> Option<u64> {
     variant
         .split('/')
@@ -62,7 +52,7 @@ macro_rules! record {
         // SAFETY: each call has live, disjoint buffers, detail and its own callback source.
         let code = unsafe { $call };
         if code == 0 { assert!(same_detail(&$d, &detail(false))); }
-        let actual = Sample { code, bits: $bits, state: $source.state, detail: $d };
+        let actual = Sample { code, bits: $bits, state: $source.0, detail: $d };
         if let Some(expected) = $expected {
             assert!(actual.same(&expected[$samples.len()]), "{actual:?} != {:?}", expected[$samples.len()]);
         }
@@ -73,7 +63,7 @@ macro_rules! record {
 #[rustfmt::skip]
 macro_rules! float_rows {
     ($row:ident, $source:ident, $samples:ident, $expected:ident, $t:ty, $normal:ident, $gamma:ident, $pareto:ident) => {{ let mut check = || {
-        let a: Vec<$t> = $row.args.iter().map(|s| parse(s)).collect();
+        let a: Vec<$t> = $row.args.iter().map(|s| s.parse().unwrap()).collect();
         for _ in 0..=part($row.variant, 'i').unwrap_or(0) {
             let mut out: $t = -123.0;
             let ctx = ptr::from_mut(&mut $source).cast();
@@ -94,14 +84,14 @@ macro_rules! weighted_rows {
         for (i, weight) in $row.args.iter().enumerate() {
             let ctx = ptr::from_mut(&mut $source).cast();
             if !record!($samples, $source, $expected, d,
-                $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), parse(weight), Some(splitmix), ctx, &mut d),
+                $offer(items.as_mut_ptr(), k, keys.as_mut_ptr(), k, &mut len, u64::try_from(i).unwrap(), weight.parse().unwrap(), Some(splitmix), ctx, &mut d),
                 items.iter().copied().chain(keys.iter().map(|x| u64::from(x.to_bits()))).chain([u64::try_from(len).unwrap()]).collect()) { break; }
         }
     }; check() }};
 }
 #[rustfmt::skip]
 fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
-    let mut source = Source { state: part(row.variant, 's').unwrap_or(0), calls: 0 };
+    let mut source = Source(part(row.variant, 's').unwrap_or(0));
     let mut samples = Vec::new();
     match row.function {
         "normal" | "gamma" | "pareto" => {
@@ -113,7 +103,7 @@ fn run(row: &Row, expected: Option<&[Sample]>) -> Vec<Sample> {
             else { weighted_rows!(row, source, samples, expected, f64, rm_sampling_weighted_reservoir_offer); }
         }
         "alias_sample" => {
-            let weights: Vec<u64> = row.args.iter().map(|s| parse(s)).collect();
+            let weights: Vec<u64> = row.args.iter().map(|s| s.parse().unwrap()).collect();
             let n = weights.len();
             let (mut threshold, mut alias, mut work) = (vec![0; n], vec![0; n], vec![0; n]);
             let total = core_api::alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
