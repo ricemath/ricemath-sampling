@@ -63,6 +63,9 @@ func stratifiedReplay[T Float](t *testing.T) {
 		out := make([]T, count)
 		var err error
 		if row[0] == "jittered_grid" {
+			if n < 0 || n > math.MaxUint32 {
+				t.Fatal("fixture k out of range")
+			}
 			err = JitteredGrid(uint32(n), d, out, r)
 		} else {
 			err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
@@ -137,6 +140,11 @@ func designProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+	gridProperties[T](t)
+}
+
+func gridProperties[T Float](t *testing.T) {
+	t.Helper()
 	out := make([]T, 18)
 	if err := JitteredGrid(3, 2, out, &splitMix64{11}); err != nil {
 		t.Fatal(err)

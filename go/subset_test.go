@@ -27,7 +27,7 @@ func TestChooseSortedReservoirOfferReplay(t *testing.T) {
 					return nil, err
 				}
 			}
-			return out[:min(n, uint64(k))], nil
+			return out[:min(n, uint64(len(out)))], nil
 		})
 		t.Logf("%s: %+v", tc.name, report)
 		if report.Rows != tc.rows || report.ErrorRows != tc.errors {
