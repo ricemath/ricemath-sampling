@@ -53,6 +53,8 @@ def check_law(args: tuple[int, int, int]) -> None:
     support = np.arange(low, high + 1)
     probabilities = stats.hypergeom.pmf(support, population, successes, draws)
     edges = np.unique(support[np.searchsorted(np.cumsum(probabilities), np.arange(1, 10) / 10)])
+    if high - low < 10:
+        edges = support[:-1]
     bins = np.r_[-np.inf, edges + 0.5, np.inf]
     expected = np.histogram(support, bins, weights=probabilities)[0]
     source = m.SplitMix64(89)
@@ -61,7 +63,7 @@ def check_law(args: tuple[int, int, int]) -> None:
     mask = expected > 0
     assert np.all(observed[~mask] == 0)
     expected = expected[mask] / expected.sum() * 4000
-    assert stats.chisquare(observed[mask], expected).pvalue > 0.001
+    assert stats.chisquare(observed[mask], expected).pvalue > 0.001, args
 
 
 def main() -> None:
