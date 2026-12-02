@@ -4,3 +4,4 @@ Write boundary and bit-replay tests first, then implement exports and run focuse
 Wrote the tests first and confirmed the base fails because the C package is absent; added the workspace package and initial adapter.
 Resolved compile issues in const version construction and replay macros; checking focused replay tests and strict workspace lints.
 Both float replay suites pass; refining lint-clean safety comments and keeping single-line draw declarations for the later header generator.
+Strict workspace clippy and all five C ABI tests pass; the gate has passed fixture, specification, formatting and lint checks and is running workspace tests.

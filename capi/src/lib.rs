@@ -231,20 +231,20 @@ mod tests {
         }};
     }
     macro_rules! replay {
-                    ($t:ty, $c:ident, $core:path $(, $arg:expr)*) => {
-                        for seed in [1, 2, 3] {
-                            let mut c = Words { state: seed, calls: 0 };
-                            let mut rust = Words { state: seed, calls: 0 };
-                            let mut out: $t = -99.0;
-                            // SAFETY: the callback context and output are exclusive live values.
-                            let code = unsafe { $c($($arg,)* Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out) };
-                            assert_eq!(code, 0);
-                            let expected: $t = $core($($arg,)* &mut rust).expect("valid sample");
-                            assert_eq!(out.to_bits(), expected.to_bits());
-                            assert_eq!(c, rust);
-                        }
-                    };
-                }
+        ($t:ty, $c:ident, $core:path $(, $arg:expr)*) => {
+            for seed in [1, 2, 3] {
+                let mut c = Words { state: seed, calls: 0 };
+                let mut rust = Words { state: seed, calls: 0 };
+                let mut out: $t = -99.0;
+                // SAFETY: the callback context and output are exclusive live values.
+                let code = unsafe { $c($($arg,)* Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out) };
+                assert_eq!(code, 0);
+                let expected: $t = $core($($arg,)* &mut rust).expect("valid sample");
+                assert_eq!(out.to_bits(), expected.to_bits());
+                assert_eq!(c, rust);
+            }
+        };
+    }
     macro_rules! cases {
         ($test:ident, $t:ty, $normal:ident, $tail:ident, $std:ident, $exp:ident, $wei:ident, $gum:ident, $log:ident, $cau:ident, $par:ident, $gam:ident, $beta:ident, $chi:ident, $student:ident, $open:ident, $fine:ident, $overflow:expr) => {
             mod $test {
@@ -266,14 +266,8 @@ mod tests {
                     replay!($t, $chi, ricemath_sampling::chi_squared, 3.0);
                     replay!($t, $student, ricemath_sampling::student_t, 3.0);
                     for seed in [1, 2, 3] {
-                        let mut c = Words {
-                            state: seed,
-                            calls: 0,
-                        };
-                        let mut rust = Words {
-                            state: seed,
-                            calls: 0,
-                        };
+                        let mut c = Words { state: seed, calls: 0 };
+                        let mut rust = Words { state: seed, calls: 0 };
                         let mut out: $t = -99.0;
                         status!(
                             0,
@@ -312,10 +306,7 @@ mod tests {
                     assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
                     assert_eq!(c.calls, 0);
                     c.state = $overflow;
-                    let mut rust = Words {
-                        state: $overflow,
-                        calls: 0,
-                    };
+                    let mut rust = Words { state: $overflow, calls: 0 };
                     status!(2, $par(0.002, 1.0, Some(splitmix), ctx, &mut out));
                     assert!(matches!(
                         ricemath_sampling::pareto::<$t, _>(0.002, 1.0, &mut rust),
@@ -330,6 +321,15 @@ mod tests {
     }
     cases! { replay_f64, f64, rm_sampling_normal, rm_sampling_normal_tail, rm_sampling_standard_normal, rm_sampling_exponential, rm_sampling_weibull, rm_sampling_gumbel, rm_sampling_logistic, rm_sampling_cauchy, rm_sampling_pareto, rm_sampling_gamma, rm_sampling_beta, rm_sampling_chi_squared, rm_sampling_student_t, rm_sampling_uniform_open, rm_sampling_uniform_fine, 13 }
     cases! { replay_f32, f32, rm_sampling_normal_f32, rm_sampling_normal_tail_f32, rm_sampling_standard_normal_f32, rm_sampling_exponential_f32, rm_sampling_weibull_f32, rm_sampling_gumbel_f32, rm_sampling_logistic_f32, rm_sampling_cauchy_f32, rm_sampling_pareto_f32, rm_sampling_gamma_f32, rm_sampling_beta_f32, rm_sampling_chi_squared_f32, rm_sampling_student_t_f32, rm_sampling_uniform_open_f32, rm_sampling_uniform_fine_f32, 1 }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_preserves_output() {
+        let mut out = 17_u64;
+        // SAFETY: out is an aligned, writable local value.
+        let code = unsafe { sample(&mut out, &["out"], || panic!("boundary test")) };
+        assert_eq!(code, RM_SAMPLING_PANIC);
+        assert_eq!(out, 17);
+    }
     #[test]
     fn codes_and_metadata() {
         let error = Error::InvalidInput {
