@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime
 import math
 import pathlib
 import platform
@@ -30,7 +29,10 @@ def scaled(values: list[float]) -> tuple[list[int], int]:
         exponents.append(trailing - denominator_power)
     shift = -2200
     while True:
-        current = [num << (shift + exp) if shift + exp >= 0 else num >> -(shift + exp) for (num, _), exp in zip(parts, exponents, strict=True)]
+        current = [
+            num << (shift + exp) if shift + exp >= 0 else num >> -(shift + exp)
+            for (num, _), exp in zip(parts, exponents, strict=True)
+        ]
         if sum(current) >= 1 << 64:
             shift -= 1
             break
@@ -94,16 +96,25 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    cases = [[1.0], [0.5, 0.25, 0.25], [0.1, 0.2, 0.7], [1e-300, 1.0], [1e300] * 3,
-             [0.0, 3.5, 0.0], [1.0 / k for k in range(1, 1001)], [math.ulp(0.0), 1.0],
-             [1.0, 2.0**-53, 3.0], [-1.0], [math.inf], [0.0, 0.0], []]
+    cases = [
+        [1.0], [0.5, 0.25, 0.25], [0.1, 0.2, 0.7], [1e-300, 1.0], [1e300] * 3,
+        [0.0, 3.5, 0.0], [1.0 / k for k in range(1, 1001)], [math.ulp(0.0), 1.0],
+        [1.0, 2.0**-53, 3.0], [-1.0], [math.inf], [0.0, 0.0], [],
+    ]
     rows = [f"# generator: tools/oracle/gen_alias_float.py {VERSION}; python {platform.python_version()}; date {args.date}",
             "# exact rule: largest integer shift s for which sum floor(sig_i * 2^(exp_i+s)) < 2^64",
             "# function\ttype\tweights\terror\to", "function\ttype\tweights\terror\to"]
     for typ in ("f64", "f32"):
-        for values in cases:
+        for source_values in cases:
+            values = source_values
             if typ == "f32":
-                values = [float(__import__("struct").unpack("!f", __import__("struct").pack("!f", x))[0]) if abs(x) <= 3.4028234663852886e38 else math.inf for x in values]
+                struct = __import__("struct")
+                values = [
+                    float(struct.unpack("!f", struct.pack("!f", value))[0])
+                    if abs(value) <= 3.4028234663852886e38
+                    else math.inf
+                    for value in source_values
+                ]
             error = "-"
             if not values or any(not math.isfinite(x) or x < 0 for x in values) or not any(values):
                 error = "InvalidInput:weights"
@@ -115,7 +126,7 @@ def main() -> None:
                 methods.alias_sample(threshold, alias, total, methods.SplitMix64(17))
                 weights_out = ",".join(map(str, [lost, *ints]))
                 build_out = ",".join(map(str, [total, *threshold, *alias]))
-            weights = ','.join(map(repr, values)) or '-'
+            weights = ",".join(map(repr, values)) or "-"
             rows.append(f"alias_weights_from_float\t{typ}\t{weights}\t{error}\t{weights_out}")
             rows.append(f"alias_build_float\t{typ}\t{weights}\t{error}\t{build_out}")
     OUT.write_text("\n".join(rows) + "\n", encoding="utf-8")
