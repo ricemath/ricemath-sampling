@@ -16,13 +16,6 @@ func checkInputs(checks ...inputCheck) error {
 	return nil
 }
 
-func checkInterval[T Float](lower, upper T) error {
-	return checkInputs(
-		inputCheck{isNaN(lower), "lower", "must not be NaN"},
-		inputCheck{isNaN(upper), "upper", "must not be NaN"},
-		inputCheck{lower >= upper, "upper", "must be above lower"})
-}
-
 func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 	width := hi - lo
 	uniform := lo >= 0 && width <= T(1)/fmax(lo, T(1)) || lo < 0 && width < sqrt(T(2)*fromF64[T](math.Pi))
@@ -57,7 +50,10 @@ func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 
 // NormalTruncated returns dimensionless N(0,1) conditioned on lower <= x <= upper. Uniform or tail rejection uses log acceptance -x²/2 (relative to the interval mode). InvalidInputError names lower/upper for NaN or unordered ends, or a for <<cut 79 chars by kit>>
 func NormalTruncated[T Float](lower, upper T, rng RandomSource) (T, error) {
-	if err := checkInterval(lower, upper); err != nil {
+	if err := checkInputs(
+		inputCheck{isNaN(lower), "lower", "must not be NaN"},
+		inputCheck{isNaN(upper), "upper", "must not be NaN"},
+		inputCheck{lower >= upper, "upper", "must be above lower"}); err != nil {
 		return 0, err
 	}
 	if upper <= 0 {
@@ -88,7 +84,7 @@ func checkCovariance[T Float](covariance []T, n int, lower []T) error {
 		inputCheck{!validN, "n", "must be at least 1 and n * n must fit"},
 		inputCheck{uint(len(covariance)) != uint(n)*uint(n), "covariance", "must have n * n entries"},
 		inputCheck{uint(len(lower)) != uint(n)*uint(n), "lower", "must have n * n entries"},
-		inputCheck{!finiteValues(covariance), "covariance", "must be finite"},
+		inputCheck{!allValues(covariance, func(_ int, v T) bool { return isFinite(v) }), "covariance", "must be finite"},
 		inputCheck{validN && len(covariance) == n*n && !allValues(covariance, func(i int, v T) bool { return v == covariance[(i%n)*n+i/n] }), "covariance", "must be exactly symmetric"})
 }
 

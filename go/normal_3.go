@@ -9,14 +9,10 @@ func allValues[T Float](values []T, valid func(int, T) bool) bool {
 	return true
 }
 
-func finiteValues[T Float](values []T) bool {
-	return allValues(values, func(_ int, v T) bool { return isFinite(v) })
-}
-
 func checkMultivariate[T Float](mean, lower, out []T) error {
 	n := len(mean)
 	return checkInputs(
-		inputCheck{n == 0 || !finiteValues(mean), "mean", "must be not empty and finite"},
+		inputCheck{n == 0 || !allValues(mean, func(_ int, v T) bool { return isFinite(v) }), "mean", "must be not empty and finite"},
 		inputCheck{n == 0 || n > int(^uint(0)>>1)/n || len(lower) != n*n || !allValues(lower, func(i int, v T) bool { return isFinite(v) && (i%(n+1) != 0 || v > 0) }), "lower", "must be n * n finite entries with a diagonal above 0"},
 		inputCheck{len(out) != n, "out", "must have the length of mean"})
 }

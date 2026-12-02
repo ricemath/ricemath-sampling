@@ -36,7 +36,6 @@ func unitGamma[T Float](alpha T, rng RandomSource) (T, error) {
 	return 0, &NoConvergenceError{Reason: "gamma rejected every round"}
 }
 
-// gammaPair validates both inputs before drawing either factor, in argument order.
 func gammaPair[T Float](a, b T, names [2]string, rng RandomSource, first, second func(T, RandomSource) (T, error), combine func(T, T) T, reason string) (T, error) {
 	if err := checkInputs(
 		inputCheck{!isFinite(a) || a <= 0, names[0], "must be finite and positive"},
@@ -53,12 +52,10 @@ func gammaPair[T Float](a, b T, names [2]string, rng RandomSource, first, second
 	}
 	return finiteGammaValue(combine(x, y), reason)
 }
-func gammaScale[T Float](scale T, _ RandomSource) (T, error) { return scale, nil }
-func halfGamma[T Float](a T, r RandomSource) (T, error)      { return unitGamma(T(0.5)*a, r) }
 
 // Gamma returns scale*G(shape) in scale units; InvalidInputError checks positive finite shape then scale; NoValueError reports overflow; NoConvergenceError reports rejection.
 func Gamma[T Float](shape, scale T, rng RandomSource) (T, error) {
-	return gammaPair(shape, scale, [2]string{"shape", "scale"}, rng, unitGamma[T], gammaScale[T], func(x, y T) T { return y * x }, "gamma result is not finite")
+	return gammaPair(shape, scale, [2]string{"shape", "scale"}, rng, unitGamma[T], func(v T, _ RandomSource) (T, error) { return v, nil }, func(x, y T) T { return y * x }, "gamma result is not finite")
 }
 
 // Beta returns dimensionless G(a)/(G(a)+G(b)); InvalidInputError checks positive finite a then b; NoValueError reports zero sum/overflow; NoConvergenceError reports rejection.
@@ -68,12 +65,12 @@ func Beta[T Float](a, b T, rng RandomSource) (T, error) {
 
 // ChiSquared returns dimensionless 2*G(degreesOfFreedom/2); InvalidInputError names degrees_of_freedom for nonpositive/nonfinite input; NoValueError reports overflow; NoConvergenceError reports rejection.
 func ChiSquared[T Float](degreesOfFreedom T, rng RandomSource) (T, error) {
-	return gammaPair(degreesOfFreedom, T(2), [2]string{"degrees_of_freedom", ""}, rng, halfGamma[T], gammaScale[T], func(x, y T) T { return y * x }, "chi_squared result is not finite")
+	return gammaPair(degreesOfFreedom, T(2), [2]string{"degrees_of_freedom", ""}, rng, func(a T, r RandomSource) (T, error) { return unitGamma(T(0.5)*a, r) }, func(v T, _ RandomSource) (T, error) { return v, nil }, func(x, y T) T { return y * x }, "chi_squared result is not finite")
 }
 
 // StudentT returns dimensionless z/sqrt(2*G(nu/2)/nu), drawing z first; InvalidInputError names degrees_of_freedom for nonpositive/nonfinite input; NoValueError reports overflow; NoConvergenceError reports rejection.
 func StudentT[T Float](degreesOfFreedom T, rng RandomSource) (T, error) {
-	return gammaPair(degreesOfFreedom, degreesOfFreedom, [2]string{"degrees_of_freedom", ""}, rng, func(_ T, r RandomSource) (T, error) { return StandardNormal[T](r) }, halfGamma[T], func(x, y T) T { return x / sqrt(T(T(2)*y)/degreesOfFreedom) }, "student_t result is not finite")
+	return gammaPair(degreesOfFreedom, degreesOfFreedom, [2]string{"degrees_of_freedom", ""}, rng, func(_ T, r RandomSource) (T, error) { return StandardNormal[T](r) }, func(a T, r RandomSource) (T, error) { return unitGamma(T(0.5)*a, r) }, func(x, y T) T { return x / sqrt(T(T(2)*y)/degreesOfFreedom) }, "student_t result is not finite")
 }
 
 // FisherF returns dimensionless (ChiSquared(d1)/d1)/(ChiSquared(d2)/d2); InvalidInputError checks positive finite d1 then d2; NoValueError reports overflow; NoConvergenceError reports rejection.

@@ -26,7 +26,11 @@ func gammaReplay[T Float](t *testing.T) {
 	})
 }
 
-func TestGammaBetaChiSquaredStudentTDirichletFisherFReplay(t *testing.T) {
+func TestGammaBetaChiSquaredStudentTDirichletFisherFCholeskyLowerMultivariateNormalNormalBetweenReplay(t *testing.T) {
+	truncatedReplay[float64](t)
+	truncatedReplay[float32](t)
+	matricesReplay[float64](t)
+	matricesReplay[float32](t)
 	gammaReplay[float64](t)
 	gammaReplay[float32](t)
 }
