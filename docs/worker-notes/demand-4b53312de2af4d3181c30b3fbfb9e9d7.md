@@ -9,3 +9,4 @@ Base test fails on missing sampler imports. Generated replay passes after implem
 Focused tests pass in 5.93 seconds. Gate found test-helper complexity 21/20; split error checks into their own helper without weakening lints.
 Rust lints now pass. Python annotations added; made the boolean argument keyword-only to meet the Python lint standard.
 All static lint and spec checks now pass; full gate is running Rust tests and documentation checks.
+Full gate reached GATE GREEN, including no_std host tests and microcontroller build. Final cleanup keeps the complete change below 330 lines outside generated data; rerunning gate on final files.
