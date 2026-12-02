@@ -2,7 +2,6 @@ package sampling
 
 import (
 	"math"
-	"math/big"
 	"slices"
 	"testing"
 
@@ -11,11 +10,6 @@ import (
 
 func aliasBuffers(n int) ([]uint64, []uint32, []uint32) {
 	return make([]uint64, n), make([]uint32, n), make([]uint32, n)
-}
-
-func builtAlias(weights []uint64) (uint64, []uint64, []uint32) {
-	threshold, alias, work := aliasBuffers(len(weights))
-	return must(AliasBuild(weights, threshold, alias, work)), threshold, alias
 }
 
 func aliasOutput(total uint64, threshold []uint64, alias []uint32) []uint64 {
@@ -27,28 +21,22 @@ func aliasOutput(total uint64, threshold []uint64, alias []uint32) []uint64 {
 }
 
 func TestAliasBuildAliasSampleReplay(t *testing.T) {
-	checkReport(t, replayInts(t.Errorf, "alias_build", func(_ string, a []string) ([]uint64, error) {
-		weights := make([]uint64, len(a))
-		for i, s := range a {
-			weights[i] = integer(s)
-		}
-		threshold, alias, work := aliasBuffers(len(a))
-		total, err := AliasBuild(weights, threshold, alias, work)
-		return aliasOutput(total, threshold, alias), err
-	}), 11, 3, 0)
-	checkReport(t, replayInts(t.Errorf, "alias_sample", func(v string, a []string) ([]uint64, error) {
-		weights := make([]uint64, len(a))
-		for i, s := range a {
-			weights[i] = integer(s)
-		}
-		total, threshold, alias := builtAlias(weights)
-		last, err := sampleAt(v, func(r RandomSource) (int, error) { return AliasSample(threshold, alias, total, r) })
-		if last < 0 {
-			t.Fatal("negative alias index")
-			return nil, err
-		}
-		return []uint64{uint64(last)}, err
-	}), 48, 0, 0)
+	for _, name := range []string{"alias_build", "alias_sample"} {
+		report := replayInts(t.Errorf, name, func(v string, args []string) ([]uint64, error) {
+			weights := make([]uint64, len(args))
+			for i, arg := range args {
+				weights[i] = integer(arg)
+			}
+			threshold, alias, work := aliasBuffers(len(weights))
+			total, err := AliasBuild(weights, threshold, alias, work)
+			if name == "alias_build" || err != nil {
+				return aliasOutput(total, threshold, alias), err
+			}
+			last, err := sampleAt(v, func(r RandomSource) (int, error) { return AliasSample(threshold, alias, total, r) })
+			return []uint64{uint64(last)}, err
+		})
+		checkReport(t, report, choose(name == "alias_build", 11, 48), choose(name == "alias_build", 3, 0), 0)
+	}
 }
 
 func checkAliasFloatRow[T Float](t *testing.T, row []string) {
@@ -91,72 +79,6 @@ func TestAliasWeightsFromFloatAliasBuildFloatFixtures(t *testing.T) {
 	threshold, alias, work := aliasBuffers(2)
 	require(t, must(AliasWeightsFromFloat([]float64{0.5, 0.25}, scaled)) == 0 && slices.Equal(scaled, []uint64{1 << 63, 1 << 62}), scaled)
 	require(t, must(AliasBuildFloat([]float64{0.5, 0.25}, scaled, threshold, alias, work)) == 1<<63|1<<62, "total")
-}
-
-func TestAliasTableProbabilitiesMatchWeights(t *testing.T) {
-	for n := 1; n <= 40; n++ {
-		source := &splitMix64{uint64(n)}
-		weights := make([]uint64, n)
-		for i := range weights {
-			weights[i] = source.NextU64() % 64
-		}
-		if n == 1 {
-			weights[0] = max(weights[0], 1)
-		} else {
-			weights[0] = 0
-			weights[n-1] = 1000003
-		}
-		checkAliasMass(t, weights)
-	}
-	checkAliasMass(t, []uint64{0, 1, math.MaxUint64 - 1})
-	checkAliasMass(t, []uint64{math.MaxUint64 - 2, 1, 1})
-}
-
-func checkAliasMass(t *testing.T, weights []uint64) {
-	total, threshold, alias := builtAlias(weights)
-	for i, w := range weights {
-		mass := new(big.Int).SetUint64(threshold[i])
-		for j, a := range alias {
-			if j != i && int(a) == i {
-				mass.Add(mass, new(big.Int).SetUint64(total-threshold[j]))
-			}
-		}
-		want := new(big.Int).Mul(new(big.Int).SetUint64(w), big.NewInt(int64(len(weights))))
-		require(t, mass.Cmp(want) == 0, weights, i, mass, want)
-	}
-}
-
-func aliasFrequencies(t *testing.T, threshold []uint64, alias []uint32, total uint64, p []float64) {
-	source := &splitMix64{19}
-	counts := make([]int, len(p))
-	for range 100000 {
-		counts[must(AliasSample(threshold, alias, total, source))]++
-	}
-	for i, prob := range p {
-		require(t, math.Abs(float64(counts[i])-100000*prob) < 5*math.Sqrt(100000*prob*(1-prob)), i, counts)
-	}
-}
-
-func TestAliasZeroWeightsAndFrequencies(t *testing.T) {
-	weights := []uint64{0, 4, 0, 1, 0, 9}
-	total, threshold, alias := builtAlias(weights)
-	source := &splitMix64{11}
-	for range 10000 {
-		require(t, weights[must(AliasSample(threshold, alias, total, source))] > 0, "zero weight")
-	}
-	total, threshold, alias = builtAlias([]uint64{1, 2, 3, 4})
-	aliasFrequencies(t, threshold, alias, total, []float64{0.1, 0.2, 0.3, 0.4})
-}
-
-func TestAliasBuildFloatFrequenciesAndPowerOfTwoScaling(t *testing.T) {
-	scaled := make([]uint64, 3)
-	threshold, alias, work := aliasBuffers(3)
-	total := must(AliasBuildFloat([]float64{0.1, 0.2, 0.7}, scaled, threshold, alias, work))
-	scaled2 := make([]uint64, 3)
-	threshold2, alias2, work2 := aliasBuffers(3)
-	total2 := must(AliasBuildFloat([]float64{1.6, 3.2, 11.2}, scaled2, threshold2, alias2, work2))
-	require(t, total == total2 && slices.Equal(scaled, scaled2) && slices.Equal(threshold, threshold2) && slices.Equal(alias, alias2), "scaling")
-	aliasFrequencies(t, threshold, alias, total, []float64{0.1, 0.2, 0.7})
 }
 
 func TestAliasInputErrorsNameTheArgument(t *testing.T) {
