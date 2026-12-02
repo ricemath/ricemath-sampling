@@ -331,7 +331,6 @@ pub fn alias_sample<R: RandomSource>(
 ///
 /// - [`alias_build_float`]: converts weights and builds the table in one call.
 /// - [`alias_build`]: builds a table from integer weights.
-/// ```
 pub fn alias_weights_from_float<T: crate::float::Float>(
     weights: &[T],
     scaled: &mut [u64],
@@ -423,7 +422,6 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
 ///
 /// - [`alias_weights_from_float`]: scales weights without building a table.
 /// - [`alias_sample`]: draws an index from the built table.
-/// ```
 pub fn alias_build_float<T: crate::float::Float>(
     weights: &[T],
     scaled: &mut [u64],
