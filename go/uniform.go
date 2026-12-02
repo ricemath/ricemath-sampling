@@ -23,12 +23,12 @@ func UniformOpen[T Float](bits uint64) T {
 
 // UniformFine returns a dimensionless uniform real truncated to T in (0,1).
 // Leading zero bits z choose the binade, then a further word supplies t:
-// (2^(M-1)+t)*2^(-M-z), with z capped at 1021 or 125. No errors occur;
+// (2^(M-1)+t)*2^(-M-z), with z limitped at 1021 or 125. No errors occur;
 // even an all-zero source terminates at the smallest positive normal value.
 func UniformFine[T Float](rng RandomSource) T {
-	m, cap := digits[T](), 1021
+	m, limit := digits[T](), 1021
 	if is32[T]() {
-		cap = 125
+		limit = 125
 	}
 	zeros := 0
 	for {
@@ -38,12 +38,12 @@ func UniformFine[T Float](rng RandomSource) T {
 			break
 		}
 		zeros += 64
-		if zeros >= cap {
+		if zeros >= limit {
 			break
 		}
 	}
-	if zeros > cap {
-		zeros = cap
+	if zeros > limit {
+		zeros = limit
 	}
 	t := rng.NextU64() >> (65 - m)
 	return scalePow2(exactFromU64[T]((uint64(1)<<(m-1))|t), -m-zeros)
