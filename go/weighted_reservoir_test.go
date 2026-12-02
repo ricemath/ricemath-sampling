@@ -139,3 +139,24 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		t.Fatalf("ports=%d Rust=%d", len(ports), len(seen))
 	}
 }
+
+// Given equal keys, when a full reservoir receives a tie, then it retains existing items.
+func TestWeightedReservoirOfferTiesAndFirstMinimum(t *testing.T) {
+	items, keys, n := []uint64{1, 2}, []float64{0, 0}, 0
+	r := &fixedSource{word: ^uint64(0)}
+	for item := uint64(1); item <= 3; item++ {
+		if err := WeightedReservoirOffer(items, keys, &n, item, 1.0, r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if items[0] != 1 || items[1] != 2 {
+		t.Fatal("tie replaced item", items)
+	}
+	keys[0], keys[1] = math.Inf(-1), math.Inf(-1)
+	if err := WeightedReservoirOffer(items, keys, &n, 4, 1.0, r); err != nil {
+		t.Fatal(err)
+	}
+	if items[0] != 4 || items[1] != 2 {
+		t.Fatal("wrong minimum replaced", items)
+	}
+}
