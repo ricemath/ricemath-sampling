@@ -331,15 +331,13 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 /// Exact marked count in `draws` items taken without replacement from `population`.
 ///
 /// Complement draws first, then successes, when either exceeds half the population.
-/// Each remaining draw uses [`bernoulli_ratio`] with the remaining counts, stopping
-/// when none or all are marked. Undo the complements in reverse order. Endpoints
-/// draw no words; otherwise each trial uses the words of [`uniform_below`].
-/// Runtime is linear in `min(draws, population - draws)`; storage is constant.
+/// Use [`bernoulli_ratio`] with remaining counts until none or all are marked; undo
+/// in reverse order. Endpoints draw no words; other trials use [`uniform_below`].
+/// Time: O(min(draws, population - draws)); storage: O(1).
 ///
 /// # Usage
 ///
-/// Use for sampling without replacement with `successes` marked items. Both counts
-/// must be at most `population`, which must be below `2^32` (zero is permitted).
+/// Counts must be at most `population < 2^32`; zero is permitted.
 ///
 /// # Errors
 ///
@@ -358,7 +356,7 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 ///
 /// # See also
 ///
-/// - [`binomial`]: a count of independent trials with replacement.
+/// [`binomial`] counts independent trials with replacement.
 pub fn hypergeometric<R: RandomSource>(
     population: u64,
     successes: u64,

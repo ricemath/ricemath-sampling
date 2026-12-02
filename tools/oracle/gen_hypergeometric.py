@@ -1,23 +1,20 @@
 """Generate exact hypergeometric replays and check their law against scipy."""
-
 from __future__ import annotations
-
 import argparse
 import importlib
 import pathlib
 import platform
 import sys
-
 import mpmath
 import numpy as np
 import scipy
 from scipy import stats
-
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 m = importlib.import_module("methods")
 CASES = [(1, 1, 1), (10, 3, 4), (10, 7, 8), (50, 25, 25), (1000, 1, 999),
          (10**5, 400, 300), (10**6, 5 * 10**5, 10), (2**31, 2**30, 1000)]
+
 
 
 def sample(population: int, successes: int, draws: int, source: m.SplitMix64) -> int:
@@ -44,6 +41,7 @@ def sample(population: int, successes: int, draws: int, source: m.SplitMix64) ->
     return successes - hits if flip_draws else hits
 
 
+
 def check_law(args: tuple[int, int, int]) -> None:
     """Route S/X: pool scipy pmf bins and compare 4000 mirror samples by chi-square."""
     population, successes, draws = args
@@ -64,6 +62,7 @@ def check_law(args: tuple[int, int, int]) -> None:
     assert np.all(observed[~mask] == 0)
     expected = expected[mask] / expected.sum() * 4000
     assert stats.chisquare(observed[mask], expected).pvalue > 0.001, args
+
 
 
 def main() -> None:
@@ -96,6 +95,7 @@ def main() -> None:
               "# function\tvariant\targs\terror\to"]
     (HERE.parent.parent / "tests/data/hypergeometric.tsv").write_text(
         "\n".join(header + rows) + "\n", encoding="utf-8")
+
 
 
 if __name__ == "__main__":
