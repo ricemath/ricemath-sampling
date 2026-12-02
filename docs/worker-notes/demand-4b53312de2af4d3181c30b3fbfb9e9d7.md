@@ -4,3 +4,4 @@ Generate oracle data with independent high-precision and float routes.
 Run the focused test and project gate; preserve existing protected files.
 CodeGraph has no indexed symbols; using direct reads. Existing oracle arithmetic and replay helpers can support the new generator without shared edits.
 Wrote replay and distribution property tests before sampler implementation; next generate data and demonstrate the missing-API failure.
+Generator written and running: mpmath replay, compensated normalization, six seeds per dimension, scipy KS checks, generated error rows.
