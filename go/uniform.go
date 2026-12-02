@@ -30,8 +30,7 @@ func UniformFine[T Float](rng RandomSource) T {
 	return scalePow2(exactFromU64[T]((uint64(1)<<(m-1))|(rng.NextU64()>>(65-m))), -m-zeros)
 }
 
-// UniformBelow returns unbiased dimensionless high64(word*n), rejecting low64 < 2^64 mod n.
-// Errors: InvalidInputError for zero n before draws; NoConvergenceError after 64 rejections.
+// UniformBelow returns unbiased dimensionless high64(word*n), rejecting low64 < 2^64 mod n. InvalidInputError for zero n precedes draws; NoConvergenceError follows 64 rejections.
 func UniformBelow(n uint64, rng RandomSource) (uint64, error) {
 	if n == 0 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be at least 1"}
@@ -46,7 +45,7 @@ func UniformBelow(n uint64, rng RandomSource) (uint64, error) {
 }
 
 // Shuffle swaps i=len-1 down to 1 with UniformBelow(i+1), preserving units; lengths <2 draw nothing.
-// Errors: NoConvergenceError propagates, possibly after swaps.
+// NoConvergenceError propagates, possibly after swaps.
 func Shuffle[V any](items []V, rng RandomSource) error {
 	for i := len(items) - 1; i > 0; i-- {
 		j, err := UniformBelow(uint64(i)+1, rng)

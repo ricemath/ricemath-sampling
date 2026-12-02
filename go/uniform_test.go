@@ -83,10 +83,8 @@ func TestUniformFineRangeAndBinades(t *testing.T) {
 		sum += u
 		return int(math.Floor(-math.Log2(u)))
 	})
-	for k, c := range counts {
-		if k >= 4 {
-			continue
-		}
+	for k := range 4 {
+		c := counts[k]
 		p := math.Ldexp(1, -k-1)
 		require(t, math.Abs(float64(c)-40000*p) < 5*math.Sqrt(40000*p*(1-p)), counts)
 	}
