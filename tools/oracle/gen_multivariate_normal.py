@@ -24,7 +24,8 @@ shared = importlib.import_module("gen_fixtures")
 OUT = HERE.parent.parent / "tests" / "data"
 COVS = {"n1": [[2.25]], "rho09": [[1.0, 0.9], [0.9, 1.0]],
         "rho999": [[1.0, -0.999], [-0.999, 1.0]],
-        "n3": [[4.0, 2.0, 0.5], [2.0, 5.0, 1.5], [0.5, 1.5, 3.0]], "hilbert5": [[1.0 / (i + j + 1) for j in range(5)] for i in range(5)]}
+        "n3": [[4.0, 2.0, 0.5], [2.0, 5.0, 1.5], [0.5, 1.5, 3.0]],
+        "hilbert5": [[1.0 / (i + j + 1) for j in range(5)] for i in range(5)]}
 MEANS = {"n1": [3.0], "rho09": [1.0, -2.0], "rho999": [0.5, 0.25],
          "n3": [1.0, 2.0, -3.0], "hilbert5": [0.0, 1.0, -1.0, 2.0, 10.0]}
 BAD_COV = [("notspd", 2, [1.0, 2.0, 2.0, 1.0]), ("asym", 2, [1.0, 0.5, 0.25, 1.0]),

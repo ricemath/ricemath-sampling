@@ -1,6 +1,6 @@
 # generator: tools/oracle/gen_multivariate_normal.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # file: f64 values of the float samplers; 131 rows
-# variant <case>/s<seed>/j<index> selects lower[index] or out[index]; args n;cov or mean;lower
+# variant <case>/s<seed>/j<index> selects lower[index] or out[index]
 # columns: function; variant; args (the parameters in the order of the signature, rounded to the type); error ('-', NoValue, NoConvergence or InvalidInput:<name>); o (route O, the nearest binary64 value); o_dec (30 digits); scale; k; x (route X)
 # route O: the stated method in mpmath at 60 digits on the same words, the table and the constants rounded to the type; check |y - o| <= k * eps * scale; scale 0: exact
 # scale: |o| + the sizes of the terms of the method (inversion: + sum over the parameters a and the tail probability p of |a do/da|)
