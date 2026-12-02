@@ -26,21 +26,43 @@ unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     z ^ (z >> 31)
 }
 fn part(v: &str, prefix: char) -> Option<u64> {
-    v.split('/').find_map(|p| p.strip_prefix(prefix)?.parse().ok())
+    v.split('/')
+        .find_map(|p| p.strip_prefix(prefix)?.parse().ok())
 }
-fn parse<T: core::str::FromStr>(s: &str) -> T where T::Err: core::fmt::Debug {
+fn parse<T: core::str::FromStr>(s: &str) -> T
+where
+    T::Err: core::fmt::Debug,
+{
     s.parse().unwrap()
 }
-fn size(s: &str) -> usize { parse(s) }
+fn size(s: &str) -> usize {
+    parse(&parse::<f64>(s).to_string())
+}
 fn detail(mark: bool) -> RmSamplingErrorDetail {
     let n = u64::from(mark);
-    RmSamplingErrorDetail { code: i32::from(mark), set: u32::from(mark), expected: n, found: n,
-        index: n, expected_value: f64::from(u32::from(mark)), found_value: f64::from(u32::from(mark)),
-        field: [i8::from(mark); 32], reason: [i8::from(mark); 128] }
+    RmSamplingErrorDetail {
+        code: i32::from(mark),
+        set: u32::from(mark),
+        expected: n,
+        found: n,
+        index: n,
+        expected_value: f64::from(u32::from(mark)),
+        found_value: f64::from(u32::from(mark)),
+        field: [i8::from(mark); 32],
+        reason: [i8::from(mark); 128],
+    }
 }
-trait Key { fn key(&self) -> u64; }
+trait Key {
+    fn key(&self) -> u64;
+}
 macro_rules! key {
-    ($t:ty, $f:expr) => { impl Key for $t { fn key(&self) -> u64 { ($f)(*self) } } };
+    ($t:ty, $f:expr) => {
+        impl Key for $t {
+            fn key(&self) -> u64 {
+                ($f)(*self)
+            }
+        }
+    };
 }
 key!(f64, f64::to_bits);
 key!(f32, |v: f32| u64::from(v.to_bits()));
@@ -48,19 +70,40 @@ key!(u64, |v| v);
 key!(usize, |v| u64::try_from(v).unwrap());
 key!(i32, |v| u64::try_from(v).unwrap());
 fn equal<T: Key>(a: &[T], b: &[T]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(a,b)| a.key() == b.key())
+    a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.key() == b.key())
 }
-struct Replay { rust: Source, c: u64, null: bool, ok: bool }
+struct Replay {
+    rust: Source,
+    c: u64,
+    null: bool,
+    ok: bool,
+}
 impl Replay {
-    fn context(&mut self) -> *mut c_void { ptr::from_mut(&mut self.c).cast() }
-    fn check<T>(&mut self, r: &Result<T, Error>, code: i32, names: &[&str], d: &RmSamplingErrorDetail) {
-        let expected = r.as_ref().err().map_or_else(|| detail(false), |e| fault_of(e, names).detail());
+    fn context(&mut self) -> *mut c_void {
+        ptr::from_mut(&mut self.c).cast()
+    }
+    fn check<T>(
+        &mut self,
+        r: &Result<T, Error>,
+        code: i32,
+        names: &[&str],
+        d: &RmSamplingErrorDetail,
+    ) {
+        let expected = r
+            .as_ref()
+            .err()
+            .map_or_else(|| detail(false), |e| fault_of(e, names).detail());
         self.ok &= code == r.as_ref().err().map_or(0, |e| error_code(e, names));
-        self.ok &= self.null || (d.code == expected.code && d.set == expected.set
-            && d.expected == expected.expected && d.found == expected.found && d.index == expected.index
-            && d.expected_value.to_bits() == expected.expected_value.to_bits()
-            && d.found_value.to_bits() == expected.found_value.to_bits()
-            && d.field == expected.field && d.reason == expected.reason);
+        self.ok &= self.null
+            || (d.code == expected.code
+                && d.set == expected.set
+                && d.expected == expected.expected
+                && d.found == expected.found
+                && d.index == expected.index
+                && d.expected_value.to_bits() == expected.expected_value.to_bits()
+                && d.found_value.to_bits() == expected.found_value.to_bits()
+                && d.field == expected.field
+                && d.reason == expected.reason);
     }
 }
 macro_rules! checked {
@@ -140,10 +183,12 @@ macro_rules! float_table {
             ("student_t", student_t, $st, ["degrees_of_freedom" => 0]));
     };
 }
+#[rustfmt::skip]
 float_table!(float64, f64, rm_sampling_uniform_open, rm_sampling_uniform_fine, rm_sampling_stratified, rm_sampling_latin_hypercube,
     rm_sampling_standard_normal, rm_sampling_normal, rm_sampling_normal_tail, rm_sampling_exponential, rm_sampling_weibull,
     rm_sampling_gumbel, rm_sampling_logistic, rm_sampling_cauchy, rm_sampling_pareto, rm_sampling_gamma, rm_sampling_beta,
     rm_sampling_chi_squared, rm_sampling_student_t);
+#[rustfmt::skip]
 float_table!(float32, f32, rm_sampling_uniform_open_f32, rm_sampling_uniform_fine_f32, rm_sampling_stratified_f32, rm_sampling_latin_hypercube_f32,
     rm_sampling_standard_normal_f32, rm_sampling_normal_f32, rm_sampling_normal_tail_f32, rm_sampling_exponential_f32, rm_sampling_weibull_f32,
     rm_sampling_gumbel_f32, rm_sampling_logistic_f32, rm_sampling_cauchy_f32, rm_sampling_pareto_f32, rm_sampling_gamma_f32, rm_sampling_beta_f32,
@@ -178,7 +223,9 @@ macro_rules! typed_integers {
         }
     };
 }
+#[rustfmt::skip]
 typed_integers!(int64, f64, rm_sampling_bernoulli, rm_sampling_geometric, rm_sampling_weighted_reservoir_offer);
+#[rustfmt::skip]
 typed_integers!(int32, f32, rm_sampling_bernoulli_f32, rm_sampling_geometric_f32, rm_sampling_weighted_reservoir_offer_f32);
 
 #[rustfmt::skip]
@@ -246,9 +293,27 @@ fn replay_values_and_integers() {
     let start = Instant::now();
     let mut failures = Vec::new();
     for (name, text, expected, expected_errors, functions) in [
-        ("values.tsv", include_str!("../../tests/fixtures/values.tsv"), 1105, 35, 17),
-        ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 1090, 41, 17),
-        ("integers.tsv", include_str!("../../tests/fixtures/integers.tsv"), 493, 24, 11),
+        (
+            "values.tsv",
+            include_str!("../../tests/fixtures/values.tsv"),
+            1105,
+            35,
+            17,
+        ),
+        (
+            "values_f32.tsv",
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+            1090,
+            41,
+            17,
+        ),
+        (
+            "integers.tsv",
+            include_str!("../../tests/fixtures/integers.tsv"),
+            493,
+            24,
+            11,
+        ),
     ] {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
@@ -257,35 +322,65 @@ fn replay_values_and_integers() {
         for line in lines {
             let row: Vec<_> = line.split('\t').collect();
             let (f, v, args) = (row[col("function")], row[col("variant")], row[col("args")]);
-            let a: Vec<_> = if args == "-" { vec![] } else { args.split(',').collect() };
+            let a: Vec<_> = if args == "-" {
+                vec![]
+            } else {
+                args.split(',').collect()
+            };
             count += 1;
             names.insert(f);
             let mut error = false;
             for null in [false, true] {
-                if null && !error { break; }
+                if null && !error {
+                    break;
+                }
                 let seed = part(v, 's').unwrap_or(0);
-                let mut s = Replay { rust: Source(seed), c: seed, null, ok: true };
+                let mut s = Replay {
+                    rust: Source(seed),
+                    c: seed,
+                    null,
+                    ok: true,
+                };
                 let result = if f == "splitmix64" {
                     let want: Vec<u64> = row[col("o")].split(',').map(parse).collect();
                     let rust: Vec<_> = (0..4).map(|_| s.rust.next_u64()).collect();
-                    let c: Vec<_> = (0..4).map(|_| {
-                        // SAFETY: context points to the live, separate C generator state.
-                        unsafe { splitmix(s.context()) }
-                    }).collect();
+                    let c: Vec<_> = (0..4)
+                        .map(|_| {
+                            // SAFETY: context points to the live, separate C generator state.
+                            unsafe { splitmix(s.context()) }
+                        })
+                        .collect();
                     s.ok &= rust == want && c == want;
                     Ok(())
-                } else if name == "integers.tsv" { integers(f, v, &a, &mut s) }
-                else if name == "values.tsv" { float64(f, v, &a, &mut s) }
-                else { float32(f, v, &a, &mut s) };
+                } else if name == "integers.tsv" {
+                    integers(f, v, &a, &mut s)
+                } else if name == "values.tsv" {
+                    float64(f, v, &a, &mut s)
+                } else {
+                    float32(f, v, &a, &mut s)
+                };
                 error = result.is_err();
                 s.ok &= error == (row[col("error")] != "-") && s.rust.0 == s.c;
-                if !s.ok { failures.push(format!("{name} {f} {v} null_detail={null}")); }
+                if !s.ok {
+                    failures.push(format!("{name} {f} {v} null_detail={null}"));
+                }
             }
             errors += usize::from(error);
         }
-        println!("{name}: {count} rows, {errors} errors, {} functions", names.len());
-        assert_eq!((count, errors, names.len()), (expected, expected_errors, functions));
+        println!(
+            "{name}: {count} rows, {errors} errors, {} functions",
+            names.len()
+        );
+        assert_eq!(
+            (count, errors, names.len()),
+            (expected, expected_errors, functions)
+        );
     }
     println!("replay seconds: {:.6}", start.elapsed().as_secs_f64());
-    assert!(failures.is_empty(), "{} differing rows:\n{}", failures.len(), failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} differing rows:\n{}",
+        failures.len(),
+        failures.into_iter().take(20).collect::<Vec<_>>().join("\n")
+    );
 }
