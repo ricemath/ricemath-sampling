@@ -1,7 +1,6 @@
 package sampling
 
 import (
-	"fmt"
 	"math"
 	"slices"
 	"strings"
@@ -24,6 +23,7 @@ func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
 }
 
 func replayUniform[T Float](t *testing.T) {
+	testFloatHelpers[T](t)
 	checkReport(t, replay(t.Errorf, "uniform_open", func(v string, _ []T) (T, error) { return openAt[T](v), nil }), 12, 0, 0)
 	checkReport(t, replay(t.Errorf, "uniform_fine", func(v string, _ []T) (T, error) {
 		return sampleAt(v, func(r RandomSource) (T, error) { return UniformFine[T](r), nil })
@@ -136,14 +136,17 @@ func TestShuffleUniformPermutation(t *testing.T) {
 }
 
 func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
-	var messages []string
-	capture := replayLogger(func(format string, args ...any) { messages = append(messages, fmt.Sprintf(format, args...)) })
+	failures := 0
+	capture := replayLogger(func(format string, args ...any) {
+		failures++
+		require(t, strings.HasPrefix(format, "failed rows"), format, args)
+	})
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		replay(capture, "uniform_open", func(v string, _ []float64) (float64, error) { return openAt[float64](v) * factor, nil })
 	}
 	replay(capture, "missing", func(_ string, _ []float64) (float64, error) { return 0, nil })
 	replayInts(capture, "missing", belowAt)
-	require(t, len(messages) == 4 && !slices.ContainsFunc(messages, func(s string) bool { return !strings.HasPrefix(s, "failed rows") }), messages)
+	require(t, failures == 4, failures)
 }
 
 func testFloatHelpers[T Float](t *testing.T) {
@@ -157,9 +160,4 @@ func testFloatHelpers[T Float](t *testing.T) {
 	require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074), sig, exponent)
 	v, ok := floorToU64(T(2.75))
 	require(t, ok && v == 2, v, ok)
-}
-
-func TestUniformFloatHelpers(t *testing.T) {
-	testFloatHelpers[float32](t)
-	testFloatHelpers[float64](t)
 }
