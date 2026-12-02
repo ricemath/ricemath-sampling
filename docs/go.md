@@ -14,7 +14,7 @@
 | 6 | Done |
 | 7 | Done |
 | 8: document and checked examples | Done |
-| 9: cgo package | Planned |
+| 9: cgo package | Done |
 
 ## Use
 
@@ -168,3 +168,30 @@ invalid input: true
 argument rate: must be finite and positive
 invalid input rate: must be finite and positive
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-sampling-rust/go/cgo` as `samplingcgo`. First build the Rust static library from the repository root:
+
+```sh
+cargo build --release -p ricemath-sampling-capi
+```
+
+The optional package calls the C library and gives the Rust results for the same random words. It requires cgo, a C compiler and the static library at `target/release/libricemath_sampling_capi.a`; the supplied linker flags target a Unix host. Float functions use `float64`, with `F32` suffixes for `float32`. Integer buffers use `uint64`; `Shuffle` shuffles `[]uint64`. The package documentation lists functions available only in pure Go.
+
+Pass a `sampling.RandomSource` and separate source state and mutable buffers for concurrent calls. Buffers borrowed by C must not overlap. Each call owns its error record and maps Rust errors to the `sampling` error types, preserving input names and reasons. A panic in `NextU64` is recovered at the callback boundary and resumed after C returns. The integer callback cannot return NaN: after a panic it supplies zero words until the bounded sampler returns.
+
+With `CGO_ENABLED=0`, only the package documentation is built; use `sampling` for portable builds. Choose pure Go by default for portability and to avoid callback overhead. Choose `samplingcgo` when the exact Rust result matters.
+
+One run on Intel Xeon E5-2650 v4, using the first valid fixture row of each function:
+
+| Benchmark | ns/op |
+|---|---:|
+| UniformOpenGo | 1471 |
+| UniformOpenCgo | 23225 |
+| StratifiedGo | 1321 |
+| StratifiedCgo | 9728 |
+
+Command: `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`. These single-iteration measurements include first-call overhead and are smoke benchmarks, not stable throughput estimates. Stratified uses the first valid row's one-element output; larger buffers add one Go callback per random word.
+
+Agreement tests replay 1,105 `values.tsv` rows and 1,090 `values_f32.tsv` rows. Respectively 1,046 and 1,025 value rows have identical Go and cgo bits; all successful rows meet the oracle and pairwise bounds. Integer and buffer calls, eight concurrent callers, and callback panic recovery are also tested in `go/cgo/samplingcgo_test.go`.
