@@ -35,6 +35,9 @@ where
 {
     s.parse().unwrap()
 }
+fn number<T: core_api::Float>(s: &str) -> T {
+    T::from_f64(parse(s))
+}
 fn size(s: &str) -> usize {
     parse(&parse::<f64>(s).to_string())
 }
@@ -152,7 +155,7 @@ macro_rules! floats {
                 }
                 $($name => {
                     for _ in 0..=index {
-                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core::<$t, _>($(parse::<$t>(a[$i]),)* &mut s.rust), $c($(parse::<$t>(a[$i]),)* Some(splitmix), s.context()), <$t>::from(-123.0_f32))?;
+                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core::<$t, _>($(number::<$t>(a[$i]),)* &mut s.rust), $c($(number::<$t>(a[$i]),)* Some(splitmix), s.context()), <$t>::from(-123.0_f32))?;
                     }
                     Ok(())
                 },)*
@@ -196,17 +199,17 @@ macro_rules! typed_integers {
                 for (i, w) in a.iter().enumerate() {
                     let item = u64::try_from(i).unwrap();
                     let r = checked!(s, d, ["items", "items_len", "keys", "keys_len", "len", "item", "weight", "next_u64", "ctx"],
-                        core_api::weighted_reservoir_offer(&mut x, &mut keys, &mut len, item, parse::<$t>(w), &mut s.rust),
-                        $weighted(y.as_mut_ptr(), k, ckeys.as_mut_ptr(), k, ptr::from_mut(&mut clen), item, parse::<$t>(w), Some(splitmix), s.context(), d));
+                        core_api::weighted_reservoir_offer(&mut x, &mut keys, &mut len, item, number::<$t>(w), &mut s.rust),
+                        $weighted(y.as_mut_ptr(), k, ckeys.as_mut_ptr(), k, ptr::from_mut(&mut clen), item, number::<$t>(w), Some(splitmix), s.context(), d));
                     s.ok &= x == y && equal(&keys, &ckeys) && len == clen;
                     r?;
                 }
             } else {
                 for _ in 0..=index {
                     if f == "bernoulli" {
-                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::bernoulli(parse::<$t>(a[0]), &mut s.rust).map(i32::from), $bernoulli(parse::<$t>(a[0]), Some(splitmix), s.context()), 123_i32)?;
+                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::bernoulli(number::<$t>(a[0]), &mut s.rust).map(i32::from), $bernoulli(number::<$t>(a[0]), Some(splitmix), s.context()), 123_i32)?;
                     } else {
-                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::geometric(parse::<$t>(a[0]), &mut s.rust), $geometric(parse::<$t>(a[0]), Some(splitmix), s.context()), 123_u64)?;
+                        scalar!(s, ["p", "next_u64", "ctx", "out"], core_api::geometric(number::<$t>(a[0]), &mut s.rust), $geometric(number::<$t>(a[0]), Some(splitmix), s.context()), 123_u64)?;
                     }
                 }
             }
