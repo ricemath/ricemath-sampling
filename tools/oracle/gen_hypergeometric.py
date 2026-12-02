@@ -5,20 +5,24 @@ import argparse
 import importlib
 import pathlib
 import sys
+from typing import TYPE_CHECKING
 
-import mpmath
-import numpy as np
-import scipy
-from scipy import stats
+if TYPE_CHECKING:
+    from methods import SplitMix64
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+# Loaded by name: only the oracle environment needs these optional packages.
+mpmath = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+stats = importlib.import_module("scipy.stats")
 m = importlib.import_module("methods")
 CASES = [(1, 1, 1), (10, 3, 4), (10, 7, 8), (50, 25, 25), (1000, 1, 999),
          (10**5, 400, 300), (10**6, 5 * 10**5, 10), (2**31, 2**30, 1000)]
 
 
-def sample(population: int, successes: int, draws: int, source: m.SplitMix64) -> int:
+def sample(population: int, successes: int, draws: int, source: SplitMix64) -> int:
     """Use exact integer trials after draw and success complementation, in that order."""
     remaining, hits = population, 0
     count = min(draws, population - draws)
