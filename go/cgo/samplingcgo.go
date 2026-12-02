@@ -7,7 +7,7 @@ package samplingcgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_sampling_capi.a -ldl -lpthread -lm
 #include "ricemath_sampling.h"
 extern uint64_t rmGoNext(uintptr_t handle);
-static uint64_t bridge(void *ctx) { return rmGoNext((uintptr_t)ctx); }
+uint64_t bridge(void *ctx) { return rmGoNext((uintptr_t)ctx); }
 static void *context(uintptr_t handle) { return (void *)handle; }
 */
 import "C"
@@ -361,18 +361,16 @@ func UniformBelow(n uint64, rng sampling.RandomSource) (uint64, error) {
 
 // Shuffle calls the corresponding Rust sampler; see package sampling for its input contract.
 func Shuffle(items []uint64, rng sampling.RandomSource) error {
-	err := invoke(rng, "items,items_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "items,items_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_shuffle_u64((*C.uint64_t)(pointer(items)), C.size_t(len(items)), next, ctx, d)
 	})
-	return err
 }
 
 // ChooseSorted calls the corresponding Rust sampler; see package sampling for its input contract.
 func ChooseSorted(n uint64, out []uint64, rng sampling.RandomSource) error {
-	err := invoke(rng, "n,out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "n,out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_choose_sorted(C.uint64_t(n), (*C.uint64_t)(pointer(out)), C.size_t(len(out)), next, ctx, d)
 	})
-	return err
 }
 
 // ReservoirOffer calls the corresponding Rust sampler; see package sampling for its input contract.
@@ -450,32 +448,28 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng sampling.
 
 // Stratified calls the corresponding Rust sampler; see package sampling for its input contract.
 func Stratified(out []float64, rng sampling.RandomSource) error {
-	err := invoke(rng, "out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_stratified((*C.double)(pointer(out)), C.size_t(len(out)), next, ctx, d)
 	})
-	return err
 }
 
 // LatinHypercube calls the corresponding Rust sampler; see package sampling for its input contract.
 func LatinHypercube(n int, out []float64, perm []uint32, rng sampling.RandomSource) error {
-	err := invoke(rng, "n,out,out_len,perm,perm_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "n,out,out_len,perm,perm_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_latin_hypercube(C.size_t(n), (*C.double)(pointer(out)), C.size_t(len(out)), (*C.uint32_t)(pointer(perm)), C.size_t(len(perm)), next, ctx, d)
 	})
-	return err
 }
 
 // StratifiedF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func StratifiedF32(out []float32, rng sampling.RandomSource) error {
-	err := invoke(rng, "out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "out,out_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_stratified_f32((*C.float)(pointer(out)), C.size_t(len(out)), next, ctx, d)
 	})
-	return err
 }
 
 // LatinHypercubeF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func LatinHypercubeF32(n int, out []float32, perm []uint32, rng sampling.RandomSource) error {
-	err := invoke(rng, "n,out,out_len,perm,perm_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return invoke(rng, "n,out,out_len,perm,perm_len,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_latin_hypercube_f32(C.size_t(n), (*C.float)(pointer(out)), C.size_t(len(out)), (*C.uint32_t)(pointer(perm)), C.size_t(len(perm)), next, ctx, d)
 	})
-	return err
 }
