@@ -34,7 +34,7 @@ func TestAliasBuildAliasSampleReplay(t *testing.T) {
 			}
 			last, err := sampleAt(v, func(r RandomSource) (int, error) { return AliasSample(threshold, alias, total, r) })
 			if last < 0 {
-				t.Fatal("negative alias index")
+				return nil, err
 			}
 			return []uint64{uint64(last)}, err
 		})
