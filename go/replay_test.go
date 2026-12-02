@@ -29,6 +29,13 @@ func integer(s string) uint64 {
 	return v
 }
 
+func indexNumber(s string) int {
+	v, err := strconv.Atoi(s)
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
 func number(s string) float64 {
 	v, ok, err := fixture.Float(s)
 	if err != nil || !ok {
@@ -36,12 +43,14 @@ func number(s string) float64 {
 	}
 	return v
 }
+
 func fields(s string) []string {
 	if s == "-" {
 		return nil
 	}
 	return strings.Split(s, ",")
 }
+
 func seeded(variant string) (*splitMix64, int) {
 	var seed uint64
 	index := 0
@@ -58,7 +67,7 @@ func seeded(variant string) (*splitMix64, int) {
 		case 's':
 			seed, found = v, true
 		case 'i':
-			index = int(v)
+			index = indexNumber(p[1:])
 		}
 	}
 	if !found {
