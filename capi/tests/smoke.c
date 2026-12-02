@@ -33,10 +33,8 @@ static uint64_t splitmix64(void *ctx)
     uint64_t items[2] = {0}; uint64_t g = 0; \
     uint32_t perm[4] = {0}; \
     size_t len = 0; int32_t b = -1; \
-    CHECK(rm_sampling_standard_normal##S(splitmix64, &s, &x, NULL) == 0); \
-    CHECK(isfinite(x)); \
-    CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0); \
-    CHECK(isfinite(x)); \
+    CHECK(rm_sampling_standard_normal##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
+    CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
     SAMPLE(rm_sampling_normal##S, (T)0, (T)1); \
     SAMPLE(rm_sampling_normal_tail##S, (T)2); \
     SAMPLE(rm_sampling_exponential##S, (T)1); \
@@ -50,8 +48,7 @@ static uint64_t splitmix64(void *ctx)
     SAMPLE(rm_sampling_beta##S, (T)2, (T)5); \
     SAMPLE(rm_sampling_chi_squared##S, (T)3); \
     SAMPLE(rm_sampling_student_t##S, (T)3); \
-    CHECK(rm_sampling_bernoulli##S((T)0.3, splitmix64, &s, &b, NULL) == 0); \
-    CHECK(b == 0 || b == 1); \
+    CHECK(rm_sampling_bernoulli##S((T)0.3, splitmix64, &s, &b, NULL) == 0 && (b == 0 || b == 1)); \
     CHECK(rm_sampling_geometric##S((T)0.25, splitmix64, &s, &g, NULL) == 0); \
     CHECK(rm_sampling_weighted_reservoir_offer##S(items, 2, keys, 2, &len, 1, (T)1, splitmix64, &s, NULL) == 0); \
     CHECK(len == 1 && items[0] == 1 && isfinite(keys[0])); \
@@ -72,10 +69,10 @@ static void exact(void)
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;
     int32_t trial = -1;
     CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
-    CHECK(rm_sampling_uniform_open(0, &result, NULL) == 0);
-    CHECK(result >= ldexp(1.0, -53) && result <= ldexp(1.0, -53));
-    CHECK(rm_sampling_uniform_open_f32(UINT64_MAX, &xf, NULL) == 0);
-    CHECK(xf >= 1.0f - 0x1p-24f && xf <= 1.0f - 0x1p-24f);
+    CHECK(rm_sampling_uniform_open(0, &result, NULL) == 0 &&
+          result >= ldexp(1.0, -53) && result <= ldexp(1.0, -53));
+    CHECK(rm_sampling_uniform_open_f32(UINT64_MAX, &xf, NULL) == 0 &&
+          xf >= 1.0f - 0x1p-24f && xf <= 1.0f - 0x1p-24f);
     CHECK(rm_sampling_uniform_below(1, splitmix64, &s, &n, NULL) == 0 && n == 0);
     CHECK(rm_sampling_bernoulli_ratio(0, 1, splitmix64, &s, &trial, NULL) == 0 && trial == 0);
     CHECK(rm_sampling_bernoulli_ratio(1, 1, splitmix64, &s, &trial, NULL) == 0 && trial == 1);
