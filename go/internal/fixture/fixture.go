@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -17,7 +18,7 @@ type Table struct {
 
 // Read skips comments, reads the header, and checks every row against its width.
 func Read(path string) (*Table, error) {
-	file, err := os.Open(path) //nolint:gosec // Fixture callers choose the local input file.
+	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
