@@ -17,13 +17,6 @@ func layerUniform[T Float](word uint64) T {
 	return scalePow2(exactFromU64[T](word>>(64-m)), -m)
 }
 
-func withSign[T Float](x T, negative bool) T {
-	if negative {
-		return -x
-	}
-	return x
-}
-
 // StandardNormal returns a dimensionless N(0,1) sample by a 256-layer ziggurat.
 // One word selects layer (bits 0..7), sign (bit 8), and u (top M bits times 2^-M).
 // The rectangle uses x=u*X[i]; a miss draws NormalTail(X[1]) for layer zero,
@@ -35,20 +28,20 @@ func StandardNormal[T Float](rng RandomSource) (T, error) {
 		index, negative := int(word&0xff), (word>>8)&1 != 0
 		x := layerUniform[T](word) * tableAt[T](&zigguratX, index)
 		if x < tableAt[T](&zigguratX, index+1) {
-			return withSign(x, negative), nil
+			return choose(negative, -x, x), nil
 		}
 		if index == 0 {
 			tail, err := NormalTail(tableAt[T](&zigguratX, 1), rng)
 			if err != nil {
 				return 0, err
 			}
-			return withSign(tail, negative), nil
+			return choose(negative, -tail, tail), nil
 		}
 		u := UniformOpen[T](rng.NextU64())
 		left, right := tableAt[T](&zigguratF, index), tableAt[T](&zigguratF, index+1)
 		y := left + T(u*(right-left))
 		if y < exp(-T(T(0.5)*x)*x) {
-			return withSign(x, negative), nil
+			return choose(negative, -x, x), nil
 		}
 	}
 	return 0, &NoConvergenceError{Reason: "standard_normal rejected every round"}
