@@ -8,3 +8,4 @@ Both float types replayed all 41 rows exactly; all 101 below and 18 shuffle fixt
 Strict lint now reports only formatting/style in the shared runner; applying the final switch-style correction. Started the full repository gate while checking test coverage and the size bound.
 Go lint and all race tests passed. Full gate exposed that even justified Go lint exceptions count against the protected baseline; renamed the two wrappers to idiomatic expM1/ln1p and removed exceptions rather than changing protected files.
 Removed lint exceptions and reduced duplicate fixture/property plumbing to meet the row size budget. Uniform rejection and zero-run loops retain exactly the original draw counts and thresholds; rerunning focused checks after this refactor.
+All focused race tests and strict Go lint pass after refactoring. Re-running the complete gate with no lint exceptions. Replay failures start with failed rows and both perturbation magnitudes are rejected.
