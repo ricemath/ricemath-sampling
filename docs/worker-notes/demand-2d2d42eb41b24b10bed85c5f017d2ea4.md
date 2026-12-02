@@ -1,0 +1,4 @@
+I will add the standard-library Go module, typed errors, and shared fixture reader.
+I will write the requested Go tests first and confirm they fail before implementation.
+I will add the five Go gate steps without changing existing steps, and update the quality rule.
+I will run focused Go checks and the complete project gate, recording added Go runtime here.
