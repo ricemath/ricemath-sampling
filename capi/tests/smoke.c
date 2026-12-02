@@ -64,7 +64,6 @@ static void error_details(void)
     struct source s = {42, 0};
     double out = 0.0;
     rm_sampling_error_detail detail;
-    const unsigned char zero[208] = {0};
     CHECK(sizeof(detail) == 208);
     CHECK(offsetof(rm_sampling_error_detail, code) == 0);
     CHECK(offsetof(rm_sampling_error_detail, set) == 4);
@@ -82,7 +81,8 @@ static void error_details(void)
     CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, NULL, &detail) == 1284);
     CHECK(detail.code == 1284 && strcmp(detail.field, "out") == 0);
     CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, &out, &detail) == 0);
-    CHECK(memcmp(&detail, zero, sizeof(detail)) == 0);
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    for (size_t i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
 }
 int main(void)
 {

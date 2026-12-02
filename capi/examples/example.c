@@ -2,6 +2,7 @@
 #include "ricemath_sampling.h"
 #include <inttypes.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 static uint64_t splitmix64(void *ctx)
 {
@@ -12,34 +13,41 @@ static uint64_t splitmix64(void *ctx)
     z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
     return z ^ (z >> 31);
 }
-#define OK(call) do { if ((call) != RM_SAMPLING_OK) { return 1; } } while (0)
+static void require_ok(int32_t code)
+{
+    if (code != RM_SAMPLING_OK) { exit(EXIT_FAILURE); }
+}
 int main(void)
 {
-    uint64_t state = 42, total = 0, threshold[4], chosen[3];
+    uint64_t state = 42;
+    uint64_t total = 0;
+    uint64_t threshold[4];
+    uint64_t chosen[3];
     const uint64_t weights[4] = {1, 2, 3, 4};
-    uint32_t alias[4], work[4];
+    uint32_t alias[4];
+    uint32_t work[4];
     double x = 0.0;
     float strata[4];
     size_t index = 0;
     rm_sampling_error_detail detail;
-    OK(rm_sampling_uniform_open(UINT64_C(1) << 63, &x, NULL));
+    require_ok(rm_sampling_uniform_open(UINT64_C(1) << 63, &x, NULL));
     printf("uniform_open %.17g\n", x);
-    OK(rm_sampling_standard_normal(splitmix64, &state, &x, NULL));
+    require_ok(rm_sampling_standard_normal(splitmix64, &state, &x, NULL));
     printf("standard_normal %.17g\n", x);
-    OK(rm_sampling_normal(10.0, 2.0, splitmix64, &state, &x, NULL));
+    require_ok(rm_sampling_normal(10.0, 2.0, splitmix64, &state, &x, NULL));
     printf("normal %.17g\n", x);
-    OK(rm_sampling_gamma(2.0, 1.0, splitmix64, &state, &x, NULL));
+    require_ok(rm_sampling_gamma(2.0, 1.0, splitmix64, &state, &x, NULL));
     printf("gamma %.17g\n", x);
-    OK(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 4, &total, NULL));
+    require_ok(rm_sampling_alias_build(weights, 4, threshold, 4, alias, 4, work, 4, &total, NULL));
     printf("alias total %" PRIu64, total);
     for (size_t i = 0; i < 5; ++i) {
-        OK(rm_sampling_alias_sample(threshold, 4, alias, 4, total, splitmix64, &state, &index, NULL));
+        require_ok(rm_sampling_alias_sample(threshold, 4, alias, 4, total, splitmix64, &state, &index, NULL));
         printf(" %zu", index);
     }
     printf("\n");
-    OK(rm_sampling_choose_sorted(10, chosen, 3, splitmix64, &state, NULL));
+    require_ok(rm_sampling_choose_sorted(10, chosen, 3, splitmix64, &state, NULL));
     printf("choose_sorted %" PRIu64 " %" PRIu64 " %" PRIu64 "\n", chosen[0], chosen[1], chosen[2]);
-    OK(rm_sampling_stratified_f32(strata, 4, splitmix64, &state, NULL));
+    require_ok(rm_sampling_stratified_f32(strata, 4, splitmix64, &state, NULL));
     printf("stratified_f32");
     for (size_t i = 0; i < 4; ++i) { printf(" %.9g", (double)strata[i]); }
     printf("\n");

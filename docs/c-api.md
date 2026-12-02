@@ -113,7 +113,7 @@ than zero, except that `normal` allows zero standard deviation.
 | stratified | `latin_hypercube` | `size_t n, T *out, size_t out_len, uint32_t *perm, size_t perm_len, R, D` | Point-major coordinates of `[0, 1)^d`, `d = out_len / n`, subject to rounding |
 
 Alias buffers have matching lengths, nonzero and below `2^32`; build requires
-`work_len >= weights_len` and a nonzero sum below `2^64`. Keep the built table
+`work_len == weights_len` and a nonzero sum below `2^64`. Keep the built table
 and total together. `choose_sorted` requires `out_len <= n`. Reservoirs are
 nonempty; initialize `*seen` to zero for a uniform reservoir. For a weighted
 reservoir, initialize `*len` to zero, use matching items and keys lengths, retain
