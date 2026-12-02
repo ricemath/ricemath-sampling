@@ -5,6 +5,7 @@ package samplingcgo
 import (
 	"errors"
 	"math"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -24,6 +25,7 @@ func (r *source) NextU64() uint64 {
 	z = (z ^ (z >> 27)) * 0x94d049bb133111eb
 	return z ^ (z >> 31)
 }
+
 func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
@@ -64,346 +66,77 @@ func kind(err error) string {
 	return err.Error()
 }
 
+// Reflection shares the replay driver across the four public signatures.
+func calls(f32, native bool) map[string]draw {
+	table := map[string][4]any{
+		"standard_normal": {StandardNormal, sampling.StandardNormal[float64], StandardNormalF32, sampling.StandardNormal[float32]},
+		"normal":          {Normal, sampling.Normal[float64], NormalF32, sampling.Normal[float32]},
+		"normal_tail":     {NormalTail, sampling.NormalTail[float64], NormalTailF32, sampling.NormalTail[float32]},
+		"exponential":     {Exponential, sampling.Exponential[float64], ExponentialF32, sampling.Exponential[float32]},
+		"weibull":         {Weibull, sampling.Weibull[float64], WeibullF32, sampling.Weibull[float32]},
+		"gumbel":          {Gumbel, sampling.Gumbel[float64], GumbelF32, sampling.Gumbel[float32]},
+		"logistic":        {Logistic, sampling.Logistic[float64], LogisticF32, sampling.Logistic[float32]},
+		"cauchy":          {Cauchy, sampling.Cauchy[float64], CauchyF32, sampling.Cauchy[float32]},
+		"pareto":          {Pareto, sampling.Pareto[float64], ParetoF32, sampling.Pareto[float32]},
+		"gamma":           {Gamma, sampling.Gamma[float64], GammaF32, sampling.Gamma[float32]},
+		"beta":            {Beta, sampling.Beta[float64], BetaF32, sampling.Beta[float32]},
+		"chi_squared":     {ChiSquared, sampling.ChiSquared[float64], ChiSquaredF32, sampling.ChiSquared[float32]},
+		"student_t":       {StudentT, sampling.StudentT[float64], StudentTF32, sampling.StudentT[float32]},
+		"uniform_fine":    {UniformFine, sampling.UniformFine[float64], UniformFineF32, sampling.UniformFine[float32]},
+		"uniform_open":    {UniformOpen, sampling.UniformOpen[float64], UniformOpenF32, sampling.UniformOpen[float32]},
+		"stratified":      {Stratified, sampling.Stratified[float64], StratifiedF32, sampling.Stratified[float32]},
+		"latin_hypercube": {LatinHypercube, sampling.LatinHypercube[float64], LatinHypercubeF32, sampling.LatinHypercube[float32]},
+	}
+	index := 0
+	if f32 {
+		index += 2
+	}
+	if !native {
+		index++
+	}
+	result := make(map[string]draw, len(table))
+	for name, functions := range table {
+		result[name] = adapt(functions[index], name)
+	}
+	return result
+}
+
 type draw func([]float64, sampling.RandomSource) (float64, error)
 
-func calls(f32, native bool) map[string]draw {
-	if f32 {
-		if native {
-			return map[string]draw{
-				"standard_normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := StandardNormalF32(r)
-					return float64(y), e
-				},
-				"normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := NormalF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"normal_tail": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := NormalTailF32(float32(a[0]), r)
-					return float64(y), e
-				},
-				"exponential": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := ExponentialF32(float32(a[0]), r)
-					return float64(y), e
-				},
-				"weibull": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := WeibullF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"gumbel": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := GumbelF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"logistic": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := LogisticF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"cauchy": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := CauchyF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"pareto": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := ParetoF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"gamma": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := GammaF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"beta": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := BetaF32(float32(a[0]), float32(a[1]), r)
-					return float64(y), e
-				},
-				"chi_squared": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := ChiSquaredF32(float32(a[0]), r)
-					return float64(y), e
-				},
-				"student_t": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := StudentTF32(float32(a[0]), r)
-					return float64(y), e
-				},
-				"uniform_fine": func(_ []float64, r sampling.RandomSource) (float64, error) { return float64(UniformFineF32(r)), nil },
-				"uniform_open": func(_ []float64, r sampling.RandomSource) (float64, error) {
-					return float64(UniformOpenF32(r.NextU64())), nil
-				},
-				"stratified": func(a []float64, r sampling.RandomSource) (float64, error) {
-					n := int(a[0])
-					if len(a) > 2 {
-						n *= int(a[1])
-					}
-					out := make([]float32, n)
-					e := StratifiedF32(out, r)
-					if e != nil {
-						return 0, e
-					}
-					return float64(out[int(a[len(a)-1])]), nil
-				},
-				"latin_hypercube": func(a []float64, r sampling.RandomSource) (float64, error) {
-					n := int(a[0])
-					if len(a) > 2 {
-						n *= int(a[1])
-					}
-					out := make([]float32, n)
-					e := LatinHypercubeF32(int(a[0]), out, make([]uint32, int(a[0])), r)
-					if e != nil {
-						return 0, e
-					}
-					return float64(out[int(a[len(a)-1])]), nil
-				},
+func adapt(function any, name string) draw {
+	return func(a []float64, r sampling.RandomSource) (float64, error) {
+		f := reflect.ValueOf(function)
+		ft := f.Type()
+		args := make([]reflect.Value, 0, ft.NumIn())
+		var buffer reflect.Value
+		for i := range ft.NumIn() {
+			typ := ft.In(i)
+			switch typ.Kind() {
+			case reflect.Interface:
+				args = append(args, reflect.ValueOf(r))
+			case reflect.Slice:
+				n := int(a[0])
+				if name == "latin_hypercube" && typ.Elem().Kind() != reflect.Uint32 {
+					n *= int(a[1])
+				}
+				v := reflect.MakeSlice(typ, n, n)
+				args = append(args, v)
+				if typ.Elem().Kind() != reflect.Uint32 {
+					buffer = v
+				}
+			default:
+				args = append(args, reflect.ValueOf(a[i]).Convert(typ))
 			}
 		}
-		return map[string]draw{
-			"standard_normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.StandardNormal[float32](r)
-				return float64(y), e
-			},
-			"normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Normal[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"normal_tail": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.NormalTail[float32](float32(a[0]), r)
-				return float64(y), e
-			},
-			"exponential": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Exponential[float32](float32(a[0]), r)
-				return float64(y), e
-			},
-			"weibull": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Weibull[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"gumbel": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Gumbel[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"logistic": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Logistic[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"cauchy": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Cauchy[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"pareto": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Pareto[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"gamma": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Gamma[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"beta": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Beta[float32](float32(a[0]), float32(a[1]), r)
-				return float64(y), e
-			},
-			"chi_squared": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.ChiSquared[float32](float32(a[0]), r)
-				return float64(y), e
-			},
-			"student_t": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.StudentT[float32](float32(a[0]), r)
-				return float64(y), e
-			},
-			"uniform_fine": func(_ []float64, r sampling.RandomSource) (float64, error) {
-				return float64(sampling.UniformFine[float32](r)), nil
-			},
-			"uniform_open": func(_ []float64, r sampling.RandomSource) (float64, error) {
-				return float64(sampling.UniformOpen[float32](r.NextU64())), nil
-			},
-			"stratified": func(a []float64, r sampling.RandomSource) (float64, error) {
-				n := int(a[0])
-				if len(a) > 2 {
-					n *= int(a[1])
-				}
-				out := make([]float32, n)
-				e := sampling.Stratified[float32](out, r)
-				if e != nil {
-					return 0, e
-				}
-				return float64(out[int(a[len(a)-1])]), nil
-			},
-			"latin_hypercube": func(a []float64, r sampling.RandomSource) (float64, error) {
-				n := int(a[0])
-				if len(a) > 2 {
-					n *= int(a[1])
-				}
-				out := make([]float32, n)
-				e := sampling.LatinHypercube[float32](int(a[0]), out, make([]uint32, int(a[0])), r)
-				if e != nil {
-					return 0, e
-				}
-				return float64(out[int(a[len(a)-1])]), nil
-			},
+		values := f.Call(args)
+		last := values[len(values)-1]
+		if last.Type().Implements(reflect.TypeFor[error]()) && !last.IsNil() {
+			return 0, last.Interface().(error)
 		}
-		if native {
-			return map[string]draw{
-				"standard_normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := StandardNormal(r)
-					return float64(y), e
-				},
-				"normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Normal(a[0], a[1], r)
-					return float64(y), e
-				},
-				"normal_tail": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := NormalTail(a[0], r)
-					return float64(y), e
-				},
-				"exponential": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Exponential(a[0], r)
-					return float64(y), e
-				},
-				"weibull": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Weibull(a[0], a[1], r)
-					return float64(y), e
-				},
-				"gumbel": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Gumbel(a[0], a[1], r)
-					return float64(y), e
-				},
-				"logistic": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Logistic(a[0], a[1], r)
-					return float64(y), e
-				},
-				"cauchy": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Cauchy(a[0], a[1], r)
-					return float64(y), e
-				},
-				"pareto": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Pareto(a[0], a[1], r)
-					return float64(y), e
-				},
-				"gamma": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Gamma(a[0], a[1], r)
-					return float64(y), e
-				},
-				"beta": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := Beta(a[0], a[1], r)
-					return float64(y), e
-				},
-				"chi_squared": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := ChiSquared(a[0], r)
-					return float64(y), e
-				},
-				"student_t": func(a []float64, r sampling.RandomSource) (float64, error) {
-					y, e := StudentT(a[0], r)
-					return float64(y), e
-				},
-				"uniform_fine": func(_ []float64, r sampling.RandomSource) (float64, error) { return float64(UniformFine(r)), nil },
-				"uniform_open": func(_ []float64, r sampling.RandomSource) (float64, error) {
-					return float64(UniformOpen(r.NextU64())), nil
-				},
-				"stratified": func(a []float64, r sampling.RandomSource) (float64, error) {
-					n := int(a[0])
-					if len(a) > 2 {
-						n *= int(a[1])
-					}
-					out := make([]float64, n)
-					e := Stratified(out, r)
-					if e != nil {
-						return 0, e
-					}
-					return float64(out[int(a[len(a)-1])]), nil
-				},
-				"latin_hypercube": func(a []float64, r sampling.RandomSource) (float64, error) {
-					n := int(a[0])
-					if len(a) > 2 {
-						n *= int(a[1])
-					}
-					out := make([]float64, n)
-					e := LatinHypercube(int(a[0]), out, make([]uint32, int(a[0])), r)
-					if e != nil {
-						return 0, e
-					}
-					return float64(out[int(a[len(a)-1])]), nil
-				},
-			}
+		if buffer.IsValid() {
+			return buffer.Index(int(a[len(a)-1])).Float(), nil
 		}
-		return map[string]draw{
-			"standard_normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.StandardNormal[float64](r)
-				return float64(y), e
-			},
-			"normal": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Normal[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"normal_tail": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.NormalTail[float64](a[0], r)
-				return float64(y), e
-			},
-			"exponential": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Exponential[float64](a[0], r)
-				return float64(y), e
-			},
-			"weibull": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Weibull[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"gumbel": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Gumbel[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"logistic": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Logistic[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"cauchy": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Cauchy[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"pareto": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Pareto[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"gamma": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Gamma[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"beta": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.Beta[float64](a[0], a[1], r)
-				return float64(y), e
-			},
-			"chi_squared": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.ChiSquared[float64](a[0], r)
-				return float64(y), e
-			},
-			"student_t": func(a []float64, r sampling.RandomSource) (float64, error) {
-				y, e := sampling.StudentT[float64](a[0], r)
-				return float64(y), e
-			},
-			"uniform_fine": func(_ []float64, r sampling.RandomSource) (float64, error) {
-				return float64(sampling.UniformFine[float64](r)), nil
-			},
-			"uniform_open": func(_ []float64, r sampling.RandomSource) (float64, error) {
-				return float64(sampling.UniformOpen[float64](r.NextU64())), nil
-			},
-			"stratified": func(a []float64, r sampling.RandomSource) (float64, error) {
-				n := int(a[0])
-				if len(a) > 2 {
-					n *= int(a[1])
-				}
-				out := make([]float64, n)
-				e := sampling.Stratified[float64](out, r)
-				if e != nil {
-					return 0, e
-				}
-				return float64(out[int(a[len(a)-1])]), nil
-			},
-			"latin_hypercube": func(a []float64, r sampling.RandomSource) (float64, error) {
-				n := int(a[0])
-				if len(a) > 2 {
-					n *= int(a[1])
-				}
-				out := make([]float64, n)
-				e := sampling.LatinHypercube[float64](int(a[0]), out, make([]uint32, int(a[0])), r)
-				if e != nil {
-					return 0, e
-				}
-				return float64(out[int(a[len(a)-1])]), nil
-			},
-		}
+		return values[0].Convert(reflect.TypeFor[float64]()).Float(), nil
 	}
 }
 
