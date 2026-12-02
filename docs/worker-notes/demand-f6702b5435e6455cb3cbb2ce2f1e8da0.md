@@ -6,3 +6,4 @@ Read the ABI and replay helpers; wrote the floating agreement, concurrency, call
 The first focused test failed on missing wrapper symbols as intended. Implemented the ABI wrappers and per-call handle/error state; building the static library before replay verification.
 Reduced duplicate wrapper and replay code with generic scalar helpers and a shared signature adapter. Running focused replay and lint now; next address any boundary or tolerance failures.
 Fixed the C callback bridge linkage discovered by the first link attempt. Retrying focused tests and lint with its cache in the permitted temporary directory.
+Consolidated float ABI dispatch to stay within the row line budget. Corrected fixture seed parsing and split the replay evaluator to satisfy lint without exceptions.
