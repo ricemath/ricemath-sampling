@@ -6,11 +6,13 @@ import importlib
 import math
 import pathlib
 import sys
+from functools import partial
+from itertools import chain
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from gen_fixtures import Gen
-    from methods import Sampler, Typ
+    from methods import Arith, Sampler, Typ
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 # Loaded by name: only the oracle environment has mpmath, numpy and scipy.
@@ -35,7 +37,7 @@ BAD_MVN = [("empty", [], [], "mean"), ("nanmean", [math.nan], [1.0], "mean"),
            ("badout", [1.0], [1.0], "out")]
 
 
-def chol(a: list[list], arith: m.Arith) -> list[list]:
+def chol(a: list[list], arith: Arith) -> list[list]:
     """Return L of the stated method (row by row, sums from k = 0) in one arithmetic."""
     n = len(a)
     low = [[arith.c(0.0)] * n for _ in range(n)]
@@ -48,16 +50,15 @@ def chol(a: list[list], arith: m.Arith) -> list[list]:
     return low
 
 
-def cov_rows(gen: Gen, typ: Typ) -> list[list[float]]:
-    """Add the cholesky_lower rows (variant <case>/s1/j<flat index>); return the factors."""
+def cov_rows(gen: Gen, typ: Typ) -> None:
+    """Add the cholesky_lower rows (variant <case>/s1/j<flat index>)."""
     for case, raw in COVS.items():
         n = len(raw)
         cov = [[typ.round(v) for v in r] for r in raw]
-        flat = [v for r in cov for v in r]
+        flat = list(chain.from_iterable(cov))
         args = [float(n), *flat]
         with mpmath.workdps(shared.DPS):
             exact = chol([[mpmath.mpf(v) for v in r] for r in cov], m.Arith("mp"))
-        mirror = chol([[m.Arith(typ.name).c(v) for v in r] for r in cov], m.Arith(typ.name))
         scale = float(max(abs(v) for v in flat)) ** 0.5
         np_l = np.linalg.cholesky(np.array(cov))
         for i in range(n):
@@ -66,11 +67,7 @@ def cov_rows(gen: Gen, typ: Typ) -> list[list[float]]:
                 assert abs(float(o) - np_l[i, j]) <= 1e-6 * scale, ("route X", case, i, j)
                 row = shared.FRow("cholesky_lower", f"{case}/s1/j{i * n + j}", args, o=o,
                                   scale=scale if j <= i else 0.0, x=float(np_l[i, j]))
-                unit = typ.eps * row.scale
-                row.mirror_err = 0.0 if unit == 0 else float(
-                    abs(mpmath.mpf(float(mirror[i][j])) - o)) / unit
                 gen.frows[typ.name].append(row)
-    return []
 
 
 def sample(s: Sampler, q: list, n: int, j: int) -> tuple:
@@ -96,11 +93,8 @@ def sample_rows(gen: Gen, typ: Typ) -> None:
                                                           for v in r]
         for j in range(n):
             for seed in shared.seeds(6):
-                def draw(s: Sampler, q: list, j: int = j, n: int = n) -> tuple:
-                    """Select out[j] for the shared replay helper."""
-                    return sample(s, q, n, j)
-                row = shared.run_float(gen, typ, "multivariate_normal", draw, case, params,
-                                       seed, 0)
+                row = shared.run_float(gen, typ, "multivariate_normal",
+                                       partial(sample, n=n, j=j), case, params, seed, 0)
                 if row is not None:
                     row.variant = f"{case}/s{seed}/j{j}"
                     gen.frows[typ.name].append(row)
@@ -113,7 +107,7 @@ def moment_tests(gen: Gen) -> None:
         n = len(raw)
         s = gen.sampler("f64", m.F64, 20261201)
         low = chol([[np.float64(v) for v in r] for r in raw], s.a)
-        flat = [v for r in low for v in r]
+        flat = list(chain.from_iterable(low))
         rows = np.array([[float(sample(s, MEANS[case] + flat, n, j)[0]) for j in range(n)]
                          for _ in range(count)])
         ref = stats.multivariate_normal(MEANS[case], raw)
@@ -138,7 +132,7 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
                                                error=f"InvalidInput:{name}"))
     for case, mean, low, name in BAD_MVN:
         gen.frows[typ.name].append(shared.FRow(
-            "multivariate_normal", f"{case}/s1/j0", [typ.round(v) for v in [*mean, *low]],
+            "multivariate_normal", f"{case}/s1/j0", [typ.round(v) for v in (*mean, *low)],
             error=f"InvalidInput:{name}"))
         gen.frows[typ.name][-1].scale = float(len(mean))  # the split point of mean and lower
     ks = shared.set_k(gen)
@@ -171,22 +165,17 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
     (OUT / name).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Make the two data files."""
+if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
-    _r, _v, xs, fs, _worst = shared.tables.table()
-    gen = shared.Gen(zig=([float(x) for x in xs], [float(x) for x in fs]))
+    day = ap.parse_args().date
+    _r, _v, _xs, _fs, _worst = shared.tables.table()
+    gen_all = shared.Gen(zig=([float(x) for x in _xs], [float(x) for x in _fs]))
     with mpmath.workdps(shared.DPS):
-        moment_tests(gen)
-        notes = gen.notes.copy()
+        moment_tests(gen_all)
+        base_notes = gen_all.notes.copy()
         OUT.mkdir(exist_ok=True)
-        for typ in (m.F64, m.F32):
-            gen.notes = notes.copy()
-            gen.dropped.clear()
-            write(gen, typ, date)
-
-
-if __name__ == "__main__":
-    main()
+        for kind in (m.F64, m.F32):
+            gen_all.notes = base_notes.copy()
+            gen_all.dropped.clear()
+            write(gen_all, kind, day)
