@@ -29,8 +29,8 @@ static uint64_t splitmix64(void *ctx)
 #define SAMPLE(fn, ...) (CHECK(fn(__VA_ARGS__, splitmix64, &s, &x, NULL) == 0), CHECK(isfinite(x)))
 #define CASES(T, S) static void samples##S(void) { \
     struct source s = {1, 0}; \
-    T x = (T)0, points[12] = {0}, keys[2] = {0}; \
-    uint64_t items[2] = {0}, g = 0; uint32_t perm[4] = {0}; \
+    T x = (T)0; T points[12] = {0}; T keys[2] = {0}; \
+    uint64_t items[2] = {0}; uint64_t g = 0; uint32_t perm[4] = {0}; \
     size_t len = 0; int32_t b = -1; \
     CHECK(rm_sampling_standard_normal##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
     CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
