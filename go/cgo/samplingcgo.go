@@ -269,24 +269,16 @@ func StudentTF32(degreesOfFreedom float32, rng sampling.RandomSource) (float32, 
 }
 
 // UniformFine calls the corresponding Rust sampler; see package sampling for its input contract.
-func UniformFine(rng sampling.RandomSource) float64 {
-	return certain[float64](13, rng, 0, 0, 0)
-}
+func UniformFine(rng sampling.RandomSource) float64 { return certain[float64](13, rng, 0, 0, 0) }
 
 // UniformFineF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func UniformFineF32(rng sampling.RandomSource) float32 {
-	return certain[float32](13, rng, 0, 0, 0)
-}
+func UniformFineF32(rng sampling.RandomSource) float32 { return certain[float32](13, rng, 0, 0, 0) }
 
 // UniformOpen calls the corresponding Rust sampler; see package sampling for its input contract.
-func UniformOpen(bits uint64) float64 {
-	return certain[float64](14, nil, 0, 0, bits)
-}
+func UniformOpen(bits uint64) float64 { return certain[float64](14, nil, 0, 0, bits) }
 
 // UniformOpenF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func UniformOpenF32(bits uint64) float32 {
-	return certain[float32](14, nil, 0, 0, bits)
-}
+func UniformOpenF32(bits uint64) float32 { return certain[float32](14, nil, 0, 0, bits) }
 
 // Bernoulli calls the corresponding Rust sampler; see package sampling for its input contract.
 func Bernoulli(p float64, rng sampling.RandomSource) (bool, error) {
