@@ -36,6 +36,11 @@ extern "C" {
 """
 
 
+def fail(line: str) -> None:
+    """Reject an unmapped source item with its text."""
+    raise ValueError(line)
+
+
 def c_type(rust: str) -> str:
     """Map a supported Rust boundary type, rejecting everything else."""
     rust = rust.strip()
@@ -72,22 +77,21 @@ def group(name: str) -> str:
     return next(key for key, names in groups.items() if stem in names.split())
 
 
-def generate(source: str) -> str:
-    """Read constants, the callback, the detail struct and exports in source order."""
-    source = source.split("#[cfg(test)]", 1)[0]
+def prelude(source: str) -> list[str]:
+    """Read the scalar constants, callback type and detail fields."""
     lines = [PREAMBLE.rstrip()]
     for name, typ, value in re.findall(r"^pub const (RM_SAMPLING_\w+): (\w+) = (.*);$",
                                      source, re.MULTILINE):
         if typ not in {"i32", "u32"} or not value.isdecimal():
-            raise ValueError(f"pub const {name}: {typ} = {value};")
+            fail(f"pub const {name}: {typ} = {value};")
         lines.append(f"#define {name} {value}{'u' if typ == 'u32' else ''}")
     callback = 'pub type RmSamplingNextU64 = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;'
     if callback not in source:
-        raise ValueError("unmapped RmSamplingNextU64 declaration")
+        fail(next(line for line in source.splitlines() if "pub type" in line))
     lines.append("typedef uint64_t (*rm_sampling_next_u64)(void *ctx);")
     detail = re.search(r"pub struct RmSamplingErrorDetail \{(.*?)\n\}", source, re.DOTALL)
     if detail is None:
-        raise ValueError("missing RmSamplingErrorDetail")
+        fail("pub struct RmSamplingErrorDetail: missing")
     lines.append("typedef struct rm_sampling_error_detail {")
     for field in detail[1].splitlines():
         if not field.strip() or field.strip().startswith("///"):
@@ -99,18 +103,24 @@ def generate(source: str) -> str:
         array = re.fullmatch(r"\[c_char; (32|128)\]", typ)
         lines.append(f"    char {name}[{array[1]}];" if array else f"    {c_type(typ)} {name};")
     lines.append("} rm_sampling_error_detail;")
+    return lines
+
+
+def exports(source: str) -> list[tuple[int, str, str, str]]:
+    """Expand supported macro shapes and read handwritten export signatures."""
     signatures = list(re.finditer(r'pub (?:unsafe )?extern "C" fn ([\w$]+)\((.*?)\) -> ([^{]+)\{',
                                  source, re.DOTALL))
     templates = [m for m in signatures if m[1] == "$name"]
     if len(templates) != 2 or source.count("#[unsafe(no_mangle)]") != len(signatures):
-        raise ValueError("unmapped export or macro template")
+        fail("unmapped export or macro template: " + source)
     events = [(m.start(), m[1], m[2], m[3].strip()) for m in signatures if m[1] != "$name"]
     for match in re.finditer(r"^\w+!\(.*$", source, re.MULTILINE):
         line = match[0]
         opened = re.fullmatch(r"draw!\(@open (\w+), (f64|f32)\);", line)
         draw = re.fullmatch(r'draw!\("[^"]*", (\w+), (\w+), ([\w:]+)((?:, \w+)*)\);', line)
         if opened:
-            events.append((match.start(), opened[1], templates[1][2].replace("$t", opened[2]), "i32"))
+            events.append((match.start(), opened[1], templates[1][2].replace("$t", opened[2]),
+                           templates[1][3].strip()))
         elif draw:
             for name, typ in zip(draw.group(1, 2), ("f64", "f32"), strict=True):
                 params = "".join(f"{p}: {typ}, " for p in draw[4].split(", ")[1:])
@@ -118,8 +128,15 @@ def generate(source: str) -> str:
                 events.append((match.start(), name, args, templates[0][3].strip()))
         else:
             raise ValueError(line)
+    return events
+
+
+def generate(source: str) -> str:
+    """Emit declarations in source order, with one comment per module group."""
+    source = source.split("#[cfg(test)]", 1)[0]
+    lines = prelude(source)
     previous, seen = "", set()
-    for _, name, args, result in sorted(events, key=lambda event: event[0]):
+    for _, name, args, result in sorted(exports(source), key=lambda event: event[0]):
         if name in seen:
             raise ValueError("duplicate export: " + name)
         seen.add(name)
@@ -128,7 +145,7 @@ def generate(source: str) -> str:
             lines.append(f"/* {current} */")
             previous = current
         lines.append(declaration(name, args, result))
-    return "\n".join(lines) + '\n#ifdef __cplusplus\n}\n#endif\n#endif\n'
+    return "\n".join(lines) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def main() -> int:
