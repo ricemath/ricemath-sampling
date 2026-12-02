@@ -22,13 +22,19 @@ func require(t *testing.T, ok bool, detail ...any) {
 	}
 }
 func openAt[T Float](v string) T { return UniformOpen[T](integer(v[1:])) }
-func fineAt[T Float](v string) T {
+
+// sampleAt preserves the fixture's inclusive sample index and stops on error.
+func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
 	r, index := seeded(v)
-	var last T
+	var last V
+	var err error
 	for i := 0; i <= index; i++ {
-		last = UniformFine[T](r)
+		last, err = draw(r)
+		if err != nil {
+			break
+		}
 	}
-	return last
+	return last, err
 }
 
 func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
@@ -40,21 +46,15 @@ func checkReport(t *testing.T, r replayReport, rows, errors, x int) {
 func replayUniform[T Float](t *testing.T) {
 	t.Helper()
 	checkReport(t, replay(t, "uniform_open", func(v string, _ []T) (T, error) { return openAt[T](v), nil }), 12, 0, 0)
-	checkReport(t, replay(t, "uniform_fine", func(v string, _ []T) (T, error) { return fineAt[T](v), nil }), 29, 0, 29)
+	checkReport(t, replay(t, "uniform_fine", func(v string, _ []T) (T, error) {
+		return sampleAt(v, func(r RandomSource) (T, error) { return UniformFine[T](r), nil })
+	}), 29, 0, 29)
 }
 func TestReplayF64(t *testing.T) { replayUniform[float64](t) }
 func TestReplayF32(t *testing.T) { replayUniform[float32](t) }
 func belowAt(v string, a []string) ([]uint64, error) {
-	r, index := seeded(v)
-	var last uint64
-	var err error
-	for i := 0; i <= index; i++ {
-		last, err = UniformBelow(integer(a[0]), r)
-		if err != nil {
-			return nil, err
-		}
-	}
-	return []uint64{last}, nil
+	last, err := sampleAt(v, func(r RandomSource) (uint64, error) { return UniformBelow(integer(a[0]), r) })
+	return []uint64{last}, err
 }
 
 func sequence(n int) []uint64 {
@@ -128,11 +128,6 @@ func TestUniformBelowRangeBiasAndErrors(t *testing.T) {
 		chi += d * d / 10000
 	}
 	require(t, len(counts) == 7 && chi < 30, chi)
-	testUniformBelowErrors(t)
-}
-
-func testUniformBelowErrors(t *testing.T) {
-	t.Helper()
 	zero := &constantSource{}
 	_, err := UniformBelow(0, zero)
 	var invalid *InvalidInputError
