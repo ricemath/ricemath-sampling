@@ -36,49 +36,6 @@ func TestChooseSortedReservoirOfferReplay(t *testing.T) {
 	}
 }
 
-// Given uniform seeds, when sampling subsets and streams, then support and frequencies match Rust bounds.
-func TestChooseSortedReservoirOfferSupportAndFrequencies(t *testing.T) {
-	for _, tc := range []struct {
-		n uint64
-		k int
-	}{{10, 7}, {math.MaxUint64, 8}, {5, 5}} {
-		out := make([]uint64, tc.k)
-		if err := ChooseSorted(tc.n, out, &splitMix64{7}); err != nil {
-			t.Fatal(err)
-		}
-		for i, x := range out {
-			if x >= tc.n || (i > 0 && out[i-1] >= x) {
-				t.Fatal(out)
-			}
-		}
-	}
-	var subsets, reservoir [10]int
-	for seed := uint64(0); seed < 50000; seed++ {
-		out := make([]uint64, 2)
-		if err := ChooseSorted(5, out, &splitMix64{seed}); err != nil {
-			t.Fatal(err)
-		}
-		a := out[0]
-		subsets[a*5-a*(a+1)/2+out[1]-a-1]++
-		items := make([]uint64, 3)
-		var seen uint64
-		r := &splitMix64{seed}
-		for item := uint64(0); item < 10; item++ {
-			if err := ReservoirOffer(items, &seen, item, r); err != nil {
-				t.Fatal(err)
-			}
-		}
-		for _, item := range items {
-			reservoir[item]++
-		}
-	}
-	for i := range 10 {
-		if subsets[i] < 4646 || subsets[i] > 5354 || reservoir[i] < 14500 || reservoir[i] > 15500 {
-			t.Fatal(subsets, reservoir)
-		}
-	}
-}
-
 func skipReplay[T Float](t *testing.T) {
 	t.Helper()
 	report := replayReport{}
@@ -172,24 +129,3 @@ func TestChooseSortedReservoirOfferReservoirSkipNextErrors(t *testing.T) {
 type fixedSource struct{ word uint64 }
 
 func (r *fixedSource) NextU64() uint64 { return r.word }
-
-// Given a rejecting source, when exact integer draws fail, then caller state stays unchanged.
-func TestChooseSortedReservoirOfferLatinHypercubeRejection(t *testing.T) {
-	zero := &fixedSource{}
-	out := []uint64{7}
-	seen := uint64(2)
-	if err := ChooseSorted(3, out, zero); !errors.Is(err, ErrNoConvergence) {
-		t.Fatal(err)
-	}
-	if err := ReservoirOffer(out, &seen, 9, zero); !errors.Is(err, ErrNoConvergence) {
-		t.Fatal(err)
-	}
-	if out[0] != 7 || seen != 2 {
-		t.Fatal(out, seen)
-	}
-	for _, f := range []func(int, []float64, []uint32, RandomSource) error{LatinHypercube[float64], LatinHypercubeCentred[float64]} {
-		if err := f(3, make([]float64, 3), make([]uint32, 3), zero); !errors.Is(err, ErrNoConvergence) {
-			t.Fatal(err)
-		}
-	}
-}

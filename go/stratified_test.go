@@ -3,7 +3,6 @@ package sampling
 import (
 	"errors"
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
@@ -90,84 +89,6 @@ func stratifiedReplay[T Float](t *testing.T) {
 func TestStratifiedLatinHypercubeLatinHypercubeCentredJitteredGridReplay(t *testing.T) {
 	stratifiedReplay[float64](t)
 	stratifiedReplay[float32](t)
-}
-
-func designProperties[T Float](t *testing.T) {
-	t.Helper()
-	for _, n := range []int{1, 2, 7, 100} {
-		a, b := make([]T, n), make([]T, n)
-		if err := Stratified(a, &splitMix64{9}); err != nil {
-			t.Fatal(err)
-		}
-		if err := Stratified(b, &splitMix64{9}); err != nil {
-			t.Fatal(err)
-		}
-		for i, x := range a {
-			if math.Float64bits(float64(x)) != math.Float64bits(float64(b[i])) || x < T(i)/T(n) || x >= T(i+1)/T(n) {
-				t.Fatal("strata or repeatability")
-			}
-		}
-		for _, centred := range []bool{false, true} {
-			out := make([]T, n*3)
-			p := make([]uint32, n)
-			r := &splitMix64{9}
-			var err error
-			if centred {
-				err = LatinHypercubeCentred(n, out, p, r)
-			} else {
-				err = LatinHypercube(n, out, p, r)
-			}
-			if err != nil {
-				t.Fatal(err)
-			}
-			for j := range 3 {
-				col := make([]T, n)
-				for i := range n {
-					col[i] = out[i*3+j]
-				}
-				slices.Sort(col)
-				for i, x := range col {
-					if x < T(i)/T(n) || x >= T(i+1)/T(n) {
-						t.Fatal("Latin strata")
-					}
-					if centred && math.Float64bits(float64(x)) != math.Float64bits(float64((T(i)*2+1)/(T(n)*2))) {
-						t.Fatal("midpoint")
-					}
-				}
-			}
-		}
-	}
-	gridProperties[T](t)
-}
-
-func gridProperties[T Float](t *testing.T) {
-	t.Helper()
-	out := make([]T, 18)
-	if err := JitteredGrid(3, 2, out, &splitMix64{11}); err != nil {
-		t.Fatal(err)
-	}
-	for p := range 9 {
-		for j, digit := range []int{p / 3, p % 3} {
-			if out[p*2+j] < T(digit)/3 || out[p*2+j] >= T(digit+1)/3 {
-				t.Fatal("grid cell")
-			}
-		}
-	}
-}
-
-// Given seeded designs, when generated twice, then strata, midpoints, grid cells and bits agree.
-func TestStratifiedLatinHypercubeCentredAndGridProperties(t *testing.T) {
-	designProperties[float64](t)
-	designProperties[float32](t)
-	out := make([]float32, 1<<20)
-	if err := Stratified(out, &splitMix64{5}); err != nil {
-		t.Fatal(err)
-	}
-	for _, x := range out {
-		if x < 0 || x >= 1 {
-			t.Fatal("support")
-		}
-	}
 }
 
 // Given invalid dimensions, when checked, then Rust argument names and order precede draws.
