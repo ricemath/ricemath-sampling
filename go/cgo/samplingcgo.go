@@ -9,6 +9,46 @@ package samplingcgo
 extern uint64_t rmGoNext(uintptr_t handle);
 uint64_t bridge(void *ctx) { return rmGoNext((uintptr_t)ctx); }
 static void *context(uintptr_t handle) { return (void *)handle; }
+static int32_t sample(int op, double a, double b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, double *out, rm_sampling_error_detail *d) {
+ switch(op) {
+ case 0: return rm_sampling_standard_normal(next,ctx,out,d);
+ case 1: return rm_sampling_normal(a,b,next,ctx,out,d);
+ case 2: return rm_sampling_normal_tail(a,next,ctx,out,d);
+ case 3: return rm_sampling_exponential(a,next,ctx,out,d);
+ case 4: return rm_sampling_weibull(a,b,next,ctx,out,d);
+ case 5: return rm_sampling_gumbel(a,b,next,ctx,out,d);
+ case 6: return rm_sampling_logistic(a,b,next,ctx,out,d);
+ case 7: return rm_sampling_cauchy(a,b,next,ctx,out,d);
+ case 8: return rm_sampling_pareto(a,b,next,ctx,out,d);
+ case 9: return rm_sampling_gamma(a,b,next,ctx,out,d);
+ case 10: return rm_sampling_beta(a,b,next,ctx,out,d);
+ case 11: return rm_sampling_chi_squared(a,next,ctx,out,d);
+ case 12: return rm_sampling_student_t(a,next,ctx,out,d);
+ case 13: return rm_sampling_uniform_fine(next,ctx,out,d);
+ case 14: return rm_sampling_uniform_open(bits,out,d);
+ default: return RM_SAMPLING_UNKNOWN_ERROR;
+ }
+}
+static int32_t sample_f32(int op, float a, float b, uint64_t bits, rm_sampling_next_u64 next, void *ctx, float *out, rm_sampling_error_detail *d) {
+ switch(op) {
+ case 0: return rm_sampling_standard_normal_f32(next,ctx,out,d);
+ case 1: return rm_sampling_normal_f32(a,b,next,ctx,out,d);
+ case 2: return rm_sampling_normal_tail_f32(a,next,ctx,out,d);
+ case 3: return rm_sampling_exponential_f32(a,next,ctx,out,d);
+ case 4: return rm_sampling_weibull_f32(a,b,next,ctx,out,d);
+ case 5: return rm_sampling_gumbel_f32(a,b,next,ctx,out,d);
+ case 6: return rm_sampling_logistic_f32(a,b,next,ctx,out,d);
+ case 7: return rm_sampling_cauchy_f32(a,b,next,ctx,out,d);
+ case 8: return rm_sampling_pareto_f32(a,b,next,ctx,out,d);
+ case 9: return rm_sampling_gamma_f32(a,b,next,ctx,out,d);
+ case 10: return rm_sampling_beta_f32(a,b,next,ctx,out,d);
+ case 11: return rm_sampling_chi_squared_f32(a,next,ctx,out,d);
+ case 12: return rm_sampling_student_t_f32(a,next,ctx,out,d);
+ case 13: return rm_sampling_uniform_fine_f32(next,ctx,out,d);
+ case 14: return rm_sampling_uniform_open_f32(bits,out,d);
+ default: return RM_SAMPLING_UNKNOWN_ERROR;
+ }
+}
 */
 import "C"
 
@@ -81,234 +121,171 @@ func scalar[T float32 | float64 | uint64](rng sampling.RandomSource, names strin
 	return out, err
 }
 
+func sample[T float32 | float64](op int, rng sampling.RandomSource, a, b T, bits uint64) (T, error) {
+	return scalar[T](rng, "", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+		if _, ok := any(a).(float32); ok {
+			return C.sample_f32(C.int(op), C.float(a), C.float(b), C.uint64_t(bits), next, ctx, (*C.float)(out), d)
+		}
+		return C.sample(C.int(op), C.double(a), C.double(b), C.uint64_t(bits), next, ctx, (*C.double)(out), d)
+	})
+}
+
+func certain[T float32 | float64](op int, rng sampling.RandomSource, a, b T, bits uint64) T {
+	y, err := sample(op, rng, a, b, bits)
+	if err != nil {
+		panic(err)
+	}
+	return y
+}
+
 // StandardNormal calls the corresponding Rust sampler; see package sampling for its input contract.
 func StandardNormal(rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_standard_normal(next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](0, rng, 0, 0, 0)
 }
 
 // StandardNormalF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func StandardNormalF32(rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_standard_normal_f32(next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](0, rng, 0, 0, 0)
 }
 
 // Normal calls the corresponding Rust sampler; see package sampling for its input contract.
 func Normal(mean float64, standardDeviation float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "mean,standard_deviation,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_normal(C.double(mean), C.double(standardDeviation), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](1, rng, mean, standardDeviation, 0)
 }
 
 // NormalF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func NormalF32(mean float32, standardDeviation float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "mean,standard_deviation,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_normal_f32(C.float(mean), C.float(standardDeviation), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](1, rng, mean, standardDeviation, 0)
 }
 
 // NormalTail calls the corresponding Rust sampler; see package sampling for its input contract.
 func NormalTail(a float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "a,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_normal_tail(C.double(a), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](2, rng, a, 0, 0)
 }
 
 // NormalTailF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func NormalTailF32(a float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "a,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_normal_tail_f32(C.float(a), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](2, rng, a, 0, 0)
 }
 
 // Exponential calls the corresponding Rust sampler; see package sampling for its input contract.
 func Exponential(rate float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "rate,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_exponential(C.double(rate), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](3, rng, rate, 0, 0)
 }
 
 // ExponentialF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func ExponentialF32(rate float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "rate,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_exponential_f32(C.float(rate), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](3, rng, rate, 0, 0)
 }
 
 // Weibull calls the corresponding Rust sampler; see package sampling for its input contract.
 func Weibull(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_weibull(C.double(shape), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](4, rng, shape, scale, 0)
 }
 
 // WeibullF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func WeibullF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_weibull_f32(C.float(shape), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](4, rng, shape, scale, 0)
 }
 
 // Gumbel calls the corresponding Rust sampler; see package sampling for its input contract.
 func Gumbel(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_gumbel(C.double(location), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](5, rng, location, scale, 0)
 }
 
 // GumbelF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func GumbelF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_gumbel_f32(C.float(location), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](5, rng, location, scale, 0)
 }
 
 // Logistic calls the corresponding Rust sampler; see package sampling for its input contract.
 func Logistic(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_logistic(C.double(location), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](6, rng, location, scale, 0)
 }
 
 // LogisticF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func LogisticF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_logistic_f32(C.float(location), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](6, rng, location, scale, 0)
 }
 
 // Cauchy calls the corresponding Rust sampler; see package sampling for its input contract.
 func Cauchy(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_cauchy(C.double(location), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](7, rng, location, scale, 0)
 }
 
 // CauchyF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func CauchyF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "location,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_cauchy_f32(C.float(location), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](7, rng, location, scale, 0)
 }
 
 // Pareto calls the corresponding Rust sampler; see package sampling for its input contract.
 func Pareto(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_pareto(C.double(shape), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](8, rng, shape, scale, 0)
 }
 
 // ParetoF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func ParetoF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_pareto_f32(C.float(shape), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](8, rng, shape, scale, 0)
 }
 
 // Gamma calls the corresponding Rust sampler; see package sampling for its input contract.
 func Gamma(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_gamma(C.double(shape), C.double(scale), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](9, rng, shape, scale, 0)
 }
 
 // GammaF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func GammaF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "shape,scale,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_gamma_f32(C.float(shape), C.float(scale), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](9, rng, shape, scale, 0)
 }
 
 // Beta calls the corresponding Rust sampler; see package sampling for its input contract.
 func Beta(a float64, b float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "a,b,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_beta(C.double(a), C.double(b), next, ctx, (*C.double)(out), d)
-	})
+	return sample[float64](10, rng, a, b, 0)
 }
 
 // BetaF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func BetaF32(a float32, b float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "a,b,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_beta_f32(C.float(a), C.float(b), next, ctx, (*C.float)(out), d)
-	})
+	return sample[float32](10, rng, a, b, 0)
 }
 
 // ChiSquared calls the corresponding Rust sampler; see package sampling for its input contract.
-func ChiSquared(degrees_of_freedom float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "degrees_of_freedom,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_chi_squared(C.double(degrees_of_freedom), next, ctx, (*C.double)(out), d)
-	})
+func ChiSquared(degreesOfFreedom float64, rng sampling.RandomSource) (float64, error) {
+	return sample[float64](11, rng, degreesOfFreedom, 0, 0)
 }
 
 // ChiSquaredF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func ChiSquaredF32(degrees_of_freedom float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "degrees_of_freedom,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_chi_squared_f32(C.float(degrees_of_freedom), next, ctx, (*C.float)(out), d)
-	})
+func ChiSquaredF32(degreesOfFreedom float32, rng sampling.RandomSource) (float32, error) {
+	return sample[float32](11, rng, degreesOfFreedom, 0, 0)
 }
 
 // StudentT calls the corresponding Rust sampler; see package sampling for its input contract.
-func StudentT(degrees_of_freedom float64, rng sampling.RandomSource) (float64, error) {
-	return scalar[float64](rng, "degrees_of_freedom,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_student_t(C.double(degrees_of_freedom), next, ctx, (*C.double)(out), d)
-	})
+func StudentT(degreesOfFreedom float64, rng sampling.RandomSource) (float64, error) {
+	return sample[float64](12, rng, degreesOfFreedom, 0, 0)
 }
 
 // StudentTF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func StudentTF32(degrees_of_freedom float32, rng sampling.RandomSource) (float32, error) {
-	return scalar[float32](rng, "degrees_of_freedom,next_u64,ctx,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_student_t_f32(C.float(degrees_of_freedom), next, ctx, (*C.float)(out), d)
-	})
+func StudentTF32(degreesOfFreedom float32, rng sampling.RandomSource) (float32, error) {
+	return sample[float32](12, rng, degreesOfFreedom, 0, 0)
 }
 
 // UniformFine calls the corresponding Rust sampler; see package sampling for its input contract.
 func UniformFine(rng sampling.RandomSource) float64 {
-	var out C.double
-	err := invoke(rng, "next_u64,ctx,out,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_uniform_fine(next, ctx, &out, d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return float64(out)
+	return certain[float64](13, rng, 0, 0, 0)
 }
 
 // UniformFineF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func UniformFineF32(rng sampling.RandomSource) float32 {
-	var out C.float
-	err := invoke(rng, "next_u64,ctx,out,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_uniform_fine_f32(next, ctx, &out, d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return float32(out)
+	return certain[float32](13, rng, 0, 0, 0)
 }
 
 // UniformOpen calls the corresponding Rust sampler; see package sampling for its input contract.
 func UniformOpen(bits uint64) float64 {
-	var out C.double
-	err := invoke(nil, "bits,out,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_uniform_open(C.uint64_t(bits), &out, d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return float64(out)
+	return certain[float64](14, nil, 0, 0, bits)
 }
 
 // UniformOpenF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func UniformOpenF32(bits uint64) float32 {
-	var out C.float
-	err := invoke(nil, "bits,out,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_uniform_open_f32(C.uint64_t(bits), &out, d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return float32(out)
+	return certain[float32](14, nil, 0, 0, bits)
 }
 
 // Bernoulli calls the corresponding Rust sampler; see package sampling for its input contract.
@@ -432,7 +409,7 @@ func WeightedReservoirOfferF32(items []uint64, keys []float32, length *int, item
 
 // AliasBuild calls the corresponding Rust sampler; see package sampling for its input contract.
 func AliasBuild(weights []uint64, threshold []uint64, alias []uint32, work []uint32) (uint64, error) {
-	return scalar[uint64](nil, "weights,weights_len,threshold,threshold_len,alias,alias_len,work,work_len,out,detail", func(out unsafe.Pointer, next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
+	return scalar[uint64](nil, "weights,weights_len,threshold,threshold_len,alias,alias_len,work,work_len,out,detail", func(out unsafe.Pointer, _ C.rm_sampling_next_u64, _ unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_alias_build((*C.uint64_t)(pointer(weights)), C.size_t(len(weights)), (*C.uint64_t)(pointer(threshold)), C.size_t(len(threshold)), (*C.uint32_t)(pointer(alias)), C.size_t(len(alias)), (*C.uint32_t)(pointer(work)), C.size_t(len(work)), (*C.uint64_t)(out), d)
 	})
 }

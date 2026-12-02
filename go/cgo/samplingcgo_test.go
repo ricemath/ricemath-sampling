@@ -39,6 +39,9 @@ func seeded(v string) (*source, int) {
 		if len(p) < 2 {
 			continue
 		}
+		if _, err := strconv.ParseUint(p[1:], 10, 64); err != nil {
+			continue
+		}
 		switch p[0] {
 		case 's':
 			r.state = must(strconv.ParseUint(p[1:], 10, 64))
@@ -111,10 +114,10 @@ func adapt(function any, name string) draw {
 		var buffer reflect.Value
 		for i := range ft.NumIn() {
 			typ := ft.In(i)
-			switch typ.Kind() {
-			case reflect.Interface:
+			switch {
+			case typ.Kind() == reflect.Interface:
 				args = append(args, reflect.ValueOf(r))
-			case reflect.Slice:
+			case typ.Kind() == reflect.Slice:
 				n := int(a[0])
 				if name == "latin_hypercube" && typ.Elem().Kind() != reflect.Uint32 {
 					n *= int(a[1])
@@ -140,6 +143,35 @@ func adapt(function any, name string) draw {
 	}
 }
 
+func evaluate(row []string, a []float64, f, gf draw, f32 bool) (y, z float64, e, g error) {
+	r, index := seeded(row[1])
+	q, _ := seeded(row[1])
+	switch row[0] {
+	case "uniform_open":
+		r.state = 0
+		q.state = 0
+		bits := must(strconv.ParseUint(row[1][1:], 10, 64))
+		if f32 {
+			y, z = float64(UniformOpenF32(bits)), float64(sampling.UniformOpen[float32](bits))
+		} else {
+			y, z = UniformOpen(bits), sampling.UniformOpen[float64](bits)
+		}
+	case "stratified", "latin_hypercube":
+		a = append(a, float64(index))
+		y, e = f(a, r)
+		z, g = gf(a, q)
+	default:
+		for range index + 1 {
+			y, e = f(a, r)
+			z, g = gf(a, q)
+			if e != nil || g != nil {
+				break
+			}
+		}
+	}
+	return y, z, e, g
+}
+
 // Given every floating fixture row, when both implementations replay it, then O and agreement bounds hold.
 func TestAgreement(t *testing.T) {
 	for _, f32 := range []bool{false, true} {
@@ -162,32 +194,7 @@ func TestAgreement(t *testing.T) {
 					a = append(a, number(p))
 				}
 			}
-			r, index := seeded(row[1])
-			q, _ := seeded(row[1])
-			var y, z float64
-			var e, g error
-			if row[0] == "uniform_open" {
-				r.state = 0
-				q.state = 0
-				bits := must(strconv.ParseUint(row[1][1:], 10, 64))
-				if f32 {
-					y, z = float64(UniformOpenF32(bits)), float64(sampling.UniformOpen[float32](bits))
-				} else {
-					y, z = UniformOpen(bits), sampling.UniformOpen[float64](bits)
-				}
-			} else if row[0] == "stratified" || row[0] == "latin_hypercube" {
-				a = append(a, float64(index))
-				y, e = f(a, r)
-				z, g = pure[row[0]](a, q)
-			} else {
-				for range index + 1 {
-					y, e = f(a, r)
-					z, g = pure[row[0]](a, q)
-					if e != nil || g != nil {
-						break
-					}
-				}
-			}
+			y, z, e, g := evaluate(row, a, f, pure[row[0]], f32)
 			if kind(e) != row[3] || kind(g) != row[3] {
 				t.Errorf("%s %v: errors %v / %v", file, row, e, g)
 				continue
@@ -273,7 +280,8 @@ func benchmark(b *testing.B, cgo, stratified bool) {
 	}
 	b.ResetTimer()
 	for range b.N {
-		if stratified {
+		switch {
+		case stratified:
 			var e error
 			if cgo {
 				e = Stratified(out, r)
@@ -283,9 +291,9 @@ func benchmark(b *testing.B, cgo, stratified bool) {
 			if e != nil {
 				b.Fatal(e)
 			}
-		} else if cgo {
+		case cgo:
 			benchValue = UniformOpen(bits)
-		} else {
+		default:
 			benchValue = sampling.UniformOpen[float64](bits)
 		}
 	}
