@@ -1,31 +1,24 @@
 package sampling
 
+func allValues[T Float](values []T, valid func(int, T) bool) bool {
+	for i, v := range values {
+		if !valid(i, v) {
+			return false
+		}
+	}
+	return true
+}
+
+func finiteValues[T Float](values []T) bool {
+	return allValues(values, func(_ int, v T) bool { return isFinite(v) })
+}
+
 func checkMultivariate[T Float](mean, lower, out []T) error {
 	n := len(mean)
-	if n == 0 {
-		return &InvalidInputError{Name: "mean", Reason: "must be not empty and finite"}
-	}
-	for _, m := range mean {
-		if !isFinite(m) {
-			return &InvalidInputError{Name: "mean", Reason: "must be not empty and finite"}
-		}
-	}
-	bad := n > int(^uint(0)>>1)/n || len(lower) != n*n
-	for _, l := range lower {
-		bad = bad || !isFinite(l)
-	}
-	if !bad {
-		for i := 0; i < n; i++ {
-			bad = bad || lower[i*n+i] <= 0
-		}
-	}
-	if bad {
-		return &InvalidInputError{Name: "lower", Reason: "must be n * n finite entries with a diagonal above 0"}
-	}
-	if len(out) != n {
-		return &InvalidInputError{Name: "out", Reason: "must have the length of mean"}
-	}
-	return nil
+	return checkInputs(
+		inputCheck{n == 0 || !finiteValues(mean), "mean", "must be not empty and finite"},
+		inputCheck{n == 0 || n > int(^uint(0)>>1)/n || len(lower) != n*n || !allValues(lower, func(i int, v T) bool { return isFinite(v) && (i%(n+1) != 0 || v > 0) }), "lower", "must be n * n finite entries with a diagonal above 0"},
+		inputCheck{len(out) != n, "out", "must have the length of mean"})
 }
 
 // MultivariateNormal writes mean+L*z in mean units, drawing independent standard normals in forward order and transforming backwards. InvalidInputError checks mean, lower (finite n*n entries and positive diagonal), then out length. NoValueError reports a nonfinite result; NoConvergenceError propagates rejection.
