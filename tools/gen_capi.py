@@ -41,14 +41,14 @@ def fail(line: str) -> None:
     raise ValueError(line)
 
 
-def c_type(rust: str) -> str:
+def c_type(rust: str, line: str = "") -> str:
     """Map a supported Rust boundary type, rejecting everything else."""
     rust = rust.strip()
     for prefix, qualifier in (("*const ", "const "), ("*mut ", "")):
         if rust.startswith(prefix):
-            return qualifier + c_type(rust[len(prefix):]) + " *"
+            return qualifier + c_type(rust[len(prefix):], line) + " *"
     if rust not in TYPES:
-        fail("unmapped type: " + rust)
+        fail(line or rust)
     return TYPES[rust]
 
 
@@ -60,8 +60,8 @@ def declaration(name: str, args: str, result: str) -> str:
     mapped = []
     for part in parts:
         arg, typ = part.split(":", 1)
-        mapped.append(c_type(typ) + ("" if c_type(typ).endswith("*") else " ") + arg)
-    return f"{c_type(result)} {name}({', '.join(mapped) or 'void'});"
+        mapped.append(c_type(typ, part) + ("" if c_type(typ, part).endswith("*") else " ") + arg)
+    return f"{c_type(result, name + " -> " + result)} {name}({', '.join(mapped) or 'void'});"
 
 
 def group(name: str) -> str:
@@ -103,7 +103,8 @@ def prelude(source: str) -> list[str]:
             raise ValueError(field)
         name, typ = match.groups()
         array = re.fullmatch(r"\[c_char; (32|128)\]", typ)
-        lines.append(f"    char {name}[{array[1]}];" if array else f"    {c_type(typ)} {name};")
+        lines.append(f"    char {name}[{array[1]}];" if array else
+                     f"    {c_type(typ, field)} {name};")
     lines.append("} rm_sampling_error_detail;")
     return lines
 
