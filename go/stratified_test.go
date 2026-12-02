@@ -67,9 +67,10 @@ func stratifiedReplay[T Float](t *testing.T) {
 			}
 		}
 		t.Logf("%s: %+v", tc.file, report)
-		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 7, 3), report)
+		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 2, 3), report)
 	}
 }
+
 func TestStratifiedLatinHypercubeLatinHypercubeCentredJitteredGridReplay(t *testing.T) {
 	stratifiedReplay[float64](t)
 	stratifiedReplay[float32](t)

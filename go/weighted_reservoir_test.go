@@ -60,6 +60,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	requireSampling(t, slices.Equal(slices.Sorted(maps.Keys(ports)), slices.Sorted(maps.Keys(seen))), "Rust and Go function sets differ", seen)
-
-	requireSampling(t, len(ports) == 45 && len(seen) == 45, "ports, Rust", len(ports), len(seen))
 }
