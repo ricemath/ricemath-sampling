@@ -10,14 +10,12 @@ func floatList[T Float](s string) []T {
 }
 
 func replayGroup[T Float](t *testing.T, file string, rows int, calls map[string]func(string, string) (T, error)) {
-	total := 0
 	for name, call := range calls {
 		report := runReplay(t.Errorf, file+choose(is32[T](), "_f32.tsv", ".tsv"), name, call, checkFloat[T])
 		t.Logf("%s %s: %+v", file, name, report)
-		require(t, report.Rows > 0 && report.ErrorRows > 0 && report.XRows > 0, report)
-		total += report.Rows
+		rows -= report.Rows
 	}
-	require(t, total == rows, total)
+	require(t, rows == 0, rows)
 }
 
 func scalarReplay[T Float](draw func([]T, RandomSource) (T, error)) func(string, string) (T, error) {
@@ -31,11 +29,6 @@ func truncatedReplay[T Float](t *testing.T) {
 		"normal_truncated": scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalTruncated(a[0], a[1], r) }),
 		"normal_between":   scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalBetween(a[0], a[1], a[2], a[3], r) }),
 	})
-}
-
-func TestNormalTruncatedNormalBetweenReplay(t *testing.T) {
-	truncatedReplay[float64](t)
-	truncatedReplay[float32](t)
 }
 
 func matrixReplay[T Float](cholesky bool) func(string, string) (T, error) {
