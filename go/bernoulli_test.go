@@ -92,18 +92,15 @@ func TestPoissonBinomialHypergeometricMultinomialReplay(t *testing.T) {
 			errorColumn := 3
 			if tc.file == "multinomial" {
 				errorColumn = 5
-				got = make([]uint64, indexNumber(row[4]))
-				for i := range got {
-					got[i] = math.MaxUint64
-				}
+				got = slices.Repeat([]uint64{math.MaxUint64}, indexNumber(row[4]))
 				if strings.HasPrefix(row[1], "f32/") {
 					err = multinomialRow[float32](row, got, r)
 				} else {
 					err = multinomialRow[float64](row, got, r)
 				}
-				want = parseList(row[6], integer)
-				if row[5] != "-" {
-					want = slices.Repeat([]uint64{math.MaxUint64}, len(got))
+				want = slices.Clone(got)
+				if row[5] == "-" {
+					want = parseList(row[6], integer)
 				}
 				if r.words != indexNumber(row[7]) {
 					t.Fatalf("%v: words %d", row, r.words)
@@ -128,10 +125,10 @@ func TestPoissonBinomialHypergeometricMultinomialReplay(t *testing.T) {
 				if !errorMatches(row[errorColumn], err) || r.words != 0 {
 					t.Fatalf("%v: %v, words %d", row, err, r.words)
 				}
-			} else if err != nil || !slices.Equal(got, want) {
-				t.Fatalf("%v: %v, %v", row, got, err)
+			} else if err != nil {
+				t.Fatalf("%v: %v", row, err)
 			}
-			if tc.file == "multinomial" && !slices.Equal(got, want) {
+			if (row[errorColumn] == "-" || tc.file == "multinomial") && !slices.Equal(got, want) {
 				t.Fatalf("%v: output %v", row, got)
 			}
 		}

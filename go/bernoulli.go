@@ -1,8 +1,7 @@
 package sampling
 
-// Poisson returns an event count with P(k)=exp(-mean)*mean^k/k!, in count units.
-// InvalidInputError names mean unless finite, nonnegative and below 2^M.
-// NoConvergenceError reports a round limit; gamma and binomial errors propagate.
+// Poisson returns counts with P(k)=exp(-mean)*mean^k/k!. InvalidInputError names mean
+// unless finite in [0,2^M); NoConvergenceError reports round limits; split errors propagate.
 func Poisson[T Float](mean T, rng RandomSource) (uint64, error) {
 	if !isFinite(mean) || mean < 0 || mean >= scalePow2(T(1), digits[T]()) {
 		return 0, &InvalidInputError{Name: "mean", Reason: "must be finite, nonnegative and below 2^M"}
@@ -42,8 +41,8 @@ func Poisson[T Float](mean T, rng RandomSource) (uint64, error) {
 	return 0, &NoConvergenceError{Reason: "Poisson round limit reached"}
 }
 
-// Binomial returns successes in n trials, P(k)=C(n,k)*p^k*(1-p)^(n-k), in count units.
-// InvalidInputError checks n below 2^M then finite p in [0,1]. Beta errors propagate.
+// Binomial returns counts with P(k)=C(n,k)*p^k*(1-p)^(n-k). InvalidInputError checks
+// n <2^M then finite p in [0,1]; beta errors propagate.
 func Binomial[T Float](n uint64, p T, rng RandomSource) (uint64, error) {
 	if err := checkInputs(
 		inputCheck{n >= uint64(1)<<digits[T](), "n", "must be below 2^MANTISSA_DIGITS"},
@@ -99,9 +98,8 @@ func probabilityWord(sig uint64, fracBits, index int) uint64 {
 	return sig >> uint(-shift)
 }
 
-// Bernoulli returns a dimensionless trial with P(true)=p exactly.
-// InvalidInputError names p unless finite and in [0,1], before drawing.
-// Endpoints draw nothing; matching binary words draw until p ends or a word differs.
+// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError
+// names p unless finite in [0,1]; endpoints draw nothing, matching words draw again.
 func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 	if !isFinite(p) || p < 0 || p > 1 {
 		return false, &InvalidInputError{Name: "p", Reason: "must be finite and in [0, 1]"}
@@ -125,9 +123,8 @@ func Bernoulli[T Float](p T, rng RandomSource) (bool, error) {
 	}
 }
 
-// BernoulliRatio returns a dimensionless trial with P(true)=numerator/denominator exactly.
-// InvalidInputError checks denominator >=1 then numerator <=denominator, before draws.
-// UniformBelow errors propagate; valid endpoints also draw.
+// Bernoulli returns a dimensionless trial with P(true)=p exactly. InvalidInputError
+// names p unless finite in [0,1]; endpoints draw nothing, matching words draw again.
 func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, error) {
 	if err := checkInputs(
 		inputCheck{denominator == 0, "denominator", "must be at least 1"},
@@ -141,9 +138,8 @@ func BernoulliRatio(numerator, denominator uint64, rng RandomSource) (bool, erro
 	return x < numerator, nil
 }
 
-// Geometric returns failures before success, floor(ln(U)/ln(1-p)), in count units.
-// InvalidInputError names p unless finite and in (0,1]. NoValueError reports a count >=2^64.
-// A probability of one draws nothing.
+// Geometric returns failures floor(ln(U)/ln(1-p)), in count units. InvalidInputError
+// names p unless finite in (0,1]; NoValueError reports counts >=2^64; p=1 draws nothing.
 func Geometric[T Float](p T, rng RandomSource) (uint64, error) {
 	if !isFinite(p) || p <= 0 || p > 1 {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be finite and in (0, 1]"}
@@ -158,10 +154,8 @@ func Geometric[T Float](p T, rng RandomSource) (uint64, error) {
 	return 0, &NoValueError{Reason: "geometric: the value is not below 2^64"}
 }
 
-// Hypergeometric returns marked items in draws without replacement, in count units.
-// P(k)=C(successes,k)*C(population-successes,draws-k)/C(population,draws).
-// InvalidInputError checks successes <=population, draws <=population, then population <2^32.
-// NoConvergenceError propagates integer-trial rejection; endpoints draw nothing.
+// Hypergeometric returns counts with P(k)=C(successes,k)*C(population-successes,draws-k)/C(population,draws).
+// InvalidInputError checks successes, draws <=population then population <2^32; NoConvergenceError propagates.
 func Hypergeometric(population, successes, draws uint64, rng RandomSource) (uint64, error) {
 	if err := checkInputs(
 		inputCheck{successes > population, "successes", "must be at most population"},
@@ -199,10 +193,9 @@ func Hypergeometric(population, successes, draws uint64, rng RandomSource) (uint
 	return hits, nil
 }
 
-// Multinomial writes counts with E[out[i]]=n*weights[i]/sum(weights), in count units.
-// InvalidInputError checks n <2^M, finite nonnegative weights with a positive finite sum,
-// then matching out length before draws or writes. Binomial errors propagate and can leave
-// earlier counts written. Conditional binomials use compensated suffix sums in input order.
+// Multinomial writes counts with E[out[i]]=n*weights[i]/sum(weights). InvalidInputError
+// checks n <2^M, finite nonnegative weights with positive finite sum, then out length.
+// Binomial errors propagate, leaving earlier counts written; suffix sums are compensated.
 func Multinomial[T Float](n uint64, weights []T, out []uint64, rng RandomSource) error {
 	if n >= uint64(1)<<digits[T]() {
 		return &InvalidInputError{Name: "n", Reason: "must be below 2^MANTISSA_DIGITS"}
