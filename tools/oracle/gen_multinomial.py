@@ -50,24 +50,16 @@ def check_distribution(s: m.Sampler, n: int, weights: list[float]) -> None:
     cells = [(*prefix, n - sum(prefix)) for prefix in
              itertools.product(range(n + 1), repeat=len(weights) - 1) if sum(prefix) <= n]
     pmf = stats.multinomial.pmf(cells, n, probabilities)
-    counts = dict.fromkeys(cells, 0)
-    for _ in range(4000):
-        counts[tuple(draw(s, n, weights))] += 1
-        s.decisions.clear()
-    observed, expected, rare_o, rare_e = [], [], 0, 0.0
-    for cell, probability in zip(cells, pmf, strict=True):
-        if probability * 4000 >= 5:
-            observed.append(counts[cell])
-            expected.append(probability * 4000)
-        else:
-            rare_o += counts[cell]
-            rare_e += probability * 4000
-    if rare_e > 0:
-        observed.append(rare_o)
-        expected.append(rare_e)
-    if len(expected) > 1:
-        expected = np.array(expected) * (4000 / sum(expected))
-        assert stats.chisquare(observed, expected).pvalue > 0.001
+    samples = np.array([draw(s, n, weights) for _ in range(4000)])
+    observed = np.array([np.all(samples == cell, axis=1).sum() for cell in cells])
+    expected = 4000 * pmf
+    regular = expected >= 5
+    observed = np.r_[observed[regular], observed[~regular].sum()]
+    expected = np.r_[expected[regular], expected[~regular].sum()]
+    positive = expected > 0
+    if positive.sum() > 1:
+        expected = expected[positive] * (4000 / expected[positive].sum())
+        assert stats.chisquare(observed[positive], expected).pvalue > 0.001
 
 
 def main() -> None:
@@ -88,9 +80,9 @@ def main() -> None:
                  (10**6, [0.5, 0.25, 0.25]), (50, [1e300, 1e300])]
         cases += [(2**typ.m, []), (1, []), (1, [-1, 2]), (1, [math.nan]),
                   (1, [math.inf]), (1, [0, 0]), (1, [typ.max, typ.max])]
-        for n, weights in cases + [(1, [1, 2])]:
+        for n, inputs in [*cases, (1, [1, 2])]:
             with np.errstate(all="ignore"):
-                weights = [typ.round(w) for w in weights]
+                weights = [typ.round(w) for w in inputs]
             length = 1 if (n, weights) == (1, [1, 2]) else len(weights)
             error = "n" if n >= 2**typ.m else "weights" if (
                 not weights or any(not math.isfinite(w) or w < 0 for w in weights)
@@ -114,10 +106,11 @@ def main() -> None:
         for n, weights in cases[:4]:
             check_distribution(sampler(typ.name, 89), n, weights)
     header = [f"# gen_multinomial.py v1; date {date}; Python {platform.python_version()}",
-              f"# mpmath {mpmath.__version__} (60 digits); numpy {np.__version__}; scipy {scipy.__version__}",
-              f"# O: exact counts, words and decisions equal typed mirror; dropped {dropped} unstable rows.",
-              "# Drop unequal decisions/counts/words or margin < 2^-40/f64, 2^-14/f32; no tolerance.",
-              "# X: 4000 mirror samples per small case, scipy multinomial pmf chi-square p > 0.001.",
+              f"# mpmath {mpmath.__version__} (60 digits); numpy {np.__version__}; "
+              f"scipy {scipy.__version__}",
+              f"# O: counts, words, decisions equal typed mirror; dropped {dropped} unstable rows.",
+              "# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.",
+              "# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.",
               "# function\tvariant\tn\tweights\tout_len\terror\tcounts\twords"]
     (HERE.parent.parent / "tests/data/multinomial.tsv").write_text(
         "\n".join(header + rows) + "\n", encoding="utf-8")
