@@ -1,12 +1,9 @@
 package sampling
-
 import "math"
-
 type inputCheck struct {
 	bad          bool
 	name, reason string
 }
-
 func checkInputs(checks ...inputCheck) error {
 	for _, c := range checks {
 		if c.bad {
@@ -15,14 +12,12 @@ func checkInputs(checks ...inputCheck) error {
 	}
 	return nil
 }
-
 func checkInterval[T Float](lower, upper T) error {
 	return checkInputs(
 		inputCheck{isNaN(lower), "lower", "must not be NaN"},
 		inputCheck{isNaN(upper), "upper", "must not be NaN"},
 		inputCheck{lower >= upper, "upper", "must be above lower"})
 }
-
 func uniformProposal[T Float](lo, hi T, logRatio func(T) T, rng RandomSource) (T, error) {
 	width := hi - lo
 	for range RoundLimit {
@@ -34,7 +29,6 @@ func uniformProposal[T Float](lo, hi T, logRatio func(T) T, rng RandomSource) (T
 	}
 	return 0, &NoConvergenceError{Reason: "normal_truncated rejected every round"}
 }
-
 func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 	width := hi - lo
 	if lo >= 0 && width <= T(1)/fmax(lo, T(1)) {
@@ -61,8 +55,7 @@ func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 	}
 	return 0, &NoConvergenceError{Reason: "normal_truncated rejected every round"}
 }
-
-// NormalTruncated returns dimensionless N(0,1) conditioned on lower <= x <= upper. Uniform or tail rejection uses log acceptance -x²/2 (relative to the interval mode). InvalidInputError names lower/upper for NaN or unordered ends, or a for an unsupported tail threshold. NoConvergenceError reports exhausted rejection.
+// NormalTruncated returns dimensionless N(0,1) conditioned on lower <= x <= upper. Uniform or tail rejection uses log acceptance -x²/2 (relative to the interval mode). InvalidInputError names lower/upper for NaN or unordered ends, or a for <<cut 79 chars by kit>>
 func NormalTruncated[T Float](lower, upper T, rng RandomSource) (T, error) {
 	if err := checkInterval(lower, upper); err != nil {
 		return 0, err
@@ -73,8 +66,7 @@ func NormalTruncated[T Float](lower, upper T, rng RandomSource) (T, error) {
 	}
 	return truncatedCore(lower, upper, rng)
 }
-
-// NormalBetween returns clamp(mean+stdDev*z,lower,upper) in mean units, with z truncated to the standardized interval. InvalidInputError checks finite mean then finite positive std_dev, then the interval. NoValueError reports a nonfinite result; NoConvergenceError propagates rejection.
+// NormalBetween returns clamp(mean+stdDev*z,lower,upper) in mean units, with z truncated to the standardized interval. InvalidInputError checks finite mean then finite positive std_dev, then the interval. NoValueError reports a nonfinite r <<cut 47 chars by kit>>
 func NormalBetween[T Float](mean, stdDev, lower, upper T, rng RandomSource) (T, error) {
 	if err := checkInputs(
 		inputCheck{!isFinite(mean), "mean", "must be finite"},
@@ -88,7 +80,6 @@ func NormalBetween[T Float](mean, stdDev, lower, upper T, rng RandomSource) (T, 
 	y := fmin(fmax(mean+T(stdDev*z), lower), upper)
 	return finiteGammaValue(y, "normal_between result is not finite")
 }
-
 func checkCovariance[T Float](covariance []T, n int, lower []T) error {
 	if n <= 0 || uint(n) > ^uint(0)/uint(n) {
 		return &InvalidInputError{Name: "n", Reason: "must be at least 1 and n * n must fit"}
@@ -112,8 +103,7 @@ func checkCovariance[T Float](covariance []T, n int, lower []T) error {
 	}
 	return nil
 }
-
-// CholeskyLower writes row-major L with covariance=L*Lᵀ; L has square-root covariance units. InvalidInputError checks n, covariance length, lower length, finite covariance, exact symmetry, then positive definiteness. Upper entries are cleared.
+// CholeskyLower writes row-major L with covariance=L*Lᵀ; L has square-root covariance units. InvalidInputError checks n, covariance length, lower length, finite covariance, exact symmetry, then positive definiteness. Upper entries are clea <<cut 4 chars by kit>>
 func CholeskyLower[T Float](covariance []T, n int, lower []T) error {
 	if err := checkCovariance(covariance, n, lower); err != nil {
 		return err
@@ -137,3 +127,4 @@ func CholeskyLower[T Float](covariance []T, n int, lower []T) error {
 	}
 	return nil
 }
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 59 bytes)

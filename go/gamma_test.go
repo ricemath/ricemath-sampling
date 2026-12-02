@@ -5,45 +5,28 @@ import (
 	"testing"
 )
 
-func replayGamma[T Float](t *testing.T) {
-	total := 0
-	for _, tc := range []struct {
-		name            string
-		rows, errors, x int
-		draw            func([]T, RandomSource) (T, error)
-	}{
-		{"gamma", 99, 3, 96, func(a []T, r RandomSource) (T, error) { return Gamma(a[0], a[1], r) }},
-		{"beta", 66, 2, 64, func(a []T, r RandomSource) (T, error) { return Beta(a[0], a[1], r) }},
-		{"chi_squared", 65, 1, 64, func(a []T, r RandomSource) (T, error) { return ChiSquared(a[0], r) }},
-		{"student_t", 81, 1, 80, func(a []T, r RandomSource) (T, error) { return StudentT(a[0], r) }},
-	} {
-		report := replay(t.Errorf, tc.name, func(v string, a []T) (T, error) {
-			return sampleAt(v, func(r RandomSource) (T, error) { return tc.draw(a, r) })
-		})
-		t.Logf("%s: %+v", tc.name, report)
-		require(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.x, report)
-		total += report.Rows
-	}
-	require(t, total == 311, total)
-	total = 0
-	for _, name := range []string{"dirichlet", "fisher_f"} {
-		total += replayData(t, "dirichlet", name, func(v, a string) (T, error) {
-			args := floatList[T](a)
-			if name == "fisher_f" {
-				return sampleAt(v, func(r RandomSource) (T, error) { return FisherF(args[0], args[1], r) })
-			}
+func gammaReplay[T Float](t *testing.T) {
+	replayGroup(t, "values", 311, map[string]func(string, string) (T, error){
+		"gamma":       scalarReplay(func(a []T, r RandomSource) (T, error) { return Gamma(a[0], a[1], r) }),
+		"beta":        scalarReplay(func(a []T, r RandomSource) (T, error) { return Beta(a[0], a[1], r) }),
+		"chi_squared": scalarReplay(func(a []T, r RandomSource) (T, error) { return ChiSquared(a[0], r) }),
+		"student_t":   scalarReplay(func(a []T, r RandomSource) (T, error) { return StudentT(a[0], r) }),
+	})
+	replayGroup(t, "../data/dirichlet", choose(is32[T](), 134, 136), map[string]func(string, string) (T, error){
+		"fisher_f": scalarReplay(func(a []T, r RandomSource) (T, error) { return FisherF(a[0], a[1], r) }),
+		"dirichlet": func(v, a string) (T, error) {
 			r, _ := seeded(v)
-			out := make([]T, len(args))
-			if err := Dirichlet(args, out, r); err != nil {
+			alpha := floatList[T](a)
+			out := make([]T, len(alpha))
+			if err := Dirichlet(alpha, out, r); err != nil {
 				return 0, err
 			}
 			return out[indexNumber(strings.Split(v, "/j")[1])], nil
-		})
-	}
-	require(t, total == choose(is32[T](), 134, 136), total)
+		},
+	})
 }
 
 func TestGammaBetaChiSquaredStudentTDirichletFisherFReplay(t *testing.T) {
-	replayGamma[float64](t)
-	replayGamma[float32](t)
+	gammaReplay[float64](t)
+	gammaReplay[float32](t)
 }
