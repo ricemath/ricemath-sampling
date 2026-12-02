@@ -591,3 +591,71 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
     }
     Ok(())
 }
+
+/// A uniform direction on the unit sphere in `out.len()` dimensions.
+/// Draw normals in index order, compute their squared norm with compensated summation,
+/// and divide by its square root. A zero norm retries the entire vector.
+/// # Usage
+/// Supply 1 through `u32::MAX` entries. For volume samples use [`unit_ball`].
+/// # Errors
+/// [`Error::InvalidInput`] `"out"` for an unsupported length, before any draw.
+/// [`Error::NoConvergence`] after [`ROUND_LIMIT`] zero norms; normal errors pass through.
+/// # Examples
+/// ```
+/// use ricemath_sampling::{RandomSource, normal::unit_sphere};
+/// struct Half; impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// let mut out = [0.0_f64; 1]; unit_sphere(&mut out, &mut Half).unwrap();
+/// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`unit_ball`] for volume samples; [`standard_normal`] for each unnormalized component.
+pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
+    if out.is_empty() || u32::try_from(out.len()).is_err() {
+        return Err(invalid("out", "length must be from 1 through u32::MAX"));
+    }
+    for _ in 0..ROUND_LIMIT {
+        let (mut sum, mut correction) = (T::ZERO, T::ZERO);
+        for v in out.iter_mut() {
+            *v = standard_normal(rng)?;
+            let y = *v * *v - correction;
+            let t = sum + y;
+            correction = (t - sum) - y;
+            sum = t;
+        }
+        let radius = sum.sqrt();
+        if radius > T::ZERO {
+            for v in out.iter_mut() {
+                *v = *v / radius;
+            }
+            return Ok(());
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "unit_sphere drew only zero norms",
+    })
+}
+/// A uniform point in the unit ball in `out.len()` dimensions.
+/// Draw [`unit_sphere`], then one word for [`uniform_open`]; scale by `exp(ln(U) / d)`.
+/// # Usage
+/// Supply 1 through `u32::MAX` entries. A uniform radius would bias samples to the center.
+/// # Errors
+/// [`Error::InvalidInput`] `"out"` for an unsupported length, before any draw.
+/// [`unit_sphere`] errors pass through; `out` may be partially changed.
+/// # Examples
+/// ```
+/// use ricemath_sampling::{RandomSource, normal::unit_ball};
+/// struct Half; impl RandomSource for Half { fn next_u64(&mut self) -> u64 { 1 << 63 } }
+/// let mut out = [0.0_f64; 2]; unit_ball(&mut out, &mut Half).unwrap();
+/// assert!(out.iter().map(|x| x * x).sum::<f64>() <= 1.0);
+/// ```
+/// # See also
+/// [`unit_sphere`] for surface samples; [`uniform_open`] for the radial probability.
+pub fn unit_ball<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
+    let d = u32::try_from(out.len()).map_err(|_| invalid("out", "length exceeds u32::MAX"))?;
+    unit_sphere(out, rng)?;
+    let radius = (uniform_open::<T>(rng.next_u64()).ln() / T::from_u32(d)).exp();
+    for v in out {
+        *v = *v * radius;
+    }
+    Ok(())
+}
