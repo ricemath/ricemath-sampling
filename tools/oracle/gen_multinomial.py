@@ -80,7 +80,7 @@ def main() -> None:
             error = "n" if n >= 2**typ.m else "weights" if (
                 not weights or any(not math.isfinite(w) or w < 0 for w in weights)
                 or not 0 < sum(weights) <= typ.max) else "out" if length != len(weights) else "-"
-            for seed in (1, 2, 3, 5):
+            for seed in (1, 2, 8, 13):
                 value, words = "-", 0
                 if error == "-":
                     exact, mirror = sampler("mp", seed), sampler(typ.name, seed)
@@ -99,7 +99,7 @@ def main() -> None:
         for n, weights in cases[:4]:
             check_distribution(sampler(typ.name, 89), n, weights)
     header = [f"# gen_multinomial.py v1; date {date}; Python {platform.python_version()}",
-              f"# mpmath {mpmath.__version__}/60d; numpy {np.__version__}; scipy {scipy.__version__}",
+              f"# mpmath {mpmath.__version__}/60d;numpy {np.__version__};scipy {scipy.__version__}",
               f"# O: counts, words, decisions equal typed mirror; dropped {dropped} unstable rows.",
               "# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.",
               "# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.",

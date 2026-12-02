@@ -1,8 +1,8 @@
 # gen_multinomial.py v1; date 2026-12-01; Python 3.14.4
-# mpmath 1.4.1 (60 digits); numpy 2.5.5; scipy 1.18.1
-# O: exact counts, words and decisions equal typed mirror; dropped 2 unstable rows.
-# Drop unequal decisions/counts/words or margin < 2^-40/f64, 2^-14/f32; no tolerance.
-# X: 4000 mirror samples per small case, scipy multinomial pmf chi-square p > 0.001.
+# mpmath 1.4.1/60d; numpy 2.5.5; scipy 1.18.1
+# O: counts, words, decisions equal typed mirror; dropped 2 unstable rows.
+# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.
+# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.
 # function	variant	n	weights	out_len	error	counts	words
 multinomial	f64/s1	0	1.0,2.0	2	-	0,0	0
 multinomial	f64/s2	0	1.0,2.0	2	-	0,0	0
