@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sphere
+module: normal
+status: implemented
+row: SAMPLING-UNIT-SPHERE-AND-BALL
+functions: [unit_sphere, unit_ball]
+signatures: |
+  pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error>
+  pub fn unit_ball<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error>
+summary: "Uniform directions and volume samples from normalized independent normal vectors"
+fixture: ../data/sphere.tsv unit_sphere
+formula: "z_i = standard_normal in index order; r = sqrt(compensated sum z_i^2); retry zero r; out_i = z_i / r; ball then scales by exp(ln(uniform_open(next word)) / d)"
+range_note: "1 <= out.len() <= u32::MAX; zero norms retry ROUND_LIMIT times, then NoConvergence; standard_normal errors pass through"
+citations:
+  - source: "Muller (1959), CACM"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath replay of six seeds per dimension 1, 2, 3, 4, 10, 64; each component within k eps; named errors"
+    test: tests/sphere.rs
+  - route: X
+    what: "4000 float64 mirror samples per dimension; scipy KS p > 0.001 for beta((d-1)/2,(d-1)/2) transformed sphere coordinate, and uniform ball radius^d; replay mirror components"
+    test: tests/sphere.rs
+  - route: P
+    what: "norm 1 within 4 d eps on sphere, norm <= 1 in ball; d=1 sphere exactly signed 1; component means over 20000 samples within 5 sigma; repeatable bits; invalid input draws nothing; bounded rejection and propagated errors"
+    test: tests/sphere.rs
+types: [f32, f64]

@@ -7,12 +7,19 @@ use ricemath_sampling::normal::{standard_normal, unit_ball, unit_sphere};
 use ricemath_sampling::{Error, Float, RandomSource};
 
 fn sample<T: Float, R: RandomSource>(ball: bool, out: &mut [T], g: &mut R) -> Result<(), Error> {
-    if ball { unit_ball(out, g) } else { unit_sphere(out, g) }
+    if ball {
+        unit_ball(out, g)
+    } else {
+        unit_sphere(out, g)
+    }
 }
 #[derive(Debug)]
 struct Fixed(u64, u32);
 impl RandomSource for Fixed {
-    fn next_u64(&mut self) -> u64 { self.1 += 1; self.0 }
+    fn next_u64(&mut self) -> u64 {
+        self.1 += 1;
+        self.0
+    }
 }
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
@@ -24,10 +31,18 @@ fn replay<T: Float>(text: &str) {
         let (mut g, _) = rng::seeded(r[1]);
         let got = if r[1].starts_with("zero/") {
             sample(ball, &mut out, &mut Fixed(0, 0))
-        } else { sample(ball, &mut out, &mut g) };
+        } else {
+            sample(ball, &mut out, &mut g)
+        };
         if r[3] != "-" {
             counts[2] += 1;
-            assert!(matches!((r[3], got), ("InvalidInput:out", Err(Error::InvalidInput { name: "out", .. })) | ("NoConvergence", Err(Error::NoConvergence { .. }))));
+            assert!(matches!(
+                (r[3], got),
+                (
+                    "InvalidInput:out",
+                    Err(Error::InvalidInput { name: "out", .. })
+                ) | ("NoConvergence", Err(Error::NoConvergence { .. }))
+            ));
             continue;
         }
         counts[usize::from(ball)] += 1;
@@ -50,7 +65,9 @@ fn replay_data_files() {
     let report = common::replay::<f64, _>("standard_normal", |v, _| {
         let (mut g, i) = rng::seeded(v);
         let mut z = 0.0;
-        for _ in 0..=i { z = standard_normal(&mut g)?; }
+        for _ in 0..=i {
+            z = standard_normal(&mut g)?;
+        }
         Ok(z)
     });
     assert!(report.rows > 0);
@@ -66,10 +83,13 @@ fn properties<T: Float>() {
                 sample(ball, &mut out, &mut g).unwrap();
                 sample(ball, &mut other, &mut again).unwrap();
                 let norm = out.iter().map(|v| v.to_f64().powi(2)).sum::<f64>().sqrt();
-                if ball { assert!(norm <= 1.0); }
-                else {
+                if ball {
+                    assert!(norm <= 1.0);
+                } else {
                     assert!((norm - 1.0).abs() <= 4.0 * f64::from(d) * T::EPSILON.to_f64());
-                    if d == 1 { assert_eq!(out[0].abs().to_f64().to_bits(), 1.0_f64.to_bits()); }
+                    if d == 1 {
+                        assert_eq!(out[0].abs().to_f64().to_bits(), 1.0_f64.to_bits());
+                    }
                 }
                 for ((a, b), s) in out.iter().zip(&other).zip(&mut sum) {
                     assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
@@ -77,19 +97,34 @@ fn properties<T: Float>() {
                 }
             }
             let variance = 1.0 / f64::from(d + if ball { 2 } else { 0 });
-            assert!(sum.iter().all(|s| (s / 20_000.0).abs() <= 5.0 * (variance / 20_000.0).sqrt()));
+            assert!(
+                sum.iter()
+                    .all(|s| (s / 20_000.0).abs() <= 5.0 * (variance / 20_000.0).sqrt())
+            );
         }
     }
     for ball in [false, true] {
         let mut g = Fixed(0, 0);
-        assert!(matches!(sample::<T, _>(ball, &mut [], &mut g), Err(Error::InvalidInput { name: "out", .. })));
+        assert!(matches!(
+            sample::<T, _>(ball, &mut [], &mut g),
+            Err(Error::InvalidInput { name: "out", .. })
+        ));
         assert_eq!(g.1, 0);
-        assert!(matches!(sample(ball, &mut [T::ZERO; 2], &mut g), Err(Error::NoConvergence { .. })));
+        assert!(matches!(
+            sample(ball, &mut [T::ZERO; 2], &mut g),
+            Err(Error::NoConvergence { .. })
+        ));
         assert_eq!(g.1, 2 * ricemath_sampling::normal::ROUND_LIMIT);
         let mut g = Fixed(u64::MAX, 0);
         let expected = standard_normal::<T, _>(&mut g).unwrap_err();
-        assert_eq!(sample(ball, &mut [T::ZERO], &mut Fixed(u64::MAX, 0)), Err(expected));
+        assert_eq!(
+            sample(ball, &mut [T::ZERO], &mut Fixed(u64::MAX, 0)),
+            Err(expected)
+        );
     }
 }
 #[test]
-fn route_p_both_types() { properties::<f64>(); properties::<f32>(); }
+fn route_p_both_types() {
+    properties::<f64>();
+    properties::<f32>();
+}
