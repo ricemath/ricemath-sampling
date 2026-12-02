@@ -15,7 +15,7 @@ stats = shared.stats
 DIMS = (1, 2, 3, 4, 10, 64)
 
 
-def sample(s, d, ball):
+def sample(s: m.Sampler, d: int, *, ball: bool) -> list[m.Num]:
     """Normalize normals with a compensated squared norm, then optionally scale."""
     a = s.a
     for _ in range(m.ROUND_LIMIT):
@@ -36,12 +36,12 @@ def sample(s, d, ball):
     raise m.RejectedError
 
 
-def distribution(gen):
+def distribution(gen: shared.Gen) -> None:
     """Check 4000 float64 mirror samples per dimension and sampler with scipy."""
     for d in DIMS:
         for ball in (False, True):
             s = gen.sampler("f64", m.F64, 123)
-            values = [sample(s, d, ball) for _ in range(4000)]
+            values = [sample(s, d, ball=ball) for _ in range(4000)]
             if ball:
                 data = [sum(v * v for v in z) ** (d / 2) for z in values]
                 p = stats.kstest(data, "uniform").pvalue
@@ -54,7 +54,7 @@ def distribution(gen):
             gen.notes.append(f"route X {'ball' if ball else 'sphere'} d={d} KS p={p:.8g}")
 
 
-def write(gen, typ, date):
+def write(gen: shared.Gen, typ: m.Typ, date: str) -> None:
     """Write every component, with a bound measured from the independent float mirror."""
     rows = []
     for ball, fn in ((False, "unit_sphere"), (True, "unit_ball")):
@@ -62,7 +62,7 @@ def write(gen, typ, date):
             for seed in (1, 2, 3, 5, 8, 13):
                 exact = gen.sampler("mp", typ, seed)
                 mirror = gen.sampler(typ.name, typ, seed)
-                o, f = sample(exact, d, ball), sample(mirror, d, ball)
+                o, f = sample(exact, d, ball=ball), sample(mirror, d, ball=ball)
                 assert exact.rng.count == mirror.rng.count
                 assert [v for v, _ in exact.decisions] == [v for v, _ in mirror.decisions]
                 assert all(margin >= shared.MARGIN[typ.name] for _, margin in exact.decisions)
