@@ -42,19 +42,23 @@ func parseList[V any](s string, parse func(string) V) []V {
 	return values
 }
 
-func variantValue(variant string, prefix byte, initial string) string {
-	for _, p := range strings.Split(variant, "/") {
-		if len(p) > 1 && p[0] == prefix {
-			if _, err := strconv.ParseUint(p[1:], 10, 64); err == nil {
-				initial = p[1:]
-			}
+func seeded(v string) (*splitMix64, int) {
+	seed, index := "", "0"
+	for _, part := range strings.Split(v, "/") {
+		if len(part) < 2 {
+			continue
+		}
+		if _, err := strconv.ParseUint(part[1:], 10, 64); err != nil {
+			continue
+		}
+		switch part[0] {
+		case 's':
+			seed = part[1:]
+		case 'i':
+			index = part[1:]
 		}
 	}
-	return initial
-}
-
-func seeded(v string) (*splitMix64, int) {
-	return &splitMix64{integer(variantValue(v, 's', ""))}, indexNumber(variantValue(v, 'i', "0"))
+	return &splitMix64{integer(seed)}, indexNumber(index)
 }
 
 type (
