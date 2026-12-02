@@ -20,12 +20,37 @@ fn fixture_file_has_rows() {
     for row in rows {
         assert_eq!(row.len(), 4);
         let invalid = row[2] != "-";
-        if row[0] == "f64" {
-            let weights: Vec<f64> = if row[1] == "-" {
+        if row[0] == "f64" || row[0] == "f32" {
+            let weights64: Vec<f64> = if row[1] == "-" {
                 Vec::new()
             } else {
                 row[1].split(',').map(|v| v.parse().unwrap()).collect()
             };
+            if row[0] == "f32" {
+                let weights: Vec<f32> = weights64.iter().map(|v| *v as f32).collect();
+                let mut scaled = vec![0; weights.len()];
+                let result = alias_weights_from_float(&weights, &mut scaled);
+                if invalid {
+                    assert!(matches!(result, Err(Error::InvalidInput { .. })));
+                    continue;
+                }
+                let lost = result.unwrap();
+                let mut threshold = vec![0; weights.len()];
+                let mut alias = vec![0; weights.len()];
+                let mut work = vec![0; weights.len()];
+                let total =
+                    alias_build_float(&weights, &mut scaled, &mut threshold, &mut alias, &mut work)
+                        .unwrap();
+                let expected: Vec<u64> = row[3].split(',').map(|v| v.parse().unwrap()).collect();
+                let mut actual = vec![u64::from(lost)];
+                actual.extend(scaled.iter().copied());
+                actual.push(total);
+                actual.extend(threshold);
+                actual.extend(alias.iter().copied().map(u64::from));
+                assert_eq!(actual, expected, "weights {weights:?}");
+                continue;
+            }
+            let weights = weights64;
             let mut scaled = vec![0; weights.len()];
             let result = alias_weights_from_float(&weights, &mut scaled);
             if invalid {
@@ -45,7 +70,7 @@ fn fixture_file_has_rows() {
             actual.push(total);
             actual.extend(threshold);
             actual.extend(alias.iter().copied().map(u64::from));
-            assert_eq!(actual, expected, "weights {:?}", weights);
+            assert_eq!(actual, expected, "weights {weights:?}");
         }
     }
 }
