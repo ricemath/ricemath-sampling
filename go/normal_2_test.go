@@ -36,15 +36,13 @@ func matrixReplay[T Float](cholesky bool) func(string, string) (T, error) {
 		r, _ := seeded(v)
 		parts := strings.Split(a, ";")
 		mean, lower := floatList[T](parts[0]), floatList[T](parts[1])
-		n := len(mean)
 		if cholesky {
-			n = indexNumber(parts[0])
-			mean = make([]T, n*n)
+			mean = make([]T, indexNumber(parts[0])*indexNumber(parts[0]))
 		}
 		out := make([]T, len(mean)+choose(strings.HasPrefix(v, "badlower/") || strings.HasPrefix(v, "badout/"), 1, 0))
 		var err error
 		if cholesky {
-			err = CholeskyLower(lower, n, out)
+			err = CholeskyLower(lower, indexNumber(parts[0]), out)
 		} else {
 			err = MultivariateNormal(mean, lower, out, r)
 		}
