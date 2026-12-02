@@ -12,14 +12,12 @@ func Stratified[T Float](out []T, rng RandomSource) error {
 	return nil
 }
 
-// LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n. Each coordinate resets and shuffles perm before drawing UniformOpen for each point.
-// InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
+// LatinHypercube fills dimensionless point-major coordinates with (perm[i]+U)/n. Each coordinate resets and shuffles perm before drawing UniformOpen for each point. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	return latinHypercube(n, out, perm, rng, false)
 }
 
-// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws.
-// InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
+// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
 func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	return latinHypercube(n, out, perm, rng, true)
 }
@@ -53,8 +51,7 @@ func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, ce
 	return nil
 }
 
-// JitteredGrid fills dimensionless coordinates with (cell+U)/k in lexicographic cell order. The last coordinate changes fastest; each coordinate draws one UniformOpen.
-// InvalidInputError names k, d or out in order for zero dimensions, k^d>=2^32 or wrong length.
+// JitteredGrid fills dimensionless coordinates with (cell+U)/k in lexicographic cell order. The last coordinate changes fastest; each coordinate draws one UniformOpen. InvalidInputError names k, d or out in order for zero dimensions, k^d>=2^32 or wrong length.
 func JitteredGrid[T Float](k uint32, d int, out []T, rng RandomSource) error {
 	if k == 0 {
 		return &InvalidInputError{Name: "k", Reason: "must be positive"}

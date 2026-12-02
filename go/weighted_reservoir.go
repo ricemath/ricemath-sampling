@@ -1,7 +1,6 @@
 package sampling
 
-// WeightedReservoirOffer retains the largest keys ln(UniformFine)/weight, replacing the first minimum. Items retain caller units; weights share a relative scale, and keys have inverse-weight units.
-// Zero weight draws nothing. InvalidInputError names items, keys, len then weight, before draws or writes. Positive tiny weights can yield negative-infinite keys. Length increases only while filling capacity.
+// WeightedReservoirOffer retains the largest keys ln(UniformFine)/weight, replacing the first minimum. Items retain caller units; weights share a relative scale, and keys have inverse-weight units. Zero weight draws nothing. InvalidInputError names items, keys, len then weight, before draws or writes. Positive tiny weights can yield negative-infinite keys. Length increases only while filling capacity.
 func WeightedReservoirOffer[T Float](items []uint64, keys []T, length *int, item uint64, weight T, rng RandomSource) error {
 	k := len(items)
 	if k == 0 {
