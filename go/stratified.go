@@ -8,7 +8,7 @@ func Stratified[T Float](out []T, rng RandomSource) error {
 		return &InvalidInputError{Name: "out", Reason: "length must be in 1..2^32"}
 	}
 	for i := range out {
-		out[i] = (T(uint32(i)) + UniformOpen[T](rng.NextU64())) / T(uint32(n))
+		out[i] = (T(uint32(i)) + UniformOpen[T](rng.NextU64())) / T(n)
 	}
 	return nil
 }
@@ -42,7 +42,7 @@ func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) er
 			return err
 		}
 		for i, stratum := range perm {
-			out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(uint32(n))
+			out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(n)
 		}
 	}
 	return nil
@@ -55,7 +55,7 @@ func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSou
 	if err := latinLengths(n, len(out), len(perm)); err != nil {
 		return err
 	}
-	denominator := T(uint32(n)) * 2
+	denominator := T(n) * 2
 	d := len(out) / n
 	for j := range d {
 		for i := range perm {
@@ -100,7 +100,7 @@ func JitteredGrid[T Float](k uint32, d int, out []T, rng RandomSource) error {
 		divisor := cells / uint64(k)
 		for j := range d {
 			digit := (p / divisor) % uint64(k)
-			out[int(p)*d+j] = (T(uint32(digit)) + UniformOpen[T](rng.NextU64())) / T(k)
+			out[int(p)*d+j] = (T(digit) + UniformOpen[T](rng.NextU64())) / T(k)
 			divisor /= uint64(k)
 		}
 	}

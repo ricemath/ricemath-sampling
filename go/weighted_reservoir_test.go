@@ -3,6 +3,7 @@ package sampling
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -121,7 +122,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	seen := map[string]bool{}
 	for _, module := range []string{"alias", "bernoulli", "gamma", "inversion", "normal", "stratified", "subset", "uniform", "weighted_reservoir"} {
-		text := strings.SplitN(string(must(os.ReadFile("../src/"+module+".rs"))), "#[cfg(test)]", 2)[0]
+		text := strings.SplitN(string(must(os.ReadFile(filepath.Clean("../src/"+module+".rs")))), "#[cfg(test)]", 2)[0]
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
 			name := match[1]
 			seen[name] = true
