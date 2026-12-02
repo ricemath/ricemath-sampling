@@ -338,7 +338,8 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 /// Sample without replacement; counts must be at most `population < 2^32`.
 /// # Errors
 /// [`Error::InvalidInput`] names `"successes"`, `"draws"`, then `"population"`
-/// for the checks above, before drawing any word. [`Error::NoConvergence`]
+/// when successes exceed population, draws exceed population, or population is
+/// at least `2^32`, respectively, before any draw. [`Error::NoConvergence`]
 /// propagates if an integer trial reaches its rejection limit.
 /// # Examples
 /// ```

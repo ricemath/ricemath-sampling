@@ -52,8 +52,10 @@ fn support_moments_and_repeatability() {
     for (population, successes, draws) in [
         (10, 3, 4),
         (10, 7, 8),
+        (50, 25, 25),
         (1000, 1, 999),
         (100_000, 400, 300),
+        (1_000_000, 500_000, 10),
         (1_u32 << 31, 1_u32 << 30, 1000_u32),
     ] {
         let [n, k, d] = [population, successes, draws].map(f64::from);
@@ -97,13 +99,15 @@ impl RandomSource for Word {
 }
 #[test]
 fn endpoints_validation_and_rejection_limit() {
-    assert!(matches!(
-        hypergeometric(u64::MAX, 0, 0, &mut Word(None)),
-        Err(Error::InvalidInput {
-            name: "population",
-            ..
-        })
-    ));
+    for (n, k, d, expected) in [
+        (u64::MAX, 0, 0, "population"),
+        (1 << 32, 1, 1, "population"),
+        (1 << 32, (1 << 32) + 1, u64::MAX, "successes"),
+        (1 << 32, 0, u64::MAX, "draws"),
+    ] {
+        assert!(matches!(hypergeometric(n, k, d, &mut Word(None)),
+            Err(Error::InvalidInput { name, .. }) if name == expected));
+    }
     assert!(matches!(
         hypergeometric(3, 1, 1, &mut Word(Some(0))),
         Err(Error::NoConvergence { .. })
