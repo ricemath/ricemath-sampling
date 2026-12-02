@@ -115,11 +115,14 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSou
 	if err != nil {
 		return 0, err
 	}
+	if i > uint64(^uint(0)>>1) {
+		return 0, aliasInvalid("threshold", "index does not fit")
+	}
 	if r < threshold[i] {
 		return int(i), nil
 	}
 	choice := uint64(alias[i])
-	if choice >= uint64(len(threshold)) {
+	if choice > uint64(^uint(0)>>1) || choice >= uint64(len(threshold)) {
 		return 0, aliasInvalid("alias", "must name an index below the table length")
 	}
 	return int(choice), nil
@@ -155,11 +158,12 @@ func AliasWeightsFromFloat[T Float](weights []T, scaled []uint64) (uint32, error
 	for i, w := range weights {
 		sig, exponent := decompose(w)
 		power := exponent + shift
-		if sig == 0 {
+		switch {
+		case sig == 0:
 			scaled[i] = 0
-		} else if power >= 0 {
+		case power >= 0:
 			scaled[i] = sig << uint(power)
-		} else {
+		default:
 			count := uint(-power)
 			scaled[i] = sig >> count
 			if count >= 64 || sig&((uint64(1)<<count)-1) != 0 {
