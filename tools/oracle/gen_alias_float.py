@@ -131,8 +131,10 @@ def main() -> None:
                 weights_out = ",".join(map(str, [lost, *ints]))
                 build_out = ",".join(map(str, [total, *threshold, *alias]))
             weights = ",".join(map(repr, values)) or "-"
-            rows.append(f"alias_weights_from_float\t{typ}\t{weights}\t{error}\t{weights_out}")
-            rows.append(f"alias_build_float\t{typ}\t{weights}\t{error}\t{build_out}")
+            rows.extend((
+                f"alias_weights_from_float\t{typ}\t{weights}\t{error}\t{weights_out}",
+                f"alias_build_float\t{typ}\t{weights}\t{error}\t{build_out}",
+            ))
     OUT.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
