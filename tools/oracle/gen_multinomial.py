@@ -21,12 +21,10 @@ m, b, tables = map(importlib.import_module, ("methods", "gen_poisson_binomial", 
 
 def compensated(s: m.Sampler, weights: list[m.Num]) -> m.Num:
     """Sum with a compensated running addition, matching the specified associations."""
-    total, correction = s.a.c(0), s.a.c(0)
+    total = correction = s.a.c(0)
     for weight in weights:
-        adjusted = weight - correction
-        updated = total + adjusted
-        correction = (updated - total) - adjusted
-        total = updated
+        adjusted, updated = weight - correction, total + (weight - correction)
+        correction, total = (updated - total) - adjusted, updated
     return total
 
 
@@ -35,8 +33,8 @@ def draw(s: m.Sampler, n: int, weights: list[float]) -> list[int]:
     weights = [s.a.c(w) for w in weights]
     out = []
     for i, weight in enumerate(weights[:-1]):
-        rest = compensated(s, weights[i:])
-        count = b.binomial(s, n, min(weight / rest, s.a.c(1))) if n and weight > 0 else 0
+        p = min(weight / compensated(s, weights[i:]), s.a.c(1)) if n and weight > 0 else 0
+        count = b.binomial(s, n, p) if p > 0 else 0
         out.append(count)
         n -= count
     return [*out, n]
@@ -101,8 +99,7 @@ def main() -> None:
         for n, weights in cases[:4]:
             check_distribution(sampler(typ.name, 89), n, weights)
     header = [f"# gen_multinomial.py v1; date {date}; Python {platform.python_version()}",
-              (f"# mpmath {mpmath.__version__} (60 digits); numpy {np.__version__}; "
-              f"scipy {scipy.__version__}"),
+              f"# mpmath {mpmath.__version__}/60d; numpy {np.__version__}; scipy {scipy.__version__}",
               f"# O: counts, words, decisions equal typed mirror; dropped {dropped} unstable rows.",
               "# Drop unequal counts/words/decisions or margin < 2^-40/f64, 2^-14/f32.",
               "# X: 4000 samples per small case, scipy multinomial pmf chi-square p > 0.001.",
