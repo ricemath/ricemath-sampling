@@ -10,3 +10,6 @@ Strict golangci-lint now reports zero issues. Simulated missing Go: all five new
 First full gate passed Rust and C checks, then staticcheck could not write its external cache. Rerunning the unchanged gate with temporary cache environment overrides.
 Gate baseline checker also counts Go lint exceptions. Removed the exception and normalized the fixture path; verifying both lint systems before rerun.
 Full gate passed existing Rust/C checks, Go build/vet, formatters, strict lints, and race tests; cross builds are running. Diff contains only authorized files plus required worker notes.
+Full gate continues with temporary caches; no source changes during verification.
+Full gate exited 0 with last line GATE GREEN; added Go steps took 49.27 seconds. Include this runtime in the launcher commit message.
+Finished: all requested code and tests are present; full gate is green, five cross builds pass, and no-Go skips pass. Launcher owns commits; include added Go runtime 49.27 seconds in its commit message.
