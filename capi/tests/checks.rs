@@ -23,23 +23,18 @@ unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     // SAFETY: the context is an exclusive, live Source for the duration of the call.
     unsafe { &mut *ctx.cast::<Source>() }.next_u64()
 }
+#[rustfmt::skip]
 fn detail(mark: bool) -> RmSamplingErrorDetail {
     RmSamplingErrorDetail {
-        code: i32::from(mark),
-        set: u32::from(mark),
-        expected: u64::from(mark),
-        found: u64::from(mark),
-        index: u64::from(mark),
-        expected_value: f64::from(u32::from(mark)),
-        found_value: f64::from(u32::from(mark)),
-        field: [core::ffi::c_char::from(mark); 32],
-        reason: [core::ffi::c_char::from(mark); 128],
+        code: i32::from(mark), set: u32::from(mark),
+        expected: u64::from(mark), found: u64::from(mark), index: u64::from(mark),
+        expected_value: f64::from(u32::from(mark)), found_value: f64::from(u32::from(mark)),
+        field: [core::ffi::c_char::from(mark); 32], reason: [core::ffi::c_char::from(mark); 128],
     }
 }
+#[rustfmt::skip]
 fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
-    a == b
-        && a.expected_value.to_bits() == b.expected_value.to_bits()
-        && a.found_value.to_bits() == b.found_value.to_bits()
+    a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
 
 macro_rules! invalid {
@@ -76,32 +71,18 @@ macro_rules! parameter_cases {
         $(invalid!($count, $t, $c, $core, $marker, [$($name => $i),+]);)+
     };
 }
+#[rustfmt::skip]
 macro_rules! weighted_invalid {
     ($count:ident, $t:ty, $c:ident) => {
         for weight in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
-            let names = &[
-                "items",
-                "items_len",
-                "keys",
-                "keys_len",
-                "len",
-                "item",
-                "weight",
-                "next_u64",
-                "ctx",
-            ];
+            let names = &["items", "items_len", "keys", "keys_len", "len", "item", "weight", "next_u64", "ctx"];
             let (mut items, mut keys, mut len) = ([77], [<$t>::from(123.0_f32)], 0);
             let mut rust = Source { state: 1, calls: 0 };
-            let e = core_api::weighted_reservoir_offer(
-                &mut items, &mut keys, &mut len, 9, weight, &mut rust,
-            )
-            .unwrap_err();
+            let e = core_api::weighted_reservoir_offer(&mut items, &mut keys, &mut len, 9, weight, &mut rust,).unwrap_err();
             let mut c = Source { state: 1, calls: 0 };
             let mut d = detail(true);
             // SAFETY: all buffers and scalars are disjoint live values of the stated lengths.
-            let code = unsafe {
-                $c(
-                    items.as_mut_ptr(),
+            let code = unsafe { $c(items.as_mut_ptr(),
                     1,
                     keys.as_mut_ptr(),
                     1,
@@ -111,8 +92,7 @@ macro_rules! weighted_invalid {
                     Some(splitmix),
                     ptr::from_mut(&mut c).cast(),
                     &mut d,
-                )
-            };
+                ) };
             assert_eq!(code, error_code(&e, names));
             assert_eq!(code, 1 + 256 * 7);
             assert!(same_detail(&d, &fault_of(&e, names).detail()));
@@ -164,23 +144,12 @@ fn nonfinite_parameters() {
     assert_eq!(count, 138);
     println!("nonfinite C calls: {count}");
 }
+#[rustfmt::skip]
 macro_rules! argument {
-    ($null:expr, $name:expr, val($v:expr)) => {
-        $v
-    };
-    ($null:expr, $name:expr, ctx($v:expr)) => {
-        $v
-    };
-    ($null:expr, $name:expr, ptr($v:expr)) => {
-        if $null == $name { ptr::null_mut() } else { $v }
-    };
-    ($null:expr, $name:expr, cb($v:expr)) => {
-        if $null == $name {
-            None
-        } else {
-            Some($v)
-        }
-    };
+    ($null:expr, $name:expr, val($v:expr)) => { $v };
+    ($null:expr, $name:expr, ctx($v:expr)) => { $v };
+    ($null:expr, $name:expr, ptr($v:expr)) => { if $null == $name { ptr::null_mut() } else { $v } };
+    ($null:expr, $name:expr, cb($v:expr)) => { if $null == $name { None } else { Some($v) } };
 }
 macro_rules! null_case {
     ($rows:ident, $calls:ident, $source:ident, $f:ident($($name:ident: $kind:ident($value:expr)),* $(,)?)) => {{
