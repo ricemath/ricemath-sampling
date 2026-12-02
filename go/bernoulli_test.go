@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -73,7 +74,7 @@ func TestBernoulliBernoulliRatioGeometricReplayIntegers(t *testing.T) {
 func discreteRows(t *testing.T, file string) [][]string {
 	t.Helper()
 	var rows [][]string
-	for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/"+file+".tsv"))), "\n") {
+	for _, line := range strings.Split(string(must(os.ReadFile(filepath.Clean("../tests/data/"+file+".tsv")))), "\n") {
 		if line != "" && !strings.HasPrefix(line, "#") {
 			rows = append(rows, strings.Split(line, "\t"))
 		}
@@ -261,11 +262,12 @@ func TestBernoulliFrequenciesStayWithinFiveDeviationsAndATinyProbabilityIsFalse(
 		hits := 0
 		for range 100000 {
 			var hit bool
-			if i == 1 {
+			switch i {
+			case 1:
 				hit = must(BernoulliRatio(1, 3, r))
-			} else if i == 2 {
+			case 2:
 				hit = must(Bernoulli(float32(p), r))
-			} else {
+			default:
 				hit = must(Bernoulli(p, r))
 			}
 			if hit {
