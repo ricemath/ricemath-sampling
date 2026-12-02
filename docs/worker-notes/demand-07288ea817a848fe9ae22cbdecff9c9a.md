@@ -3,3 +3,4 @@ Read the repository plan and Rust contracts before writing tests; preserve fixtu
 Run the tests first without implementation, check replay perturbation detection, then run the declared gate.
 The launcher owns commits; this note records validation and any remaining limitations.
 Wrote uniform tests first and invoked the focused suite before implementation; now implementing exact operations and replay contracts from the Rust helpers.
+The initial test run failed for missing APIs as intended. Implementation and replay helpers are written; focused race tests and strict Go lint are running. Reviewing line limits and helper coverage next.
