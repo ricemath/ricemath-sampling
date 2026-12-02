@@ -188,12 +188,7 @@ func TestAgreement(t *testing.T) {
 				continue
 			}
 			rows++
-			a := []float64{}
-			if row[2] != "-" {
-				for _, p := range strings.Split(row[2], ",") {
-					a = append(a, number(p))
-				}
-			}
+			a := must(fixture.Floats(row[2], ","))
 			y, z, e, g := evaluate(row, a, f, pure[row[0]], f32)
 			if kind(e) != row[3] || kind(g) != row[3] {
 				t.Errorf("%s %v: errors %v / %v", file, row, e, g)
