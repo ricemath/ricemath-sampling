@@ -42,29 +42,19 @@ func parseList[V any](s string, parse func(string) V) []V {
 	return values
 }
 
-func seeded(variant string) (*splitMix64, int) {
-	var seed uint64
-	index := 0
-	found := false
+func variantValue(variant string, prefix byte, initial string) string {
 	for _, p := range strings.Split(variant, "/") {
-		if len(p) < 2 {
-			continue
-		}
-		v, err := strconv.ParseUint(p[1:], 10, 64)
-		if err != nil {
-			continue
-		}
-		switch p[0] {
-		case 's':
-			seed, found = v, true
-		case 'i':
-			index = indexNumber(p[1:])
+		if len(p) > 1 && p[0] == prefix {
+			if _, err := strconv.ParseUint(p[1:], 10, 64); err == nil {
+				initial = p[1:]
+			}
 		}
 	}
-	if !found {
-		panic("variant has no s<seed>")
-	}
-	return &splitMix64{seed}, index
+	return initial
+}
+
+func seeded(v string) (*splitMix64, int) {
+	return &splitMix64{integer(variantValue(v, 's', ""))}, indexNumber(variantValue(v, 'i', "0"))
 }
 
 type (
@@ -96,7 +86,7 @@ func errorMatches(want string, err error) bool {
 
 // runReplay collects every failure into one Errorf, including missing rows.
 // Argument strings preserve full-width integers; errors match kind and input name.
-func runReplay[V any](t replayLogger, name, function string, f func(string, []string) (V, error), check func(V, []string, *replayState)) replayReport {
+func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayState)) replayReport {
 	table := must(fixture.Read("../tests/fixtures/" + name))
 	state := &replayState{}
 	for _, r := range table.Rows {
@@ -105,7 +95,7 @@ func runReplay[V any](t replayLogger, name, function string, f func(string, []st
 		}
 		state.Rows++
 		state.at = fmt.Sprintf("%s %s variant=%s args=%s", name, function, r[1], r[2])
-		got, err := f(r[1], parseList(r[2], func(s string) string { return s }))
+		got, err := f(r[1], r[2])
 		want := r[3]
 		switch {
 		case want != "-":
@@ -132,12 +122,8 @@ func replay[T Float](t replayLogger, function string, f func(string, []T) (T, er
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	return runReplay(t, name, function, func(v string, raw []string) (T, error) {
-		args := make([]T, len(raw))
-		for i, s := range raw {
-			args[i] = fromF64[T](number(s))
-		}
-		return f(v, args)
+	return runReplay(t, name, function, func(v, a string) (T, error) {
+		return f(v, parseList(a, func(s string) T { return fromF64[T](number(s)) }))
 	}, checkFloat[T])
 }
 
@@ -159,8 +145,7 @@ func checkFloat[T Float](value T, r []string, state *replayState) {
 
 // replayInts compares successful lists exactly, as tests/common/ints.rs does.
 func replayInts(t replayLogger, function string, f func(string, []string) ([]uint64, error)) replayReport {
-	return runReplay(t, "integers.tsv", function, f, func(got []uint64, r []string, s *replayState) {
-		want := parseList(r[4], integer)
-		s.check(slices.Equal(got, want), "expected %v, got %v", want, got)
+	return runReplay(t, "integers.tsv", function, func(v, a string) ([]uint64, error) { return f(v, parseList(a, func(s string) string { return s })) }, func(got []uint64, r []string, s *replayState) {
+		s.check(slices.Equal(got, parseList(r[4], integer)), "expected %s, got %v", r[4], got)
 	})
 }

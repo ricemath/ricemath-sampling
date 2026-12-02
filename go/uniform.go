@@ -31,20 +31,14 @@ func UniformFine[T Float](rng RandomSource) T {
 		limit = 125
 	}
 	zeros := 0
-	for {
+	for zeros < limit {
 		w := rng.NextU64()
+		zeros += bits.LeadingZeros64(w)
 		if w != 0 {
-			zeros += bits.LeadingZeros64(w)
-			break
-		}
-		zeros += 64
-		if zeros >= limit {
 			break
 		}
 	}
-	if zeros > limit {
-		zeros = limit
-	}
+	zeros = min(zeros, limit)
 	t := rng.NextU64() >> (65 - m)
 	return scalePow2(exactFromU64[T]((uint64(1)<<(m-1))|t), -m-zeros)
 }
@@ -57,19 +51,13 @@ func UniformBelow(n uint64, rng RandomSource) (uint64, error) {
 	if n == 0 {
 		return 0, &InvalidInputError{Name: "n", Reason: "must be at least 1"}
 	}
-	hi, lo := bits.Mul64(rng.NextU64(), n)
-	if lo < n {
-		threshold := (-n) % n
-		rounds := 1
-		for lo < threshold {
-			if rounds >= BelowRoundLimit {
-				return 0, &NoConvergenceError{Reason: "uniform_below: every word was rejected"}
-			}
-			hi, lo = bits.Mul64(rng.NextU64(), n)
-			rounds++
+	for range BelowRoundLimit {
+		hi, lo := bits.Mul64(rng.NextU64(), n)
+		if lo >= n || lo >= (-n)%n {
+			return hi, nil
 		}
 	}
-	return hi, nil
+	return 0, &NoConvergenceError{Reason: "uniform_below: every word was rejected"}
 }
 
 // Shuffle permutes items in place, preserving their units: for i=len-1 down
