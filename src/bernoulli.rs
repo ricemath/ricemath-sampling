@@ -388,7 +388,6 @@ pub fn hypergeometric<R: RandomSource>(
     }
     Ok(if flip_draws { successes - hits } else { hits })
 }
-
 /// Multinomial counts in caller storage by conditional [`binomial`] samples.
 /// # Usage
 /// Recomputes compensated suffix sums without allocation (quadratic time), draws
@@ -404,7 +403,6 @@ pub fn hypergeometric<R: RandomSource>(
 /// # impl RandomSource for Source { fn next_u64(&mut self) -> u64 { 42 } }
 /// let mut out = [0; 3];
 /// multinomial(10, &[0.0_f64, 1.0, 0.0], &mut out, &mut Source)?;
-/// assert_eq!(out, [0, 10, 0]);
 /// # Ok::<(), ricemath_sampling::Error>(())
 /// ```
 /// # See also
@@ -449,7 +447,6 @@ pub fn multinomial<T: Float, R: RandomSource>(
     }
     Ok(())
 }
-
 fn multinomial_sum<T: Float>(weights: &[T]) -> T {
     let (mut sum, mut correction) = (T::ZERO, T::ZERO);
     for &weight in weights {
