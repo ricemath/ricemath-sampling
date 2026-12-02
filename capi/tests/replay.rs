@@ -48,8 +48,8 @@ fn detail(mark: bool) -> RmSamplingErrorDetail {
         index: n,
         expected_value: f64::from(u32::from(mark)),
         found_value: f64::from(u32::from(mark)),
-        field: [i8::from(mark); 32],
-        reason: [i8::from(mark); 128],
+        field: [core::ffi::c_char::from(mark); 32],
+        reason: [core::ffi::c_char::from(mark); 128],
     }
 }
 trait Key {
@@ -68,7 +68,7 @@ key!(f64, f64::to_bits);
 key!(f32, |v: f32| u64::from(v.to_bits()));
 key!(u64, |v| v);
 key!(usize, |v| u64::try_from(v).unwrap());
-key!(i32, |v| u64::try_from(v).unwrap());
+key!(i32, |v: i32| u64::from(u32::from_ne_bytes(v.to_ne_bytes())));
 fn equal<T: Key>(a: &[T], b: &[T]) -> bool {
     a.len() == b.len() && a.iter().zip(b).all(|(a, b)| a.key() == b.key())
 }
@@ -290,32 +290,17 @@ fn generator_row(oracle: &str, s: &mut Replay) -> bool {
         .collect();
     rust == want && c == want
 }
+const FLOAT64: &str = include_str!("../../tests/fixtures/values.tsv");
+const FLOAT32: &str = include_str!("../../tests/fixtures/values_f32.tsv");
+const INTEGERS: &str = include_str!("../../tests/fixtures/integers.tsv");
 #[test]
 fn replay_values_and_integers() {
     let start = Instant::now();
     let mut failures = Vec::new();
     for (name, text, expected, expected_errors, functions) in [
-        (
-            "values.tsv",
-            include_str!("../../tests/fixtures/values.tsv"),
-            1105,
-            35,
-            17,
-        ),
-        (
-            "values_f32.tsv",
-            include_str!("../../tests/fixtures/values_f32.tsv"),
-            1090,
-            41,
-            17,
-        ),
-        (
-            "integers.tsv",
-            include_str!("../../tests/fixtures/integers.tsv"),
-            493,
-            24,
-            11,
-        ),
+        ("values.tsv", FLOAT64, 1105, 35, 17),
+        ("values_f32.tsv", FLOAT32, 1090, 41, 17),
+        ("integers.tsv", INTEGERS, 493, 24, 11),
     ] {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
