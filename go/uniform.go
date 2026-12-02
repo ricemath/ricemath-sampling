@@ -23,7 +23,7 @@ func UniformOpen[T Float](bits uint64) T {
 
 // UniformFine returns a dimensionless uniform real truncated to T in (0,1).
 // Leading zero bits z choose the binade, then a further word supplies t:
-// (2^(M-1)+t)*2^(-M-z), with z limitped at 1021 or 125. No errors occur;
+// (2^(M-1)+t)*2^(-M-z), with z capped at 1021 or 125. No errors occur;
 // even an all-zero source terminates at the smallest positive normal value.
 func UniformFine[T Float](rng RandomSource) T {
 	m, limit := digits[T](), 1021
