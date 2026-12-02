@@ -18,71 +18,65 @@ func requireSampling(t *testing.T, ok bool, context ...any) {
 func requireNamed(t *testing.T, err error, name string) {
 	t.Helper()
 	var e *InvalidInputError
-	requireSampling(t, errors.As(err, &e) && e.Name == name, "want InvalidInput:%s, got %v", name, err)
+	requireSampling(t, errors.As(err, &e) && e.Name == name, "want InvalidInput", name, err)
 }
 
+// Given generated fixtures, when all four designs run, then both precisions match O and X.
 func stratifiedReplay[T Float](t *testing.T) {
-	t.Helper()
 	for _, tc := range []struct {
-		name         string
-		rows, errors int
-	}{{"stratified", 16, 1}, {"latin_hypercube", 62, 2}} {
-		report := replay[T](t.Errorf, tc.name, func(v string, a []T) (T, error) {
-			r, i := seeded(v)
-			n := int(a[0])
-			d := 1
-			if tc.name == "latin_hypercube" {
-				d = int(a[1])
+		file string
+		rows int
+		grid bool
+	}{
+		{choose(is32[T](), "values_f32.tsv", "values.tsv"), 78, false},
+		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 90, true},
+	} {
+		report := replayReport{}
+		for _, row := range must(fixture.Read("../tests/fixtures/" + tc.file)).Rows {
+			if row[0] != "stratified" && row[0] != "latin_hypercube" && !tc.grid {
+				continue
 			}
-			out := make([]T, n*d)
+			a := parseList(row[2], indexNumber)
+			r, i := seeded(row[1])
+			n, d := a[0], 1
+			if len(a) > 1 {
+				d = a[1]
+			}
+			count := n * d
+			if row[0] == "jittered_grid" {
+				count = d
+				for range d {
+					count *= n
+				}
+			}
+			out := make([]T, count)
 			var err error
-			if tc.name == "stratified" {
+			switch row[0] {
+			case "stratified":
 				err = Stratified(out, r)
-			} else {
+			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
+			case "latin_hypercube_centred":
+				err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
+			case "jittered_grid":
+				err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
 			}
-			if err != nil {
-				return 0, err
+			report.Rows++
+			if row[3] != "-" {
+				report.ErrorRows++
+				requireSampling(t, errorMatches(choose(tc.grid, "InvalidInput:", "")+row[3], err), row, err)
+			} else {
+				requireSampling(t, err == nil, row, err)
+				if tc.grid {
+					row = []string{row[0], row[1], row[2], row[3], row[4], "-", row[5], row[6], "-"}
+				}
+				requireSampling(t, checkFloat(out[i], row, &report), row, out[i])
 			}
-			return out[i], nil
-		})
-		t.Logf("%s f%d: %+v", tc.name, digits[T](), report)
-		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.rows-tc.errors, report)
+		}
+		t.Logf("%s: %+v", tc.file, report)
+		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 7, 3), report)
 	}
-	file := choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv")
-	report := replayReport{}
-	for _, row := range must(fixture.Read("../tests/data/" + file)).Rows {
-		a := parseList(row[2], indexNumber)
-		r, i := seeded(row[1])
-		n, d := a[0], a[1]
-		count := n * d
-		if row[0] == "jittered_grid" {
-			count = d
-			for range d {
-				count *= n
-			}
-		}
-		out := make([]T, count)
-		var err error
-		if row[0] == "jittered_grid" {
-			err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
-		} else {
-			err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
-		}
-		report.Rows++
-		if row[3] != "-" {
-			report.ErrorRows++
-			requireNamed(t, err, row[3])
-			continue
-		}
-		requireSampling(t, err == nil, err)
-		requireSampling(t, !(math.Abs(float64(out[i])-number(row[4])) > number(row[6])*float64(epsilon[T]())*number(row[5])), "%v: %v", row, out[i])
-	}
-	t.Logf("%s: %+v", file, report)
-	requireSampling(t, report.Rows == 90, report)
 }
-
-// Given generated rows, when all four designs run, then both precisions match the oracles.
 func TestStratifiedLatinHypercubeLatinHypercubeCentredJitteredGridReplay(t *testing.T) {
 	stratifiedReplay[float64](t)
 	stratifiedReplay[float32](t)

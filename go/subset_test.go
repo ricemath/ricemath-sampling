@@ -68,7 +68,7 @@ func skipReplay[T Float](t *testing.T) {
 			requireSampling(t, err == nil, err)
 		}
 		oracle := math.Float64frombits(integer(row[6]))
-		requireSampling(t, !(skip != integer(row[4]) || slot != integer(row[5]) || math.Abs(float64(w)-oracle) > number(row[7])*float64(epsilon[T]())*math.Abs(oracle) || r.NextU64() != integer(row[8])), "%v: %d %d %v", row, skip, slot, w)
+		requireSampling(t, !(skip != integer(row[4]) || slot != integer(row[5]) || math.Abs(float64(w)-oracle) > number(row[7])*float64(epsilon[T]())*math.Abs(oracle) || r.NextU64() != integer(row[8])), row, skip, slot, w)
 	}
 	t.Logf("reservoir_skip f%d: %+v", digits[T](), report)
 	requireSampling(t, report.Rows == 222 && report.ErrorRows == 6, report)

@@ -65,5 +65,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("Go mapping without Rust function: %s", name)
 		}
 	}
-	requireSampling(t, len(ports) == 45 && len(seen) == 45, "ports=%d Rust=%d", len(ports), len(seen))
+	requireSampling(t, len(ports) == 45 && len(seen) == 45, "ports, Rust", len(ports), len(seen))
 }
