@@ -8,3 +8,4 @@ Reduced duplicate wrapper and replay code with generic scalar helpers and a shar
 Fixed the C callback bridge linkage discovered by the first link attempt. Retrying focused tests and lint with its cache in the permitted temporary directory.
 Consolidated float ABI dispatch to stay within the row line budget. Corrected fixture seed parsing and split the replay evaluator to satisfy lint without exceptions.
 Floating replay passes: values.tsv 1105 rows with 1046 equal-bit values; values_f32.tsv 1090 rows with 1025 equal-bit values. Concurrency and callback panic pass; initial lint is clean. Added table-driven integer/buffer agreement before the full gate.
+Focused tests now pass for every ABI signature shape, including mutable buffers; golangci-lint reports zero issues. Full gate is running. Recorded the four required one-iteration benchmarks for the documentation.
