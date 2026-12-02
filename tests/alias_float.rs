@@ -43,11 +43,11 @@ fn alias_float_functions_are_available() {
     let mut scaled = [0_u64; 2];
     let lost = alias_weights_from_float(&[0.5_f64, 0.25], &mut scaled).unwrap();
     assert_eq!(lost, 0);
-    assert_eq!(scaled, [2, 1]);
+    assert_eq!(scaled, [1_u64 << 63, 1_u64 << 62]);
     let mut threshold = [0; 2];
     let mut alias = [0; 2];
     let mut work = [0; 2];
-    assert_eq!(alias_build_float(&[0.5_f64, 0.25], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(3));
+    assert_eq!(alias_build_float(&[0.5_f64, 0.25], &mut scaled, &mut threshold, &mut alias, &mut work), Ok(1_u64 << 63 | 1_u64 << 62));
 }
 
 #[test]
