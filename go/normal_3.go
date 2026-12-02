@@ -75,9 +75,6 @@ func UnitSphere[T Float](out []T, rng RandomSource) error {
 
 // UnitBall writes a dimensionless uniform ball point, UnitSphere*exp(ln(u)/d). InvalidInputError names out for unsupported length; NoConvergenceError propagates sphere rejection. The radius uses one UniformOpen word after the direction.
 func UnitBall[T Float](out []T, rng RandomSource) error {
-	if uint64(len(out)) > 0xffffffff {
-		return &InvalidInputError{Name: "out", Reason: "length exceeds u32::MAX"}
-	}
 	if err := UnitSphere(out, rng); err != nil {
 		return err
 	}

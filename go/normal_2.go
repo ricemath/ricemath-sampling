@@ -31,8 +31,7 @@ func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 			}
 			continue
 		}
-		var z T
-		var err error
+		z, err := T(0), error(nil)
 		if lo >= 0 {
 			z, err = NormalTail(lo, rng)
 		} else {
