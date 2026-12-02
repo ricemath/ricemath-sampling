@@ -1,8 +1,6 @@
 # Go library
 
-`go/` is a pure Go port of every public sampling function of the Rust crate.
-The caller supplies the random words and output buffers. The package uses only
-the Go standard library. Nothing is published.
+`go/` ports every public Rust sampling function using only the Go standard library. Callers supply random words and buffers. Nothing is published.
 
 ## Status
 
@@ -20,12 +18,9 @@ the Go standard library. Nothing is published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-sampling-rust/go`; the package
-name is `sampling`. Use Go 1.24 or newer. There are no third-party modules,
-`require` directives or `go.sum` in the library module.
+Use Go 1.24 or newer. Module `github.com/ricemath/ricemath-sampling-rust/go`, package `sampling`, has no third-party modules, `require` directives or `go.sum`.
 
-Until publication, use a local clone. In your application's `go.mod`, add the
-following, replacing `/absolute/path/to/clone` with the clone's location:
+Until publication, use a clone with this in your application's `go.mod`; replace `/absolute/path/to/clone` with its location:
 
 ```go
 require github.com/ricemath/ricemath-sampling-rust/go v0.0.0
@@ -39,29 +34,15 @@ Import the module path in your Go code:
 import "github.com/ricemath/ricemath-sampling-rust/go"
 ```
 
-Use `sampling.UniformOpen[float32](bits)` or
-`sampling.UniformOpen[float64](bits)` to choose a representation. The type set
-`Float` is `~float32 | ~float64`, so named types with these underlying types also
-work. Most functions infer the type from their arguments; functions with no
-floating-point argument, such as `StandardNormal`, need an explicit type.
+`Float` is the type set `~float32 | ~float64`, including named types. Choose `sampling.UniformOpen[float32](bits)` or `[float64](bits)`. Functions such as `StandardNormal` need an explicit type; most infer it from arguments.
 
-Implement `RandomSource` with `NextU64() uint64` to supply independent uniform
-64-bit words. Source quality determines sample quality. `UniformOpen` takes a
-word directly, and table construction draws no words. The package supplies no
-production random generator. Use separate sources and mutable buffers for
-concurrent calls; the package keeps no shared sampling state.
+`RandomSource.NextU64() uint64` must supply independent uniform words; source quality determines sample quality. `UniformOpen` takes a word directly; table construction draws none. No production generator is supplied. Use separate sources and mutable buffers for concurrent calls.
 
 ## API
 
-Function arguments follow the Rust order. Go slices replace Rust slices, `int`
-replaces `usize`, and pointers such as `*uint64`, `*int` and `*T` replace mutable
-scalar references. `Shuffle` accepts a slice of any element type. A fallible
-scalar call returns its value and `error`; a buffer call returns `error`.
-`ReservoirSkipNext` returns `(skip, slot, error)` and updates `*w` on success.
-`UniformOpen` and `UniformFine` return a value without an error.
+Arguments follow Rust order: slices replace slices, `int` replaces `usize`, and pointers replace mutable scalar references. `Shuffle` accepts any element type. Fallible scalar calls return a value and `error`; buffer calls return `error`. `ReservoirSkipNext` returns `(skip, slot, error)` and updates `*w`. `UniformOpen` and `UniformFine` return only a value.
 
-The tables map every Rust function, public type and error variant to Go.
-Function names in the first column are relative to their Rust module.
+These tables map every Rust function, public type and error variant; function names are relative to their Rust module.
 
 | Rust module | Rust function | Go function |
 |---|---|---|
@@ -124,27 +105,13 @@ Function names in the first column are relative to their Rust module.
 | `ROUND_LIMIT` | `RoundLimit` (1000) |
 | Crate version | `Version` |
 
-The API is unit-neutral: locations, scales and samples have the unit of the
-quantity, rates have its inverse unit, and probabilities, shapes and degrees of
-freedom are dimensionless. Standard normals, uniform coordinates, sphere and
-ball points, trials, counts and indices are dimensionless. A covariance matrix
-has squared quantity units; its Cholesky factor has quantity units. Alias
-weights share a common unit, with dimensionless selection probabilities.
-Weighted reservoir items retain caller units; keys have inverse-weight units.
+The API is unit-neutral. Locations, scales and samples have quantity units; rates have inverse units; probabilities, shapes and degrees of freedom are dimensionless. Standard normals, uniform coordinates, sphere/ball points, trials, counts and indices are dimensionless. Covariances have squared quantity units; Cholesky factors have quantity units. Alias weights share a unit; weighted-reservoir keys have inverse-weight units.
 
-The caller allocates buffers. Retain alias thresholds, aliases and total together;
-float alias construction also requires a `scaled` slice. Initialize a uniform
-reservoir's `seen` to zero, a weighted reservoir's length to zero, and retain
-these values and buffers between offers. For skip sampling, obtain `w` from
-`ReservoirSkipStart` and retain it for `ReservoirSkipNext`. Matrix buffers are
-row-major; Latin hypercube coordinates are point-major. See the Go function
-comments for parameter domains, buffer lengths and draw order.
+Allocate buffers in the caller. Retain alias thresholds, aliases and total together; float construction also needs `scaled`. Initialize reservoir `seen` or weighted-reservoir length to zero and retain state between offers. Retain `w` from `ReservoirSkipStart` for `ReservoirSkipNext`. Matrices are row-major, Latin hypercubes point-major. Function comments specify domains, buffer lengths and draw order.
 
 ## Errors
 
-A nil error means success. Inputs are checked in argument order before draws;
-the first invalid input supplies the name. Some algorithms can leave partial
-buffer results on a later sampling failure, so always check the error.
+A nil error means success. Inputs are checked in argument order before draws. Check errors: a later sampling failure can leave partial buffer results.
 
 | Sentinel for `errors.Is` | Type for `errors.As` | Rust `Display` / Go `Error()` text |
 |---|---|---|
@@ -152,45 +119,19 @@ buffer results on a later sampling failure, so always check the error.
 | `ErrNoValue` | `*NoValueError` | `no value: {reason}` |
 | `ErrNoConvergence` | `*NoConvergenceError` | `no convergence: {reason}` |
 
-`InvalidInputError` exposes `Name` and `Reason`; the other types expose `Reason`.
-Use `errors.Is(err, sampling.ErrInvalidInput)` to classify an error, including
-one wrapped with `%w`. To read its fields, declare
-`var detail *sampling.InvalidInputError`, then call `errors.As(err, &detail)`.
-The other two types work the same way. `NoValueError` describes an unrepresentable
-result; `NoConvergenceError` describes a round limit, including a broken source
-whose words always cause rejection. Error names and reasons follow Rust.
+`InvalidInputError` exposes `Name` and `Reason`; the other types expose `Reason`. Classify even wrapped errors with `errors.Is(err, sampling.ErrInvalidInput)`. Read fields with `var detail *sampling.InvalidInputError` and `errors.As(err, &detail)`; likewise for the other types. Error names and reasons follow Rust. `NoValueError` means an unrepresentable result; `NoConvergenceError` means a round limit, including a broken source.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. However, the transcendental
-functions in Go's `math` package use different algorithms from Rust's `libm`,
-and Go evaluates the `float32` transcendental functions in `float64` before
-rounding. Go results can differ from Rust results in the last bits; they are
-not guaranteed bit-identical to Rust.
+Go follows the Rust steps, but Go's `math` transcendental algorithms differ from `libm`; `float32` transcendental operations use `float64` before rounding. Results can differ in the last bits and are not guaranteed bit-identical to Rust.
 
-The Go tests hold every result within each fixture row's tolerance, using the
-same bounds as the Rust tests. For route O the bound is
-`|y - o| <= k * eps * scale`; a zero bound requires exact bits. Route X uses
-`|y - x| <= k * eps * scale + |x - o|`. Integer replays compare exactly.
-Products that feed a sum are written `T(x*y) + z`, with explicit rounding to
-`T`, so no architecture fuses them into an FMA (fused multiply-add).
+Go tests hold every result within each fixture row's tolerance, with the same bounds as Rust: route O uses `|y - o| <= k * eps * scale` (zero bounds require exact bits), route X uses `|y - x| <= k * eps * scale + |x - o|`, and integers compare exactly. Products feeding a sum are written `T(x*y) + z`, explicitly rounding to `T` to prevent architecture-dependent FMA (fused multiply-add).
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv`, `values_f32.tsv` and
-`integers.tsv`. They also replay these tables under `tests/data/`:
-`alias_float.tsv`, `poisson_binomial.tsv`, `hypergeometric.tsv`, `multinomial.tsv`,
-`normal_truncated.tsv`, `normal_truncated_f32.tsv`, `multivariate_normal.tsv`,
-`multivariate_normal_f32.tsv`, `sphere.tsv`, `sphere_f32.tsv`, `dirichlet.tsv`,
-`dirichlet_f32.tsv`, `stratified_grid.tsv`, `stratified_grid_f32.tsv` and
-`reservoir_skip.tsv`. Property tests check support, moments, frequencies,
-repeatability, argument errors and rejection limits.
+Tests replay `tests/fixtures/values.tsv`, `values_f32.tsv`, `integers.tsv`, and these `tests/data/` tables: `alias_float.tsv`, `poisson_binomial.tsv`, `hypergeometric.tsv`, `multinomial.tsv`, `normal_truncated.tsv`, `normal_truncated_f32.tsv`, `multivariate_normal.tsv`, `multivariate_normal_f32.tsv`, `sphere.tsv`, `sphere_f32.tsv`, `dirichlet.tsv`, `dirichlet_f32.tsv`, `stratified_grid.tsv`, `stratified_grid_f32.tsv`, `reservoir_skip.tsv`. Properties check support, moments, frequencies, repeatability, errors and rejection limits.
 
-From the repository root, run `nice -n 10 tools/gate.sh`. Its Go steps build
-and vet the module, check that it has no external dependencies, check formatting
-with gofumpt and goimports, run staticcheck and golangci-lint using
-`go/.golangci.yml`, run race tests and one iteration of each benchmark, then
-cross-build five targets. Equivalent Go commands are:
+Run `nice -n 10 tools/gate.sh` at the root. Its Go steps check standard-library-only dependencies and run these commands (golangci-lint uses `go/.golangci.yml`):
 
 ```sh
 cd go
@@ -208,26 +149,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-Both format commands must print nothing. The gate skips optional tools when
-unavailable and uses non-race tests if a C compiler is absent. The s390x build
-and vet check the big-endian target. To run just the checked examples and this
-document's tests: `cd go && go test -race -run 'Example|Docs' -v ./...`.
+Format commands must print nothing. The gate skips unavailable optional tools and uses non-race tests without a C compiler. The s390x target checks big-endian builds and vet. Focused checks: `cd go && go test -race -run 'Example|Docs' -v ./...`.
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples:
-`ExampleUniformOpen`, `ExampleAliasBuild`, `ExampleStandardNormal`,
-`ExampleNormalTruncated` and `Example_errors`. Each prints values to 10
-significant digits and has an output block checked by `go test` (integer table
-values print exactly). They use the arguments and source words of the first
-successful fixture row for each function; the error example uses the first
-`exponential` error row, `InvalidInput:rate`. AliasBuild's row is in
-`integers.tsv`; NormalTruncated's row is in `tests/data/normal_truncated.tsv`.
-The seeded examples use the test source from `go/replay_test.go` with seed 1.
+[go/example_test.go](../go/example_test.go) checks five examples: `ExampleUniformOpen`, `ExampleAliasBuild`, `ExampleStandardNormal`, `ExampleNormalTruncated`, `Example_errors`. Floats print to 10 significant digits; integers print exactly. Arguments and source words come from the first successful fixture rows (`values.tsv`, `integers.tsv` for AliasBuild, `tests/data/normal_truncated.tsv` for NormalTruncated); errors use the first exponential error, `InvalidInput:rate`. Seeded examples repeat `go/replay_test.go` with seed 1.
 
-The following two excerpts need the `sampling`, `fmt` and (for errors) `errors`
-imports shown in the example file. The document tests keep each excerpt and
-the combined output below equal to the marked examples.
+These excerpts need `sampling`, `fmt` and (for errors) `errors` imports. Document tests keep them and their combined output equal to the marked examples.
 
 ```go
 value := sampling.UniformOpen[float64](0)
