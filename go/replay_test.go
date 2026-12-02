@@ -68,7 +68,6 @@ func errorMatches(want string, err error) bool {
 	return (want == "NoValue" && errors.Is(err, ErrNoValue)) || (want == "NoConvergence" && errors.Is(err, ErrNoConvergence))
 }
 
-// runReplay reports all failures once, matching error kind and input name.
 func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayReport) bool) replayReport {
 	report := replayReport{}
 	var failures []string
@@ -126,13 +125,12 @@ func replayInts(t replayLogger, function string, f func(string, []string) ([]uin
 	})
 }
 
-func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (V, error) {
+func sampleAt[V any](v string, draw func(RandomSource) (V, error)) (last V, err error) {
 	r, index := seeded(v)
-	for range index {
-		if _, err := draw(r); err != nil {
-			var zero V
-			return zero, err
+	for range index + 1 {
+		if last, err = draw(r); err != nil {
+			return last, err
 		}
 	}
-	return draw(r)
+	return last, err
 }

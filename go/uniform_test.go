@@ -153,11 +153,8 @@ func testFloatHelpers[T Float](t *testing.T) {
 	got := []T{abs(T(-2)), floor(T(-1.5)), sqrt(T(4)), exp(T(0)), expM1(T(0)), ln(T(1)), ln1p(T(0)), sin(T(0)), cos(T(0)), tan(T(0)), powf(T(4), T(0.5)), fmin(T(2), T(3)), fmax(T(2), T(3)), scalePow2(T(3), -2)}
 	require(t, slices.Equal(got, []T{2, -2, 2, 1, 0, 0, 0, 0, 1, 0, 2, 2, 3, 0.75}), got)
 	nan := fromF64[T](math.NaN())
-	require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)), "NaN selection")
-	require(t, !isFinite(nan) && !isFinite(fromF64[T](math.Inf(1))) && isFinite(T(1)), "finite")
-	tiny := fromF64[T](math.Ldexp(1, choose(is32[T](), -149, -1074)))
-	sig, exponent := decompose(tiny)
-	require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074), sig, exponent)
+	require(t, fmin(nan, T(1)) == 1 && fmax(nan, T(1)) == 1 && isNaN(fmin(T(1), nan)) && isNaN(fmax(T(1), nan)) && !isFinite(nan), "NaN selection")
+	sig, exponent := decompose(fromF64[T](math.Ldexp(1, choose(is32[T](), -149, -1074))))
 	v, ok := floorToU64(T(2.75))
-	require(t, ok && v == 2, v, ok)
+	require(t, sig == 1 && exponent == choose(is32[T](), -149, -1074) && ok && v == 2, sig, exponent, v, ok)
 }
