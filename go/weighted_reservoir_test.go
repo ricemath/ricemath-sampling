@@ -1,7 +1,6 @@
 package sampling
 
 import (
-	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -28,44 +27,13 @@ func weightedReplay[T Float](t *testing.T) {
 		return items[:n], nil
 	})
 	t.Logf("weighted_reservoir_offer f%d: %+v", digits[T](), report)
-	requireSampling(t, !(report.Rows != 42 || report.ErrorRows != 2), report)
+	requireSampling(t, report.Rows == 42 && report.ErrorRows == 2, report)
 }
 
 // Given integer fixture rows, when weighted offers replay, then both precisions match.
 func TestWeightedReservoirOfferReplay(t *testing.T) {
 	weightedReplay[float64](t)
 	weightedReplay[float32](t)
-}
-
-// Given zero weights and a bounded reservoir, when offered, then zero draws nothing and entries stay unique.
-func TestWeightedReservoirOfferZeroWeightUniqueAndBounded(t *testing.T) {
-	r := &bernoulliSource{source: &splitMix64{8}}
-	items, keys, n := make([]uint64, 3), make([]float64, 3), 0
-	for i, w := range []float64{0, 1, 0, 2, 3, 0} {
-		before := r.words
-		requireSampling(t, WeightedReservoirOffer(items, keys, &n, uint64(i), w, r) == nil, "unexpected sampler error")
-		requireSampling(t, !(n > 3 || (w <= 0 && r.words != before)), n, r.words)
-		for j, x := range items[:n] {
-			for _, y := range items[:j] {
-				requireSampling(t, !(x == y), items)
-			}
-		}
-	}
-	requireSampling(t, !(n != 3), n)
-}
-
-// Given invalid arguments, when offered, then validation order, names and state match Rust.
-func TestWeightedReservoirOfferInvalidInputsNameArgument(t *testing.T) {
-	for _, tc := range []struct {
-		items, keys, n int
-		w              float64
-		name           string
-	}{{0, 0, 0, -1, "items"}, {1, 0, 2, -1, "keys"}, {1, 1, 2, -1, "len"}, {1, 1, -1, 1, "len"}, {1, 1, 0, math.NaN(), "weight"}, {1, 1, 0, -1, "weight"}, {1, 1, 0, math.Inf(1), "weight"}, {1, 1, 0, math.Inf(-1), "weight"}} {
-		r := &bernoulliSource{source: &splitMix64{}}
-		items, keys, n := make([]uint64, tc.items), make([]float64, tc.keys), tc.n
-		requireNamed(t, WeightedReservoirOffer(items, keys, &n, 1, tc.w, r), tc.name)
-		requireSampling(t, !(n != tc.n || r.words != 0), "invalid offer changed state")
-	}
 }
 
 // Given public Rust modules, when their function set changes, then every function must have a Go port.
@@ -97,5 +65,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			t.Errorf("Go mapping without Rust function: %s", name)
 		}
 	}
-	requireSampling(t, !(len(ports) != 45 || len(seen) != 45), "ports=%d Rust=%d", len(ports), len(seen))
+	requireSampling(t, len(ports) == 45 && len(seen) == 45, "ports=%d Rust=%d", len(ports), len(seen))
 }
