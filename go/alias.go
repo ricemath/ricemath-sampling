@@ -93,12 +93,15 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSou
 	if err != nil {
 		return 0, err
 	}
+	if i > uint64(^uint(0)>>1) {
+		return 0, aliasInvalid("threshold", "index does not fit")
+	}
 	index := int(i)
 	if r < threshold[index] {
 		return index, nil
 	}
 	choice := uint64(alias[index])
-	if choice >= uint64(len(threshold)) {
+	if choice > uint64(^uint(0)>>1) || choice >= uint64(len(threshold)) {
 		return 0, aliasInvalid("alias", "must name an index below the table length")
 	}
 	return int(choice), nil
