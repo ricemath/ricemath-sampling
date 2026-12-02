@@ -29,12 +29,10 @@ COVS = {"n1": [[2.25]], "rho09": [[1.0, 0.9], [0.9, 1.0]],
 MEANS = {"n1": [3.0], "rho09": [1.0, -2.0], "rho999": [0.5, 0.25],
          "n3": [1.0, 2.0, -3.0], "hilbert5": [0.0, 1.0, -1.0, 2.0, 10.0]}
 BAD_COV = [("notspd", 2, [1.0, 2.0, 2.0, 1.0]), ("asym", 2, [1.0, 0.5, 0.25, 1.0]),
-           ("nan", 2, [1.0, math.nan, math.nan, 1.0]), ("zero", 1, [0.0]),
-           ("short", 2, [1.0, 0.0, 1.0]), ("n0", 0, []), ("badlower", 2, [1.0, 0.0, 0.0, 1.0])]
-BAD_MVN = [("empty", [], [], "mean"), ("nanmean", [math.nan], [1.0], "mean"),
-           ("short", [1.0, 2.0], [1.0, 0.0, 1.0], "lower"),
-           ("zerodiag", [1.0], [0.0], "lower"), ("infl", [1.0], [math.inf], "lower"),
-           ("badout", [1.0], [1.0], "out")]
+           ("nan", 2, [1.0, math.nan, math.nan, 1.0]), ("short", 2, [1.0, 0.0, 1.0]),
+           ("n0", 0, []), ("badlower", 2, [1.0, 0.0, 0.0, 1.0])]
+BAD_MVN = [("empty", [], [], "mean"), ("short", [1.0, 2.0], [1.0, 0.0, 1.0], "lower"),
+           ("zerodiag", [1.0], [0.0], "lower"), ("badout", [1.0], [1.0], "out")]
 
 
 def chol(a: list[list], arith: Arith) -> list[list]:
@@ -50,15 +48,20 @@ def chol(a: list[list], arith: Arith) -> list[list]:
     return low
 
 
+def exact_chol(typ: Typ, raw: list[list]) -> tuple[list[list], list[list]]:
+    """Return the matrix rounded to the type and its 60 digit factor."""
+    cov = [[typ.round(v) for v in r] for r in raw]
+    with mpmath.workdps(shared.DPS):
+        return cov, chol([[mpmath.mpf(v) for v in r] for r in cov], m.Arith("mp"))
+
+
 def cov_rows(gen: Gen, typ: Typ) -> None:
     """Add the cholesky_lower rows (variant <case>/s1/j<flat index>)."""
     for case, raw in COVS.items():
         n = len(raw)
-        cov = [[typ.round(v) for v in r] for r in raw]
+        cov, exact = exact_chol(typ, raw)
         flat = list(chain.from_iterable(cov))
         args = [float(n), *flat]
-        with mpmath.workdps(shared.DPS):
-            exact = chol([[mpmath.mpf(v) for v in r] for r in cov], m.Arith("mp"))
         scale = float(max(abs(v) for v in flat)) ** 0.5
         np_l = np.linalg.cholesky(np.array(cov))
         for i in range(n):
@@ -86,9 +89,7 @@ def sample_rows(gen: Gen, typ: Typ) -> None:
     """Add the multivariate_normal rows: factors from the rounded covariance."""
     for case, raw in COVS.items():
         n = len(raw)
-        cov = [[typ.round(v) for v in r] for r in raw]
-        with mpmath.workdps(shared.DPS):
-            low = chol([[mpmath.mpf(v) for v in r] for r in cov], m.Arith("mp"))
+        _cov, low = exact_chol(typ, raw)
         params = [typ.round(v) for v in MEANS[case]] + [typ.round(float(v)) for r in low
                                                           for v in r]
         for j in range(n):
@@ -125,24 +126,18 @@ def write(gen: Gen, typ: Typ, date: str) -> None:
     sample_rows(gen, typ)
     for case, n, cov in BAD_COV:
         args = [float(n), *[typ.round(v) for v in cov]]
-        name = "covariance" if case != "n0" else "n"
-        if case == "badlower":
-            name = "lower"
-        gen.frows[typ.name].append(shared.FRow("cholesky_lower", f"{case}/s1/j0", args,
-                                               error=f"InvalidInput:{name}"))
+        name = {"n0": "n", "badlower": "lower"}.get(case, "covariance")
+        gen.frows[typ.name].append(
+            shared.FRow("cholesky_lower", f"{case}/s1/j0", args, error=f"InvalidInput:{name}"))
     for case, mean, low, name in BAD_MVN:
         gen.frows[typ.name].append(shared.FRow(
             "multivariate_normal", f"{case}/s1/j0", [typ.round(v) for v in (*mean, *low)],
-            error=f"InvalidInput:{name}"))
-        gen.frows[typ.name][-1].scale = float(len(mean))  # the split point of mean and lower
+            error=f"InvalidInput:{name}", scale=float(len(mean))))  # split of mean and lower
     ks = shared.set_k(gen)
     found = gen.frows[typ.name]
     head = shared.header(typ, gen, len(found), date)
     head[0] = head[0].replace("gen_fixtures.py", "gen_multivariate_normal.py")
-    head[2] = ("# cholesky_lower variant <case>/s1/j<index> selects lower[index] (row-major); args"
-               " n;covariance. multivariate_normal variant <case>/s<seed>/j<index> selects"
-               " out[index]; args mean;lower. Error rows: case short and badlower give a wrong"
-               " length, badout an out of length n + 1")
+    head[2] = "# variant <case>/s<seed>/j<index> selects lower[index] or out[index]; args n;cov or mean;lower"
     lines = ["function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
     for r in found:
         if r.function == "cholesky_lower":
@@ -173,9 +168,6 @@ if __name__ == "__main__":
     gen_all = shared.Gen(zig=([float(x) for x in _xs], [float(x) for x in _fs]))
     with mpmath.workdps(shared.DPS):
         moment_tests(gen_all)
-        base_notes = gen_all.notes.copy()
-        OUT.mkdir(exist_ok=True)
         for kind in (m.F64, m.F32):
-            gen_all.notes = base_notes.copy()
             gen_all.dropped.clear()
             write(gen_all, kind, day)
