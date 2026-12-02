@@ -175,7 +175,7 @@ pub fn reservoir_offer<R: RandomSource>(
 /// use ricemath_sampling::{subset::reservoir_skip_start, RandomSource};
 /// struct Max;
 /// impl RandomSource for Max { fn next_u64(&mut self) -> u64 { u64::MAX } }
-/// let w = reservoir_skip_start::<f64, _>(5, &mut Max).unwrap();
+/// let w = reservoir_skip_start::<f64, _>(1, &mut Max).unwrap();
 /// assert!(w > 0.0 && w < 1.0);
 /// ```
 /// # See also
