@@ -1,7 +1,7 @@
 //! Replay exact float-weight alias scaling fixtures and route P checks.
 #![cfg(test)]
 
-use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+use ricemath_sampling::alias::{alias_build_float, alias_sample, alias_weights_from_float};
 use ricemath_sampling::Error;
 use ricemath_sampling::uniform::RandomSource;
 
