@@ -1,0 +1,25 @@
+name: multinomial
+module: bernoulli
+status: implemented
+row: SAMPLING-MULTINOMIAL-CONDITIONAL-BINOMIAL
+functions: [multinomial]
+signatures: "pub fn multinomial<T: Float, R: RandomSource>(n: u64, weights: &[T], out: &mut [u64], rng: &mut R) -> Result<(), Error>"
+summary: "Multinomial counts into a caller slice by conditional binomial samples"
+fixture: ../data/multinomial.tsv multinomial
+formula: "left = n; count_i = binomial(left, min(weight_i / compensated_sum(weights[i..]), 1)); last = left"
+range_note: "n < 2^M; nonempty finite nonnegative weights with finite positive compensated sum; matching output length; no allocation; zero trials and deterministic counts draw nothing; binomial errors pass through"
+citations:
+  - source: "binomial chain rule; no source read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated rows, when replay runs, then counts and words match exactly, including invalid input rows"
+    test: tests/multinomial.rs
+  - route: X
+    what: "Generator checks 4000 typed mirror samples per small case against scipy multinomial pmf, chi-square p > 0.001"
+    test: tests/multinomial.rs
+  - route: P
+    what: "Given both float types, when sampled, then sums, zero weights, deterministic no-draw counts, repeatability and 20000-sample means within 5 sigma hold"
+    test: tests/multinomial.rs
+types: [f32, f64]
