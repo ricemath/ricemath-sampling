@@ -400,8 +400,8 @@ pub fn hypergeometric<R: RandomSource>(
 /// # Examples
 /// ```
 /// use ricemath_sampling::{bernoulli::multinomial, RandomSource};
-/// struct Source;
-/// impl RandomSource for Source { fn next_u64(&mut self) -> u64 { 42 } }
+/// # struct Source;
+/// # impl RandomSource for Source { fn next_u64(&mut self) -> u64 { 42 } }
 /// let mut out = [0; 3];
 /// multinomial(10, &[0.0_f64, 1.0, 0.0], &mut out, &mut Source)?;
 /// assert_eq!(out, [0, 10, 0]);
