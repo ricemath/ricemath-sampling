@@ -107,3 +107,12 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each function that can fail in `capi/` takes `detail: *mut RmSamplingErrorDetail` as its last argument; null is allowed and means no details.
+- `rm_sampling_error_kind`, `rm_sampling_error_kind_name` and `rm_sampling_version` cannot fail and do not take it.
+- The helpers return `Result<(), Fault>`; each export ends with `finish`, which writes the whole struct once (all zero on success).
+- Order: null checks, core call, output on success, `detail`, return.
+- The code gives the C argument; `field` gives the core name; `set` and the number fields are 0.
+- The library stores no state between calls.
