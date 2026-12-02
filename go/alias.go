@@ -108,8 +108,7 @@ func AliasSample(threshold []uint64, alias []uint32, total uint64, rng RandomSou
 }
 
 // AliasWeightsFromFloat writes floor(weight*2^s), the largest shared shift with sum below 2^64.
-// Common-unit weights become counts; returns the number losing fractional bits.
-// InvalidInputError checks weights nonempty, scaled length, weights finite/nonnegative, positive sum.
+// Returns the count losing fractional bits. InvalidInputError checks weights nonempty, scaled length, finite/nonnegative weights, positive sum.
 func AliasWeightsFromFloat[T Float](weights []T, scaled []uint64) (uint32, error) {
 	if len(weights) == 0 {
 		return 0, aliasInvalid("weights", "must not be empty")
