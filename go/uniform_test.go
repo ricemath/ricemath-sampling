@@ -9,10 +9,7 @@ import (
 	"testing"
 )
 
-type constantSource struct {
-	word  uint64
-	calls int
-}
+type constantSource struct{ word, calls uint64 }
 
 func (r *constantSource) NextU64() uint64 { r.calls++; return r.word }
 func require(t *testing.T, ok bool, detail ...any) {
