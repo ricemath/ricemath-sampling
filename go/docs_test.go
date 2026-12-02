@@ -1,10 +1,8 @@
 package sampling
 
 import (
-	"bytes"
 	"fmt"
 	"go/ast"
-	"go/format"
 	"go/parser"
 	"go/token"
 	"os"
@@ -121,11 +119,11 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			if !ok {
 				return true
 			}
-			var name bytes.Buffer
-			if err := format.Node(&name, fset, pair.Value); err != nil {
-				t.Fatal(err)
+			value := pair.Value
+			if indexed, ok := value.(*ast.IndexExpr); ok {
+				value = indexed.X
 			}
-			goName := strings.SplitN(name.String(), "[", 2)[0]
+			goName := value.(*ast.Ident).Name
 			if !strings.Contains(doc, "`"+goName+"`") {
 				t.Errorf("docs/go.md: missing function %s", goName)
 			}
