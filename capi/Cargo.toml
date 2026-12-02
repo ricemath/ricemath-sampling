@@ -1,0 +1,21 @@
+[package]
+name = "ricemath-sampling-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Stateless C interface to the ricemath samplers."
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-sampling = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-sampling/std"]
+
+[lints]
+workspace = true
