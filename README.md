@@ -158,6 +158,13 @@ The methods were written from the mathematics; see `PROVENANCE.md` and `NOTICE`.
 | Weighted reservoir | Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir |
 | Latin hypercube | McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code |
 
+## C library
+
+The C library `capi/` gives every sampler to C with the bits of the Rust result; the caller
+supplies the random source as a function pointer. It uses `unsafe` only at the C boundary,
+while the Rust crate has no unsafe code, and it is not published.
+See [docs/c-api.md](docs/c-api.md) for build commands, the interface and a runnable example.
+
 ## Licence
 
 MIT OR Apache-2.0.

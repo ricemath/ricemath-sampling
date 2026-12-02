@@ -59,6 +59,31 @@ static uint64_t splitmix64(void *ctx)
 }
 CASES(double, )
 CASES(float, _f32)
+static void error_details(void)
+{
+    struct source s = {42, 0};
+    double out = 0.0;
+    rm_sampling_error_detail detail;
+    const unsigned char zero[208] = {0};
+    CHECK(sizeof(detail) == 208);
+    CHECK(offsetof(rm_sampling_error_detail, code) == 0);
+    CHECK(offsetof(rm_sampling_error_detail, set) == 4);
+    CHECK(offsetof(rm_sampling_error_detail, expected) == 8);
+    CHECK(offsetof(rm_sampling_error_detail, found) == 16);
+    CHECK(offsetof(rm_sampling_error_detail, index) == 24);
+    CHECK(offsetof(rm_sampling_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_sampling_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_sampling_error_detail, field) == 48);
+    CHECK(offsetof(rm_sampling_error_detail, reason) == 80);
+    CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &out, &detail) == 257);
+    CHECK(detail.code == 257 && detail.set == 0);
+    CHECK(strcmp(detail.field, "mean") == 0);
+    CHECK(strcmp(detail.reason, "must be finite") == 0);
+    CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, NULL, &detail) == 1284);
+    CHECK(detail.code == 1284 && strcmp(detail.field, "out") == 0);
+    CHECK(rm_sampling_normal(0.0, 1.0, splitmix64, &s, &out, &detail) == 0);
+    CHECK(memcmp(&detail, zero, sizeof(detail)) == 0);
+}
 int main(void)
 {
     struct source s = {0, 0};
@@ -93,6 +118,7 @@ int main(void)
     /* A total wider than 32 bits detects a narrowed header argument. */
     total = UINT64_C(1) << 40; threshold[0] = total;
     CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
+    error_details();
     samples(); samples_f32();
     s.state = 1; s.calls = 0; result = -99.0;
     CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &result, NULL) == 257);
