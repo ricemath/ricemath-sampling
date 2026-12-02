@@ -288,6 +288,190 @@ draw!("Draw a fine uniform sample.", rm_sampling_uniform_fine, rm_sampling_unifo
 draw!(@open rm_sampling_uniform_open, f64);
 draw!(@open rm_sampling_uniform_open_f32, f32);
 
+// These macros expand only at the C boundary, after all required null checks.
+macro_rules! buffer {
+    ($p:ident, $n:ident) => {{
+        // SAFETY: caller supplies a valid aligned buffer of this length, disjoint from other arguments.
+        unsafe { core::slice::from_raw_parts_mut($p, $n) }
+    }};
+    (const $p:ident, $n:ident) => {{
+        // SAFETY: caller supplies a valid aligned readable buffer of this length, disjoint from outputs.
+        unsafe { core::slice::from_raw_parts($p, $n) }
+    }};
+    (read $p:ident) => {{
+        // SAFETY: caller supplies a valid aligned readable scalar; null was checked.
+        unsafe { $p.read() }
+    }};
+}
+macro_rules! boundary {
+    ($detail:ident, [$($arg:ident),*], [$($pointer:ident),*], $out:expr, [$($next:ident, $ctx:ident => $rng:ident)?], $body:expr) => {{
+        let names = &[$(stringify!($arg)),*];
+        let result = (|| {
+            $(if $pointer.is_null() { return Err(null_fault(stringify!($pointer), names)); })*
+            $(let next = $next.ok_or_else(|| null_fault(stringify!($next), names))?;
+            let mut $rng = CallbackSource { next, ctx: $ctx };)?
+            // SAFETY: output is checked by sample; caller guarantees its alignment and writability.
+            unsafe { sample($out, names, || $body) }
+        })();
+        // SAFETY: caller guarantees a non-null detail is aligned, writable, and disjoint.
+        unsafe { finish(result, $detail) }
+    }};
+}
+
+/// Draw a dimensionless Bernoulli trial, written as 0 or 1.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_bernoulli(p: f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
+}
+/// Draw the number of failures before the first success.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_geometric(p: f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
+}
+/// Draw a dimensionless Bernoulli trial, written as 0 or 1.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_bernoulli_f32(p: f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli(p, &mut rng).map(i32::from))
+}
+/// Draw the number of failures before the first success.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_geometric_f32(p: f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [p, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::geometric(p, &mut rng))
+}
+/// Draw an exact ratio trial, written as 0 or 1.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_bernoulli_ratio(numerator: u64, denominator: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut i32, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [numerator, denominator, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli_ratio(numerator, denominator, &mut rng).map(i32::from))
+}
+/// Draw an unbiased integer in [0, n).
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_uniform_below(n: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, next_u64, ctx, out], [out], out, [next_u64, ctx => rng], ricemath_sampling::uniform_below(n, &mut rng))
+}
+/// Shuffle u64 items; shuffle an index array to permute caller data.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_shuffle_u64(items: *mut u64, items_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [items, items_len, next_u64, ctx], [items], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::shuffle(buffer!(items, items_len), &mut rng))
+}
+/// Draw a sorted subset of the integer range [0, n).
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_choose_sorted(n: u64, out: *mut u64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::choose_sorted(n, buffer!(out, out_len), &mut rng))
+}
+/// Offer an item to a uniform reservoir; seen counts prior offers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_reservoir_offer(items: *mut u64, items_len: usize, seen: *mut u64, item: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [items, items_len, seen, item, next_u64, ctx], [items, seen], seen, [next_u64, ctx => rng], { let mut count = buffer!(read seen); ricemath_sampling::reservoir_offer(buffer!(items, items_len), &mut count, item, &mut rng)?; Ok(count) })
+}
+/// Offer an item with nonnegative relative weight to a reservoir.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_weighted_reservoir_offer(items: *mut u64, items_len: usize, keys: *mut f64, keys_len: usize, len: *mut usize, item: u64, weight: f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [items, items_len, keys, keys_len, len, item, weight, next_u64, ctx], [items, keys, len], len, [next_u64, ctx => rng], { let mut count = buffer!(read len); ricemath_sampling::weighted_reservoir_offer(buffer!(items, items_len), buffer!(keys, keys_len), &mut count, item, weight, &mut rng)?; Ok(count) })
+}
+/// Offer an item with nonnegative relative weight to a reservoir.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_weighted_reservoir_offer_f32(items: *mut u64, items_len: usize, keys: *mut f32, keys_len: usize, len: *mut usize, item: u64, weight: f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [items, items_len, keys, keys_len, len, item, weight, next_u64, ctx], [items, keys, len], len, [next_u64, ctx => rng], { let mut count = buffer!(read len); ricemath_sampling::weighted_reservoir_offer(buffer!(items, items_len), buffer!(keys, keys_len), &mut count, item, weight, &mut rng)?; Ok(count) })
+}
+/// Build an exact integer alias table; out receives the total weight.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// `detail` may be null or aligned and valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_build(weights: *const u64, weights_len: usize, threshold: *mut u64, threshold_len: usize, alias: *mut u32, alias_len: usize, work: *mut u32, work_len: usize, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [weights, weights_len, threshold, threshold_len, alias, alias_len, work, work_len, out], [weights, threshold, alias, work, out], out, [], ricemath_sampling::alias_build(buffer!(const weights, weights_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len)))
+}
+/// Draw a dimensionless index from an integer alias table.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_sample(threshold: *const u64, threshold_len: usize, alias: *const u32, alias_len: usize, total: u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, out: *mut usize, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [threshold, threshold_len, alias, alias_len, total, next_u64, ctx, out], [threshold, alias, out], out, [next_u64, ctx => rng], ricemath_sampling::alias_sample(buffer!(const threshold, threshold_len), buffer!(const alias, alias_len), total, &mut rng))
+}
+/// Fill ordered dimensionless strata of [0, 1), subject to rounding.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_stratified(out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified(buffer!(out, out_len), &mut rng))
+}
+/// Fill point-major dimensionless Latin hypercube coordinates in [0, 1).
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube(n: usize, out: *mut f64, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::latin_hypercube(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+/// Fill ordered dimensionless strata of [0, 1), subject to rounding.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_stratified_f32(out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified(buffer!(out, out_len), &mut rng))
+}
+/// Fill point-major dimensionless Latin hypercube coordinates in [0, 1).
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube_f32(n: usize, out: *mut f32, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::latin_hypercube(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+
 /// The low byte of a status code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sampling_error_kind(code: i32) -> i32 {
@@ -487,12 +671,13 @@ mod tests {
                     let mut c = Words { state: seed, calls: 0 };
                     let mut r = Words { state: seed, calls: 0 };
                     let ctx = ptr::from_mut(&mut c).cast();
+                    let (p, q): ($t, $t) = (0.3, 0.25);
                     let mut b = -9;
                     status!(0, $ber(0.3, Some(splitmix), ctx, &mut b, ptr::null_mut()));
-                    assert_eq!(b, i32::from(ricemath_sampling::bernoulli(0.3 as $t, &mut r).expect("trial")));
+                    assert_eq!(b, i32::from(ricemath_sampling::bernoulli(p, &mut r).expect("trial")));
                     let mut g = 99;
                     status!(0, $geo(0.25, Some(splitmix), ctx, &mut g, ptr::null_mut()));
-                    assert_eq!(g, ricemath_sampling::geometric(0.25 as $t, &mut r).expect("geometric"));
+                    assert_eq!(g, ricemath_sampling::geometric(q, &mut r).expect("geometric"));
                     assert_eq!(c, r);
                     let (mut items, mut expected) = ([0; 2], [0; 2]);
                     let (mut keys, mut ek): ([$t; 2], [$t; 2]) = ([0.0; 2], [0.0; 2]);
