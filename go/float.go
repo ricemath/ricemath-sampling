@@ -11,19 +11,14 @@ func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
 func epsilon[T Float]() T          { return scalePow2(T(1), 1-digits[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }
-func fmin[T Float](x, y T) T {
-	if x < y {
+func choose[V any](condition bool, x, y V) V {
+	if condition {
 		return x
 	}
 	return y
 }
-
-func fmax[T Float](x, y T) T {
-	if x > y {
-		return x
-	}
-	return y
-}
+func fmin[T Float](x, y T) T { return choose(x < y, x, y) }
+func fmax[T Float](x, y T) T { return choose(x > y, x, y) }
 
 func isFinite[T Float](x T) bool { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
 func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
@@ -41,15 +36,10 @@ func cos[T Float](x T) T              { return T(math.Cos(float64(x))) }
 func tan[T Float](x T) T              { return T(math.Tan(float64(x))) }
 func powf[T Float](x, y T) T          { return T(math.Pow(float64(x), float64(y))) }
 func scalePow2[T Float](x T, n int) T { return T(math.Ldexp(float64(x), n)) }
-func digits[T Float]() int {
-	if is32[T]() {
-		return 24
-	}
-	return 53
-}
+func digits[T Float]() int            { return choose(is32[T](), 24, 53) }
 
 func decompose[T Float](v T) (uint64, int) {
-	if !isFinite(v) {
+	if !isFinite(v) || !(abs(v) > 0) {
 		return 0, 0
 	}
 	word, m, bias := math.Float64bits(float64(v))&^(uint64(1)<<63), 52, 1075
@@ -58,9 +48,6 @@ func decompose[T Float](v T) (uint64, int) {
 	}
 	field, frac := int((word>>m)&0x7ff), word&((1<<m)-1)
 	if field == 0 {
-		if frac == 0 {
-			return 0, 0
-		}
 		return frac, 1 - bias
 	}
 	return frac | (1 << m), field - bias
