@@ -305,3 +305,71 @@ func BenchmarkUniformOpenGo(b *testing.B)  { benchmark(b, false, false) }
 func BenchmarkUniformOpenCgo(b *testing.B) { benchmark(b, true, false) }
 func BenchmarkStratifiedGo(b *testing.B)   { benchmark(b, false, true) }
 func BenchmarkStratifiedCgo(b *testing.B)  { benchmark(b, true, true) }
+
+// Given the integer and mutable-buffer signatures, when called, then Go and C agree on outputs and error kinds.
+func TestBufferAndIntegerAgreement(t *testing.T) {
+	for _, tc := range []struct {
+		native, pure any
+		args         []any
+	}{
+		{Bernoulli, sampling.Bernoulli[float64], []any{0.5}},
+		{BernoulliF32, sampling.Bernoulli[float32], []any{float32(0.5)}},
+		{Geometric, sampling.Geometric[float64], []any{0.5}},
+		{GeometricF32, sampling.Geometric[float32], []any{float32(0.5)}},
+		{BernoulliRatio, sampling.BernoulliRatio, []any{uint64(1), uint64(3)}},
+		{UniformBelow, sampling.UniformBelow, []any{uint64(17)}},
+		{UniformBelow, sampling.UniformBelow, []any{uint64(0)}},
+		{Shuffle, sampling.Shuffle[uint64], []any{[]uint64{0, 1, 2, 3}}},
+		{ChooseSorted, sampling.ChooseSorted, []any{uint64(12), make([]uint64, 3)}},
+		{ReservoirOffer, sampling.ReservoirOffer, []any{make([]uint64, 2), new(uint64), uint64(7)}},
+		{WeightedReservoirOffer, sampling.WeightedReservoirOffer[float64], []any{make([]uint64, 2), make([]float64, 2), new(int), uint64(7), 1.0}},
+		{WeightedReservoirOfferF32, sampling.WeightedReservoirOffer[float32], []any{make([]uint64, 2), make([]float32, 2), new(int), uint64(7), float32(1)}},
+		{AliasBuild, sampling.AliasBuild, []any{[]uint64{1, 2}, make([]uint64, 2), make([]uint32, 2), make([]uint32, 2)}},
+		{AliasSample, sampling.AliasSample, []any{[]uint64{3, 3}, []uint32{0, 1}, uint64(3)}},
+	} {
+		run := func(f any) ([]any, []any) {
+			values := make([]reflect.Value, 0, len(tc.args)+1)
+			for _, a := range tc.args {
+				v := reflect.ValueOf(a)
+				switch {
+				case v.Kind() == reflect.Slice:
+					w := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+					reflect.Copy(w, v)
+					v = w
+				case v.Kind() == reflect.Pointer:
+					w := reflect.New(v.Type().Elem())
+					w.Elem().Set(v.Elem())
+					v = w
+				}
+				values = append(values, v)
+			}
+			fn := reflect.ValueOf(f)
+			if fn.Type().NumIn() > len(values) {
+				values = append(values, reflect.ValueOf(&source{}))
+			}
+			outputs := fn.Call(values)
+			result := make([]any, len(outputs))
+			for i, v := range outputs {
+				if v.Type().Implements(reflect.TypeFor[error]()) {
+					if v.IsNil() {
+						result[i] = "-"
+					} else {
+						result[i] = kind(v.Interface().(error))
+					}
+				} else {
+					result[i] = v.Interface()
+				}
+			}
+			buffers := make([]any, len(tc.args))
+			for i := range tc.args {
+				buffers[i] = values[i].Interface()
+			}
+			return result, buffers
+		}
+		a, b := run(tc.native)
+		c, d := run(tc.pure)
+		if !reflect.DeepEqual(a, c) || !reflect.DeepEqual(b, d) {
+			t.Errorf("%T: %v %v / %v %v", tc.native, a, b, c, d)
+		}
+	}
+}

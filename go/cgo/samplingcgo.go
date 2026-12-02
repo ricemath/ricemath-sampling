@@ -352,58 +352,25 @@ func ChooseSorted(n uint64, out []uint64, rng sampling.RandomSource) error {
 
 // ReservoirOffer calls the corresponding Rust sampler; see package sampling for its input contract.
 func ReservoirOffer(items []uint64, seen *uint64, item uint64, rng sampling.RandomSource) error {
-	var seenValue C.uint64_t
-	if seen != nil {
-		seenValue = C.uint64_t(*seen)
-	}
-	var seenPointer *C.uint64_t
-	if seen != nil {
-		seenPointer = &seenValue
-	}
 	err := invoke(rng, "items,items_len,seen,item,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_reservoir_offer((*C.uint64_t)(pointer(items)), C.size_t(len(items)), seenPointer, C.uint64_t(item), next, ctx, d)
+		return C.rm_sampling_reservoir_offer((*C.uint64_t)(pointer(items)), C.size_t(len(items)), (*C.uint64_t)(unsafe.Pointer(seen)), C.uint64_t(item), next, ctx, d)
 	})
-	if seen != nil {
-		*seen = uint64(seenValue)
-	}
 	return err
 }
 
 // WeightedReservoirOffer calls the corresponding Rust sampler; see package sampling for its input contract.
 func WeightedReservoirOffer(items []uint64, keys []float64, length *int, item uint64, weight float64, rng sampling.RandomSource) error {
-	var lengthValue C.size_t
-	if length != nil {
-		lengthValue = C.size_t(*length)
-	}
-	var lengthPointer *C.size_t
-	if length != nil {
-		lengthPointer = &lengthValue
-	}
 	err := invoke(rng, "items,items_len,keys,keys_len,len,item,weight,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_weighted_reservoir_offer((*C.uint64_t)(pointer(items)), C.size_t(len(items)), (*C.double)(pointer(keys)), C.size_t(len(keys)), lengthPointer, C.uint64_t(item), C.double(weight), next, ctx, d)
+		return C.rm_sampling_weighted_reservoir_offer((*C.uint64_t)(pointer(items)), C.size_t(len(items)), (*C.double)(pointer(keys)), C.size_t(len(keys)), (*C.size_t)(unsafe.Pointer(length)), C.uint64_t(item), C.double(weight), next, ctx, d)
 	})
-	if length != nil {
-		*length = int(lengthValue)
-	}
 	return err
 }
 
 // WeightedReservoirOfferF32 calls the corresponding Rust sampler; see package sampling for its input contract.
 func WeightedReservoirOfferF32(items []uint64, keys []float32, length *int, item uint64, weight float32, rng sampling.RandomSource) error {
-	var lengthValue C.size_t
-	if length != nil {
-		lengthValue = C.size_t(*length)
-	}
-	var lengthPointer *C.size_t
-	if length != nil {
-		lengthPointer = &lengthValue
-	}
 	err := invoke(rng, "items,items_len,keys,keys_len,len,item,weight,next_u64,ctx,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
-		return C.rm_sampling_weighted_reservoir_offer_f32((*C.uint64_t)(pointer(items)), C.size_t(len(items)), (*C.float)(pointer(keys)), C.size_t(len(keys)), lengthPointer, C.uint64_t(item), C.float(weight), next, ctx, d)
+		return C.rm_sampling_weighted_reservoir_offer_f32((*C.uint64_t)(pointer(items)), C.size_t(len(items)), (*C.float)(pointer(keys)), C.size_t(len(keys)), (*C.size_t)(unsafe.Pointer(length)), C.uint64_t(item), C.float(weight), next, ctx, d)
 	})
-	if length != nil {
-		*length = int(lengthValue)
-	}
 	return err
 }
 
