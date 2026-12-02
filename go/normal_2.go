@@ -23,28 +23,21 @@ func checkInterval[T Float](lower, upper T) error {
 		inputCheck{lower >= upper, "upper", "must be above lower"})
 }
 
-func uniformProposal[T Float](lo, hi T, logRatio func(T) T, rng RandomSource) (T, error) {
-	width := hi - lo
-	for range RoundLimit {
-		u := UniformOpen[T](rng.NextU64())
-		z := fmin(lo+T(width*u), hi)
-		if ln(UniformFine[T](rng)) <= logRatio(z) {
-			return z, nil
-		}
-	}
-	return 0, &NoConvergenceError{Reason: "normal_truncated rejected every round"}
-}
-
 func truncatedCore[T Float](lo, hi T, rng RandomSource) (T, error) {
 	width := hi - lo
-	if lo >= 0 && width <= T(1)/fmax(lo, T(1)) {
-		lo2 := lo * lo
-		return uniformProposal(lo, hi, func(z T) T { return T(lo2-T(z*z)) * T(0.5) }, rng)
-	}
-	if lo < 0 && width < sqrt(T(2)*fromF64[T](math.Pi)) {
-		return uniformProposal(lo, hi, func(z T) T { return -T(T(0.5)*z) * z }, rng)
-	}
+	uniform := lo >= 0 && width <= T(1)/fmax(lo, T(1)) || lo < 0 && width < sqrt(T(2)*fromF64[T](math.Pi))
 	for range RoundLimit {
+		if uniform {
+			z := fmin(lo+T(width*UniformOpen[T](rng.NextU64())), hi)
+			ratio := -T(T(0.5)*z) * z
+			if lo >= 0 {
+				ratio = T(T(lo*lo)-T(z*z)) * T(0.5)
+			}
+			if ln(UniformFine[T](rng)) <= ratio {
+				return z, nil
+			}
+			continue
+		}
 		var z T
 		var err error
 		if lo >= 0 {
@@ -90,25 +83,13 @@ func NormalBetween[T Float](mean, stdDev, lower, upper T, rng RandomSource) (T, 
 }
 
 func checkCovariance[T Float](covariance []T, n int, lower []T) error {
-	if n <= 0 || uint(n) > ^uint(0)/uint(n) {
-		return &InvalidInputError{Name: "n", Reason: "must be at least 1 and n * n must fit"}
-	}
-	if err := checkInputs(
+	validN := n > 0 && uint(n) <= ^uint(0)/uint(n)
+	return checkInputs(
+		inputCheck{!validN, "n", "must be at least 1 and n * n must fit"},
 		inputCheck{uint(len(covariance)) != uint(n)*uint(n), "covariance", "must have n * n entries"},
-		inputCheck{uint(len(lower)) != uint(n)*uint(n), "lower", "must have n * n entries"}); err != nil {
-		return err
-	}
-	if !finiteValues(covariance) {
-		return &InvalidInputError{Name: "covariance", Reason: "must be finite"}
-	}
-	for i := 0; i < n; i++ {
-		for j := 0; j < i; j++ {
-			if covariance[i*n+j] != covariance[j*n+i] {
-				return &InvalidInputError{Name: "covariance", Reason: "must be exactly symmetric"}
-			}
-		}
-	}
-	return nil
+		inputCheck{uint(len(lower)) != uint(n)*uint(n), "lower", "must have n * n entries"},
+		inputCheck{!finiteValues(covariance), "covariance", "must be finite"},
+		inputCheck{validN && len(covariance) == n*n && !allValues(covariance, func(i int, v T) bool { return v == covariance[(i%n)*n+i/n] }), "covariance", "must be exactly symmetric"})
 }
 
 // CholeskyLower writes row-major L with covariance=L*Lᵀ; L has square-root covariance units. InvalidInputError checks n, covariance length, lower length, finite covariance, exact symmetry, then positive definiteness. Upper entries are clea <<cut 4 chars by kit>>
