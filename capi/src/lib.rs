@@ -111,7 +111,7 @@ macro_rules! draw {
         }
     };
     (@call ricemath_sampling::uniform::uniform_fine, $t:ty, $rng:expr) => { Ok(ricemath_sampling::uniform::uniform_fine::<$t, _>($rng)) };
-    (@call $($core:ident)::+, $t:ty, $rng:expr $(, $p:ident)*) => { $($core)::+($($p,)* $rng) };
+    (@call $($core:ident)::+, $t:ty, $rng:expr $(, $p:expr)*) => { $($core)::+($($p,)* $rng) };
     (@open $name:ident, $t:ty) => {
         /// Convert one word to an open uniform sample.
         /// # Safety
@@ -231,7 +231,7 @@ mod tests {
         }};
     }
     macro_rules! replay {
-        ($t:ty, $c:ident, $core:path $(, $arg:expr)*) => {
+        ($t:ty, $c:ident, $($core:ident)::+ $(, $arg:expr)*) => {
             for seed in [1, 2, 3] {
                 let mut c = Words { state: seed, calls: 0 };
                 let mut rust = Words { state: seed, calls: 0 };
@@ -239,7 +239,8 @@ mod tests {
                 // SAFETY: the callback context and output are exclusive live values.
                 let code = unsafe { $c($($arg,)* Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out) };
                 assert_eq!(code, 0);
-                let expected: $t = $core($($arg,)* &mut rust).expect("valid sample");
+                let expected: Result<$t, Error> = draw!(@call $($core)::+, $t, &mut rust $(, $arg)*);
+                let expected = expected.expect("valid sample");
                 assert_eq!(out.to_bits(), expected.to_bits());
                 assert_eq!(c, rust);
             }
@@ -265,20 +266,7 @@ mod tests {
                     replay!($t, $beta, ricemath_sampling::beta, 2.0, 5.0);
                     replay!($t, $chi, ricemath_sampling::chi_squared, 3.0);
                     replay!($t, $student, ricemath_sampling::student_t, 3.0);
-                    for seed in [1, 2, 3] {
-                        let mut c = Words { state: seed, calls: 0 };
-                        let mut rust = Words { state: seed, calls: 0 };
-                        let mut out: $t = -99.0;
-                        status!(
-                            0,
-                            $fine(Some(splitmix), ptr::from_mut(&mut c).cast(), &mut out)
-                        );
-                        assert_eq!(
-                            out.to_bits(),
-                            ricemath_sampling::uniform_fine::<$t, _>(&mut rust).to_bits()
-                        );
-                        assert_eq!(c, rust);
-                    }
+                    replay!($t, $fine, ricemath_sampling::uniform::uniform_fine);
                     let mut out: $t = -99.0;
                     for bits in [0, 1 << 63, u64::MAX] {
                         status!(0, $open(bits, &mut out));
@@ -306,7 +294,10 @@ mod tests {
                     assert_eq!(out.to_bits(), (<$t>::from(-99.0_f32)).to_bits());
                     assert_eq!(c.calls, 0);
                     c.state = $overflow;
-                    let mut rust = Words { state: $overflow, calls: 0 };
+                    let mut rust = Words {
+                        state: $overflow,
+                        calls: 0,
+                    };
                     status!(2, $par(0.002, 1.0, Some(splitmix), ctx, &mut out));
                     assert!(matches!(
                         ricemath_sampling::pareto::<$t, _>(0.002, 1.0, &mut rust),
