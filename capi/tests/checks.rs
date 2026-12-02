@@ -90,7 +90,7 @@ macro_rules! weighted_invalid {
                 "next_u64",
                 "ctx",
             ];
-            let (mut items, mut keys, mut len) = ([77], [123.0 as $t], 0);
+            let (mut items, mut keys, mut len) = ([77], [<$t>::from(123.0_f32)], 0);
             let mut rust = Source { state: 1, calls: 0 };
             let e = core_api::weighted_reservoir_offer(
                 &mut items, &mut keys, &mut len, 9, weight, &mut rust,
@@ -117,7 +117,7 @@ macro_rules! weighted_invalid {
             assert_eq!(code, 1 + 256 * 7);
             assert!(same_detail(&d, &fault_of(&e, names).detail()));
             assert_eq!(items, [77]);
-            assert_eq!(keys[0].to_bits(), (123.0 as $t).to_bits());
+            assert_eq!(keys[0].to_bits(), (<$t>::from(123.0_f32)).to_bits());
             assert_eq!((len, c.calls, rust.calls), (0, 0, 0));
             $count += 1;
         }
@@ -178,7 +178,7 @@ macro_rules! argument {
         if $null == $name {
             None
         } else {
-            Some($v as unsafe extern "C" fn(*mut c_void) -> u64)
+            Some($v)
         }
     };
 }
