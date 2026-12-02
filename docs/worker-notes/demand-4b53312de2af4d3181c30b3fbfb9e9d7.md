@@ -3,3 +3,4 @@ Start with replay and property tests, then implement normalized normal sampling.
 Generate oracle data with independent high-precision and float routes.
 Run the focused test and project gate; preserve existing protected files.
 CodeGraph has no indexed symbols; using direct reads. Existing oracle arithmetic and replay helpers can support the new generator without shared edits.
+Wrote replay and distribution property tests before sampler implementation; next generate data and demonstrate the missing-API failure.
