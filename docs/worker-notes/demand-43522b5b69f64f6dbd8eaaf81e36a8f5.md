@@ -2,3 +2,5 @@ I will port the nine stratified, subset, and weighted-reservoir functions into t
 Tests will first demonstrate the missing API, then replay both fixture precisions and verify input errors and properties.
 I will preserve Rust draw order and arithmetic, use existing Go helpers, and run the project gate.
 Only the six task files and this required progress record will change; the launcher owns commits.
+
+Source review complete: CodeGraph index is empty; direct reads establish the exact Rust checks and arithmetic. Next I will write replay and property tests before implementation.
