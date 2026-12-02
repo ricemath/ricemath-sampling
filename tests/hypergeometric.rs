@@ -35,6 +35,9 @@ fn replay_every_row() {
         }
         if *error == "-" {
             assert_eq!(result.unwrap(), expected.parse::<u64>().unwrap(), "{line}");
+            if args[1] == 0 || args[1] == args[0] || args[2] == 0 || args[2] == args[0] {
+                assert_eq!(source.next_u64(), before.next_u64(), "edge drew a word");
+            }
         } else {
             assert!(
                 matches!(result, Err(Error::InvalidInput { name, .. })
@@ -57,13 +60,10 @@ fn support_moments_and_repeatability() {
         (1000, 1, 999),
         (100_000, 400, 300),
         (1_000_000, 500_000, 10),
-        (1_u32 << 31, 1_u32 << 30, 1000),
+        (1_u32 << 31, 1_u32 << 30, 1000_u32),
     ] {
-        let (n, k, d) = (
-            f64::from(population),
-            f64::from(successes),
-            f64::from(draws),
-        );
+        let [n, k, d] = [population, successes, draws].map(f64::from);
+        let [nn, kk, dd] = [population, successes, draws].map(u64::from);
         let mean = d * k / n;
         let variance = d * (k / n) * (1.0 - k / n) * (n - d) / (n - 1.0);
         // Falling factorial moments E[(X)_r] = (draws)_r (successes)_r / (population)_r.
@@ -81,14 +81,9 @@ fn support_moments_and_repeatability() {
         let mut second = first.clone();
         let (mut sum, mut squares) = (0.0, 0.0);
         for _ in 0..20_000 {
-            let args = (
-                u64::from(population),
-                u64::from(successes),
-                u64::from(draws),
-            );
-            let x = hypergeometric(args.0, args.1, args.2, &mut first).unwrap();
-            assert!(x >= (args.1 + args.2).saturating_sub(args.0) && x <= args.1.min(args.2));
-            assert_eq!(Ok(x), hypergeometric(args.0, args.1, args.2, &mut second));
+            let x = hypergeometric(nn, kk, dd, &mut first).unwrap();
+            assert!(x >= (kk + dd).saturating_sub(nn) && x <= kk.min(dd));
+            assert_eq!(Ok(x), hypergeometric(nn, kk, dd, &mut second));
             let x = f64::from(u32::try_from(x).unwrap());
             sum += x;
             squares += (x - mean).powi(2);
@@ -110,16 +105,6 @@ impl RandomSource for Word {
 #[test]
 fn endpoints_validation_and_rejection_limit() {
     for (n, k, d, expected) in [
-        (0, 0, 0, 0),
-        (10, 0, 4, 0),
-        (10, 10, 4, 4),
-        (10, 3, 0, 0),
-        (10, 3, 10, 3),
-        (u64::from(u32::MAX), u64::from(u32::MAX), 1, 1),
-    ] {
-        assert_eq!(hypergeometric(n, k, d, &mut Word(None)), Ok(expected));
-    }
-    for (n, k, d, expected) in [
         (10, 11, 11, "successes"),
         (10, 3, 11, "draws"),
         (1 << 32, 1, 1, "population"),
@@ -132,7 +117,6 @@ fn endpoints_validation_and_rejection_limit() {
         hypergeometric(3, 1, 1, &mut Word(Some(0))),
         Err(Error::NoConvergence { .. })
     ));
-    // With four items and two marked, these sources exhaust the marked or unmarked items.
     assert_eq!(hypergeometric(4, 2, 2, &mut Word(Some(1 << 62))), Ok(2));
     assert_eq!(hypergeometric(4, 2, 2, &mut Word(Some(u64::MAX))), Ok(0));
 }
