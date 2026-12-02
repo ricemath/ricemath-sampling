@@ -1,8 +1,6 @@
 package sampling
 
-import (
-	"testing"
-)
+import "testing"
 
 func replayInversion[T Float](t *testing.T) {
 	total := 0
@@ -13,7 +11,8 @@ func replayInversion[T Float](t *testing.T) {
 	}{
 		{"exponential", func(a, _ T, r RandomSource) (T, error) { return Exponential(a, r) }, 83, 3, 80},
 		{"weibull", Weibull[T], choose(is32[T](), 81, 82), 2, choose(is32[T](), 79, 80)},
-		{"gumbel", Gumbel[T], 62, 2, 60}, {"logistic", Logistic[T], 62, 2, 60},
+		{"gumbel", Gumbel[T], 62, 2, 60},
+		{"logistic", Logistic[T], 62, 2, 60},
 		{"cauchy", Cauchy[T], 61, 1, 60},
 		{"pareto", Pareto[T], choose(is32[T](), 76, 79), choose(is32[T](), 14, 9), choose(is32[T](), 62, 70)},
 	} {
@@ -25,7 +24,8 @@ func replayInversion[T Float](t *testing.T) {
 				}
 				return sampleAt(v, func(r RandomSource) (T, error) { return tc.draw(a[0], second, r) })
 			})
-			checkReport(t, report, tc.rows, tc.errors, tc.x)
+			t.Logf("replay: %+v", report)
+			require(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.x, report)
 			total += report.Rows
 		})
 	}

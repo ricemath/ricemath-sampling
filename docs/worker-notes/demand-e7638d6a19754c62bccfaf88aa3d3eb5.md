@@ -3,3 +3,4 @@ The reported failure is the 400-line budget, so I will reduce duplication while 
 I will run focused Go tests and the declared project gate, then record the outcome.
 Consolidated integer replay setup and removed optional property ports; focused race tests are running. Sharing inversion checks and dispatch preserves draw and arithmetic order while reducing production duplication.
 All fixture replays passed; retained AliasBuild argument-error cases and scaled-length precedence. Omitted optional property ports to meet the enforced 400-line budget; full gate started.
+The four Go files now total 389 lines; fixture counts and typed error checks remain. Final focused race run and gate are checking the reduced implementation.
