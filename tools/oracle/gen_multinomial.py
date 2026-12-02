@@ -16,9 +16,7 @@ from scipy import stats
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-m = importlib.import_module("methods")
-b = importlib.import_module("gen_poisson_binomial")
-tables = importlib.import_module("tables")
+m, b, tables = map(importlib.import_module, ("methods", "gen_poisson_binomial", "tables"))
 
 
 def compensated(s: m.Sampler, weights: list[m.Num]) -> m.Num:
@@ -46,14 +44,12 @@ def draw(s: m.Sampler, n: int, weights: list[float]) -> list[int]:
 
 def check_distribution(s: m.Sampler, n: int, weights: list[float]) -> None:
     """Pool rare cells before a chi-square check against scipy's multinomial pmf."""
-    probabilities = np.array(weights) / sum(weights)
     cells = [(*prefix, n - sum(prefix)) for prefix in
              itertools.product(range(n + 1), repeat=len(weights) - 1) if sum(prefix) <= n]
-    pmf = stats.multinomial.pmf(cells, n, probabilities)
+    pmf = stats.multinomial.pmf(cells, n, np.array(weights) / sum(weights))
     samples = np.array([draw(s, n, weights) for _ in range(4000)])
     observed = np.array([np.all(samples == cell, axis=1).sum() for cell in cells])
-    expected = 4000 * pmf
-    regular = expected >= 5
+    expected, regular = 4000 * pmf, 4000 * pmf >= 5
     observed = np.r_[observed[regular], observed[~regular].sum()]
     expected = np.r_[expected[regular], expected[~regular].sum()]
     positive = expected > 0
@@ -66,8 +62,7 @@ def main() -> None:
     """Validate independent routes before writing the generated fixture."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    mpmath.mp.dps = 60
+    date, mpmath.mp.dps = parser.parse_args().date, 60
     _, _, xs, fs, _ = tables.table()
     rows, dropped = [], 0
     for typ in (m.F64, m.F32):

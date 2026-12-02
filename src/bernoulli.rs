@@ -391,14 +391,12 @@ pub fn hypergeometric<R: RandomSource>(
 
 /// Multinomial counts in caller storage by conditional [`binomial`] samples.
 /// # Usage
-/// Requires `n < 2^MANTISSA_DIGITS` and matching nonempty slices. Weights must be
-/// finite and nonnegative with a finite positive compensated sum. Recomputes
-/// each suffix sum without allocation, taking quadratic time in category count.
-/// Draws conditional binomials in order; zero weights or no trials draw nothing.
-/// The last category receives the remainder.
+/// Recomputes compensated suffix sums without allocation (quadratic time).
+/// Draws binomials in order, skips zero weights/trials, then stores the remainder.
 /// # Errors
-/// Checks `n`, `weights`, then `out` before draws or writes. Binomial errors pass
-/// through and can leave earlier output counts written.
+/// Checks `n < 2^M`, nonempty finite nonnegative weights with finite positive sum,
+/// then matching lengths before draws/writes. Binomial errors pass through and
+/// can leave earlier counts written. Here `M` is `T::MANTISSA_DIGITS`.
 /// # Examples
 /// ```
 /// use ricemath_sampling::{bernoulli::multinomial, RandomSource};
