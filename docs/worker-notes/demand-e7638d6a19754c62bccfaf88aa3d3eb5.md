@@ -3,3 +3,5 @@ Read the plan and existing Go error, float, and replay helpers before editing.
 Write tests first, verify the missing APIs fail, then implement within the four named Go files.
 Run focused Go tests and the declared project gate; preserve all generated fixtures.
 - 2026-12-02T19:00:04Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-e7638d6a19754c62bccfaf88aa3d3eb5.md.
+Read Rust methods and tests, Go helpers, fixture headers, and gate configuration. Added tests for every replay and requested Rust property; checking that the missing APIs fail before implementation.
+The test-first run failed on the absent public APIs as expected. Implemented all ten functions, preserving draw/check order and exact integer arithmetic; running focused replays and property tests now.
