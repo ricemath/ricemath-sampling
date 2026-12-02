@@ -2,15 +2,13 @@ package sampling
 
 import "math"
 
-// Abs and floor are exact; sqrt is correctly rounded (including float32).
-// Scaling and representation helpers use exact binary operations for normal results.
-// Transcendentals use Go math algorithms rather than Rust libm; float32 is
-// evaluated in float64 then rounded. Fixture tolerances apply, not bit identity.
+// Abs/floor are exact and sqrt correctly rounded, also for float32. Scaling
+// is exact for normal results. Other math wrappers use Go algorithms rather
+// than libm (float32 via float64); agreement is within fixture tolerances.
 func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
 
 func epsilon[T Float]() T          { return scalePow2(T(1), 1-digits[T]()) }
 func fromF64[T Float](v float64) T { return T(v) }
-func fromU32[T Float](v uint32) T  { return T(v) }
 func choose[V any](condition bool, x, y V) V {
 	if condition {
 		return x
@@ -42,15 +40,9 @@ func decompose[T Float](v T) (uint64, int) {
 	if !isFinite(v) || abs(v) <= 0 {
 		return 0, 0
 	}
-	word, m, bias := math.Float64bits(float64(v))&^(uint64(1)<<63), 52, 1075
-	if is32[T]() {
-		word, m, bias = uint64(math.Float32bits(float32(v))&^(uint32(1)<<31)), 23, 150
-	}
-	field, frac := int((word>>m)&0x7ff), word&((1<<m)-1)
-	if field == 0 {
-		return frac, 1 - bias
-	}
-	return frac | (1 << m), field - bias
+	_, exp := math.Frexp(float64(v))
+	exp = max(exp-digits[T](), choose(is32[T](), -149, -1074))
+	return uint64(math.Ldexp(math.Abs(float64(v)), -exp)), exp
 }
 
 func floorToU64[T Float](v T) (uint64, bool) {

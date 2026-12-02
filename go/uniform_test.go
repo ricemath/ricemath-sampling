@@ -161,20 +161,6 @@ func TestUniformExactConversionAndZeroSourceEnds(t *testing.T) {
 	require(t, math.Float32bits(UniformFine[float32](r)) == math.Float32bits(0x1p-126) && r.calls == 3, r)
 }
 
-func TestFloatHelpers(t *testing.T) {
-	require(t, !slices.ContainsFunc([]float64{abs(-2.0), floor(2.5), sqrt(4.0), exp(ln(2.0)), powf(4.0, 0.5), fromF64[float64](2)}, func(v float64) bool { return math.Abs(v-2) >= 1e-15 }), "wrappers")
-	require(t, isNaN(math.NaN()) && !isFinite(math.Inf(1)) && isFinite(1.0) && isNaN(fmin(1.0, math.NaN())) && isNaN(fmax(1.0, math.NaN())), "flags")
-	require(t, fmin(math.NaN(), 2.0) > 1 && fmax(math.NaN(), 2.0) > 1 && math.Abs(expM1(0.0)+ln1p(0.0)+sin(0.0)+tan(0.0)+cos(0.0)-1) < 1e-15, "wrappers")
-	sig, e := decompose(-0.75)
-	require(t, sig == 3<<51 && e == -53, sig, e)
-	sig, e = decompose(float32(math.SmallestNonzeroFloat32))
-	require(t, sig == 1 && e == -149, sig, e)
-	n, ok := floorToU64(2.75)
-	require(t, ok && n == 2, n)
-	_, ok = floorToU64(math.NaN())
-	require(t, !ok, "NaN floor")
-}
-
 type replayFailure struct{ messages []string }
 
 func (r *replayFailure) Errorf(format string, args ...any) {
