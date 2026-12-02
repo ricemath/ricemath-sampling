@@ -9,3 +9,4 @@ Strict lint found sentinel comparison, complex float test, and caller-selected f
 Strict golangci-lint now reports zero issues. Simulated missing Go: all five new steps print SKIPPED and reach GATE GREEN. Existing full gate checks pass so far.
 First full gate passed Rust and C checks, then staticcheck could not write its external cache. Rerunning the unchanged gate with temporary cache environment overrides.
 Gate baseline checker also counts Go lint exceptions. Removed the exception and normalized the fixture path; verifying both lint systems before rerun.
+Full gate passed existing Rust/C checks, Go build/vet, formatters, strict lints, and race tests; cross builds are running. Diff contains only authorized files plus required worker notes.
