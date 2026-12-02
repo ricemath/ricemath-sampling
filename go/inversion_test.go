@@ -25,8 +25,7 @@ func replayInversion[T Float](t *testing.T) {
 				}
 				return sampleAt(v, func(r RandomSource) (T, error) { return tc.draw(a[0], second, r) })
 			})
-			t.Logf("replay: %+v", report)
-			require(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.x, report)
+			checkReport(t, report, tc.rows, tc.errors, tc.x)
 			total += report.Rows
 		})
 	}
