@@ -13,3 +13,4 @@ Documented the cgo build, ABI coverage, panic behavior, package choice, and meas
 The gate has passed Rust host/no_std tests and is continuing through documentation and Go checks. The four Go files total 799 lines; no lint exceptions, dependency changes, fixture changes, or gate changes were needed.
 The first gate stopped only because staticcheck's default cache directory is read-only. Rerun with XDG_CACHE_HOME in /tmp and the existing temporary golangci cache; no repository configuration changes.
 Final review confirms C borrows only scalar/slice memory synchronously, handle integers cross through C without Go pointer casts, empty slices receive aligned non-null storage, and callback panics resume after C returns. Awaiting the complete rerun with writable caches.
+The cache-adjusted gate continues successfully through host and no_std Rust tests. No implementation changes since the final 799-line version; waiting for Go race tests and cross builds.
