@@ -3,12 +3,9 @@
 use core::{ffi::c_void, ptr};
 use ricemath_sampling::{self as core_api, RandomSource};
 use ricemath_sampling_capi::*;
-
 #[derive(Debug)]
-struct Source {
-    state: u64,
-    calls: usize,
-}
+#[rustfmt::skip]
+struct Source { state: u64, calls: usize }
 impl RandomSource for Source {
     fn next_u64(&mut self) -> u64 {
         self.calls += 1;
@@ -36,37 +33,25 @@ fn detail(mark: bool) -> RmSamplingErrorDetail {
 fn same_detail(a: &RmSamplingErrorDetail, b: &RmSamplingErrorDetail) -> bool {
     a == b && a.expected_value.to_bits() == b.expected_value.to_bits() && a.found_value.to_bits() == b.found_value.to_bits()
 }
+#[rustfmt::skip]
 fn parse<T: core::str::FromStr>(text: &str) -> T
-where
-    T::Err: core::fmt::Debug,
-{
-    text.parse().unwrap()
-}
+where T::Err: core::fmt::Debug,
+{ text.parse().unwrap() }
 fn part(variant: &str, prefix: char) -> Option<u64> {
     variant
         .split('/')
         .find_map(|p| p.strip_prefix(prefix)?.parse().ok())
 }
 #[derive(Debug)]
-struct Row {
-    function: &'static str,
-    variant: &'static str,
-    args: Vec<&'static str>,
-    error: &'static str,
-    narrow: bool,
-}
+#[rustfmt::skip]
+struct Row { function: &'static str, variant: &'static str, args: Vec<&'static str>, error: &'static str, narrow: bool }
 #[derive(Debug)]
-struct Sample {
-    code: i32,
-    bits: Vec<u64>,
-    state: u64,
-    detail: RmSamplingErrorDetail,
-}
+#[rustfmt::skip]
+struct Sample { code: i32, bits: Vec<u64>, state: u64, detail: RmSamplingErrorDetail }
 impl Sample {
+    #[rustfmt::skip]
     fn same(&self, other: &Self) -> bool {
-        self.code == other.code
-            && self.bits == other.bits
-            && self.state == other.state
+        self.code == other.code && self.bits == other.bits && self.state == other.state
             && same_detail(&self.detail, &other.detail)
     }
 }
