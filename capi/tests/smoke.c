@@ -59,7 +59,7 @@ static uint64_t splitmix64(void *ctx)
 }
 CASES(double, )
 CASES(float, _f32)
-static void exact(void)
+int main(void)
 {
     struct source s = {0, 0};
     double result = -99.0; float xf = 0.0f;
@@ -93,11 +93,8 @@ static void exact(void)
     /* A total wider than 32 bits detects a narrowed header argument. */
     total = UINT64_C(1) << 40; threshold[0] = total;
     CHECK(rm_sampling_alias_sample(threshold, 1, alias, 1, total, splitmix64, &s, &index, NULL) == 0 && index == 0);
-}
-static void errors(void)
-{
-    struct source s = {1, 0};
-    double result = -99.0;
+    samples(); samples_f32();
+    s.state = 1; s.calls = 0; result = -99.0;
     CHECK(rm_sampling_normal(NAN, 1.0, splitmix64, &s, &result, NULL) == 257);
     CHECK(result >= -99.0 && result <= -99.0 && s.calls == 0);
     CHECK(rm_sampling_error_kind(257) == 1);
@@ -107,11 +104,7 @@ static void errors(void)
     CHECK(s.calls == 0);
     s.state = 13;
     CHECK(rm_sampling_pareto(0.002, 1.0, splitmix64, &s, &result, NULL) == 2);
-}
-int main(void)
-{
     const char *names[] = {"ok", "invalid_input", "no_value", "no_convergence", "null_pointer", "panic", "unknown_error"};
-    exact(); samples(); samples_f32(); errors();
     for (int32_t i = 0; i <= 6; ++i) { CHECK(strcmp(rm_sampling_error_kind_name(i), names[i]) == 0); }
     CHECK(strcmp(rm_sampling_error_kind_name(99), "unknown") == 0);
     CHECK(strlen(rm_sampling_version()) > 0);
