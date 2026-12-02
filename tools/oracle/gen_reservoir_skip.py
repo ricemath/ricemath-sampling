@@ -73,7 +73,7 @@ def main() -> None:
                 seed += 1
                 oracle = replay(k, seed, "mp" if kind == "f64" else "mp32")
                 mirror = replay(k, seed, kind)
-                if any(o[:2] != x[:2] or o[3] != x[3] for o, x in zip(oracle, mirror)):
+                if any(o[:2] != x[:2] or o[3] != x[3] for o, x in zip(oracle, mirror, strict=True)):
                     continue
                 accepted += 1
                 for step, (skip, slot, w, count) in enumerate(oracle):
@@ -89,7 +89,7 @@ def main() -> None:
         rows.append(f"reservoir_skip_{fn}\terror/s1/i0\t{k},{w}\t{error}\t0\t0\t0\t0\t0")
     header = [f"# gen_reservoir_skip.py v1; date {date}; Python {sys.version.split()[0]}",
               f"# mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-              "# O: 60 digits; drop seeds with different float floors; bound = row k * eps * abs(W).",
+              "# O: 60 digits; drop differing float floors; bound = row k * eps * abs(W).",
               f"# X p={check_law()}; scipy chisquare, N=50, k=5, 20000 streams; p > 0.001.",
               "# function\tvariant\targs\terror\tskip\tslot\tW_f64_bits\tk\tnext_word"]
     (HERE.parent.parent / "tests/data/reservoir_skip.tsv").write_text(
