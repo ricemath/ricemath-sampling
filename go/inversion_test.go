@@ -16,18 +16,16 @@ func replayInversion[T Float](t *testing.T) {
 		{"cauchy", Cauchy[T], 61, 1, 60},
 		{"pareto", Pareto[T], choose(is32[T](), 76, 79), choose(is32[T](), 14, 9), choose(is32[T](), 62, 70)},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			report := replay(t.Errorf, tc.name, func(v string, a []T) (T, error) {
-				second := T(0)
-				if len(a) > 1 {
-					second = a[1]
-				}
-				return sampleAt(v, func(r RandomSource) (T, error) { return tc.draw(a[0], second, r) })
-			})
-			t.Logf("replay: %+v", report)
-			require(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.x, report)
-			total += report.Rows
+		report := replay(t.Errorf, tc.name, func(v string, a []T) (T, error) {
+			second := T(0)
+			if len(a) > 1 {
+				second = a[1]
+			}
+			return sampleAt(v, func(r RandomSource) (T, error) { return tc.draw(a[0], second, r) })
 		})
+		t.Logf("replay: %+v", report)
+		require(t, report.Rows == tc.rows && report.ErrorRows == tc.errors && report.XRows == tc.x, report)
+		total += report.Rows
 	}
 	require(t, total == choose(is32[T](), 425, 429), total)
 }
