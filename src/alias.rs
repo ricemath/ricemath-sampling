@@ -5,6 +5,8 @@
 //!
 //! ```text
 //! pub fn alias_build(weights: &[u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
+//! pub fn alias_weights_from_float<T: Float>(weights: &[T], scaled: &mut [u64]) -> Result<u32, Error>
+//! pub fn alias_build_float<T: Float>(weights: &[T], scaled: &mut [u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
 //! pub fn alias_sample<R: RandomSource>(threshold: &[u64], alias: &[u32], total: u64, rng: &mut R) -> Result<usize, Error>
 //! ```
 //!
