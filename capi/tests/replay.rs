@@ -109,7 +109,7 @@ macro_rules! floats {
                 }
                 $($name => {
                     for _ in 0..=index {
-                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core($(parse::<$t>(a[$i]),)* &mut s.rust), $c($(parse::<$t>(a[$i]),)* Some(splitmix), s.context()), <$t>::from(-123.0_f32))?;
+                        scalar!(s, [$($p,)* "next_u64", "ctx", "out"], core_api::$core::<$t, _>($(parse::<$t>(a[$i]),)* &mut s.rust), $c($(parse::<$t>(a[$i]),)* Some(splitmix), s.context()), <$t>::from(-123.0_f32))?;
                     }
                     Ok(())
                 },)*
@@ -240,4 +240,52 @@ fn integers(f: &str, v: &str, a: &[&str], s: &mut Replay) -> Result<(), Error> {
         }
         _ => panic!("unknown integer function {f}"),
     }
+}
+#[test]
+fn replay_values_and_integers() {
+    let start = Instant::now();
+    let mut failures = Vec::new();
+    for (name, text, expected, expected_errors, functions) in [
+        ("values.tsv", include_str!("../../tests/fixtures/values.tsv"), 1105, 35, 17),
+        ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 1090, 41, 17),
+        ("integers.tsv", include_str!("../../tests/fixtures/integers.tsv"), 493, 24, 11),
+    ] {
+        let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
+        let col = |name| columns.iter().position(|&c| c == name).unwrap();
+        let (mut count, mut errors, mut names) = (0, 0, BTreeSet::new());
+        for line in lines {
+            let row: Vec<_> = line.split('\t').collect();
+            let (f, v, args) = (row[col("function")], row[col("variant")], row[col("args")]);
+            let a: Vec<_> = if args == "-" { vec![] } else { args.split(',').collect() };
+            count += 1;
+            names.insert(f);
+            let mut error = false;
+            for null in [false, true] {
+                if null && !error { break; }
+                let seed = part(v, 's').unwrap_or(0);
+                let mut s = Replay { rust: Source(seed), c: seed, null, ok: true };
+                let result = if f == "splitmix64" {
+                    let want: Vec<u64> = row[col("o")].split(',').map(parse).collect();
+                    let rust: Vec<_> = (0..4).map(|_| s.rust.next_u64()).collect();
+                    let c: Vec<_> = (0..4).map(|_| {
+                        // SAFETY: context points to the live, separate C generator state.
+                        unsafe { splitmix(s.context()) }
+                    }).collect();
+                    s.ok &= rust == want && c == want;
+                    Ok(())
+                } else if name == "integers.tsv" { integers(f, v, &a, &mut s) }
+                else if name == "values.tsv" { float64(f, v, &a, &mut s) }
+                else { float32(f, v, &a, &mut s) };
+                error = result.is_err();
+                s.ok &= error == (row[col("error")] != "-") && s.rust.0 == s.c;
+                if !s.ok { failures.push(format!("{name} {f} {v} null_detail={null}")); }
+            }
+            errors += usize::from(error);
+        }
+        println!("{name}: {count} rows, {errors} errors, {} functions", names.len());
+        assert_eq!((count, errors, names.len()), (expected, expected_errors, functions));
+    }
+    println!("replay seconds: {:.6}", start.elapsed().as_secs_f64());
+    assert!(failures.is_empty(), "{} differing rows:\n{}", failures.len(), failures.into_iter().take(20).collect::<Vec<_>>().join("\n"));
 }
