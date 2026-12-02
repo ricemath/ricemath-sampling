@@ -418,3 +418,160 @@ pub fn normal_between<T: Float, R: RandomSource>(
         })
     }
 }
+
+/// The lower Cholesky factor `L` of a symmetric positive definite matrix, so that `L L^T`
+/// equals `covariance`.
+///
+/// Both matrices are row-major `n` by `n`. Row `i` runs over `j <= i`:
+/// `s = c_ij - sum_{k<j} L_ik L_jk` (the sum from `k = 0` up). For `j < i` the entry is
+/// `L_ij = s / L_jj`; for `j = i` the pivot `s` must be above 0 and `L_ii = sqrt(s)`. The
+/// part above the diagonal is set to 0.
+///
+/// # Usage
+///
+/// Use it once for a covariance matrix, then pass `lower` to [`multivariate_normal`] for
+/// each sample. The unit of `lower` is the unit of the deviation (the root of `covariance`).
+/// Common mistakes: a matrix that is only nearly symmetric; a column-major layout; a
+/// matrix with a zero eigenvalue (a pivot of 0 is an error).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"n"` when `n` is 0 or `n * n` overflows; `"covariance"` or
+/// `"lower"` when a slice does not have `n * n` entries; `"covariance"` when an entry is
+/// not finite, the matrix is not exactly symmetric, or a pivot is not above 0. On an
+/// error `lower` may hold a partial factor.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::normal::cholesky_lower;
+/// let mut lower = [0.0_f64; 4];
+/// cholesky_lower(&[4.0, 2.0, 2.0, 5.0], 2, &mut lower).unwrap();
+/// assert_eq!(lower, [2.0, 0.0, 1.0, 2.0]);
+/// assert!(cholesky_lower(&[1.0, 2.0, 2.0, 1.0], 2, &mut lower).is_err());
+/// ```
+///
+/// # See also
+///
+/// - [`multivariate_normal`]: draws a sample with this factor.
+pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> Result<(), Error> {
+    let nn = n
+        .checked_mul(n)
+        .filter(|&v| v > 0)
+        .ok_or_else(|| invalid("n", "must be at least 1 and n * n must fit"))?;
+    if covariance.len() != nn {
+        return Err(invalid("covariance", "must have n * n entries"));
+    }
+    if lower.len() != nn {
+        return Err(invalid("lower", "must have n * n entries"));
+    }
+    if covariance.iter().any(|c| !c.is_finite()) {
+        return Err(invalid("covariance", "must be finite"));
+    }
+    for i in 0..n {
+        for j in 0..i {
+            if covariance[i * n + j] != covariance[j * n + i] {
+                return Err(invalid("covariance", "must be exactly symmetric"));
+            }
+        }
+    }
+    lower.fill(T::ZERO);
+    for i in 0..n {
+        for j in 0..=i {
+            let mut s = covariance[i * n + j];
+            for k in 0..j {
+                s = s - lower[i * n + k] * lower[j * n + k];
+            }
+            if i == j {
+                if !(s > T::ZERO && s.is_finite()) {
+                    return Err(invalid("covariance", "must be positive definite"));
+                }
+                lower[i * n + i] = s.sqrt();
+            } else {
+                lower[i * n + j] = s / lower[j * n + j];
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A multivariate normal sample `mean + L z` from a lower Cholesky factor `L`.
+///
+/// `n = mean.len()`. First `z_i = `[`standard_normal`] for `i` in index order, stored in
+/// `out`. Then for `i` from `n - 1` down to 0: `out_i = mean_i + sum_{j<=i} L_ij z_j` (the
+/// sum from `j = 0` up). The loop order keeps the `z_j` with `j < i` in `out` until they are
+/// used, so no scratch is needed. `lower` is row-major `n` by `n`; only the part on and
+/// under the diagonal is read.
+///
+/// # Usage
+///
+/// Get `lower` from [`cholesky_lower`] of the covariance. `mean`, `out` and the entries of
+/// `lower` are in the unit of the variable. Common mistakes: passing the covariance and not
+/// its factor; a `lower` that is not row-major.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"mean"` when it is empty or not finite; `"lower"` when it does
+/// not have `n * n` entries, is not finite, or has a diagonal entry that is not above 0;
+/// `"out"` when its length is not `n` (no word is drawn). [`Error::NoValue`] when a result
+/// is not finite; [`standard_normal`] errors pass through. On an error `out` may be changed.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::{RandomSource, normal::multivariate_normal};
+/// struct Zero;
+/// impl RandomSource for Zero {
+///     fn next_u64(&mut self) -> u64 {
+///         0
+///     }
+/// }
+/// let mut out = [0.0_f64; 2];
+/// multivariate_normal(&[1.0, 2.0], &[1.0, 0.0, 0.5, 1.0], &mut out, &mut Zero).unwrap();
+/// assert_eq!(out[0].to_bits(), 1.0_f64.to_bits());
+/// ```
+///
+/// # See also
+///
+/// - [`cholesky_lower`]: the factor of a covariance matrix.
+/// - [`normal`]: one variable.
+pub fn multivariate_normal<T: Float, R: RandomSource>(
+    mean: &[T],
+    lower: &[T],
+    out: &mut [T],
+    rng: &mut R,
+) -> Result<(), Error> {
+    let n = mean.len();
+    if n == 0 || mean.iter().any(|m| !m.is_finite()) {
+        return Err(invalid("mean", "must be not empty and finite"));
+    }
+    if n.checked_mul(n) != Some(lower.len())
+        || lower.iter().any(|l| !l.is_finite())
+        || (0..n).any(|i| !(lower[i * n + i] > T::ZERO))
+    {
+        return Err(invalid(
+            "lower",
+            "must be n * n finite entries with a diagonal above 0",
+        ));
+    }
+    if out.len() != n {
+        return Err(invalid("out", "must have the length of mean"));
+    }
+    for z in out.iter_mut() {
+        *z = standard_normal(rng)?;
+    }
+    for i in (0..n).rev() {
+        let mut acc = T::ZERO;
+        for j in 0..=i {
+            acc = acc + lower[i * n + j] * out[j];
+        }
+        let y = mean[i] + acc;
+        if !y.is_finite() {
+            return Err(Error::NoValue {
+                reason: "multivariate_normal result is not finite",
+            });
+        }
+        out[i] = y;
+    }
+    Ok(())
+}
