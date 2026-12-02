@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: multivariate_normal
+module: normal
+status: implemented
+row: SAMPLING-MULTIVARIATE-NORMAL-CHOLESKY
+functions: [cholesky_lower, multivariate_normal]
+signatures: |
+  pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> Result<(), Error>
+  pub fn multivariate_normal<T: Float, R: RandomSource>(mean: &[T], lower: &[T], out: &mut [T], rng: &mut R) -> Result<(), Error>
+summary: "Lower Cholesky factor of a symmetric positive definite matrix, and a multivariate normal sample mean + L z"
+fixture: ../data/multivariate_normal.tsv multivariate_normal
+formula: "L_ij = (c_ij - sum_{k<j} L_ik L_jk) / L_jj for j < i, L_ii = sqrt(c_ii - sum_{k<i} L_ik^2); z_i = standard_normal in index order, then out_i = mean_i + sum_{j<=i} L_ij z_j for i from n - 1 down to 0"
+range_note: "n >= 1; covariance finite, exactly symmetric, every pivot > 0; lower n * n finite with a diagonal > 0; mean finite; out of length n; NoValue for a result that is not finite"
+citations:
+  - source: "Cholesky factorisation and the affine map of independent standard normal values"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "the same method in mpmath at 60 digits on the same words, the factor computed from the matrix rounded to the type; check |y - o| <= k eps scale"
+    test: tests/multivariate_normal.rs
+  - route: X
+    what: "numpy.linalg.cholesky of each matrix (column x of the factor rows); scipy.stats.multivariate_normal moments against the sample mean of 4000 float64 mirror draws"
+    test: tests/multivariate_normal.rs
+  - route: P
+    what: "L L^T equals the covariance within 8 n eps scale; sample mean and covariance of 2 * 10^4 draws near the input; the same seed gives the same bits; input errors draw no word"
+    test: tests/multivariate_normal.rs
+types: [f32, f64]
