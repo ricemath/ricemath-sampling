@@ -7,7 +7,9 @@
 //! `BadCall`. A row without an error must give `Ok`, a row with an error the error of its
 //! column; any other result is a failure (stderr, exit 1).
 use ricemath_sampling_wasm::{FUNCTION_NAMES, Fault, call};
-use std::fmt::Write as _;
+use core::fmt::Write as _;
+use std::io::Write as _;
+use std::process::ExitCode;
 
 const CAP: usize = 1024;
 const FILES: [(&str, bool); 18] = [
@@ -155,10 +157,10 @@ fn seg(variant: &str, tag: char) -> Option<u64> {
     variant
         .split('/')
         .filter_map(|p| p.strip_prefix(tag)?.parse::<u64>().ok())
-        .last()
+        .next_back()
 }
 fn lens(a: &[f64]) -> Vec<f64> {
-    let mut v = vec![a.len() as f64];
+    let mut v = vec![num(a.len())];
     v.extend_from_slice(a);
     v
 }
@@ -166,30 +168,12 @@ fn at<'a>(f: &[&'a str], i: usize) -> Result<&'a str, String> {
     f.get(i).copied().ok_or_else(|| format!("short row {f:?}"))
 }
 fn num(n: usize) -> f64 {
-    n as f64
+    f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-/// The last record of one row.
-fn replay(
-    name: &str,
-    number: u32,
-    variant: &str,
-    a: &str,
-    f32m: bool,
-    error: bool,
-) -> Result<Rec, String> {
-    let seed = seg(variant, 's').ok_or_else(|| format!("{variant}: no seed"))?;
-    let mut ch = Chain::new(f32m, seed);
-    let index = usize::try_from(seg(variant, 'i').unwrap_or(0)).map_err(|e| e.to_string())?;
-    let mut last = None;
-    let mut seq = |ch: &mut Chain, prefix: &[f64], n: usize| -> Result<Rec, String> {
-        let mut r = None;
-        for _ in 0..n {
-            r = Some(ch.next(number, prefix)?);
-        }
-        r.ok_or_else(|| "no call".to_string())
-    };
-    let one = match name {
+/// Prefix of the call and whether the sample `i<index>` repeats it, for the simple functions.
+fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>, String> {
+    Ok(match name {
         "standard_normal" | "normal" | "normal_tail" | "exponential" | "weibull" | "gumbel"
         | "logistic" | "cauchy" | "pareto" | "gamma" | "beta" | "chi_squared" | "student_t"
         | "fisher_f" | "normal_truncated" | "normal_between" | "uniform_fine" | "bernoulli"
@@ -220,7 +204,7 @@ fn replay(
         }
         "shuffle" => {
             let n = a.parse::<u64>().map_err(|e| e.to_string())?;
-            let mut v = vec![n as f64];
+            let mut v = vec![f64::from(u32::try_from(n).map_err(|e| e.to_string())?)];
             v.extend((0..n).map(f64::from_bits));
             Some((v, false))
         }
@@ -248,13 +232,50 @@ fn replay(
             Some((v, false))
         }
         _ => None,
-    };
-    if let Some((prefix, sequential)) = one {
+    })
+}
+
+/// The last record of one row.
+fn replay(
+    name: &str,
+    number: u32,
+    variant: &str,
+    a: &str,
+    f32m: bool,
+    error: bool,
+) -> Result<Rec, String> {
+    let seed = seg(variant, 's').ok_or_else(|| format!("{variant}: no seed"))?;
+    let mut ch = Chain::new(f32m, seed);
+    let index = usize::try_from(seg(variant, 'i').unwrap_or(0)).map_err(|e| e.to_string())?;
+    if let Some((prefix, sequential)) = simple(name, variant, a)? {
         if error {
             return Ok(ch.fixed(number, &prefix));
         }
-        return seq(&mut ch, &prefix, if sequential { index + 1 } else { 1 });
+        return seq(&mut ch, number, &prefix, if sequential { index + 1 } else { 1 });
     }
+    stateful(name, number, variant, a, error, &mut ch, index)
+}
+
+fn seq(ch: &mut Chain, number: u32, prefix: &[f64], n: usize) -> Result<Rec, String> {
+    let mut r = None;
+    for _ in 0..n {
+        r = Some(ch.next(number, prefix)?);
+    }
+    r.ok_or_else(|| "no call".to_string())
+}
+
+/// The functions that carry state from call to call.
+fn stateful(
+    name: &str,
+    number: u32,
+    variant: &str,
+    a: &str,
+    error: bool,
+    ch: &mut Chain,
+    index: usize,
+) -> Result<Rec, String> {
+    let f32m = ch.f32m;
+    let mut last = None;
     match name {
         "alias_sample" => {
             let w = ints(a)?;
@@ -267,7 +288,7 @@ fn replay(
             if error {
                 return Ok(ch.fixed(number, &p));
             }
-            seq(&mut ch, &p, index + 1)
+            seq(ch, number, &p, index + 1)
         }
         "multinomial" => Err("multinomial: use the row form".to_string()),
         "reservoir_offer" => {
@@ -276,10 +297,10 @@ fn replay(
                 n.parse::<u64>().map_err(|e| e.to_string())?,
                 k.parse::<usize>().map_err(|e| e.to_string())?,
             );
-            let (mut items, mut seen) = (vec![0.0; k], 0.0);
+            let (mut items, mut offered) = (vec![0.0; k], 0.0);
             for item in 0..n {
                 let mut p = lens(&items);
-                p.extend([seen, f64::from_bits(item)]);
+                p.extend([offered, f64::from_bits(item)]);
                 let r = ch.next(number, &p)?;
                 if r.status != 0 {
                     return Ok(r);
