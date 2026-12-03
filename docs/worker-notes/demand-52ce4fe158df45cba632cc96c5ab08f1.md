@@ -11,3 +11,4 @@ Wasm parity exposed pointer-width overflow in core strata checks (2_usize.pow(32
 Both deliberate failures passed: removed Functions member caused exit 1; wasm32-only Weibull argument swap caused replay exit 1. Both source mutations restored.
 Both negative checks failed as required (types 0.12 s; swapped wasm arguments: 123 differences in 0.86 s), then restored. Both skip branches reached GATE GREEN. Starting full gate.
 Full gate is running after formatting and lint corrections; fixture manifest and specs checks passed. Working tree snapshots are handled by the launcher.
+Gate passed formatting, Clippy, repository lint checks, and C lint/build; workspace tests are still running. No fixture or dependency changes.
