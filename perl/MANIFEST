@@ -3,4 +3,7 @@
 MANIFEST
 Makefile.PL
 lib/Math/RiceMath/Sampling.pm
+lib/Math/RiceMath/Sampling/Error.pm
+lib/Math/RiceMath/Sampling/FFI.pm
 t/00-dist.t
+t/02-part2.t
