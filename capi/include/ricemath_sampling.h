@@ -102,6 +102,27 @@ int32_t rm_sampling_latin_hypercube_f32(size_t n, float *out, size_t out_len, ui
 int32_t rm_sampling_error_kind(int32_t code);
 const char * rm_sampling_error_kind_name(int32_t code);
 const char * rm_sampling_version(void);
+/* normal */
+int32_t rm_sampling_normal_truncated(double lower, double upper, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_normal_truncated_f32(float lower, float upper, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_normal_between(double mean, double std_dev, double lower, double upper, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_normal_between_f32(float mean, float std_dev, float lower, float upper, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+/* alias */
+int32_t rm_sampling_alias_weights_from_float(const double *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint32_t *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_alias_build_float(const double *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint64_t *threshold, size_t threshold_len, uint32_t *alias, size_t alias_len, uint32_t *work, size_t work_len, uint64_t *out, rm_sampling_error_detail *detail);
+/* normal */
+int32_t rm_sampling_cholesky_lower(const double *covariance, size_t covariance_len, size_t n, double *lower, size_t lower_len, rm_sampling_error_detail *detail);
+int32_t rm_sampling_multivariate_normal(const double *mean, size_t mean_len, const double *lower, size_t lower_len, double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_unit_sphere(double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_unit_ball(double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* alias */
+int32_t rm_sampling_alias_weights_from_float_f32(const float *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint32_t *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_alias_build_float_f32(const float *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint64_t *threshold, size_t threshold_len, uint32_t *alias, size_t alias_len, uint32_t *work, size_t work_len, uint64_t *out, rm_sampling_error_detail *detail);
+/* normal */
+int32_t rm_sampling_cholesky_lower_f32(const float *covariance, size_t covariance_len, size_t n, float *lower, size_t lower_len, rm_sampling_error_detail *detail);
+int32_t rm_sampling_multivariate_normal_f32(const float *mean, size_t mean_len, const float *lower, size_t lower_len, float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_unit_sphere_f32(float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_unit_ball_f32(float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
