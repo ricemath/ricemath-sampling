@@ -478,8 +478,8 @@ mod tests {
                 else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
             if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
         }
-        assert_eq!(names.len(), 35);
-        assert_eq!(names.len() + 10, FUNCTION_NAMES.len());
+        assert_eq!(names.len(), 45);
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
         for (name, actual) in names.iter().take(27).zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
         assert_eq!(rm_sampling_wasm_function_count(), 45); assert_eq!(rm_sampling_wasm_function_name(45), 0);
     }
