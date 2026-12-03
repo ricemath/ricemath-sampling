@@ -13,7 +13,7 @@ our $VERSION = '0.1.0';
 require Math::RiceMath::Sampling::FFI;
 
 # Row: Perl name, C name, argument names, tokens in C order (T float, u uint64, s size_t, r source;
-# <x read only, =x in place, >x result; x is T u i z). A twin _f32 uses float for T.
+# <x read only, =x array in place, &x scalar reference, >x result; x is T u i z b). A twin _f32 uses float for T.
 my @TABLE = (
     [ 'uniform_open',  'uniform_open',  'bits',                                 'u >T' ],
     [ 'uniform_fine',  'uniform_fine',  'rng',                                  'r >T' ],
