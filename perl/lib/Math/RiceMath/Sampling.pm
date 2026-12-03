@@ -127,7 +127,7 @@ sub _make {
         my $source = exists $arg{rng} ? Math::RiceMath::Sampling::FFI::callback( _word_source( $arg{rng}, \@failures ) ) : undef;
         my ( $c_args, $keep, $changed, $result ) = _arguments( \@tokens, [ map { $arg{$_} } grep { $_ ne 'rng' } @names ], $pack, $source );
         my $detail = Math::RiceMath::Sampling::FFI::Detail->new;
-        my $code   = $call->call( @{$c_args}, $detail );
+        my $code   = $call->call( @{$c_args}, $detail->pointer );
         for my $buffer ( @{$changed} ) { @{ $buffer->[0] } = unpack $buffer->[2] . q{*}, $keep->[ $buffer->[1] ] }
         die $failures[0] if @failures;
         _throw( $code, $detail ) if $code;
