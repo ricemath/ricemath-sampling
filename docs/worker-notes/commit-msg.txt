@@ -1,0 +1,6 @@
+SAMPLING-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS: Perl replay of the fixture stream (not yet run)
+
+Adds perl/t/10-replay.t and perl/t/lib/Replay.pm; lists both in perl/MANIFEST.
+The Perl steps of the gate were not run in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
