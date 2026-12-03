@@ -5,7 +5,7 @@ import sys
 import ricemath_sampling as sampling
 
 
-def splitmix64(seed: int):
+def splitmix64(seed: int) -> object:
     """Yield the same unsigned words as the C example source."""
     mask = (1 << 64) - 1
     state = seed

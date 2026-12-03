@@ -31,9 +31,8 @@ def test_example_matches_documents() -> None:
         (ROOT / "docs/c-api.md").read_text(encoding="utf-8"), "capi/examples/example.c"
     )
     assert expected == native
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
     completed = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
