@@ -55,4 +55,5 @@ def test_document_covers_public_api() -> None:
             "\n".join(line for line in table.splitlines() if line.startswith("|")),
         )
     )
-    assert set(sampling.__all__) <= names, set(sampling.__all__) - names
+    exports = set(vars(sampling)["__all__"])
+    assert exports <= names, exports - names
