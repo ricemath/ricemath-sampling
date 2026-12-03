@@ -2,7 +2,6 @@
 
 import os
 import struct
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
@@ -117,7 +116,8 @@ def fixture_rows() -> tuple[list[Row], int]:
     source = os.environ.get("RICEMATH_SAMPLING_RESULTS")
     assert source, "RICEMATH_SAMPLING_RESULTS must name the native fixture_results.tsv"
     lines = Path(source).read_text(encoding="utf-8").splitlines()
-    assert lines and lines[-1].startswith("END "), "missing END count"
+    assert lines, "empty fixture stream"
+    assert lines[-1].startswith("END "), "missing END count"
     tag, count = lines[-1].split()
     assert tag == "END"
     return [decode_line(line) for line in lines[:-1]], int(count)
@@ -157,6 +157,13 @@ def parameters(row: Row) -> dict:
             if key in {"seen", "len", "w"}:
                 params[key] = [params[key]]
             cursor += 1
+    add_buffers(row, params, cursor)
+    return params
+
+
+def add_buffers(row: Row, params: dict, cursor: int) -> None:
+    """Supply work buffers whose sizes are implied by other arguments."""
+    raw = row.arguments
     if row.name.startswith("alias_") and row.name != "alias_sample":
         params["weights"] = list(raw) if row.name == "alias_build" else [number(v) for v in raw]
         for key in ("scaled", "threshold", "alias", "work"):
@@ -171,7 +178,6 @@ def parameters(row: Row) -> dict:
         params["out"] = [0] * (params["k"] ** params["d"] * params["d"])
     if row.name in {"latin_hypercube", "latin_hypercube_centred"}:
         params["perm"] = [0] * params["n"]
-    return params
 
 
 def result_bits(row: Row, params: dict, result: object) -> tuple[int, ...]:
@@ -190,7 +196,7 @@ def result_bits(row: Row, params: dict, result: object) -> tuple[int, ...]:
 
 def compare_row(row: Row) -> str | None:
     """Replay one call with private buffers; return a diagnostic on any mismatch."""
-    function: Callable = FUNCTIONS[row.name][0]
+    function = FUNCTIONS[row.name][0]
     if row.precision == "f32":
         function = getattr(sampling, function.__name__ + "_f32")
     params = parameters(row)
@@ -227,10 +233,9 @@ def test_results_environment_required() -> None:
     """Given no reference variable, when loading rows, then fail with its name."""
     with patch.dict(os.environ):
         os.environ.pop("RICEMATH_SAMPLING_RESULTS", None)
+        message = ""
         try:
             fixture_rows()
         except AssertionError as error:
-            assert "RICEMATH_SAMPLING_RESULTS" in str(error)
-        else:
-            message = "missing RICEMATH_SAMPLING_RESULTS did not fail"
-            raise AssertionError(message)
+            message = str(error)
+        assert "RICEMATH_SAMPLING_RESULTS" in message
