@@ -146,7 +146,7 @@ The gate step `WebAssembly: module builds; types check and fixture replay under 
 If a result differs only in WebAssembly, change no fixture: correct `wasm/src/lib.rs` or `wasm/js/sampling.js`.
 
 The replay covers 7,293 rows from all 18 fixture files, including overflow errors,
-zero-word sources and grids that need more than 1,024 random words. Latin hypercube
+zero-valued random sources and grids that need more than 1,024 random words. Latin hypercube
 fixtures specify rows and dimensions; the replay passes their product as the ABI
 output length. It advances the stream before a sequential overflow row.
 
