@@ -258,15 +258,14 @@ def test_replay_rejects_changed_bits_and_error_details() -> None:
             row for row in rows if row.precision == precision and not row.status and row.results
         )
         error = next(
-            row
-            for row in rows
-            if row.precision == precision and expected_status(row) != row.status
+            row for row in rows if row.precision == precision and expected_status(row) != row.status
         )
         assert compare_row(success) is None
         assert compare_row(error) is None
-        assert compare_row(
-            replace(success, results=(success.results[0] ^ 1, *success.results[1:]))
-        ) is not None
+        assert (
+            compare_row(replace(success, results=(success.results[0] ^ 1, *success.results[1:])))
+            is not None
+        )
         assert compare_row(replace(error, status=error.status ^ 1)) is not None
         assert compare_row(replace(error, status=error.status - 256)) is not None
         assert compare_row(replace(error, field=error.field + "_changed")) is not None
