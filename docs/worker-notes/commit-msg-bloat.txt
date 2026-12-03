@@ -1,0 +1,5 @@
+Perl part 2: cut POD and a lookup table to meet the line budget
+
+Gate green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
