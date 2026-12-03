@@ -47,10 +47,10 @@ sub library_path {
 
 my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
 $ffi->type( '(opaque)->uint64' => 'next_u64' );
-my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['int32'] => 'int32' );
-my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['int32'] => 'string' );
+my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['sint32'] => 'sint32' );
+my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['sint32'] => 'string' );
 
-sub function { return $ffi->function( $_[0] => [ @{ $_[1] }, 'opaque' ] => 'int32' ) }
+sub function { return $ffi->function( $_[0] => [ @{ $_[1] }, 'opaque' ] => 'sint32' ) }
 sub callback { return $ffi->closure( $_[0] ) }
 sub kind      { return $kind_of->call( $_[0] ) }
 sub kind_name { return $kind_name_of->call( $_[0] ) }
