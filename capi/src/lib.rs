@@ -627,6 +627,178 @@ pub unsafe extern "C" fn rm_sampling_unit_ball_f32(out: *mut f32, out_len: usize
     boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::unit_ball(buffer!(out, out_len), &mut rng))
 }
 
+/// Call the core `fisher_f` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_fisher_f(d1: f64, d2: f64, out: *mut f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [d1, d2, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::gamma::fisher_f(d1, d2, &mut rng))
+}
+/// Call the core `dirichlet` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_dirichlet(alpha: *const f64, alpha_len: usize, out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [alpha, alpha_len, out, out_len, next_u64, ctx], [alpha, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::gamma::dirichlet(buffer!(const alpha, alpha_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `poisson` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_poisson(mean: f64, out: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [mean, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli::poisson(mean, &mut rng))
+}
+/// Call the core `binomial` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_binomial(n: u64, p: f64, out: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, p, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli::binomial(n, p, &mut rng))
+}
+/// Call the core `multinomial` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_multinomial(n: u64, weights: *const f64, weights_len: usize, out: *mut u64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, weights, weights_len, out, out_len, next_u64, ctx], [weights, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::bernoulli::multinomial(n, buffer!(const weights, weights_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `latin_hypercube_centred` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube_centred(n: usize, out: *mut f64, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centred(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+/// Call the core `jittered_grid` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_jittered_grid(k: u32, d: usize, out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, d, out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::jittered_grid(k, d, buffer!(out, out_len), &mut rng))
+}
+/// Call the core `reservoir_skip_start` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_reservoir_skip_start(k: u64, out: *mut f64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::subset::reservoir_skip_start::<f64, _>(k, &mut rng))
+}
+/// Call the core `reservoir_skip_next` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_reservoir_skip_next(k: u64, w: *mut f64, out: *mut u64, slot: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one)[0] = weight; buffer!(slot, one)[0] = selected; Ok(skip) })
+}
+/// Call the core `fisher_f` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_fisher_f_f32(d1: f32, d2: f32, out: *mut f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [d1, d2, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::gamma::fisher_f(d1, d2, &mut rng))
+}
+/// Call the core `dirichlet` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_dirichlet_f32(alpha: *const f32, alpha_len: usize, out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [alpha, alpha_len, out, out_len, next_u64, ctx], [alpha, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::gamma::dirichlet(buffer!(const alpha, alpha_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `poisson` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_poisson_f32(mean: f32, out: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [mean, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli::poisson(mean, &mut rng))
+}
+/// Call the core `binomial` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_binomial_f32(n: u64, p: f32, out: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, p, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli::binomial(n, p, &mut rng))
+}
+/// Call the core `multinomial` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_multinomial_f32(n: u64, weights: *const f32, weights_len: usize, out: *mut u64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, weights, weights_len, out, out_len, next_u64, ctx], [weights, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::bernoulli::multinomial(n, buffer!(const weights, weights_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `latin_hypercube_centred` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube_centred_f32(n: usize, out: *mut f32, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centred(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+/// Call the core `jittered_grid` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_jittered_grid_f32(k: u32, d: usize, out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, d, out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::jittered_grid(k, d, buffer!(out, out_len), &mut rng))
+}
+/// Call the core `reservoir_skip_start` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_reservoir_skip_start_f32(k: u64, out: *mut f32, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::subset::reservoir_skip_start::<f32, _>(k, &mut rng))
+}
+/// Call the core `reservoir_skip_next` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_reservoir_skip_next_f32(k: u64, w: *mut f32, out: *mut u64, slot: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one)[0] = weight; buffer!(slot, one)[0] = selected; Ok(skip) })
+}
+/// Call the core `hypergeometric` sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_hypergeometric(population: u64, successes: u64, draws: u64, out: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [population, successes, draws, out, next_u64, ctx], [out], out, [next_u64, ctx => rng], ricemath_sampling::bernoulli::hypergeometric(population, successes, draws, &mut rng))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
