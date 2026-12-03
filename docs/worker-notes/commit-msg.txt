@@ -1,3 +1,0 @@
-SAMPLING-MUTANTS-2: tests for stratified, weighted reservoir and subset mutants
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
