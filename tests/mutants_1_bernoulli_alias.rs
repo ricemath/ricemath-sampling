@@ -2,8 +2,6 @@
 //! bernoulli, normal, uniform and float modules. Each test names the mutant it kills.
 #![cfg(test)]
 
-mod common;
-
 use ricemath_sampling::bernoulli::{bernoulli, poisson};
 use ricemath_sampling::normal::{cholesky_lower, normal_truncated, unit_sphere};
 use ricemath_sampling::{
@@ -149,12 +147,12 @@ fn unit_sphere_sum_of_squares_is_compensated() {
         if z == 0.0 {
             continue;
         }
-        for n in [3_usize, 5, 6, 7] {
+        for n in [3_u32, 5, 6, 7] {
             let mut out = [0.0_f64; 7];
-            let slice = &mut out[..n];
+            let slice = out.get_mut(..usize::try_from(n).unwrap_or(0)).unwrap_or_default();
             let mut source = Constant { word, draws: 0 };
             assert_eq!(unit_sphere(slice, &mut source), Ok(()));
-            let radius = libm::sqrt(rounded_multiple(z * z, n as u64));
+            let radius = libm::sqrt(rounded_multiple(z * z, n));
             assert_eq!(out[0].to_bits(), (z / radius).to_bits(), "word {word:#x} n {n}");
             checked += 1;
         }
