@@ -173,6 +173,12 @@ The directory `wasm/` builds the samplers as a WebAssembly module, and `wasm/js/
 ES module that calls it from Node or a browser with the bits of the Rust result. It is not published.
 See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable example.
 
+## Python
+
+The package `python/ricemath_sampling` uses standard-library `ctypes` to call the C library.
+It is not published; no wheel is distributed. See [docs/python.md](docs/python.md) for setup,
+the API, thread rules and a checked example.
+
 ## Licence
 
 MIT OR Apache-2.0.
