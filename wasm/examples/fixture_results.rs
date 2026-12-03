@@ -19,16 +19,28 @@ const FILES: [(&str, bool); 18] = [
     (include_str!("../../tests/data/dirichlet_f32.tsv"), true),
     (include_str!("../../tests/data/hypergeometric.tsv"), false),
     (include_str!("../../tests/data/multinomial.tsv"), false),
-    (include_str!("../../tests/data/multivariate_normal.tsv"), false),
-    (include_str!("../../tests/data/multivariate_normal_f32.tsv"), true),
+    (
+        include_str!("../../tests/data/multivariate_normal.tsv"),
+        false,
+    ),
+    (
+        include_str!("../../tests/data/multivariate_normal_f32.tsv"),
+        true,
+    ),
     (include_str!("../../tests/data/normal_truncated.tsv"), false),
-    (include_str!("../../tests/data/normal_truncated_f32.tsv"), true),
+    (
+        include_str!("../../tests/data/normal_truncated_f32.tsv"),
+        true,
+    ),
     (include_str!("../../tests/data/poisson_binomial.tsv"), false),
     (include_str!("../../tests/data/reservoir_skip.tsv"), false),
     (include_str!("../../tests/data/sphere.tsv"), false),
     (include_str!("../../tests/data/sphere_f32.tsv"), true),
     (include_str!("../../tests/data/stratified_grid.tsv"), false),
-    (include_str!("../../tests/data/stratified_grid_f32.tsv"), true),
+    (
+        include_str!("../../tests/data/stratified_grid_f32.tsv"),
+        true,
+    ),
 ];
 
 struct Rec {
@@ -39,7 +51,11 @@ struct Rec {
 }
 
 fn run(f32m: bool, n: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    if f32m { call::<f32>(n, args, out) } else { call::<f64>(n, args, out) }
+    if f32m {
+        call::<f32>(n, args, out)
+    } else {
+        call::<f64>(n, args, out)
+    }
 }
 
 fn rec(f32m: bool, n: u32, args: Vec<f64>) -> (Rec, bool) {
@@ -51,25 +67,46 @@ fn rec(f32m: bool, n: u32, args: Vec<f64>) -> (Rec, bool) {
         Err(Fault::BadCall(_)) => (100, String::new()),
         Err(Fault::Core(f)) => {
             let d = f.detail();
-            (d.code, d.field.iter().take_while(|c| **c != 0).map(|c| char::from(c.to_ne_bytes()[0])).collect())
+            (
+                d.code,
+                d.field
+                    .iter()
+                    .take_while(|c| **c != 0)
+                    .map(|c| char::from(c.to_ne_bytes()[0]))
+                    .collect(),
+            )
         }
     };
-    (Rec { args, out, status, field }, bad)
+    (
+        Rec {
+            args,
+            out,
+            status,
+            field,
+        },
+        bad,
+    )
 }
 
 /// Words of one case and the position after the earlier calls.
-struct Chain { f32m: bool, words: Vec<f64>, at: usize }
+struct Chain {
+    f32m: bool,
+    words: Vec<f64>,
+    at: usize,
+}
 
 impl Chain {
     fn new(f32m: bool, seed: u64) -> Self {
         let mut s = seed;
-        let words = (0..8192).map(|_| {
-            s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = s;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            f64::from_bits(z ^ (z >> 31))
-        }).collect();
+        let words = (0..8192)
+            .map(|_| {
+                s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                let mut z = s;
+                z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                f64::from_bits(z ^ (z >> 31))
+            })
+            .collect();
         Self { f32m, words, at: 0 }
     }
     /// One call with the least number of words; the words are consumed.
@@ -78,9 +115,14 @@ impl Chain {
             let mut args = prefix.to_vec();
             args.extend(self.words.iter().skip(self.at).take(k));
             let (r, bad) = rec(self.f32m, n, args);
-            if !bad { self.at += k; return Ok(r); }
+            if !bad {
+                self.at += k;
+                return Ok(r);
+            }
         }
-        Err(format!("function {n}: no word count up to {CAP} gives a call"))
+        Err(format!(
+            "function {n}: no word count up to {CAP} gives a call"
+        ))
     }
     /// One call with 64 words from the start (rows with an error).
     fn fixed(&self, n: u32, prefix: &[f64]) -> Rec {
@@ -91,50 +133,90 @@ impl Chain {
 }
 
 fn floats(s: &str) -> Result<Vec<f64>, String> {
-    if s == "-" || s.is_empty() { return Ok(Vec::new()); }
-    s.split(',').map(|v| v.parse::<f64>().map_err(|e| format!("{s}: {e}"))).collect()
+    if s == "-" || s.is_empty() {
+        return Ok(Vec::new());
+    }
+    s.split(',')
+        .map(|v| v.parse::<f64>().map_err(|e| format!("{s}: {e}")))
+        .collect()
 }
-fn bits(s: &str) -> Result<f64, String> { s.parse::<u64>().map(f64::from_bits).map_err(|e| format!("{s}: {e}")) }
+fn bits(s: &str) -> Result<f64, String> {
+    s.parse::<u64>()
+        .map(f64::from_bits)
+        .map_err(|e| format!("{s}: {e}"))
+}
 fn ints(s: &str) -> Result<Vec<f64>, String> {
-    if s == "-" || s.is_empty() { return Ok(Vec::new()); }
+    if s == "-" || s.is_empty() {
+        return Ok(Vec::new());
+    }
     s.split(',').map(bits).collect()
 }
 fn seg(variant: &str, tag: char) -> Option<u64> {
-    variant.split('/').filter_map(|p| p.strip_prefix(tag)?.parse::<u64>().ok()).last()
+    variant
+        .split('/')
+        .filter_map(|p| p.strip_prefix(tag)?.parse::<u64>().ok())
+        .last()
 }
 fn lens(a: &[f64]) -> Vec<f64> {
     let mut v = vec![a.len() as f64];
     v.extend_from_slice(a);
     v
 }
-fn at<'a>(f: &[&'a str], i: usize) -> Result<&'a str, String> { f.get(i).copied().ok_or_else(|| format!("short row {f:?}")) }
-fn num(n: usize) -> f64 { n as f64 }
+fn at<'a>(f: &[&'a str], i: usize) -> Result<&'a str, String> {
+    f.get(i).copied().ok_or_else(|| format!("short row {f:?}"))
+}
+fn num(n: usize) -> f64 {
+    n as f64
+}
 
 /// The last record of one row.
-fn replay(name: &str, number: u32, variant: &str, a: &str, f32m: bool, error: bool) -> Result<Rec, String> {
+fn replay(
+    name: &str,
+    number: u32,
+    variant: &str,
+    a: &str,
+    f32m: bool,
+    error: bool,
+) -> Result<Rec, String> {
     let seed = seg(variant, 's').ok_or_else(|| format!("{variant}: no seed"))?;
     let mut ch = Chain::new(f32m, seed);
     let index = usize::try_from(seg(variant, 'i').unwrap_or(0)).map_err(|e| e.to_string())?;
     let mut last = None;
     let mut seq = |ch: &mut Chain, prefix: &[f64], n: usize| -> Result<Rec, String> {
         let mut r = None;
-        for _ in 0..n { r = Some(ch.next(number, prefix)?); }
+        for _ in 0..n {
+            r = Some(ch.next(number, prefix)?);
+        }
         r.ok_or_else(|| "no call".to_string())
     };
     let one = match name {
-        "standard_normal" | "normal" | "normal_tail" | "exponential" | "weibull" | "gumbel" | "logistic" | "cauchy" | "pareto"
-        | "gamma" | "beta" | "chi_squared" | "student_t" | "fisher_f" | "normal_truncated" | "normal_between" | "uniform_fine"
-        | "bernoulli" | "geometric" | "poisson" => Some((floats(a)?, true)),
-        "uniform_below" | "bernoulli_ratio" | "hypergeometric" | "reservoir_skip_start" => Some((ints(a)?, name != "reservoir_skip_start")),
+        "standard_normal" | "normal" | "normal_tail" | "exponential" | "weibull" | "gumbel"
+        | "logistic" | "cauchy" | "pareto" | "gamma" | "beta" | "chi_squared" | "student_t"
+        | "fisher_f" | "normal_truncated" | "normal_between" | "uniform_fine" | "bernoulli"
+        | "geometric" | "poisson" => Some((floats(a)?, true)),
+        "uniform_below" | "bernoulli_ratio" | "hypergeometric" | "reservoir_skip_start" => {
+            Some((ints(a)?, name != "reservoir_skip_start"))
+        }
         "binomial" => {
             let (n, p) = a.split_once(',').ok_or("binomial args")?;
-            Some((vec![bits(n)?, p.parse::<f64>().map_err(|e| e.to_string())?], true))
+            Some((
+                vec![bits(n)?, p.parse::<f64>().map_err(|e| e.to_string())?],
+                true,
+            ))
         }
-        "stratified" | "latin_hypercube" | "latin_hypercube_centred" | "jittered_grid" | "unit_sphere" | "unit_ball" => Some((floats(a)?, false)),
+        "stratified"
+        | "latin_hypercube"
+        | "latin_hypercube_centred"
+        | "jittered_grid"
+        | "unit_sphere"
+        | "unit_ball" => Some((floats(a)?, false)),
         "dirichlet" => Some((lens(&floats(a)?), false)),
         "choose_sorted" => {
             let (n, k) = a.split_once(',').ok_or("choose_sorted args")?;
-            Some((vec![bits(n)?, k.parse::<f64>().map_err(|e| e.to_string())?], false))
+            Some((
+                vec![bits(n)?, k.parse::<f64>().map_err(|e| e.to_string())?],
+                false,
+            ))
         }
         "shuffle" => {
             let n = a.parse::<u64>().map_err(|e| e.to_string())?;
@@ -143,7 +225,11 @@ fn replay(name: &str, number: u32, variant: &str, a: &str, f32m: bool, error: bo
             Some((v, false))
         }
         "alias_build" | "alias_weights_from_float" | "alias_build_float" => {
-            let v = if name == "alias_build" { ints(a)? } else { floats(a)? };
+            let v = if name == "alias_build" {
+                ints(a)?
+            } else {
+                floats(a)?
+            };
             Some((v, false))
         }
         "uniform_open" => Some((vec![bits(variant.get(1..).unwrap_or(""))?], false)),
@@ -164,7 +250,9 @@ fn replay(name: &str, number: u32, variant: &str, a: &str, f32m: bool, error: bo
         _ => None,
     };
     if let Some((prefix, sequential)) = one {
-        if error { return Ok(ch.fixed(number, &prefix)); }
+        if error {
+            return Ok(ch.fixed(number, &prefix));
+        }
         return seq(&mut ch, &prefix, if sequential { index + 1 } else { 1 });
     }
     match name {
@@ -176,19 +264,26 @@ fn replay(name: &str, number: u32, variant: &str, a: &str, f32m: bool, error: bo
             let mut p = lens(&part(1));
             p.extend(lens(&part(1 + n)));
             p.push(b.out.first().copied().unwrap_or(0.0));
-            if error { return Ok(ch.fixed(number, &p)); }
+            if error {
+                return Ok(ch.fixed(number, &p));
+            }
             seq(&mut ch, &p, index + 1)
         }
         "multinomial" => Err("multinomial: use the row form".to_string()),
         "reservoir_offer" => {
             let (n, k) = a.split_once(',').ok_or("reservoir_offer args")?;
-            let (n, k) = (n.parse::<u64>().map_err(|e| e.to_string())?, k.parse::<usize>().map_err(|e| e.to_string())?);
+            let (n, k) = (
+                n.parse::<u64>().map_err(|e| e.to_string())?,
+                k.parse::<usize>().map_err(|e| e.to_string())?,
+            );
             let (mut items, mut seen) = (vec![0.0; k], 0.0);
             for item in 0..n {
                 let mut p = lens(&items);
                 p.extend([seen, f64::from_bits(item)]);
                 let r = ch.next(number, &p)?;
-                if r.status != 0 { return Ok(r); }
+                if r.status != 0 {
+                    return Ok(r);
+                }
                 items = r.out.iter().take(k).copied().collect();
                 seen = r.out.get(k).copied().unwrap_or(0.0);
                 last = Some(r);
@@ -203,7 +298,9 @@ fn replay(name: &str, number: u32, variant: &str, a: &str, f32m: bool, error: bo
                 p.extend(lens(&keys));
                 p.extend([len, f64::from_bits(i as u64), w]);
                 let r = ch.next(number, &p)?;
-                if r.status != 0 { return Ok(r); }
+                if r.status != 0 {
+                    return Ok(r);
+                }
                 items = r.out.iter().take(k).copied().collect();
                 keys = r.out.iter().skip(k).take(k).copied().collect();
                 len = r.out.get(2 * k).copied().unwrap_or(0.0);
@@ -235,13 +332,20 @@ fn expected(error: &str, r: &Rec) -> bool {
         "-" => r.status == 0,
         "NoValue" => r.status & 0xff == 2,
         "NoConvergence" => r.status & 0xff == 3,
-        e => e.strip_prefix("InvalidInput:").is_some_and(|n| r.status & 0xff == 1 && r.field == n),
+        e => e
+            .strip_prefix("InvalidInput:")
+            .is_some_and(|n| r.status & 0xff == 1 && r.field == n),
     }
 }
 
 fn hex(v: &[f64]) -> String {
-    if v.is_empty() { return "-".to_string(); }
-    v.iter().map(|x| format!("{:016x}", x.to_bits())).collect::<Vec<_>>().join(",")
+    if v.is_empty() {
+        return "-".to_string();
+    }
+    v.iter()
+        .map(|x| format!("{:016x}", x.to_bits()))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 fn main() {
@@ -252,11 +356,22 @@ fn main() {
         lines.next();
         for line in lines {
             let f: Vec<&str> = line.split('\t').collect();
-            let (name, variant) = (f.first().copied().unwrap_or(""), f.get(1).copied().unwrap_or(""));
-            let Some(number) = FUNCTION_NAMES.iter().position(|n| n.to_bytes() == name.as_bytes()) else { continue };
+            let (name, variant) = (
+                f.first().copied().unwrap_or(""),
+                f.get(1).copied().unwrap_or(""),
+            );
+            let Some(number) = FUNCTION_NAMES
+                .iter()
+                .position(|n| n.to_bytes() == name.as_bytes())
+            else {
+                continue;
+            };
             let number = u32::try_from(number).unwrap_or(u32::MAX);
             let multinomial = name == "multinomial";
-            let error = f.get(if multinomial { 5 } else { 3 }).copied().unwrap_or("-");
+            let error = f
+                .get(if multinomial { 5 } else { 3 })
+                .copied()
+                .unwrap_or("-");
             let args = f.get(2).copied().unwrap_or("");
             let f32m = f32file || variant.starts_with("f32");
             let result = if multinomial {
@@ -270,21 +385,38 @@ fn main() {
                     count += 1;
                     let ty = if f32m { "f32" } else { "f64" };
                     let field = if r.field.is_empty() { "-" } else { &r.field };
-                    let _ = writeln!(text, "R {ty} {name} {variant} {} {} {} {field}", hex(&r.args), hex(&r.out), r.status);
+                    let _ = writeln!(
+                        text,
+                        "R {ty} {name} {variant} {} {} {} {field}",
+                        hex(&r.args),
+                        hex(&r.out),
+                        r.status
+                    );
                 }
-                Ok(r) => failures.push(format!("{name} {variant} {args}: wanted {error}, got status {} field {:?}", r.status, r.field)),
+                Ok(r) => failures.push(format!(
+                    "{name} {variant} {args}: wanted {error}, got status {} field {:?}",
+                    r.status, r.field
+                )),
                 Err(e) => failures.push(format!("{name} {variant} {args}: {e}")),
             }
         }
     }
     for (n, s) in seen.iter().enumerate() {
-        if !s { failures.push(format!("function {n} has no row")); }
+        if !s {
+            failures.push(format!("function {n} has no row"));
+        }
     }
     if failures.is_empty() {
         print!("{text}END {count}\n");
     } else {
-        eprintln!("{} failures, first {}:", failures.len(), failures.len().min(20));
-        for x in failures.iter().take(20) { eprintln!("{x}"); }
+        eprintln!(
+            "{} failures, first {}:",
+            failures.len(),
+            failures.len().min(20)
+        );
+        for x in failures.iter().take(20) {
+            eprintln!("{x}");
+        }
         std::process::exit(1);
     }
 }
@@ -296,7 +428,9 @@ fn multi(f32m: bool, variant: &str, f: &[&str]) -> Result<Rec, String> {
     let mut p = vec![bits(at(f, 2)?)?];
     p.extend(lens(&floats(at(f, 3)?)?));
     p.push(at(f, 4)?.parse::<f64>().map_err(|e| e.to_string())?);
-    if at(f, 5)? != "-" { return Ok(ch.fixed(32, &p)); }
+    if at(f, 5)? != "-" {
+        return Ok(ch.fixed(32, &p));
+    }
     let mut c = ch;
     c.next(32, &p)
 }
