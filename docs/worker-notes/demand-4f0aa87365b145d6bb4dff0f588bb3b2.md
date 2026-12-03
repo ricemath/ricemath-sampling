@@ -7,3 +7,4 @@ Focused error/state and C-order tests pass. Bit comparisons exposed rejection of
 All four focused tests and strict clippy now pass. Added full ABI documentation and registry; building the standalone wasm32 artifact.
 Release wasm32 build passed: WebAssembly.Module.imports is []; artifact size is 184025 bytes. Node instantiated the module and checked names, uniform output, and error state. Gate rerun follows rustfmt import ordering correction.
 Kept implementation and documentation compact to respect the 400-line row limit. Gate has passed fixtures, spec checks, formatting and strict lint and is running workspace tests.
+Workspace tests passed, including all WebAssembly native tests and core doctests. The gate is checking no_std mode, documentation, C integration and Go compatibility next.
