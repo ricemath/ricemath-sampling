@@ -57,7 +57,7 @@ static uint64_t splitmix64(void *ctx)
     SAMPLE(rm_sampling_beta##S, (T)2, (T)5); \
     SAMPLE(rm_sampling_chi_squared##S, (T)3); \
     SAMPLE(rm_sampling_student_t##S, (T)3); \
-    SAMPLE(rm_sampling_fisher_f##S, (T)2, (T)5); \
+    CHECK(rm_sampling_fisher_f##S((T)2, (T)5, &x, splitmix64, &s, NULL) == 0 && isfinite(x)); \
     { const T alpha[2] = {(T)1, (T)2}; \
       CHECK(rm_sampling_dirichlet##S(alpha, 2, points, 2, splitmix64, &s, NULL) == 0); \
       CHECK(rm_sampling_multinomial##S(8, alpha, 2, items, 2, splitmix64, &s, NULL) == 0 && items[0] + items[1] == 8); } \
