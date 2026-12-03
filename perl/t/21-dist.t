@@ -4,7 +4,7 @@ use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close chdir);
-use Config     ();
+use Carp       qw(croak);
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -19,7 +19,7 @@ BEGIN {
     }
 }
 
-my $make = $Config::Config{make} || 'make';
+my $make = 'make';
 my @paths = File::Spec->path;
 plan skip_all => "make is not installed ($make)"
     if !grep { -x File::Spec->catfile( $_, $make ) } @paths;
@@ -35,7 +35,7 @@ while ( my $path = <$manifest> ) {
     chomp $path;
     my ( $volume, $directories ) = File::Spec->splitpath($path);
     make_path( File::Spec->catdir( $temporary, $directories ) );
-    copy( "$dist/$path", "$temporary/$path" ) or die "copy $path: $!";
+    copy( "$dist/$path", "$temporary/$path" ) or croak "copy $path: $!";
 }
 close $manifest;
 my $original = getcwd;

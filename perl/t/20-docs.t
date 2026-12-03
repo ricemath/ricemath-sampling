@@ -26,7 +26,8 @@ sub read_text {
 # Given the document, when the example runs, then each documented output line agrees.
 my $root = "$Bin/../..";
 my $doc = read_text("$root/docs/perl.md");
-my ($expected) = $doc =~ /<!-- expected output of perl\/examples\/example[.]pl -->\s*```text\n(.*?)```/msx;
+my $marker = q{<!-- expected output of perl/examples/example.pl -->};
+my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/msx;
 ok( defined $expected, 'document has the marked expected output block' );
 open my $example, '-|', $^X, "-I$root/perl/lib", "$root/perl/examples/example.pl";
 my $actual = do { local $/ = undef; <$example> };
