@@ -48,10 +48,18 @@ my @DETAIL_BITS   = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ], [ 8, 'e
 our ( @EXPORT_OK, %ARGUMENTS );    # %ARGUMENTS: the argument names of each function, for the tests
 sub _token { my ($token) = @_; return length $token == 1 ? ( q{}, $token ) : split //msx, $token }
 
+sub _type_of {
+    my ( $token, $type ) = @_;
+    my ( $m, $k ) = _token($token);
+    return ( 'next_u64', 'opaque' ) if $k eq 'r';
+    return $type->{$k} if $m eq q{};
+    return $m eq '>' ? 'opaque' : ( 'opaque', 'size_t' );
+}
+
 sub _types_for {
     my ( $tokens, $float ) = @_;
     my %type = ( %C_TYPE, T => $float );
-    my @types = map { my ( $m, $k ) = _token($_); $k eq 'r' ? ( 'next_u64', 'opaque' ) : $m eq q{} ? $type{$k} : $m eq '>' ? 'opaque' : ( 'opaque', 'size_t' ) } @{$tokens};
+    my @types = map { _type_of( $_, \%type ) } @{$tokens};
     return \@types;
 }
 sub _word_source {
@@ -112,7 +120,7 @@ sub _make {
         my $detail = Math::RiceMath::Sampling::FFI::Detail->new;
         my $code   = $call->call( @{$c_args}, $detail->pointer );
         for my $buffer ( @{$changed} ) { @{ $buffer->[0] } = unpack $buffer->[2] . q{*}, $keep->[ $buffer->[1] ] }
-        die $failures[0] if @failures;
+        die $failures[0] if @failures;    ## no critic (ErrorHandling::RequireCarping) -- rethrows the source's own error unchanged
         _throw( $code, $detail ) if $code;
         return $result ? unpack( $result->[1], $keep->[ $result->[0] ] ) : undef;
     };
