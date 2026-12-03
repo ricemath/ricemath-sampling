@@ -164,9 +164,16 @@ def draw_to(draw: Draw, s: m.Sampler, q: list, index: int, limit: float | None) 
     return value, scale
 
 
-def run_float(gen: Gen, typ: m.Typ, fn: str, draw: Draw, case: str, params: list[float],
-              seed: int, index: int) -> FRow | None:
-    """Return the row of draw number `index` of a seed, or None when it is dropped."""
+def run_float(gen: Gen, typ: m.Typ, sampler: tuple[str, Draw], case: tuple[str, list[float]],
+              pick: tuple[int, int]) -> FRow | None:
+    """Return the row of draw number `index` of a seed, or None when it is dropped.
+
+    `sampler` is (function name, draw), `case` is (case name, parameters), `pick` is
+    (seed, index).
+    """
+    fn, draw = sampler
+    case, params = case
+    seed, index = pick
     row = FRow(fn, variant_of(case, seed, index), params)
     runs = {}
     for kind in ("mp", typ.name):
@@ -205,9 +212,10 @@ def run_float(gen: Gen, typ: m.Typ, fn: str, draw: Draw, case: str, params: list
     return row
 
 
-def add_float(gen: Gen, fn: str, draw: Draw, cases: list[tuple[str, list[float]]],
+def add_float(gen: Gen, sampler: tuple[str, Draw], cases: list[tuple[str, list[float]]],
               draws: list[tuple[int, int]], invalid: Callable[[list[float]], str | None]) -> None:
-    """Add the rows of one float sampler for both types."""
+    """Add the rows of one float sampler (function name, draw) for both types."""
+    fn = sampler[0]
     for typ in (m.F64, m.F32):
         for case, raw in cases:
             params = [typ.round(p) for p in raw]
@@ -216,7 +224,7 @@ def add_float(gen: Gen, fn: str, draw: Draw, cases: list[tuple[str, list[float]]
                 gen.frows[typ.name].append(FRow(fn, f"{case}/s1/i0", params, error=bad))
                 continue
             for seed, index in draws:
-                row = run_float(gen, typ, fn, draw, case, params, seed, index)
+                row = run_float(gen, typ, sampler, (case, params), (seed, index))
                 if row is not None:
                     gen.frows[typ.name].append(row)
 
@@ -354,7 +362,7 @@ def inversion_rows(gen: Gen) -> None:
         def draw(s: m.Sampler, q: list, fn: str = fn) -> tuple:
             return s.inversion(fn, q)[0], None
         cases = INV_CASES[fn] + INV_BAD[fn]
-        add_float(gen, fn, draw, cases, draws, check)
+        add_float(gen, (fn, draw), cases, draws, check)
     for typ in (m.F64, m.F32):
         for row in gen.frows[typ.name]:
             if row.function not in INVERSION or row.error != "-":
@@ -429,9 +437,9 @@ def normal_rows(gen: Gen) -> None:
                    0xFFC0_0000_0000_0000 | 0x17F, 0xFFFF_0000_0000_0000 | 1]
     crafted = [(m.seed_for(w, 0), 0) for w in tail_words + wedge_words]
     draws = [(s, i) for s in seeds() for i in dindex(INDICES)] + crafted
-    add_float(gen, "standard_normal", lambda s, _q: s.standard_normal(), [("std", [])],
+    add_float(gen, ("standard_normal", lambda s, _q: s.standard_normal()), [("std", [])],
               draws, lambda _p: None)
-    add_float(gen, "normal", lambda s, q: s.normal(q[0], q[1]),
+    add_float(gen, ("normal", lambda s, q: s.normal(q[0], q[1])),
               [("std", [0.0, 1.0]), ("shift", [1e3, 0.5]), ("small", [-2e-3, 1e-6]),
                ("zero_sd", [4.0, 0.0]), ("big", [0.0, 1e300]),
                ("nan_mean", [math.nan, 1.0]), ("neg_sd", [0.0, -1.0]),
