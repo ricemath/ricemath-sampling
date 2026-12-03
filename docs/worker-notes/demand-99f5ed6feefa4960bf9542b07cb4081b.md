@@ -7,3 +7,4 @@ No wasm files were present after the merge. Verified C exports cover 27 logical 
 Wrote safe dispatch and thread-local ABI. Preserved 27 C function numbers; reserved the remaining 18 by module order. Next: direct-core replay tests and lints.
 - 2026-12-03T09:24:01Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
 - 2026-12-03T09:25:01Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-99f5ed6feefa4960bf9542b07cb4081b.md.
+- 2026-12-03T09:26:01Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-99f5ed6feefa4960bf9542b07cb4081b.md.
