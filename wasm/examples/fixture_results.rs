@@ -153,10 +153,15 @@ impl Chain {
         Ok(r)
     }
 
-    /// One call with 64 words from the start (rows with an error).
+    /// One error call at the current stream position, including zero-source exhaustion.
     fn fixed(&self, n: u32, prefix: &[f64]) -> Rec {
         let mut args = prefix.to_vec();
-        args.extend(self.words.iter().skip(self.at).take(CAP));
+        let count = if self.words.iter().all(|v| v.to_bits() == 0) {
+            CAP
+        } else {
+            64
+        };
+        args.extend(self.words.iter().skip(self.at).take(count));
         rec(self.f32m, n, args).0
     }
 }

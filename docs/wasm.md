@@ -144,3 +144,13 @@ The gate step `WebAssembly: module builds; types check and fixture replay under 
 4. `wasm/tests/replay.mjs` makes the same calls on the module and compares status, result bits (NaN by bits) and detail field. It prints at most 20 differences, and fails when the count differs from `END` or a function number has no line. It prints `wasm replay: <n> fixture rows with equal bits`.
 
 If a result differs only in WebAssembly, change no fixture: correct `wasm/src/lib.rs` or `wasm/js/sampling.js`.
+
+The replay covers 7,293 rows from all 18 fixture files, including overflow errors,
+zero-word sources and grids that need more than 1,024 random words. Latin hypercube
+fixtures specify rows and dimensions; the replay passes their product as the ABI
+output length. It advances the stream before a sequential overflow row.
+
+For function 37 (`cholesky_lower`), an optional output-length slot after `n` lets
+replay exercise invalid output lengths. Omitting it keeps the default `n * n`.
+The Rust test `replay_output_tests::cholesky_optional_output_length_replays_invalid_lower`
+checks both forms and the invalid-length error for both precisions.
