@@ -568,6 +568,16 @@ def int_row(gen: Gen, fn: str, variant: str, args: list, out: list[int] | str) -
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
+    splitmix_rows(gen)
+    below_rows(gen)
+    permutation_rows(gen)
+    alias_rows(gen)
+    bernoulli_rows(gen)
+    weighted_rows(gen)
+
+
+def splitmix_rows(gen: Gen) -> None:
+    """Add the exact test-generator rows, including the density-10 regressions."""
     # Density 10 expanded this seed past u64; retain all nine failing inputs.
     splitmix_seeds = (0, 1, 0x9E3779B97F4A7C15, *(
         0x9E3779B97F4A7C15 * 1_000_003 + offset
@@ -576,11 +586,6 @@ def integer_rows(gen: Gen) -> None:
     for seed in dseeds(splitmix_seeds):
         r = m.SplitMix64(seed)
         int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
-    below_rows(gen)
-    permutation_rows(gen)
-    alias_rows(gen)
-    bernoulli_rows(gen)
-    weighted_rows(gen)
 
 
 def below_rows(gen: Gen) -> None:
