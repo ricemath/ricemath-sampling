@@ -99,4 +99,16 @@ def test_metadata():
         for suffix in ("", "_f32"):
             assert signatures[name + suffix] == list(inspect.signature(getattr(sampling, name + suffix)).parameters)
     assert all(name in stub.read_text() for name in sampling.__all__)
-    assert fversion
+    assert "version = \"" + sampling.__version__ + "\"" in Path("Cargo.toml").read_text()
+
+
+
+def test_missing_library(tmp_path: Path):
+    """Given a missing explicit path, when importing, then both locations are named."""
+    missing = tmp_path / "missing.so"
+    env = {**os.environ, "RICEMATH_SAMPLING_LIB": str(missing)}
+    result = subprocess.run([sys.executable, "-c", "import ricemath_sampling"], env=env, capture_output=True, text=True, check=False)
+    assert result.returncode != 0
+    assert "LibraryNotFoundError" in result.stderr
+    assert str(missing) in result.stderr
+    assert "target/release" in result.stderr
