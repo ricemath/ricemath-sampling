@@ -44,64 +44,73 @@ sub parameters {
         return [ map { $integer ? shift @r : $float->() } 1 .. $n ];
     };
     my ( @p, @outputs, @integer );
-    if ( $name eq 'dirichlet' ) {
-        my $alpha = $list->(0);
-        my $out   = [ (0) x @{$alpha} ];
-        @p       = ( $alpha, $out );
-        @outputs = ($out);
-    }
-    elsif ( $name eq 'multinomial' ) {
-        my $n   = shift @r;
-        my $w   = $list->(0);
-        my $out = [ (0) x $size->() ];
-        @p       = ( $n, $w, $out );
-        @outputs = ($out);
-        @integer = (1) x @{$out};
-    }
-    elsif ( $name =~ /\Alatin_hypercube/msx ) {
-        my $n    = $size->();
-        my $out  = [ (0) x $size->() ];
-        my $perm = [ (0) x $n ];
-        @p       = ( $n, $out, $perm );
-        @outputs = ($out);
-    }
-    elsif ( $name eq 'jittered_grid' ) {
-        my ( $k, $d ) = ( $size->(), $size->() );
-        my $out = [ (0) x ( $k**$d * $d ) ];
-        @p       = ( $k, $d, $out );
-        @outputs = ($out);
-    }
-    elsif ( $name eq 'stratified' || $name eq 'choose_sorted' ) {
-        push @p, shift @r if $name eq 'choose_sorted';
-        my $out = [ (0) x $size->() ];
-        push @p, $out;
-        @outputs = ($out);
-        @integer = (1) x @{$out} if $name eq 'choose_sorted';
-    }
-    elsif ( $name eq 'reservoir_offer' ) {
-        my $items = $list->(1);
-        my ( $seen, $item ) = ( shift @r, shift @r );
-        @p       = ( $items, \$seen, $item );
-        @outputs = ( $items, \$seen );
-        @integer = (1) x ( @{$items} + 1 );
-    }
-    elsif ( $name eq 'weighted_reservoir_offer' ) {
-        my $items  = $list->(1);
-        my $keys   = $list->(0);
-        my $len    = $size->();
-        my $item   = shift @r;
-        my $weight = $float->();
-        @p       = ( $items, $keys, \$len, $item, $weight );
-        @outputs = ( $items, $keys, \$len );
-        @integer = ( (1) x @{$items}, (0) x @{$keys}, 2 );
-    }
-    elsif ( $name eq 'reservoir_skip_next' ) {
-        my $k = shift @r;
-        my $w = $float->();
-        @p       = ( $k, \$w );
-        @outputs = ( \$w );
-        @integer = ( 0, 1, 1 );
-    }
+    my %decode = (
+        dirichlet => sub {
+            my $alpha = $list->(0);
+            my $out   = [ (0) x @{$alpha} ];
+            @p       = ( $alpha, $out );
+            @outputs = ($out);
+        },
+        multinomial => sub {
+            my $n   = shift @r;
+            my $w   = $list->(0);
+            my $out = [ (0) x $size->() ];
+            @p       = ( $n, $w, $out );
+            @outputs = ($out);
+            @integer = (1) x @{$out};
+        },
+        latin_hypercube => sub {
+            my $n    = $size->();
+            my $out  = [ (0) x $size->() ];
+            my $perm = [ (0) x $n ];
+            @p       = ( $n, $out, $perm );
+            @outputs = ($out);
+        },
+        jittered_grid => sub {
+            my ( $k, $d ) = ( $size->(), $size->() );
+            my $out = [ (0) x ( $k**$d * $d ) ];
+            @p       = ( $k, $d, $out );
+            @outputs = ($out);
+        },
+        stratified => sub {
+            my $out = [ (0) x $size->() ];
+            @p       = ($out);
+            @outputs = ($out);
+        },
+        choose_sorted => sub {
+            my $n   = shift @r;
+            my $out = [ (0) x $size->() ];
+            @p       = ( $n, $out );
+            @outputs = ($out);
+            @integer = (1) x @{$out};
+        },
+        reservoir_offer => sub {
+            my $items = $list->(1);
+            my ( $seen, $item ) = ( shift @r, shift @r );
+            @p       = ( $items, \$seen, $item );
+            @outputs = ( $items, \$seen );
+            @integer = (1) x ( @{$items} + 1 );
+        },
+        weighted_reservoir_offer => sub {
+            my $items  = $list->(1);
+            my $keys   = $list->(0);
+            my $len    = $size->();
+            my $item   = shift @r;
+            my $weight = $float->();
+            @p       = ( $items, $keys, \$len, $item, $weight );
+            @outputs = ( $items, $keys, \$len );
+            @integer = ( (1) x @{$items}, (0) x @{$keys}, 2 );
+        },
+        reservoir_skip_next => sub {
+            my $k = shift @r;
+            my $w = $float->();
+            @p       = ( $k, \$w );
+            @outputs = ( \$w );
+            @integer = ( 0, 1, 1 );
+        },
+    );
+    $decode{latin_hypercube_centred} = $decode{latin_hypercube};
+    if ( $decode{$name} ) { $decode{$name}->() }
     else {
         my $count
             = $name =~ /\A(?:gamma|beta|fisher_f|binomial|bernoulli_ratio)\z/msx ? 2
@@ -122,46 +131,58 @@ sub parameters {
 
 # Given two distinct valid inputs per function and precision, when called, then every output
 # agrees with the Rust core, including mutated scalar references and reservoir keys.
-my ( %counts, %seen );
-my $path = $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
-open my $source, '<', $path;    ## no critic (InputOutput::RequireBriefOpen) -- stream is consumed below
-while ( my $line = <$source> ) {
-    my ( $tag, $precision, $name, undef, $args, $expected, $status ) = split q{ }, $line;
-    next if $tag ne 'R' || !$WANTED{$name} || $status ne '0';
-    for my $ty ( $precision, $SHARED{$name} ? 'f32' : () ) {
-        my $key = "$ty $name";
-        next if ( $counts{$key} // 0 ) >= 2 || $seen{"$key $args"}++;
-        $counts{$key}++;
-        my @raw = $args eq q{-} ? () : map { word_of($_) } split /,/msx, $args;
-        my ( $p, $outputs, $integer ) = parameters( $name, \@raw );
-        my $sub = Math::RiceMath::Sampling->can( $name . ( $ty eq 'f32' ? '_f32' : q{} ) );
-        next if !$sub;
-        my @result = $sub->( @{$p} );
-        my @actual = map { ref $_ eq 'ARRAY' ? @{$_} : ${$_} } @{$outputs};
-        push @actual, grep {defined} @result if !@actual || $name eq 'reservoir_skip_next';
-        my @bits   = map { word_of($_) } split /,/msx, $expected;
-        my $format = $ty eq 'f32' ? 'f' : 'd';
-        my @want = map { $integer->[$_] && $integer->[$_] == 1 ? $bits[$_] : float_of( $bits[$_] ) }
-            0 .. $#bits;
-        my @got = map { $integer->[$_] ? $actual[$_] : unpack 'H*', pack $format, $actual[$_] }
-            0 .. $#actual;
-        @want
-            = map { $integer->[$_] ? $want[$_] : unpack 'H*', pack $format, $want[$_] } 0 .. $#want;
-        is( \@got, \@want, "$key Rust output $counts{$key}" );
+sub check_case {
+    my ( $ty, $name, $args, $expected, $case_number ) = @_;
+    my $key = "$ty $name";
+    my @raw = $args eq q{-} ? () : map { word_of($_) } split /,/msx, $args;
+    my ( $p, $outputs, $integer ) = parameters( $name, \@raw );
+    my $sub = Math::RiceMath::Sampling->can( $name . ( $ty eq 'f32' ? '_f32' : q{} ) );
+    return if !$sub;
+    my @result = $sub->( @{$p} );
+    my @actual = map { ref $_ eq 'ARRAY' ? @{$_} : ${$_} } @{$outputs};
+    push @actual, grep {defined} @result if !@actual || $name eq 'reservoir_skip_next';
+    my @bits   = $expected eq q{-} ? () : map { word_of($_) } split /,/msx, $expected;
+    my $format = $ty eq 'f32' ? 'f' : 'd';
+    my @want   = map { $integer->[$_] && $integer->[$_] == 1 ? $bits[$_] : float_of( $bits[$_] ) }
+        0 .. $#bits;
+    my @got = map { $integer->[$_] ? $actual[$_] : unpack 'H*', pack $format, $actual[$_] }
+        0 .. $#actual;
+    @want
+        = map { $integer->[$_] ? $want[$_] : unpack 'H*', pack $format, $want[$_] } 0 .. $#want;
+    is( \@got, \@want, "$key Rust output $case_number" );
+    return;
+}
+
+sub replay {
+    my ( %counts, %seen );
+    my $path = $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
+    open my $source, '<', $path;    ## no critic (InputOutput::RequireBriefOpen) -- stream is consumed below
+    while ( my $line = <$source> ) {
+        my ( $tag, $precision, $name, undef, $args, $expected, $status ) = split q{ }, $line;
+        next if $tag ne 'R' || !$WANTED{$name} || $status ne '0';
+        for my $ty ( $precision, $SHARED{$name} ? 'f32' : () ) {
+            my $key = "$ty $name";
+            next if ( $counts{$key} // 0 ) >= 2 || $seen{"$key $args"}++;
+            $counts{$key}++;
+            check_case( $ty, $name, $args, $expected, $counts{$key} );
+        }
     }
+    close $source;
+    for my $name (@NAMES) {
+        is( $counts{"$_ $name"}, 2, "two distinct Rust cases: $_ $name" ) for qw(f64 f32);
+    }
+
+    return;
 }
-close $source;
-for my $name (@NAMES) {
-    is( $counts{"$_ $name"}, 2, "two distinct Rust cases: $_ $name" ) for qw(f64 f32);
-}
+replay();
 
 # Given invalid inputs in each module, when called, then the class and all C detail fields agree.
 for my $suffix ( q{}, '_f32' ) {
     for my $case (
-        [ 'gamma',         [ -1, 1, [] ],  'shape', 'must be positive',          0 ],
-        [ 'bernoulli',     [ -1, [] ],     'p',     'must be in [0, 1]',         0 ],
-        [ 'stratified',    [ [], [] ],     'out',   'length must be in 1..2^32', 0 ],
-        [ 'choose_sorted', [ 0, [0], [] ], 'out',   'length must not exceed n',  2 ],
+        [ 'gamma',         [ -1, 1, [] ],  'shape', 'must be finite and positive',  0 ],
+        [ 'bernoulli',     [ -1, [] ],     'p',     'must be finite and in [0, 1]', 0 ],
+        [ 'stratified',    [ [], [] ],     'out',   'length must be in 1..2^32',    0 ],
+        [ 'choose_sorted', [ 0, [0], [] ], 'out',   'length must not exceed n',     1 ],
         [   'weighted_reservoir_offer', [ [], [], \( my $len = 0 ), 1, 1, [] ],
             'items', 'must not be empty', 0
         ]

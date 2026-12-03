@@ -166,7 +166,7 @@ like(
 # Given the exports, when the POD is read, then every name has an item.
 my $text = do { local ( @ARGV, $/ ) = "$Bin/../lib/Math/RiceMath/Sampling.pm"; <> };
 is( scalar @Math::RiceMath::Sampling::EXPORT_OK,
-    2 * keys %NAMES,
+    2 * keys %Math::RiceMath::Sampling::ARGUMENTS,
     'EXPORT_OK has every function and twin'
 );
 like( $text, qr/^=item\s[^\n]*\b\Q$_\E\b/msx, "POD item for $_" ) for keys %NAMES;
