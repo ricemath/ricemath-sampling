@@ -47,8 +47,8 @@ sub cases {
 
 sub parameters {
     my ( $name, $raw, $values ) = @_;
-    my ( %params, $cursor );
-    $cursor = 0;
+    my %params;
+    my $cursor = 0;
     my $build = $name =~ /\Aalias_(?:build|build_float|weights_from_float)\z/msx;
     for my $param ( split q{ }, $NAMES{$name} ) {
         if ( $param eq 'rng' ) { $params{$param} = [ @{$raw}[ $cursor .. $#{$raw} ] ] }
@@ -114,13 +114,9 @@ for my $suffix ( q{}, '_f32' ) {
 like( dies { Math::RiceMath::Sampling::uniform_fine( sub { die "boom\n" } ) }, qr/\Aboom/msx, 'source error is rethrown' );
 
 # Given the exports, when the POD is read, then every name has an item.
-open my $module, '<', "$Bin/../lib/Math/RiceMath/Sampling.pm";
-my $text = do { local $/ = undef; <$module> };
-close $module;
+my $text = do { local ( @ARGV, $/ ) = "$Bin/../lib/Math/RiceMath/Sampling.pm"; <> };
 is( scalar @Math::RiceMath::Sampling::EXPORT_OK, 2 * keys %NAMES, 'EXPORT_OK has every function and twin' );
-for my $name ( keys %NAMES ) {
-    like( $text, qr/^=item\s[^\n]*\b\Q$name\E\b/msx, "POD item for $name" );
-}
+like( $text, qr/^=item\s[^\n]*\b\Q$_\E\b/msx, "POD item for $_" ) for keys %NAMES;
 
 done_testing;
 
