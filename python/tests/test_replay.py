@@ -2,7 +2,7 @@
 
 import os
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -248,6 +248,28 @@ def test_every_function_covered() -> None:
     assert len(rows) == count
     assert rows, "fixture stream has no R lines"
     assert {row.name for row in rows} == FUNCTIONS.keys()
+
+
+def test_replay_rejects_changed_bits_and_error_details() -> None:
+    """Given altered expectations, when replayed, then bits, kind, position and name fail."""
+    rows, _ = fixture_rows()
+    for precision in ("f64", "f32"):
+        success = next(
+            row for row in rows if row.precision == precision and not row.status and row.results
+        )
+        error = next(
+            row
+            for row in rows
+            if row.precision == precision and expected_status(row) != row.status
+        )
+        assert compare_row(success) is None
+        assert compare_row(error) is None
+        assert compare_row(
+            replace(success, results=(success.results[0] ^ 1, *success.results[1:]))
+        ) is not None
+        assert compare_row(replace(error, status=error.status ^ 1)) is not None
+        assert compare_row(replace(error, status=error.status - 256)) is not None
+        assert compare_row(replace(error, field=error.field + "_changed")) is not None
 
 
 def test_results_environment_required() -> None:
