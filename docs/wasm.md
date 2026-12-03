@@ -133,3 +133,14 @@ try {
   if (e instanceof SamplingError) console.log(e.status, e.code, e.input);
 }
 ```
+
+## Tests and proof of equal bits
+
+The gate step `WebAssembly: module builds; types check and fixture replay under Node` runs when `node` and the target `wasm32-unknown-unknown` are installed. Otherwise it prints `SKIPPED:` and the gate goes on.
+
+1. It builds the module and copies it to `target/wasm/sampling.wasm`.
+2. `wasm/tests/check-types.mjs` compares the value exports of `sampling.js` with `Object.keys` of the imported module and with `sampling.d.ts`. `Functions` must equal the members of `f64` and `f32`. `package.json` must be private with no dependencies. It prints `types check:`.
+3. `wasm/examples/fixture_results.rs` runs every fixture row through the native `call` and writes one `R` line per row, then `END <count>`. The words of a row come from the SplitMix64 stream of its seed. A row without an error must give `Ok`, a row with an error the error of its column. A `BadCall` is a failure.
+4. `wasm/tests/replay.mjs` makes the same calls on the module and compares status, result bits (NaN by bits) and detail field. It prints at most 20 differences, and fails when the count differs from `END` or a function number has no line. It prints `wasm replay: <n> fixture rows with equal bits`.
+
+If a result differs only in WebAssembly, change no fixture: correct `wasm/src/lib.rs` or `wasm/js/sampling.js`.
