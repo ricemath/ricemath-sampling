@@ -1,8 +1,0 @@
-SAMPLING-REFACTORY-1-GEN-FIXTURES-CHECK-LINTS: clear 11 ruff findings
-
-Group arguments of run_float, add_float, stratum_row and int_row, split
-integer_rows and enumeration_tests, run ruff without subprocess in
-check_lints.py, empty ruff-baseline.toml, update the generator sha in MANIFEST.
-Gate green; fixtures not re-run.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
