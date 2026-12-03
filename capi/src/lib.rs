@@ -706,7 +706,7 @@ pub unsafe extern "C" fn rm_sampling_reservoir_skip_start(k: u64, out: *mut f64,
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_reservoir_skip_next(k: u64, w: *mut f64, out: *mut u64, slot: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one)[0] = weight; buffer!(slot, one)[0] = selected; Ok(skip) })
+    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one).fill(weight); buffer!(slot, one).fill(selected); Ok(skip) })
 }
 /// Call the core `fisher_f` sampler.
 /// # Safety
@@ -787,7 +787,7 @@ pub unsafe extern "C" fn rm_sampling_reservoir_skip_start_f32(k: u64, out: *mut 
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_reservoir_skip_next_f32(k: u64, w: *mut f32, out: *mut u64, slot: *mut u64, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one)[0] = weight; buffer!(slot, one)[0] = selected; Ok(skip) })
+    boundary!(detail, [k, w, out, slot, next_u64, ctx], [w, out, slot], out, [next_u64, ctx => rng], { let one = 1; let mut weight = buffer!(read w); let (skip, selected) = ricemath_sampling::subset::reservoir_skip_next(k, &mut weight, &mut rng)?; buffer!(w, one).fill(weight); buffer!(slot, one).fill(selected); Ok(skip) })
 }
 /// Call the core `hypergeometric` sampler.
 /// # Safety
