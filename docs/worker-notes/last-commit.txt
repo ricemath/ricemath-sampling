@@ -1,0 +1,3 @@
+SAMPLING-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS: worker notes update
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
