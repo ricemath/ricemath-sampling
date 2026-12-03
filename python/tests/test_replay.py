@@ -187,10 +187,11 @@ def result_bits(row: Row, params: dict, result: object) -> tuple[int, ...]:
         key, kind = token.split(":")
         value = result if key == "result" else params[key]
         values = value if isinstance(value, (list, tuple)) else [value]
-        outputs.extend(
-            int(item) if kind == "b" else struct.unpack("<Q", struct.pack("<d", item))[0]
-            for item in values
-        )
+        for item in values:
+            assert isinstance(item, (int, float)), f"non-numeric output for {row.name}: {item!r}"
+            outputs.append(
+                int(item) if kind == "b" else struct.unpack("<Q", struct.pack("<d", item))[0]
+            )
     return tuple(outputs)
 
 
