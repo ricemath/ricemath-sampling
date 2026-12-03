@@ -504,7 +504,13 @@ mod replay_output_tests {
             let Err(Fault::Core(fault)) = result else {
                 panic!("expected core validation error")
             };
-            assert_eq!(fault.detail().field[..5].iter().map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), b"lower");
+            assert_eq!(
+                fault.detail().field[..5]
+                    .iter()
+                    .map(|c| c.to_ne_bytes()[0])
+                    .collect::<Vec<_>>(),
+                b"lower"
+            );
         }
         assert!(out.is_empty());
     }
