@@ -457,3 +457,17 @@ fn multinomial_sum<T: Float>(weights: &[T]) -> T {
     }
     sum
 }
+
+#[cfg(test)]
+mod tests {
+    use super::multinomial_sum;
+
+    // `weight - correction` to `+`: 1 + 2^-53 rounds to 1 and leaves a correction of -2^-53, so
+    // the second 2^-53 is added as 2^-52 and the sum is 1 + 2^-52 (exact). Bits are compared.
+    #[test]
+    fn multinomial_sum_keeps_the_lost_low_bits() {
+        let tiny = f64::from_bits(0x3CA0_0000_0000_0000); // 2^-53
+        let sum = multinomial_sum(&[1.0_f64, tiny, tiny]);
+        assert_eq!(sum.to_bits(), 0x3FF0_0000_0000_0001);
+    }
+}
