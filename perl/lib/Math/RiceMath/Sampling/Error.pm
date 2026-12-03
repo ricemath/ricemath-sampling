@@ -29,11 +29,13 @@ sub throw {
 
 sub message {
     my ($self) = @_;
-    my @parts = grep { defined && length } $self->kind_name, $self->field, $self->reason;
+    my @parts  = grep { defined && length } $self->kind_name, $self->field, $self->reason;
     return join( ': ', @parts ) || ref $self;
 }
 
-for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
+for my $name (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the accessors from one list
     *{ __PACKAGE__ . "::$name" } = sub { return $_[0]{$name} };
 }
