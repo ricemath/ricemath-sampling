@@ -3,3 +3,4 @@ Finish the authorized ABI, dispatcher, documentation, and focused native coverag
 Build the standalone WebAssembly module and run the declared project gate.
 Inherited dispatcher fails compilation before edits; all 23 required core functions are present. Adding direct-core comparisons before fixing implementation.
 Added f64/f32 comparisons for all 23 functions and state/error tests. Fixed generic inference and strict-lint compilation failures; now running focused tests.
+Focused error/state and C-order tests pass. Bit comparisons exposed rejection of a constant source in alias sampling; changed test words to an accepted nonzero low-bit pattern. Resolving lint findings.
