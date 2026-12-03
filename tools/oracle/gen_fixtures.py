@@ -567,7 +567,12 @@ def int_row(gen: Gen, fn: str, variant: str, args: list, out: list[int] | str) -
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
-    for seed in dseeds((0, 1, 0x9E3779B97F4A7C15)):
+    # Density 10 expanded this seed past u64; retain all nine failing inputs.
+    splitmix_seeds = (0, 1, 0x9E3779B97F4A7C15, *(
+        0x9E3779B97F4A7C15 * 1_000_003 + offset
+        for offset in (1, 2, 3, 4, 5, 6, 7, 8, 9)
+    ))
+    for seed in dseeds(splitmix_seeds):
         r = m.SplitMix64(seed)
         int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
     below_rows(gen)

@@ -2,3 +2,5 @@ I will trace the uniform oracle replay failure and identify the exact failing in
 I will add a focused regression and make the smallest authorized correction.
 I will regenerate fixtures only through the oracle generator if needed, then check their manifest.
 I will run the focused tests and the declared project gate, and record the outcome here.
+The panic comes from dseeds expanding the large SplitMix64 seed beyond u64, while Python silently masks its state; there is no floating-point error to measure. I will retain the nine failing seeds as explicit oracle cases and canonicalize their labels.
+The focused regression currently fails as expected (3 original rows versus 12 required). The generator cannot yet run because this Python lacks mpmath; I am checking locally cached dependencies without network access.
