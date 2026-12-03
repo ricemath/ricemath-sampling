@@ -12,3 +12,4 @@ The no_std test suite passed. Final formatting and strict lint checks passed aft
 Final artifact rebuild and native tests passed (4 tests, 0 failures, 0.01 s). Final WebAssembly size: 184029 bytes; imports: []; final Node ABI smoke passed. All 23 named core functions remain available; no signature or behavior discrepancy was found.
 Gate reached Go lint but staticcheck could not write its default cache outside the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected under target/.
 The gate rerun passed lint and workspace tests with writable tool caches; no_std tests are running. No source changes were needed for the cache failure.
+Writable cache redirection resolved the Go lint failure: staticcheck and golangci-lint passed with zero issues. The gate is completing race tests, benchmarks and cross-builds.
