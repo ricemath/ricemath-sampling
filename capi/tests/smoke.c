@@ -43,7 +43,7 @@ static uint64_t splitmix64(void *ctx)
     CHECK(rm_sampling_unit_sphere##S(points, 2, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_unit_ball##S(points, 2, splitmix64, &s, NULL) == 0); \
     { uint64_t scaled[2] = {0}; uint64_t threshold[2] = {0}; uint32_t alias[2] = {0}; uint32_t work[2] = {0}; uint32_t lost = 0; \
-      T weights[2] = {(T)1, (T)2}; \
+      const T weights[2] = {(T)1, (T)2}; \
       CHECK(rm_sampling_alias_weights_from_float##S(weights, 2, scaled, 2, &lost, NULL) == 0); \
       CHECK(rm_sampling_alias_build_float##S(weights, 2, scaled, 2, threshold, 2, alias, 2, work, 2, &g, NULL) == 0); } \
     SAMPLE(rm_sampling_exponential##S, (T)1); \
