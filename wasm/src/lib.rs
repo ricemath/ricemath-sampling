@@ -484,3 +484,28 @@ mod tests {
         assert_eq!(rm_sampling_wasm_function_count(), 45); assert_eq!(rm_sampling_wasm_function_name(45), 0);
     }
 }
+
+#[cfg(test)]
+mod replay_output_tests {
+    use super::{Fault, call};
+
+    #[test]
+    fn cholesky_optional_output_length_replays_invalid_lower() {
+        let mut out = Vec::new();
+        let args = [1.0, 9.0, 1.0];
+        call::<f64>(37, &args, &mut out).unwrap();
+        assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+        call::<f64>(37, &[1.0, 9.0, 1.0, 1.0], &mut out).unwrap();
+        assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+        for result in [
+            call::<f64>(37, &[1.0, 9.0, 1.0, 2.0], &mut out),
+            call::<f32>(37, &[1.0, 9.0, 1.0, 2.0], &mut out),
+        ] {
+            let Err(Fault::Core(fault)) = result else {
+                panic!("expected core validation error")
+            };
+            assert_eq!(&fault.detail().field[..5], b"lower");
+        }
+        assert!(out.is_empty());
+    }
+}
