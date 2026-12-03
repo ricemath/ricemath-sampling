@@ -1,6 +1,9 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 
 use Math::RiceMath::Sampling qw(uniform_open exponential normal bernoulli stratified);
 
@@ -17,6 +20,8 @@ printf "stratified: %s\n", join q{ }, map { sprintf '%.6f', $_ } @strata;
 my $success = eval { exponential( -1, $rng ); 1 };
 if ( !$success ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::Sampling::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::Sampling::Error::InvalidInput');
     printf "error: %s (%s)\n", $error->kind_name, $error->field;
 }
+
+1;
