@@ -73,7 +73,7 @@ is always last, after `out`. Buffer outputs retain their Rust argument position.
 has a callback. `shuffle` is named `rm_sampling_shuffle_u64`: shuffle an index
 array to permute data of another type.
 
-All 35 exported core functions are listed below. Names omit `rm_sampling_`. In argument
+All 45 exported core functions are listed below. Names omit `rm_sampling_`. In argument
 lists, `R` expands to `rm_sampling_next_u64 next_u64, void *ctx`, and `D` to
 `rm_sampling_error_detail *detail`. `T` means `double` (or `float` with `_f32`).
 Each buffer pointer is immediately followed by its explicit element count.
@@ -222,3 +222,27 @@ choose_sorted 0 1 4
 stratified_f32 0.0233568996 0.422236621 0.739331305 0.768263459
 pareto 2 no_value 0.1.0 inversion result is not finite
 ```
+
+## Additional gamma, count, design and reservoir calls
+
+The following names have both base and `_f32` exports, except `hypergeometric`,
+which uses integers only. They follow the same buffer and detail rules above.
+
+| Function | Parameters before callback and detail | Output |
+|---|---|---|
+| `dirichlet` | `alpha, alpha_len, out, out_len` | Normalized gamma vector in `out` |
+| `fisher_f` | `d1, d2, out` | Scalar F sample |
+| `poisson` | `mean, out` | `uint64_t` count |
+| `binomial` | `n, p, out` | `uint64_t` count |
+| `hypergeometric` | `population, successes, draws, out` | `uint64_t` count |
+| `multinomial` | `n, weights, weights_len, out, out_len` | `uint64_t` counts in `out` |
+| `latin_hypercube_centred` | `n, out, out_len, perm, perm_len` | Centred points and scratch permutation |
+| `jittered_grid` | `k, d, out, out_len` | Grid points; `k` is `uint32_t` |
+| `reservoir_skip_start` | `k, out` | Initial weight |
+| `reservoir_skip_next` | `k, w, out, slot` | Updated weight, skipped count and chosen slot |
+
+`reservoir_skip_next` takes a mutable scalar weight pointer, a `uint64_t *out`
+for the skipped count and a `uint64_t *slot` for the selected reservoir index.
+Python represents mutable scalar references (`seen`, `len`, `w`) as one-element
+mutable sequences; the skip call returns `(skip, slot)` and updates `w` in place.
+Integer-only Python `_f32` calls share the base C export.

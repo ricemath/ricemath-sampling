@@ -57,6 +57,16 @@ static uint64_t splitmix64(void *ctx)
     SAMPLE(rm_sampling_beta##S, (T)2, (T)5); \
     SAMPLE(rm_sampling_chi_squared##S, (T)3); \
     SAMPLE(rm_sampling_student_t##S, (T)3); \
+    CHECK(rm_sampling_fisher_f##S((T)2, (T)5, &x, splitmix64, &s, NULL) == 0 && isfinite(x)); \
+    { const T alpha[2] = {(T)1, (T)2}; \
+      CHECK(rm_sampling_dirichlet##S(alpha, 2, points, 2, splitmix64, &s, NULL) == 0); \
+      CHECK(rm_sampling_multinomial##S(8, alpha, 2, items, 2, splitmix64, &s, NULL) == 0 && items[0] + items[1] == 8); } \
+    CHECK(rm_sampling_poisson##S((T)2, &g, splitmix64, &s, NULL) == 0); \
+    CHECK(rm_sampling_binomial##S(8, (T)0.5, &g, splitmix64, &s, NULL) == 0 && g <= 8); \
+    CHECK(rm_sampling_latin_hypercube_centred##S(4, points, 12, perm, 4, splitmix64, &s, NULL) == 0); \
+    CHECK(rm_sampling_jittered_grid##S(2, 2, points, 8, splitmix64, &s, NULL) == 0); \
+    CHECK(rm_sampling_reservoir_skip_start##S(4, &x, splitmix64, &s, NULL) == 0 && x > (T)0 && x < (T)1); \
+    CHECK(rm_sampling_reservoir_skip_next##S(4, &x, &g, &items[0], splitmix64, &s, NULL) == 0 && items[0] < 4); \
     CHECK(rm_sampling_bernoulli##S((T)0.3, splitmix64, &s, &b, NULL) == 0 && (b == 0 || b == 1)); \
     CHECK(rm_sampling_geometric##S((T)0.25, splitmix64, &s, &g, NULL) == 0); \
     CHECK(rm_sampling_weighted_reservoir_offer##S(items, 2, keys, 2, &len, 1, (T)1, splitmix64, &s, NULL) == 0 && len == 1 && items[0] == 1 && isfinite(keys[0])); \
@@ -100,6 +110,8 @@ int main(void)
     double result = -99.0; float xf = 0.0f;
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;
     int32_t trial = -1;
+    { struct source h = {0, 0};
+      CHECK(rm_sampling_hypergeometric(10, 4, 3, &n, splitmix64, &h, NULL) == 0 && n <= 3); }
     CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
     CHECK(rm_sampling_uniform_open(0, &result, NULL) == 0 &&
           result >= ldexp(1.0, -53) && result <= ldexp(1.0, -53));
