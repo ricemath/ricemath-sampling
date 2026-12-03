@@ -70,10 +70,4 @@ C<target/release/libricemath_sampling_capi.so> under the repository root), binds
 functions and declares the error detail record. A missing library throws
 C<Math::RiceMath::Sampling::Error::LibraryNotFound>, naming both places.
 
-=head1 LICENSE
-
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
-
 =cut

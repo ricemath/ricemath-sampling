@@ -148,20 +148,12 @@ __END__
 
 Math::RiceMath::Sampling - Sampling through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sampling qw(uniform_below normal);
-    my $index = uniform_below( 10, [ 1, 2, 3 ] );
-    my $value = normal( 0, 1, sub { next_word() } );
-
 =head1 DESCRIPTION
 
-The Perl binding for the RiceMath sampling C library, through FFI::Platypus 2.x. Each
-function also has a C<_f32> twin (C<uniform_open_f32>) that uses C float. The integer
-functions C<uniform_below>, C<shuffle>, C<alias_build> and C<alias_sample> call the same C
-function for both names. A C<$rng> is a code reference that returns one 64-bit word per
-call, or an array reference of words that the call consumes in order. An array reference
-that the C function fills is changed in place. The scalar result is the return value.
+The Perl binding for the RiceMath sampling C library (FFI::Platypus). Each function has
+a C<_f32> twin that uses C float. A C<$rng> is a code reference that returns one 64-bit
+word per call, or an array reference of words. An array reference that the C function
+fills is changed in place. The scalar result is the return value.
 
 =head1 FUNCTIONS
 
@@ -190,15 +182,6 @@ The arguments are those of the Rust functions of the same name, in the same orde
 =head1 ERRORS
 
 A non-zero C code throws an object of a subclass of L<Math::RiceMath::Sampling::Error>
-(C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>, C<UnknownError>)
-with C<status>, C<kind>, C<kind_name>, C<field>, C<reason>, C<position> and the number
-fields that the C detail marks. A missing library throws C<LibraryNotFound>. A die in a
-random source is thrown again after the call.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+with the fields of the C detail. A die in a random source is thrown again after the call.
 
 =cut
