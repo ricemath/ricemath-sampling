@@ -36,6 +36,16 @@ static uint64_t splitmix64(void *ctx)
     CHECK(rm_sampling_uniform_fine##S(splitmix64, &s, &x, NULL) == 0 && isfinite(x)); \
     SAMPLE(rm_sampling_normal##S, (T)0, (T)1); \
     SAMPLE(rm_sampling_normal_tail##S, (T)2); \
+    SAMPLE(rm_sampling_normal_truncated##S, (T)-1, (T)1); \
+    SAMPLE(rm_sampling_normal_between##S, (T)0, (T)1, (T)-1, (T)1); \
+    CHECK(rm_sampling_cholesky_lower##S(points, 1, 1, keys, 1, NULL) != 0); \
+    CHECK(rm_sampling_multivariate_normal##S(points, 1, points + 1, 1, keys, 1, splitmix64, &s, NULL) != 0); \
+    CHECK(rm_sampling_unit_sphere##S(points, 2, splitmix64, &s, NULL) == 0); \
+    CHECK(rm_sampling_unit_ball##S(points, 2, splitmix64, &s, NULL) == 0); \
+    { uint64_t scaled[2] = {0}; uint64_t threshold[2] = {0}; uint32_t alias[2] = {0}; uint32_t work[2] = {0}; uint32_t lost = 0; \
+      T weights[2] = {(T)1, (T)2}; \
+      CHECK(rm_sampling_alias_weights_from_float##S(weights, 2, scaled, 2, &lost, NULL) == 0); \
+      CHECK(rm_sampling_alias_build_float##S(weights, 2, scaled, 2, threshold, 2, alias, 2, work, 2, &g, NULL) == 0); } \
     SAMPLE(rm_sampling_exponential##S, (T)1); \
     SAMPLE(rm_sampling_weibull##S, (T)1.5, (T)2); \
     SAMPLE(rm_sampling_gumbel##S, (T)0, (T)1); \

@@ -43,21 +43,25 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str):
     values = [number(v) for v in arguments.split(",")] if arguments != "-" else []
     suffix = "_f32" if precision == "f32" else ""
     params, cursor, outputs = {}, 0, []
+    build = name in {"alias_build", "alias_build_float", "alias_weights_from_float"}
     for param in FUNCTIONS[name].split():
         if param == "rng":
             params[param] = iter(raw[cursor:])
-        elif param in {"weights", "threshold", "alias", "covariance", "mean", "lower", "items"} and name not in {"normal", "normal_between", "normal_truncated"}:
-            count = len(values) if param == "weights" else int(values[cursor])
-            if param != "weights":
-                cursor += 1
-            integer = name in {"alias_build", "alias_sample", "shuffle"}
-            params[param] = (raw if integer and param != "alias" else values)[cursor:cursor + count]
+        elif build:
+            params[param] = (raw if name == "alias_build" else values)[:] if param == "weights" else [0] * len(values)
+        elif param == "lower" and name == "cholesky_lower":
+            params[param] = [0] * params["n"] ** 2
+        elif param == "out":
+            params[param] = [0] * int(values[cursor])
+            cursor += 1
+        elif param in {"threshold", "alias", "covariance", "mean", "lower", "items"} and name in {"alias_sample", "multivariate_normal", "cholesky_lower", "shuffle"}:
+            count = int(values[cursor])
+            cursor += 1
+            integer = name == "shuffle" or param == "threshold"
+            params[param] = (raw if integer else values)[cursor:cursor + count]
+            if param == "alias":
+                params[param] = [int(v) for v in params[param]]
             cursor += count
-        elif param in {"scaled", "work", "alias", "threshold", "out", "lower"}:
-            count = len(params["weights"]) if "weights" in params else int(values[cursor]) if param == "out" else params["n"] ** 2
-            if param == "out":
-                cursor += 1
-            params[param] = [0] * count
         else:
             params[param] = raw[cursor] if param in {"bits", "total"} or name == "uniform_below" else values[cursor]
             if param == "n":
@@ -68,7 +72,7 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str):
         outputs.append(result)
     for key in {"alias_build": ("threshold", "alias", "work"), "alias_weights_from_float": ("scaled",), "alias_build_float": ("scaled", "threshold", "alias", "work"), "shuffle": ("items",), "cholesky_lower": ("lower",), "multivariate_normal": ("out",), "unit_sphere": ("out",), "unit_ball": ("out",)}.get(name, ()):
         outputs.extend(params[key])
-    expected_bits = [int(v, 16) for v in expected.split(",")]
+    expected_bits = [int(v, 16) for v in expected.split(",")] if expected != "-" else []
     integer_positions = name in {"uniform_below", "shuffle", "alias_build", "alias_build_float"}
     for index, (actual, bits) in enumerate(zip(outputs, expected_bits, strict=True)):
         if integer_positions and (name in {"shuffle", "uniform_below"} or index <= len(params["weights"]) * (2 if name == "alias_build_float" else 1)) or name == "alias_weights_from_float" and index > 0:
