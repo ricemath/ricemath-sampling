@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-sampling-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "WebAssembly interface to the ricemath samplers. Not published."
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ricemath-sampling = { path = "..", default-features = false }
+ricemath-sampling-capi = { path = "../capi" }
+[features]
+default = ["std"]
+std = ["ricemath-sampling/std"]
+[lints]
+workspace = true

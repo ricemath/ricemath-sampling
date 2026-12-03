@@ -1,0 +1,74 @@
+# WebAssembly module and JavaScript wrapper
+
+## Status
+
+| Part | Scope | Status |
+|---|---|---|
+| 1 | Module ABI, uniform, alias, inversion and normal calls | Implemented |
+| 2 | Remaining numbered calls | Reserved; returns 100 |
+| 3 | JavaScript wrapper and BigInt conversion | Pending |
+| 4 | Gate integration, types and fixture replay | Pending |
+| 5 | Wrapper documentation and example | Pending |
+
+## Module ABI
+
+Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm`. The artifact is `target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm`. The module has no imports. Instantiate it with `{}` and use its exported `memory`. The module calls the Rust core directly and uses the C library's error encoding.
+
+| Export | Arguments | Result |
+|---|---|---|
+| `rm_sampling_wasm_args` | count: u32 | Argument address: u32, zero if count exceeds 16777216 |
+| `rm_sampling_wasm_call` | function: u32 | Status: i32; f64 computation |
+| `rm_sampling_wasm_call_f32` | function: u32 | Status: i32; float arguments rounded to f32 |
+| `rm_sampling_wasm_result_ptr` | none | Result address: u32 |
+| `rm_sampling_wasm_result_len` | none | Result slot count: u32 |
+| `rm_sampling_wasm_error_ptr` | none | Detail record address: u32 |
+| `rm_sampling_wasm_function_count` | none | 45 |
+| `rm_sampling_wasm_function_name` | function: u32 | NUL-terminated UTF-8 name address; zero for unknown number |
+| `rm_sampling_wasm_status_name` | status: i32 | NUL-terminated UTF-8 status name address |
+| `rm_sampling_wasm_version` | none | NUL-terminated UTF-8 version address |
+
+Call order: allocate arguments, obtain a fresh memory view, fill slots, call the chosen precision export, then obtain fresh views for results and details. Allocation or calling may grow memory and invalidate previous views. Results and details remain valid until the next allocation or call. Argument allocation zeroes slots and clears results and errors. State is local to the current thread; an instance on a single thread has one shared call state.
+
+Every argument and result slot is an eight-byte little-endian f64. Floating results of f32 computation are widened to f64. `U` denotes a u64 transported as raw f64 bits, including NaN patterns: use DataView BigUint64 access, never numeric conversion or a NaN-canonicalizing operation. Counts, u32 indices and alias entries are numeric f64. `R` is the remaining list of caller-supplied random u64 words encoded as `U`; unused words are allowed. Missing words return 100 if the core would otherwise succeed. `[x]` means a numeric count prefix followed by that many slots. Bare `x...` consumes the rest of the argument list. No list may exceed 16777216 slots. Output buffers are allocated by the module. Scratch buffers are initialized to zero.
+
+Status is 0 on success, the C error code on a core error, or 100 (`bad_call`) for malformed arguments, unsupported function numbers or excessive lists. Core codes encode kind in the low byte and the one-based C argument position in higher bytes; appended functions use their Rust argument positions. See [C error details](c-api.md). Every failed call clears results; success clears the detail record.
+
+The error record is the C library's `RmSamplingErrorDetail`, 208 bytes: `code: i32` at 0, `set: u32` at 4, `expected: u64` at 8, `found: u64` at 16, `index: u64` at 24, `expected_value: f64` at 32, `found_value: f64` at 40, `field: char[32]` at 48, `reason: char[128]` at 80. Strings are NUL-terminated. Number fields and `set` are zero; `field` names the core argument on an input error.
+
+Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry; reserved entries return 100 in this part.
+
+| Number | Function | Arguments | Results |
+|---|---|---|---|
+| 0 | standard_normal | R | sample |
+| 1 | normal | mean, standard_deviation, R | sample |
+| 2 | normal_tail | a, R | sample |
+| 3 | exponential | rate, R | sample |
+| 4 | weibull | shape, scale, R | sample |
+| 5 | gumbel | location, scale, R | sample |
+| 6 | logistic | location, scale, R | sample |
+| 7 | cauchy | location, scale, R | sample |
+| 8 | pareto | shape, scale, R | sample |
+| 9–12 | gamma, beta, chi_squared, student_t | Reserved | none |
+| 13 | uniform_fine | R | sample |
+| 14 | uniform_open | bits: U | sample |
+| 15–17 | bernoulli, geometric, bernoulli_ratio | Reserved | none |
+| 18 | uniform_below | n: U, R | sample: U |
+| 19 | shuffle | [items: U], R | items: U... |
+| 20–22 | choose_sorted, reservoir_offer, weighted_reservoir_offer | Reserved | none |
+| 23 | alias_build | weights: U... | total: U, threshold: U..., alias..., work... |
+| 24 | alias_sample | [threshold: U], [alias], total: U, R | index |
+| 25–26 | stratified, latin_hypercube | Reserved | none |
+| 27 | alias_weights_from_float | weights... | lost count, scaled: U... |
+| 28 | alias_build_float | weights... | total: U, scaled: U..., threshold: U..., alias..., work... |
+| 29–34 | poisson, binomial, hypergeometric, multinomial, dirichlet, fisher_f | Reserved | none |
+| 35 | normal_truncated | lower, upper, R | sample |
+| 36 | normal_between | mean, std_dev, lower, upper, R | sample |
+| 37 | cholesky_lower | [covariance], n | lower... (n × n, row-major) |
+| 38 | multivariate_normal | [mean], [lower], output count, R | sample vector... |
+| 39 | unit_sphere | output count, R | sample vector... |
+| 40 | unit_ball | output count, R | sample vector... |
+| 41–44 | latin_hypercube_centred, jittered_grid, reservoir_skip_start, reservoir_skip_next | Reserved | none |
+
+Alias output arrays each have the input weight count. Multivariate factors use row-major order. No call in this part returns a Rust result struct.
+
+Native tests in `wasm/src/lib.rs` compare all 23 calls with the direct core for both precisions, check core error details, reject malformed calls and verify C export order.
