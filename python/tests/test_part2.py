@@ -69,10 +69,10 @@ def parameters(name: str, raw: list[int]) -> dict:
         else:
             integer = (
                 key in {"population", "successes", "draws", "numerator", "denominator", "item"}
-                or key == "n"
-                and name in {"binomial", "multinomial", "choose_sorted"}
-                or key == "k"
-                and name.startswith("reservoir_skip")
+                or (key == "n"
+                and name in {"binomial", "multinomial", "choose_sorted"})
+                or (key == "k"
+                and name.startswith("reservoir_skip"))
             )
             params[key] = raw[cursor] if integer else values[cursor]
             if key in {"k", "d", "n"}:
@@ -118,10 +118,10 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str) -
                 "choose_sorted",
                 "reservoir_offer",
             }
-            or name == "reservoir_skip_next"
-            and index > 0
-            or name == "weighted_reservoir_offer"
-            and index < len(params["items"])
+            or (name == "reservoir_skip_next"
+            and index > 0)
+            or (name == "weighted_reservoir_offer"
+            and index < len(params["items"]))
         )
         if integer:
             assert actual == bits

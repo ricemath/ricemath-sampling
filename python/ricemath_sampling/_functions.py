@@ -6,7 +6,7 @@ from inspect import Parameter, Signature
 from operator import index
 
 from ._errors import check
-from ._native import CALLBACK, LIB, PROTOTYPES, Detail, KINDS
+from ._native import CALLBACK, KINDS, LIB, PROTOTYPES, Detail
 
 EXTRA_PROTOTYPES = (
     ("fisher_f", "d1:d d2:d out:D next_u64:r ctx:v detail:e", "i"),
