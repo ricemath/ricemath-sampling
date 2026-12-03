@@ -19,7 +19,7 @@ BEGIN {
 
 # Expected bits: one run of the Rust core (wasm example fixture_results), one "R" row per case.
 # Floats of f32 rows are f64 bits of the f32 value; compare them after pack 'f'.
-sub number { return unpack 'd', pack 'Q', hex $_[0] }
+sub float_of { return unpack 'd', pack 'Q', hex $_[0] }
 my %NAMES = %Math::RiceMath::Sampling::ARGUMENTS;
 my %BUFFER_OUT = ( alias_build => 'threshold alias work', alias_weights_from_float => 'scaled', shuffle => 'items',
     alias_build_float => 'scaled threshold alias work', cholesky_lower => 'lower', multivariate_normal => 'out',
@@ -81,14 +81,14 @@ sub same_bits {
         || ( $name eq 'alias_weights_from_float' && $index > 0 );
     return $actual == $bits if $exact;
     my $format = $precision eq 'f32' ? 'f' : 'd';
-    return pack( $format, $actual ) eq pack( $format, number( sprintf '%016x', $bits ) );
+    return pack( $format, $actual ) eq pack( $format, float_of( sprintf '%016x', $bits ) );
 }
 
 # Given the C library and the Rust rows, when each function runs, then it gives the Rust bits.
 for my $case ( cases() ) {
     my ( $precision, $name, $arguments, $expected ) = @{$case};
     my @raw      = $arguments eq q{-} ? () : map { hex } split /,/msx, $arguments;
-    my @values   = $arguments eq q{-} ? () : map { number($_) } split /,/msx, $arguments;
+    my @values   = $arguments eq q{-} ? () : map { float_of($_) } split /,/msx, $arguments;
     my $params   = parameters( $name, \@raw, \@values );
     my $function = \&{ 'Math::RiceMath::Sampling::' . $name . ( $precision eq 'f32' ? '_f32' : q{} ) };
     my $result   = $function->( @{$params}{ split q{ }, $NAMES{$name} } );
