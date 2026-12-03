@@ -201,6 +201,9 @@ def argument(key: str, kind: type, state: tuple) -> object:
         value = c.byref(bound["_output"])
     elif hasattr(kind, "contents"):
         source = bound[key]
+        if key in {"seen", "len", "w"} and len(source) != 1:
+            message = f"{key} must contain exactly one element"
+            raise ValueError(message)
         value = (kind._type_ * len(source))(*source)
         buffers[key] = value
     else:
