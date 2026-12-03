@@ -1,0 +1,8 @@
+SAMPLING-WASM-3-JAVASCRIPT-WRAPPER-AND-TYPES: JavaScript wrapper, declarations and package file
+
+Add wasm/js/sampling.js, sampling.d.ts and package.json; docs/wasm.md part 3 done
+with a "JavaScript wrapper" section. The wasm module was built once with cargo.
+Not run in this session (the shell refused the commands): the Node check of the
+criteria and tools/gate.sh. The outputs are therefore not recorded here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
