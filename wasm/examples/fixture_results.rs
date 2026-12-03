@@ -117,7 +117,8 @@ impl Chain {
             let mut args = prefix.to_vec();
             args.extend(self.words.iter().skip(self.at).take(k));
             let (r, bad) = rec(self.f32m, n, args);
-            if !bad {
+            // Too few words give `BadCall`, or a core error made from the filler word.
+            if !bad && r.status == 0 {
                 self.at += k;
                 return Ok(r);
             }
