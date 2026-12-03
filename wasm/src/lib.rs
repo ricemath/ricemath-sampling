@@ -512,6 +512,6 @@ mod replay_output_tests {
                 b"lower"
             );
         }
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
     }
 }
