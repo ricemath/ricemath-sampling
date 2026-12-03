@@ -24,3 +24,5 @@ Added writable default tool caches under target/, preserving explicit environmen
 Stable gate rerun passed workspace checks and is finishing no_std tests. Default cache paths now stay within target/; no code edits during this run.
 Stable gate reached Go static analysis after all Rust, no_std, documentation, cross-target Rust, and C checks passed; writable caches removed the prior permission blocker.
 Go static analysis reported zero issues; race tests and one-shot benchmarks passed. Gate is running Go cross-builds before the final wasm step.
+Stable gate without environment overrides: exit 0 in 194.42 seconds.
+Go cross-builds continue without errors. The completed focused wasm replay remains 7293 equal-bit rows; waiting for the gate to repeat that proof.
