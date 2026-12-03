@@ -139,6 +139,9 @@ sub check_case {
     my $sub = Math::RiceMath::Sampling->can( $name . ( $ty eq 'f32' ? '_f32' : q{} ) );
     return if !$sub;
     my @result = $sub->( @{$p} );
+    if ( $name =~ /\Alatin_hypercube/msx ) {
+        is( [ sort { $a <=> $b } @{ $p->[2] } ], [ 0 .. $p->[0] - 1 ], "$key perm is updated" );
+    }
     my @actual = map { ref $_ eq 'ARRAY' ? @{$_} : ${$_} } @{$outputs};
     push @actual, grep {defined} @result if !@actual || $name eq 'reservoir_skip_next';
     my @bits   = $expected eq q{-} ? () : map { word_of($_) } split /,/msx, $expected;
@@ -191,7 +194,10 @@ for my $suffix ( q{}, '_f32' ) {
         my ( $name, $p, $field, $reason, $position ) = @{$case};
         my $sub = Math::RiceMath::Sampling->can("$name$suffix");
         next if !$sub;
+        my $draws = 0;
+        $p->[-1] = sub { ++$draws; return 0 };
         my $caught = dies { $sub->( @{$p} ) };
+        is( $draws, 0, "$name$suffix validates before drawing" );
         isa_ok( $caught, ['Math::RiceMath::Sampling::Error::InvalidInput'] );
         is( [ @{$caught}{qw(status kind kind_name field reason position)} ],
             [ 1 + 256 * ( $position + 1 ), 1, 'invalid_input', $field, $reason, $position ],
