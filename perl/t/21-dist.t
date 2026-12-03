@@ -3,7 +3,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use autodie qw(open close chdir);
+use autodie    qw(open close chdir);
 use Carp       qw(croak);
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
@@ -19,7 +19,7 @@ BEGIN {
     }
 }
 
-my $make = 'make';
+my $make  = 'make';
 my @paths = File::Spec->path;
 plan skip_all => "make is not installed ($make)"
     if !grep { -x File::Spec->catfile( $_, $make ) } @paths;
@@ -41,6 +41,7 @@ close $manifest;
 my $original = getcwd;
 chdir $temporary;
 for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
+
     # Capture child output so make diagnostics cannot be mistaken for TAP.
     open my $child, '-|', @{$command};
     my $output = do { local $/ = undef; <$child> };
@@ -48,7 +49,11 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     my $status = $?;
     is( $status, 0, "@{$command} succeeds" ) or diag $output;
     if ( $command->[-1] eq 'distcheck' ) {
-        unlike( $output, qr/(?:not found|not in MANIFEST)/msx, 'distcheck reports no missing files' );
+        unlike(
+            $output,
+            qr/(?:not found|not in MANIFEST)/msx,
+            'distcheck reports no missing files'
+        );
     }
 }
 my @archives = glob '*.tar.gz';
