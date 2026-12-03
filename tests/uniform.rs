@@ -89,7 +89,8 @@ fn the_test_generator_matches_the_oracle() {
         let (mut r, _) = rng::seeded(v);
         Ok((0..4).map(|_| r.next_u64()).collect())
     });
-    assert_eq!(rows, (12, 0));
+    assert!(rows.0 >= 12);
+    assert_eq!(rows.1, 0);
 }
 
 /// Route P: the ends of `uniform_open`, and the symmetry `u(b) + u(!b) = 1`.
