@@ -93,6 +93,8 @@ fn rec(f32m: bool, n: u32, args: Vec<f64>) -> (Rec, bool) {
 /// Words of one case and the position after the earlier calls.
 struct Chain {
     f32m: bool,
+    /// The row expects an error: a core error is then the wanted result of a call.
+    error: bool,
     words: Vec<f64>,
     at: usize,
 }
@@ -109,7 +111,12 @@ impl Chain {
                 f64::from_bits(z ^ (z >> 31))
             })
             .collect();
-        Self { f32m, words, at: 0 }
+        Self {
+            f32m,
+            error: false,
+            words,
+            at: 0,
+        }
     }
     /// One call with the least number of words; the words are consumed.
     fn next(&mut self, n: u32, prefix: &[f64]) -> Result<Rec, String> {
@@ -118,7 +125,7 @@ impl Chain {
             args.extend(self.words.iter().skip(self.at).take(k));
             let (r, bad) = rec(self.f32m, n, args);
             // Too few words give `BadCall`, or a core error made from the filler word.
-            if !bad && r.status == 0 {
+            if !bad && (r.status == 0 || self.error) {
                 self.at += k;
                 return Ok(r);
             }
@@ -245,8 +252,9 @@ fn replay(
     f32m: bool,
     error: bool,
 ) -> Result<Rec, String> {
-    let seed = seg(variant, 's').ok_or_else(|| format!("{variant}: no seed"))?;
-    let mut ch = Chain::new(f32m, seed);
+    // A row with no seed in its case needs no words.
+    let mut ch = Chain::new(f32m, seg(variant, 's').unwrap_or(0));
+    ch.error = error;
     let index = usize::try_from(seg(variant, 'i').unwrap_or(0)).map_err(|e| e.to_string())?;
     if let Some((prefix, sequential)) = simple(name, variant, a)? {
         if error {
