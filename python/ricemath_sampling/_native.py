@@ -1,4 +1,5 @@
 """Load and describe the stateless C ABI."""
+
 import ctypes as c
 import os
 import sys
@@ -12,18 +13,28 @@ class LibraryNotFoundError(OSError):
 class Detail(c.Structure):
     """Caller-owned C error detail, including optional numeric fields."""
 
-    _fields_ = [("code", c.c_int32), ("set", c.c_uint32)] + [
-        (name, c.c_uint64) for name in ("expected", "found", "index")
-    ] + [(name, c.c_double) for name in ("expected_value", "found_value")] + [
-        ("field", c.c_char * 32), ("reason", c.c_char * 128)
-    ]
+    _fields_ = (
+        [("code", c.c_int32), ("set", c.c_uint32)]
+        + [(name, c.c_uint64) for name in ("expected", "found", "index")]
+        + [(name, c.c_double) for name in ("expected_value", "found_value")]
+        + [("field", c.c_char * 32), ("reason", c.c_char * 128)]
+    )
 
 
 CALLBACK = c.CFUNCTYPE(c.c_uint64, c.c_void_p)
 
-KINDS = {"i": c.c_int32, "u": c.c_uint32, "q": c.c_uint64, "z": c.c_size_t,
-         "d": c.c_double, "f": c.c_float, "v": c.c_void_p, "s": c.c_char_p,
-         "r": CALLBACK, "e": c.POINTER(Detail)}
+KINDS = {
+    "i": c.c_int32,
+    "u": c.c_uint32,
+    "q": c.c_uint64,
+    "z": c.c_size_t,
+    "d": c.c_double,
+    "f": c.c_float,
+    "v": c.c_void_p,
+    "s": c.c_char_p,
+    "r": CALLBACK,
+    "e": c.POINTER(Detail),
+}
 KINDS.update({key.upper(): c.POINTER(KINDS[key]) for key in "iuqzdf"})
 PROTOTYPES = (
     ("standard_normal", "next_u64:r ctx:v out:D detail:e", "i"),
@@ -65,10 +76,27 @@ PROTOTYPES = (
     ("shuffle_u64", "items:Z items_len:z next_u64:r ctx:v detail:e", "i"),
     ("choose_sorted", "n:z out:Z out_len:z next_u64:r ctx:v detail:e", "i"),
     ("reservoir_offer", "items:Z items_len:z seen:Z item:z next_u64:r ctx:v detail:e", "i"),
-    ("weighted_reservoir_offer", "items:Z items_len:z keys:D keys_len:z len:Z item:z weight:d next_u64:r ctx:v detail:e", "i"),
-    ("weighted_reservoir_offer_f32", "items:Z items_len:z keys:F keys_len:z len:Z item:z weight:f next_u64:r ctx:v detail:e", "i"),
-    ("alias_build", "weights:Z weights_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U work_len:z out:Z detail:e", "i"),
-    ("alias_sample", "threshold:Z threshold_len:z alias:U alias_len:z total:z next_u64:r ctx:v out:Z detail:e", "i"),
+    (
+        "weighted_reservoir_offer",
+        "items:Z items_len:z keys:D keys_len:z len:Z item:z weight:d next_u64:r ctx:v detail:e",
+        "i",
+    ),
+    (
+        "weighted_reservoir_offer_f32",
+        "items:Z items_len:z keys:F keys_len:z len:Z item:z weight:f next_u64:r ctx:v detail:e",
+        "i",
+    ),
+    (
+        "alias_build",
+        "weights:Z weights_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U "
+        "work_len:z out:Z detail:e",
+        "i",
+    ),
+    (
+        "alias_sample",
+        "threshold:Z threshold_len:z alias:U alias_len:z total:z next_u64:r ctx:v out:Z detail:e",
+        "i",
+    ),
     ("stratified", "out:D out_len:z next_u64:r ctx:v detail:e", "i"),
     ("latin_hypercube", "n:z out:D out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e", "i"),
     ("stratified_f32", "out:F out_len:z next_u64:r ctx:v detail:e", "i"),
@@ -80,28 +108,65 @@ PROTOTYPES = (
     ("normal_truncated_f32", "lower:f upper:f next_u64:r ctx:v out:F detail:e", "i"),
     ("normal_between", "mean:d std_dev:d lower:d upper:d next_u64:r ctx:v out:D detail:e", "i"),
     ("normal_between_f32", "mean:f std_dev:f lower:f upper:f next_u64:r ctx:v out:F detail:e", "i"),
-    ("alias_weights_from_float", "weights:D weights_len:z scaled:Z scaled_len:z out:U detail:e", "i"),
-    ("alias_build_float", "weights:D weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U work_len:z out:Z detail:e", "i"),
+    (
+        "alias_weights_from_float",
+        "weights:D weights_len:z scaled:Z scaled_len:z out:U detail:e",
+        "i",
+    ),
+    (
+        "alias_build_float",
+        "weights:D weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
+        "alias:U alias_len:z work:U work_len:z out:Z detail:e",
+        "i",
+    ),
     ("cholesky_lower", "covariance:D covariance_len:z n:z lower:D lower_len:z detail:e", "i"),
-    ("multivariate_normal", "mean:D mean_len:z lower:D lower_len:z out:D out_len:z next_u64:r ctx:v detail:e", "i"),
+    (
+        "multivariate_normal",
+        "mean:D mean_len:z lower:D lower_len:z out:D out_len:z next_u64:r ctx:v detail:e",
+        "i",
+    ),
     ("unit_sphere", "out:D out_len:z next_u64:r ctx:v detail:e", "i"),
     ("unit_ball", "out:D out_len:z next_u64:r ctx:v detail:e", "i"),
-    ("alias_weights_from_float_f32", "weights:F weights_len:z scaled:Z scaled_len:z out:U detail:e", "i"),
-    ("alias_build_float_f32", "weights:F weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U work_len:z out:Z detail:e", "i"),
+    (
+        "alias_weights_from_float_f32",
+        "weights:F weights_len:z scaled:Z scaled_len:z out:U detail:e",
+        "i",
+    ),
+    (
+        "alias_build_float_f32",
+        "weights:F weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
+        "alias:U alias_len:z work:U work_len:z out:Z detail:e",
+        "i",
+    ),
     ("cholesky_lower_f32", "covariance:F covariance_len:z n:z lower:F lower_len:z detail:e", "i"),
-    ("multivariate_normal_f32", "mean:F mean_len:z lower:F lower_len:z out:F out_len:z next_u64:r ctx:v detail:e", "i"),
+    (
+        "multivariate_normal_f32",
+        "mean:F mean_len:z lower:F lower_len:z out:F out_len:z next_u64:r ctx:v detail:e",
+        "i",
+    ),
     ("unit_sphere_f32", "out:F out_len:z next_u64:r ctx:v detail:e", "i"),
     ("unit_ball_f32", "out:F out_len:z next_u64:r ctx:v detail:e", "i"),
 )
-PROTOTYPES = tuple(("rm_sampling_" + name, tuple((key, KINDS[kind])
-                   for item in args.split() for key, kind in [item.split(":")]), KINDS[result])
-                   for name, args, result in PROTOTYPES)
+PROTOTYPES = tuple(
+    (
+        "rm_sampling_" + name,
+        tuple((key, KINDS[kind]) for item in args.split() for key, kind in [item.split(":")]),
+        KINDS[result],
+    )
+    for name, args, result in PROTOTYPES
+)
+
 
 def load() -> c.CDLL:
     """Load an explicit path, otherwise the repository release build."""
-    filename = "ricemath_sampling_capi.dll" if sys.platform == "win32" else (
-        "libricemath_sampling_capi.dylib" if sys.platform == "darwin" else
-        "libricemath_sampling_capi.so"
+    filename = (
+        "ricemath_sampling_capi.dll"
+        if sys.platform == "win32"
+        else (
+            "libricemath_sampling_capi.dylib"
+            if sys.platform == "darwin"
+            else "libricemath_sampling_capi.so"
+        )
     )
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SAMPLING_LIB")
