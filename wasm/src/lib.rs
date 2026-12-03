@@ -1,7 +1,10 @@
 //! Plain numbered WebAssembly ABI; see `docs/wasm.md` for the slot encoding.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_sampling::{Float, RandomSource, alias, inversion, normal, uniform};
+use ricemath_sampling::{
+    Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform,
+    weighted_reservoir,
+};
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
 
 /// Invalid encoding or a function reserved for a later part.
@@ -131,6 +134,115 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
             let r = match function { 38 => normal::multivariate_normal(&mean, &lower, &mut values, &mut rng), 39 => normal::unit_sphere(&mut values, &mut rng), _ => normal::unit_ball(&mut values, &mut rng) };
             core(r, if function == 38 { &["mean", "lower", "out"] } else { &["out"] })?;
             if rng.exhausted { return Err(bad()); } emit(out, &values);
+        }
+        _ => return more::<T>(function, a, out),
+    }
+    Ok(())
+}
+#[rustfmt::skip]
+fn words<'a>(a: &Input<'a>) -> Words<'a> { Words { words: a.0.iter(), exhausted: false } }
+#[rustfmt::skip]
+fn done(r: &Words<'_>) -> Result<(), Fault> { if r.exhausted { Err(bad()) } else { Ok(()) } }
+/// Length `k^d * d` of a jittered grid; zero when `k` or `d` is zero so that the core reports it.
+#[rustfmt::skip]
+fn grid_len(k: u32, d: usize) -> Result<usize, Fault> {
+    if k == 0 || d == 0 { return Ok(0); }
+    let base = usize::try_from(k).map_err(|_| bad())?; let mut size = 1_usize;
+    for _ in 0..d { size = size.checked_mul(base).filter(|&v| v <= LIMIT).ok_or_else(bad)?; }
+    size.checked_mul(d).filter(|&v| v <= LIMIT).ok_or_else(bad)
+}
+/// Part 2 calls:numbers 9-12, 15-17, 20-22, 25, 26, 29-34 and 41-44.
+#[rustfmt::skip]
+fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let tail = ["next_u64", "ctx", "out"];
+    match function {
+        9 => { scalar!(a, out, gamma, shape, scale); }
+        10 => {
+            let (p, q) = (T::from_f64(a.slot()?), T::from_f64(a.slot()?)); let mut r = words(a);
+            let y = core(gamma::beta(p, q, &mut r), &["a", "b", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(y.to_f64());
+        }
+        11 => { scalar!(a, out, gamma::chi_squared, degrees_of_freedom); }
+        12 => { scalar!(a, out, gamma::student_t, degrees_of_freedom); }
+        34 => { scalar!(a, out, gamma::fisher_f, d1, d2); }
+        33 => {
+            let alpha = floats::<T>(a.list()?); let mut values = vec![T::ZERO; alpha.len()]; let mut r = words(a);
+            core(gamma::dirichlet(&alpha, &mut values, &mut r), &["alpha", "alpha_len", "out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        29 => {
+            let mean = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::poisson(mean, &mut r), &["mean", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        30 => {
+            let n = a.slot()?.to_bits(); let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::binomial(n, p, &mut r), &["n", "p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        15 => {
+            let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli(p, &mut r), &["p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from(u8::from(y)));
+        }
+        16 => {
+            let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::geometric(p, &mut r), &["p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        17 => {
+            let (num, den) = (a.slot()?.to_bits(), a.slot()?.to_bits()); let mut r = words(a);
+            let y = core(bernoulli::bernoulli_ratio(num, den, &mut r), &["numerator", "denominator", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from(u8::from(y)));
+        }
+        31 => {
+            let (p, s, d) = (a.slot()?.to_bits(), a.slot()?.to_bits(), a.slot()?.to_bits()); let mut r = words(a);
+            let y = core(bernoulli::hypergeometric(p, s, d, &mut r), &["population", "successes", "draws", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        32 => {
+            let n = a.slot()?.to_bits(); let w = floats::<T>(a.list()?); let mut counts = vec![0_u64; count(a.slot()?)?]; let mut r = words(a);
+            core(bernoulli::multinomial(n, &w, &mut counts, &mut r), &["n", "weights", "weights_len", "out", "out_len"])?; done(&r)?; emit_int(out, &counts);
+        }
+        25 => {
+            let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut r = words(a);
+            core(stratified(&mut values, &mut r), &["out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        26 | 41 => {
+            let n = count(a.slot()?)?; let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut perm = vec![0_u32; n]; let mut r = words(a);
+            let names = ["n", "out", "out_len", "perm", "perm_len"];
+            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centred(n, &mut values, &mut perm, &mut r) }, &names)?;
+            done(&r)?; emit(out, &values);
+        }
+        42 => {
+            let k = u32::try_from(count(a.slot()?)?).map_err(|_| bad())?; let d = count(a.slot()?)?;
+            let mut values = vec![T::ZERO; grid_len(k, d)?]; let mut r = words(a);
+            core(stratified::jittered_grid(k, d, &mut values, &mut r), &["k", "d", "out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        _ => return subsets::<T>(function, a, out),
+    }
+    Ok(())
+}
+/// Part 2 calls of the subset modules: numbers 20-22, 43 and 44.
+#[rustfmt::skip]
+fn subsets<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let tail = ["next_u64", "ctx", "out"];
+    match function {
+        20 => {
+            let n = a.slot()?.to_bits(); let mut chosen = vec![0_u64; count(a.slot()?)?]; let mut r = words(a);
+            core(subset::choose_sorted(n, &mut chosen, &mut r), &["n", "out", "out_len"])?; done(&r)?; emit_int(out, &chosen);
+        }
+        21 => {
+            let mut items = integers(a.list()?); let mut seen = a.slot()?.to_bits(); let item = a.slot()?.to_bits(); let mut r = words(a);
+            core(subset::reservoir_offer(&mut items, &mut seen, item, &mut r), &["items", "items_len", "seen", "item"])?; done(&r)?;
+            emit_int(out, &items); out.push(f64::from_bits(seen));
+        }
+        22 => {
+            let mut items = integers(a.list()?); let mut keys = floats::<T>(a.list()?); let mut len = count(a.slot()?)?;
+            let item = a.slot()?.to_bits(); let weight = T::from_f64(a.slot()?); let mut r = words(a);
+            core(weighted_reservoir::weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut r), &["items", "items_len", "keys", "keys_len", "len", "item", "weight"])?; done(&r)?;
+            emit_int(out, &items); emit(out, &keys); out.push(f64::from(u32::try_from(len).map_err(|_| bad())?));
+        }
+        43 => {
+            let k = a.slot()?.to_bits(); let mut r = words(a);
+            let y: T = core(subset::reservoir_skip_start(k, &mut r), &["k", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(y.to_f64());
+        }
+        44 => {
+            let k = a.slot()?.to_bits(); let mut w = T::from_f64(a.slot()?); let mut r = words(a);
+            let (skip, slot) = core(subset::reservoir_skip_next(k, &mut w, &mut r), &["k", "w", tail[0], tail[1]])?; done(&r)?;
+            out.push(w.to_f64()); out.push(f64::from_bits(skip)); out.push(f64::from_bits(slot));
         }
         _ => return Err(Fault::BadCall("unknown or reserved function")),
     }
@@ -282,6 +394,62 @@ mod tests {
             let mut expected = Vec::new(); emit(&mut expected, &values); same::<T>(id, &args, &expected);
         }
         Ok(())
+    }
+    fn replay2<T: Float>() -> Result<(), Fault> {
+        let words = vec![f64::from_bits((1 << 63) + 1); 64];
+        let rng = || Words { words: words.iter(), exhausted: false };
+        let u = f64::from_bits;
+        let go = |id: u32, mut args: Vec<f64>, expected: Vec<f64>| { args.extend_from_slice(&words); same::<T>(id, &args, &expected); };
+        let t = T::from_f64;
+        go(9, vec![2.000_000_07, 3.000_000_09], vec![core(gamma(t(2.000_000_07), t(3.000_000_09), &mut rng()), &[])?.to_f64()]);
+        go(10, vec![2.000_000_07, 3.000_000_09], vec![core(gamma::beta(t(2.000_000_07), t(3.000_000_09), &mut rng()), &[])?.to_f64()]);
+        go(11, vec![3.000_000_09], vec![core(gamma::chi_squared(t(3.000_000_09), &mut rng()), &[])?.to_f64()]);
+        go(12, vec![3.000_000_09], vec![core(gamma::student_t(t(3.000_000_09), &mut rng()), &[])?.to_f64()]);
+        go(34, vec![3.000_000_09, 4.000_000_11], vec![core(gamma::fisher_f(t(3.000_000_09), t(4.000_000_11), &mut rng()), &[])?.to_f64()]);
+        let alpha = [1.000_000_03, 2.000_000_07, 3.000_000_09]; let mut v = [T::ZERO; 3];
+        core(gamma::dirichlet(&floats::<T>(&alpha), &mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v);
+        go(33, vec![3.0, alpha[0], alpha[1], alpha[2]], e);
+        go(29, vec![5.000_000_1], vec![u(core(bernoulli::poisson(t(5.000_000_1), &mut rng()), &[])?)]);
+        go(30, vec![u(10), 0.500_000_1], vec![u(core(bernoulli::binomial(10, t(0.500_000_1), &mut rng()), &[])?)]);
+        go(15, vec![0.500_000_1], vec![f64::from(u8::from(core(bernoulli(t(0.500_000_1), &mut rng()), &[])?))]);
+        go(16, vec![0.300_000_1], vec![u(core(bernoulli::geometric(t(0.300_000_1), &mut rng()), &[])?)]);
+        go(17, vec![u(1), u(3)], vec![f64::from(u8::from(core(bernoulli::bernoulli_ratio(1, 3, &mut rng()), &[])?))]);
+        go(31, vec![u(20), u(7), u(5)], vec![u(core(bernoulli::hypergeometric(20, 7, 5, &mut rng()), &[])?)]);
+        let mut counts = [0_u64; 3]; core(bernoulli::multinomial(10, &floats::<T>(&alpha), &mut counts, &mut rng()), &[])?;
+        let mut e = Vec::new(); emit_int(&mut e, &counts); go(32, vec![u(10), 3.0, alpha[0], alpha[1], alpha[2], 3.0], e);
+        let mut v = [T::ZERO; 4]; core(stratified(&mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(25, vec![4.0], e);
+        for id in [26, 41] {
+            let mut v = [T::ZERO; 4]; let mut perm = [0_u32; 2];
+            core(if id == 26 { stratified::latin_hypercube(2, &mut v, &mut perm, &mut rng()) } else { stratified::latin_hypercube_centred(2, &mut v, &mut perm, &mut rng()) }, &[])?;
+            let mut e = Vec::new(); emit(&mut e, &v); go(id, vec![2.0, 4.0], e);
+        }
+        let mut v = [T::ZERO; 8]; core(stratified::jittered_grid(2, 2, &mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(42, vec![2.0, 2.0], e);
+        let mut c = [0_u64; 3]; core(subset::choose_sorted(10, &mut c, &mut rng()), &[])?; let mut e = Vec::new(); emit_int(&mut e, &c); go(20, vec![u(10), 3.0], e);
+        let (mut items, mut seen) = ([1_u64, 2, 3], 3_u64); core(subset::reservoir_offer(&mut items, &mut seen, 9, &mut rng()), &[])?;
+        let mut e = Vec::new(); emit_int(&mut e, &items); e.push(u(seen)); go(21, vec![3.0, u(1), u(2), u(3), u(3), u(9)], e);
+        let (mut items, mut keys, mut len) = ([0_u64; 2], [T::ZERO; 2], 0_usize);
+        core(weighted_reservoir::weighted_reservoir_offer(&mut items, &mut keys, &mut len, 5, t(2.000_000_07), &mut rng()), &[])?;
+        let mut e = Vec::new(); emit_int(&mut e, &items); emit(&mut e, &keys); e.push(1.0);
+        go(22, vec![2.0, u(0), u(0), 2.0, 0.0, 0.0, 0.0, u(5), 2.000_000_07], e);
+        go(43, vec![u(3)], vec![core::<T>(subset::reservoir_skip_start(3, &mut rng()), &[])?.to_f64()]);
+        let mut w = t(0.500_000_1); let (skip, slot) = core(subset::reservoir_skip_next(3, &mut w, &mut rng()), &[])?;
+        go(44, vec![u(3), 0.500_000_1], vec![w.to_f64(), u(skip), u(slot)]);
+        Ok(())
+    }
+    #[test] fn part2_core_bits_f64() -> Result<(), Fault> { replay2::<f64>() }
+    #[test] fn part2_core_bits_f32() -> Result<(), Fault> { replay2::<f32>() }
+    #[test] fn part2_errors_and_wrong_counts() {
+        for f32_mode in [false, true] {
+            for (id, args, code, field) in [(9, vec![-1.0, 1.0], 257, "shape"), (29, vec![-1.0], 257, "mean"), (25, vec![0.0], 257, "out"), (21, vec![0.0, 0.0, 0.0], 257, "items"), (22, vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0], 257, "items")] {
+                STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.valid = true; s.result = vec![1.0]; });
+                assert_eq!(if f32_mode { rm_sampling_wasm_call_f32(id) } else { rm_sampling_wasm_call(id) }, code, "function {id}");
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.result.len(), 0); assert_eq!(s.detail.code, code); assert_eq!(s.detail.field.iter().take(field.len()).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
+            }
+            for (id, args) in [(9, vec![]), (9, vec![2.0, 1.0]), (29, vec![]), (32, vec![1.0]), (33, vec![3.0]), (42, vec![2.0]), (26, vec![2.0, 4.0]), (44, vec![1.0]), (45, vec![])] {
+                STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.valid = true; s.result = vec![1.0]; });
+                assert_eq!(if f32_mode { rm_sampling_wasm_call_f32(id) } else { rm_sampling_wasm_call(id) }, 100, "function {id}"); assert_eq!(rm_sampling_wasm_result_len(), 0);
+            }
+        }
     }
     #[test] fn core_bits_f64() -> Result<(), Fault> { replay::<f64>() }
     #[test] fn core_bits_f32() -> Result<(), Fault> { replay::<f32>() }

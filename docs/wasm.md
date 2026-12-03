@@ -5,7 +5,7 @@
 | Part | Scope | Status |
 |---|---|---|
 | 1 | Module ABI, uniform, alias, inversion and normal calls | Implemented |
-| 2 | Remaining numbered calls | Reserved; returns 100 |
+| 2 | Remaining numbered calls | Implemented |
 | 3 | JavaScript wrapper and BigInt conversion | Pending |
 | 4 | Gate integration, types and fixture replay | Pending |
 | 5 | Wrapper documentation and example | Pending |
@@ -35,7 +35,7 @@ Status is 0 on success, the C error code on a core error, or 100 (`bad_call`) fo
 
 The error record is the C library's `RmSamplingErrorDetail`, 208 bytes: `code: i32` at 0, `set: u32` at 4, `expected: u64` at 8, `found: u64` at 16, `index: u64` at 24, `expected_value: f64` at 32, `found_value: f64` at 40, `field: char[32]` at 48, `reason: char[128]` at 80. Strings are NUL-terminated. Number fields and `set` are zero; `field` names the core argument on an input error.
 
-Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry; reserved entries return 100 in this part.
+Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry. Unknown numbers return 100.
 
 | Number | Function | Arguments | Results |
 |---|---|---|---|
@@ -48,26 +48,42 @@ Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbe
 | 6 | logistic | location, scale, R | sample |
 | 7 | cauchy | location, scale, R | sample |
 | 8 | pareto | shape, scale, R | sample |
-| 9–12 | gamma, beta, chi_squared, student_t | Reserved | none |
+| 9 | gamma | shape, scale, R | sample |
+| 10 | beta | a, b, R | sample |
+| 11 | chi_squared | degrees_of_freedom, R | sample |
+| 12 | student_t | degrees_of_freedom, R | sample |
 | 13 | uniform_fine | R | sample |
 | 14 | uniform_open | bits: U | sample |
-| 15–17 | bernoulli, geometric, bernoulli_ratio | Reserved | none |
+| 15 | bernoulli | p, R | 0 or 1 |
+| 16 | geometric | p, R | failures: U |
+| 17 | bernoulli_ratio | numerator: U, denominator: U, R | 0 or 1 |
 | 18 | uniform_below | n: U, R | sample: U |
 | 19 | shuffle | [items: U], R | items: U... |
-| 20–22 | choose_sorted, reservoir_offer, weighted_reservoir_offer | Reserved | none |
+| 20 | choose_sorted | n: U, output count, R | sorted: U... |
+| 21 | reservoir_offer | [items: U], seen: U, item: U, R | items: U..., seen: U |
+| 22 | weighted_reservoir_offer | [items: U], [keys], len, item: U, weight, R | items: U..., keys..., len |
 | 23 | alias_build | weights: U... | total: U, threshold: U..., alias..., work... |
 | 24 | alias_sample | [threshold: U], [alias], total: U, R | index |
-| 25–26 | stratified, latin_hypercube | Reserved | none |
+| 25 | stratified | output count, R | sample vector... |
+| 26 | latin_hypercube | n, output count, R | point-major sample vector... |
 | 27 | alias_weights_from_float | weights... | lost count, scaled: U... |
 | 28 | alias_build_float | weights... | total: U, scaled: U..., threshold: U..., alias..., work... |
-| 29–34 | poisson, binomial, hypergeometric, multinomial, dirichlet, fisher_f | Reserved | none |
+| 29 | poisson | mean, R | sample: U |
+| 30 | binomial | n: U, p, R | sample: U |
+| 31 | hypergeometric | population: U, successes: U, draws: U, R | sample: U |
+| 32 | multinomial | n: U, [weights], output count, R | counts: U... |
+| 33 | dirichlet | [alpha], R | sample vector... |
+| 34 | fisher_f | d1, d2, R | sample |
 | 35 | normal_truncated | lower, upper, R | sample |
 | 36 | normal_between | mean, std_dev, lower, upper, R | sample |
 | 37 | cholesky_lower | [covariance], n | lower... (n × n, row-major) |
 | 38 | multivariate_normal | [mean], [lower], output count, R | sample vector... |
 | 39 | unit_sphere | output count, R | sample vector... |
 | 40 | unit_ball | output count, R | sample vector... |
-| 41–44 | latin_hypercube_centred, jittered_grid, reservoir_skip_start, reservoir_skip_next | Reserved | none |
+| 41 | latin_hypercube_centred | n, output count, R | point-major sample vector... |
+| 42 | jittered_grid | k, d, R | k^d × d sample vector... |
+| 43 | reservoir_skip_start | k: U, R | w |
+| 44 | reservoir_skip_next | k: U, w, R | w, skip: U, slot: U |
 
 Alias output arrays each have the input weight count. Multivariate factors use row-major order. No call in this part returns a Rust result struct.
 
