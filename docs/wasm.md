@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Module ABI, uniform, alias, inversion and normal calls | Implemented |
 | 2 | Remaining numbered calls | Implemented |
-| 3 | JavaScript wrapper and BigInt conversion | Pending |
+| 3 | JavaScript wrapper and BigInt conversion | done |
 | 4 | Gate integration, types and fixture replay | Pending |
 | 5 | Wrapper documentation and example | Pending |
 
@@ -88,3 +88,48 @@ Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbe
 Alias output arrays each have the input weight count. Multivariate factors use row-major order. No call in this part returns a Rust result struct.
 
 Native tests in `wasm/src/lib.rs` compare all 23 calls with the direct core for both precisions, check core error details, reject malformed calls and verify C export order.
+
+## JavaScript wrapper
+
+`wasm/js/sampling.js` is an ES module for Node 22 and browsers. It has no import, no network access and no dependency; the declarations are in `wasm/js/sampling.d.ts`. The wrapper computes nothing: every number comes from the module.
+
+Exports:
+
+- `STATUS`: frozen object with the C kinds (`OK` 0 to `UNKNOWN_ERROR` 6) and `BAD_CALL: 100`.
+- `SamplingError extends Error`: fields `status` (full code), `code` (kind name, for example `invalid_input`), `input` (the `field` of the detail record) and `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It resolves to `{ version, exports, functionNames, f64, f32 }`. A function number is the index of its name in `functionNames`.
+
+`f64` and `f32` call the f64 and f32 exports. Each has `call(name, args)` and one camelCase member per function. `args` of `call` is the flat slot list: numbers for f64 slots, BigInt for `U` slots. A member takes the arguments of the table above in order; a counted list `[x]` is one array (the count prefix is added), `x...` is one array, and `R` is an array of BigInt words. Memory views are made after each export call. An unknown name, a wrong argument type or count throws status 100 without a call. A failed call throws `SamplingError`. Integer results are BigInt. A function with several results returns a frozen object: `aliasBuild` gives `total`, `threshold`, `alias`, `work`; `aliasBuildFloat` adds `scaled`; `aliasWeightsFromFloat` gives `lost`, `scaled`; `reservoirOffer` gives `items`, `seen`; `weightedReservoirOffer` gives `items`, `keys`, `len`; `reservoirSkipNext` gives `w`, `skip`, `slot`. Other results are a number, a BigInt or a frozen array.
+
+| Member | Function | Member | Function |
+|---|---|---|---|
+| `standardNormal` | standard_normal | `aliasSample` | alias_sample |
+| `normal` | normal | `stratified` | stratified |
+| `normalTail` | normal_tail | `latinHypercube` | latin_hypercube |
+| `exponential` … `pareto` | same name | `aliasWeightsFromFloat` | alias_weights_from_float |
+| `gamma`, `beta` | same name | `aliasBuildFloat` | alias_build_float |
+| `chiSquared` | chi_squared | `poisson`, `binomial`, `hypergeometric`, `multinomial`, `dirichlet` | same name |
+| `studentT` | student_t | `fisherF` | fisher_f |
+| `uniformFine` | uniform_fine | `normalTruncated` | normal_truncated |
+| `uniformOpen` | uniform_open | `normalBetween` | normal_between |
+| `bernoulli`, `geometric` | same name | `choleskyLower` | cholesky_lower |
+| `bernoulliRatio` | bernoulli_ratio | `multivariateNormal` | multivariate_normal |
+| `uniformBelow` | uniform_below | `unitSphere`, `unitBall` | unit_sphere, unit_ball |
+| `shuffle` | shuffle | `latinHypercubeCentred` | latin_hypercube_centred |
+| `chooseSorted` | choose_sorted | `jitteredGrid` | jittered_grid |
+| `reservoirOffer` | reservoir_offer | `reservoirSkipStart` | reservoir_skip_start |
+| `weightedReservoirOffer` | weighted_reservoir_offer | `reservoirSkipNext` | reservoir_skip_next |
+| `aliasBuild` | alias_build | | |
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, SamplingError } from './sampling.js';
+
+const m = await load(await readFile('ricemath_sampling_wasm.wasm'));
+console.log(m.version, m.f64.uniformBelow(10n, [0x9e3779b97f4a7c15n]));
+try {
+  m.f64.exponential(-1, [1n]);
+} catch (e) {
+  if (e instanceof SamplingError) console.log(e.status, e.code, e.input);
+}
+```
