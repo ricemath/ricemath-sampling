@@ -1,2 +1,3 @@
 - start: gate shows perl t/02-part2.t prototype mismatch 'number'; 1 failing test, 215 passed. Plan: run gate, find failure, fix.
 - 2026-12-03T15:38:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ddc0ab5a34254c38ad3481e5e429c6ec.md.
+- 2026-12-03T15:39:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ddc0ab5a34254c38ad3481e5e429c6ec.md.
