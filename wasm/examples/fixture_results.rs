@@ -220,9 +220,9 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
             ))
         }
         "latin_hypercube" | "latin_hypercube_centred" => {
-            let mut p = floats(a)?;
-            p[1] *= p[0];
-            Some((p, false))
+            let p = floats(a)?;
+            let [n, d] = p.as_slice() else { return Err("Latin hypercube args".to_string()); };
+            Some((vec![*n, n * d], false))
         }
         "stratified" | "jittered_grid" | "unit_sphere" | "unit_ball" => Some((floats(a)?, false)),
         "dirichlet" => Some((lens(&floats(a)?), false)),
