@@ -44,7 +44,7 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// [`uniform_open`] supplies a single value without stratification.
 pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let n = out.len();
-    if n == 0 || n >= 2_usize.pow(32) {
+    if n == 0 || u32::try_from(n).is_err() {
         return Err(invalid("out", "length must be in 1..2^32"));
     }
     let n32 = u32::try_from(n).map_err(|_| invalid("out", "length must be below 2^32"))?;
@@ -101,7 +101,7 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
     perm: &mut [u32],
     rng: &mut R,
 ) -> Result<(), Error> {
-    if n == 0 || n >= 2_usize.pow(32) {
+    if n == 0 || u32::try_from(n).is_err() {
         return Err(invalid("n", "must be in 1..2^32"));
     }
     if out.len() < n || out.len() % n != 0 {
@@ -160,7 +160,7 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
     perm: &mut [u32],
     rng: &mut R,
 ) -> Result<(), Error> {
-    if n == 0 || n >= 2_usize.pow(32) {
+    if n == 0 || u32::try_from(n).is_err() {
         return Err(invalid("n", "must be in 1..2^32"));
     }
     if out.len() < n || out.len() % n != 0 {

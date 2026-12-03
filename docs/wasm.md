@@ -154,3 +154,7 @@ For function 37 (`cholesky_lower`), an optional output-length slot after `n` let
 replay exercise invalid output lengths. Omitting it keeps the default `n * n`.
 The Rust test `replay_output_tests::cholesky_optional_output_length_replays_invalid_lower`
 checks both forms and the invalid-length error for both precisions.
+
+The WebAssembly replay also checks the 32-bit target's integer bounds: stratified
+and Latin hypercube validation uses checked `u32` conversion instead of computing
+`2^32` in `usize`, which overflows on wasm32 and rejects valid inputs.
