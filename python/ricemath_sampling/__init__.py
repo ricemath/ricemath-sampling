@@ -1,9 +1,9 @@
 """Sampling through the stateless native C library; standard library only."""
 from . import _errors
 from ._functions import PUBLIC
-from ._native import LIB, LibraryNotFoundError
+from ._native import LIB, LibraryNotFoundError as LibraryNotFoundError
 
 __version__ = LIB.rm_sampling_version().decode()
-__all__ = [*PUBLIC, "SamplingError", "InvalidInputError", "NoValueError", "NoConvergenceError", "NullPointerError", "PanicError", "UnknownError", "ErrorKind", "LibraryNotFoundError", "__version__"]
+__all__ = list(PUBLIC) + [ "SamplingError", "InvalidInputError", "NoValueError", "NoConvergenceError", "NullPointerError", "PanicError", "UnknownError", "ErrorKind", "LibraryNotFoundError", "__version__"]
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})

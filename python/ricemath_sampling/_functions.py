@@ -23,30 +23,16 @@ def factory(name: str, parameters: str, suffix: str) -> object:
             try:
                 source = bound["rng"]
                 return source() if callable(source) else next(source)
-            except Exception as error:
+            except (Exception,) as error:
                 failures.append(error)
                 return 1 << 63
 
         callback, detail, output = CALLBACK(draw), Detail(), None
-        for key, kind in prototype:
-            if key == "detail":
-                value = c.byref(detail)
-            elif key == "next_u64":
-                value = callback
-            elif key == "ctx":
-                value = None
-            elif key.endswith("_len"):
-                value = len(bound[key[:-4]])
-            elif key == "out" and key not in bound:
-                output = kind._type_()
-                value = c.byref(output)
-            elif hasattr(kind, "contents"):
-                source = bound[key]
-                value = (kind._type_ * len(source))(*source)
-                buffers[key] = value
-            else:
-                value = bound[key]
-            actual.append(value)
+        output_kind = next((kind._type_ for key, kind in prototype if key == "out" and key not in bound), None)
+        output = output_kind() if output_kind else None
+        bound["_output"] = output
+        state = (bound, buffers, callback, detail)
+        actual = [argument(key, kind, state) for key, kind in prototype]
         code = getattr(LIB, native)(*actual)
         for key, value in buffers.items():
             if key not in {"weights", "covariance", "mean"} and not (key == "lower" and name == "multivariate_normal") and not (name == "alias_sample"):
@@ -59,5 +45,28 @@ def factory(name: str, parameters: str, suffix: str) -> object:
     invoke.__name__, invoke.__doc__, invoke.__signature__ = name + suffix, f"Call core {name}; buffers mutate in place; rng is a callable or iterator.", signature
     return invoke
 
+
+
+
+def argument(key: str, kind: type, state: tuple) -> object:
+    """Marshal one C argument while retaining each buffer through the call."""
+    bound, buffers, callback, detail = state
+    if key == "detail":
+        value = c.byref(detail)
+    elif key == "next_u64":
+        value = callback
+    elif key == "ctx":
+        value = None
+    elif key.endswith("_len"):
+        value = len(bound[key[:-4]])
+    elif key == "out" and key not in bound:
+        value = c.byref(bound["_output"])
+    elif hasattr(kind, "contents"):
+        source = bound[key]
+        value = (kind._type_ * len(source))(*source)
+        buffers[key] = value
+    else:
+        value = bound[key]
+    return value
 
 PUBLIC = {name + suffix: factory(name, parameters, suffix) for name, parameters in FUNCTIONS.items() for suffix in ("", "_f32")}

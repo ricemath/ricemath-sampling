@@ -1,4 +1,3 @@
-"""Public signatures of the ctypes package."""
 from collections.abc import Callable, Iterator, MutableSequence, Sequence
 from ._errors import ErrorKind as ErrorKind, InvalidInputError as InvalidInputError, NoConvergenceError as NoConvergenceError, NoValueError as NoValueError, NullPointerError as NullPointerError, PanicError as PanicError, SamplingError as SamplingError, UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
