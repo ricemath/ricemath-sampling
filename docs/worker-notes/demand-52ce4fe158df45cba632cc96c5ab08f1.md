@@ -7,3 +7,5 @@ Focused run still finds invalid special-case rows. Preserving fixture error conv
 Fixed Latin hypercube length, sequential overflow rows, deterministic error calls, zero-source sphere rows, and short error-field names. Checking remaining native replay failures.
 Native replay now supports large grids through exponential/binary word-count search. Added optional Cholesky output length to exercise the fixture badlower row; default ABI calls stay unchanged.
 Focused checks now cover optional Cholesky output length and all existing wasm tests. Next: restore-and-fail mutation checks, then the full declared gate.
+Wasm parity exposed pointer-width overflow in core strata checks (2_usize.pow(32) becomes zero). Applied checked u32 conversion under the instruction to make needed source changes; fixtures unchanged.
+Both deliberate failures passed: removed Functions member caused exit 1; wasm32-only Weibull argument swap caused replay exit 1. Both source mutations restored.
