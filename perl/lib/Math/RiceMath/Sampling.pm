@@ -5,11 +5,12 @@ use strict;
 use warnings;
 
 use Exporter qw(import);
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Sampling::Error ();
-use Math::RiceMath::Sampling::FFI   ();
 
 our $VERSION = '0.1.0';
+
+# Loaded when this module runs, not when it compiles (a syntax check needs no FFI::Platypus).
+require Math::RiceMath::Sampling::FFI;
 
 # Argument tokens in C order (the length of a buffer follows it, the detail is last):
 #   T scalar float  u scalar uint64  s scalar size_t  r random source (next_u64, ctx)
@@ -85,7 +86,7 @@ sub _arguments {
         if ( $mode eq q{} ) { push @c_args, shift @values; next }
         my $array = $mode eq '>' ? [0] : shift @values;
         push @keep, pack $pack->{$kind} . q{*}, @{$array};
-        push @c_args, ( scalar_to_buffer $keep[-1] )[0];
+        push @c_args, Math::RiceMath::Sampling::FFI::buffer_pointer( $keep[-1] );
         push @c_args, scalar @{$array} if $mode ne '>';
         push @changed, [ $array, $#keep, $pack->{$kind} ] if $mode eq q{=};
         $result = [ $#keep, $pack->{$kind} ] if $mode eq '>';

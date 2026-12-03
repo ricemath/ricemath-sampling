@@ -13,9 +13,12 @@ BEGIN {
         print "1..0 # SKIP Test2::V0 is not installed\n";
         exit 0;
     }
+    if ( !eval { require FFI::Platypus; require FFI::Platypus::Buffer; 1; } ) {
+        print "1..0 # SKIP FFI::Platypus is not installed\n";
+        exit 0;
+    }
+    require Math::RiceMath::Sampling;
 }
-
-use Math::RiceMath::Sampling;
 
 # The expected bits come from one run of the Rust core (the wasm example fixture_results):
 # it prints one "R" row per fixture case, with the arguments and the results as hex bits.
