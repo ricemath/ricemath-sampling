@@ -65,10 +65,11 @@ DENSITY = 1  # --density K: K times the points of every grid (1: the committed f
 
 
 def dseeds(base: list[int] | tuple[int, ...]) -> list[int]:
-    """Return the seeds of a grid at the density: each seed, then K - 1 new seeds after it."""
+    """Return grid seeds as u64, matching the masked state of SplitMix64."""
     if DENSITY == 1:
-        return list(base)
-    return [v for s in base for v in (s, *(s * 1_000_003 + j for j in range(1, DENSITY)))]
+        return [s & m.MASK for s in base]
+    return [v & m.MASK for s in base
+            for v in (s, *(s * 1_000_003 + j for j in range(1, DENSITY)))]
 
 
 def seeds(n: int | None = None) -> list[int]:
@@ -567,14 +568,24 @@ def int_row(gen: Gen, fn: str, variant: str, args: list, out: list[int] | str) -
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
-    for seed in dseeds((0, 1, 0x9E3779B97F4A7C15)):
-        r = m.SplitMix64(seed)
-        int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
+    splitmix_rows(gen)
     below_rows(gen)
     permutation_rows(gen)
     alias_rows(gen)
     bernoulli_rows(gen)
     weighted_rows(gen)
+
+
+def splitmix_rows(gen: Gen) -> None:
+    """Add the exact test-generator rows, including the density-10 regressions."""
+    # Density 10 expanded this seed past u64; retain all nine failing inputs.
+    splitmix_seeds = (0, 1, 0x9E3779B97F4A7C15, *(
+        0x9E3779B97F4A7C15 * 1_000_003 + offset
+        for offset in (1, 2, 3, 4, 5, 6, 7, 8, 9)
+    ))
+    for seed in dseeds(splitmix_seeds):
+        r = m.SplitMix64(seed)
+        int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
 
 
 def below_rows(gen: Gen) -> None:
