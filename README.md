@@ -167,6 +167,12 @@ See [docs/c-api.md](docs/c-api.md) for build commands, the interface and a runna
 
 A pure Go port of every function is in `go/` (package `sampling`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The directory `wasm/` builds the samplers as a WebAssembly module, and `wasm/js/sampling.js` is a small
+ES module that calls it from Node or a browser with the bits of the Rust result. It is not published.
+See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable example.
+
 ## Licence
 
 MIT OR Apache-2.0.

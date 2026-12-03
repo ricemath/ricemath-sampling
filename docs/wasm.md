@@ -7,8 +7,8 @@
 | 1 | Module ABI, uniform, alias, inversion and normal calls | Implemented |
 | 2 | Remaining numbered calls | Implemented |
 | 3 | JavaScript wrapper and BigInt conversion | done |
-| 4 | Gate integration, types and fixture replay | Pending |
-| 5 | Wrapper documentation and example | Pending |
+| 4 | Gate integration, types and fixture replay | done |
+| 5 | Wrapper documentation and example | done |
 
 ## Module ABI
 
@@ -132,6 +132,48 @@ try {
 } catch (e) {
   if (e instanceof SamplingError) console.log(e.status, e.code, e.input);
 }
+```
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build the module:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm`.
+
+## Use from Node
+
+Node 22 or later. Read the `.wasm` file, pass the bytes to `load` from `wasm/js/sampling.js`, and call the members of `f64` or `f32`. The code under the table above shows the calls. `wasm/js/example.mjs` takes the path of the `.wasm` file as its first argument:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm
+```
+
+## Rules
+
+- Use one instance per thread. An instance has one shared call state and is not safe for concurrent calls.
+- The module has no imports: instantiate it with `{}`.
+- `f32` members round every float argument to f32 and widen the result; `f64` members compute in f64.
+- A list may have at most 16777216 slots; a longer list gives status 100.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `SamplingError`. Do not reuse the instance after it.
+- The package in `wasm/js/` is private and is not published.
+
+## Example
+
+The gate runs `wasm/js/example.mjs` and compares its output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0, 45 functions
+standardNormal 1.6004459762362668
+exponential 0.46402251474585177
+uniformBelow "6n"
+gamma 4.704250117917177
+normal f32 1.6004458665847778
+error status=257 code=invalid_input input=rate reason=must be finite and positive
 ```
 
 ## Tests and proof of equal bits
