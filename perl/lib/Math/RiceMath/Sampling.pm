@@ -148,25 +148,17 @@ fills is changed in place. The scalar result is the return value.
 
 =over 4
 
-=item uniform_open, uniform_fine, uniform_below, shuffle (each with C<_f32>)
+=item uniform_open, uniform_fine, uniform_below, shuffle
 
-Open-grid and fine values in (0, 1), an integer below C<$n>, an in-place shuffle.
+=item alias_build, alias_sample, alias_weights_from_float, alias_build_float
 
-=item alias_build, alias_sample, alias_weights_from_float, alias_build_float (each with C<_f32>)
+=item exponential, weibull, gumbel, logistic, cauchy, pareto
 
-Alias tables: build in place, draw an index, scale float weights, scale and build.
-
-=item exponential, weibull, gumbel, logistic, cauchy, pareto (each with C<_f32>)
-
-One value of the named distribution, by inversion.
-
-=item standard_normal, normal, normal_tail, normal_truncated, normal_between, cholesky_lower, multivariate_normal, unit_sphere, unit_ball (each with C<_f32>)
-
-Normal values, the Cholesky factor, and points on the unit sphere or in the unit ball.
+=item standard_normal, normal, normal_tail, normal_truncated, normal_between, cholesky_lower, multivariate_normal, unit_sphere, unit_ball
 
 =back
 
-The arguments are those of the Rust functions of the same name, in the same order.
+Each has a C<_f32> twin. The arguments are those of the Rust functions of the same name.
 
 =head1 ERRORS
 
