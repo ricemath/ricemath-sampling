@@ -3,3 +3,4 @@
 - 2026-12-03T15:39:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ddc0ab5a34254c38ad3481e5e429c6ec.md.
 - gate running in bg; perl cmds blocked by sandbox; waiting for gate output
 - 2026-12-03T15:42:30Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-ddc0ab5a34254c38ad3481e5e429c6ec.md, perl/lib/Math/RiceMath/Sampling.pm, perl/lib/Math/RiceMath/Sampling/Error.pm, perl/lib/Math/RiceMath/Sampling/FFI.pm, perl/t/02-part2.t.
+- perlcritic now green; perltidy diff remains (Sampling.pm etc. untidy); capturing full gate output to target/gate_out.txt, will hand-apply diff
