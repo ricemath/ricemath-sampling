@@ -65,10 +65,11 @@ DENSITY = 1  # --density K: K times the points of every grid (1: the committed f
 
 
 def dseeds(base: list[int] | tuple[int, ...]) -> list[int]:
-    """Return the seeds of a grid at the density: each seed, then K - 1 new seeds after it."""
+    """Return grid seeds as u64, matching the masked state of SplitMix64."""
     if DENSITY == 1:
-        return list(base)
-    return [v for s in base for v in (s, *(s * 1_000_003 + j for j in range(1, DENSITY)))]
+        return [s & m.MASK for s in base]
+    return [v & m.MASK for s in base
+            for v in (s, *(s * 1_000_003 + j for j in range(1, DENSITY)))]
 
 
 def seeds(n: int | None = None) -> list[int]:
