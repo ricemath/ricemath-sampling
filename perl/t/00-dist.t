@@ -1,4 +1,4 @@
-package Math::RiceMath::Sampling::Test::Dist;
+package main;
 
 use 5.020;
 use strict;
