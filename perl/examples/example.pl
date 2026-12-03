@@ -5,7 +5,9 @@ use strict;
 use warnings;
 use Carp qw(croak);
 
-use Math::RiceMath::Sampling qw(uniform_open exponential normal bernoulli stratified);
+# Load at runtime so a syntax check needs no FFI dependency or shared library.
+require Math::RiceMath::Sampling;
+Math::RiceMath::Sampling->import(qw(uniform_open exponential normal bernoulli stratified));
 
 # Fixed words make this example repeatable; use a uniform random-bit source in applications.
 my $rng = sub { return 1 << 63 };

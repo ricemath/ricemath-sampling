@@ -133,6 +133,8 @@ separate for concurrent calls, and use one random source per thread.
 Run `tools/gate.sh` from the repository root. Its Perl steps are:
 
 - `perl -Iperl/lib -c` for every Perl source, plus `podchecker` for modules.
+  Syntax checks need neither FFI::Platypus nor the C library; running the example
+  needs both.
 - `perlcritic --profile perl/.perlcriticrc` at severity 3 when installed.
 - `perltidy --profile=perl/.perltidyrc -st` compared with each source when installed.
 - Build the release C library and Rust fixture-result stream, then
@@ -165,7 +167,9 @@ use strict;
 use warnings;
 use Carp qw(croak);
 
-use Math::RiceMath::Sampling qw(uniform_open exponential normal bernoulli stratified);
+# Load at runtime so a syntax check needs no FFI dependency or shared library.
+require Math::RiceMath::Sampling;
+Math::RiceMath::Sampling->import(qw(uniform_open exponential normal bernoulli stratified));
 
 # Fixed words make this example repeatable; use a uniform random-bit source in applications.
 my $rng = sub { return 1 << 63 };
