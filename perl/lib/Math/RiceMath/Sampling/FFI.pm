@@ -1,0 +1,107 @@
+package Math::RiceMath::Sampling::FFI::Detail;
+
+use 5.020;
+use strict;
+use warnings;
+
+use FFI::Platypus::Record qw(record_layout_1);
+
+# Field order and types of rm_sampling_error_detail (208 bytes).
+record_layout_1(
+    int32        => 'code',
+    uint32       => 'set',
+    uint64       => 'expected',
+    uint64       => 'found',
+    uint64       => 'index',
+    double       => 'expected_value',
+    double       => 'found_value',
+    'string(32)' => 'field',
+    'string(128)' => 'reason',
+);
+
+package Math::RiceMath::Sampling::FFI;
+
+use File::Basename qw(dirname);
+use File::Spec     ();
+use FFI::Platypus 2.00;
+use Math::RiceMath::Sampling::Error ();
+
+our $VERSION = '0.1.0';
+
+sub library_path {
+    my $explicit = $ENV{RICEMATH_SAMPLING_LIB};
+    my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $root = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5 );
+    my $built = File::Spec->catfile( $root, 'target', 'release', "libricemath_sampling_capi.$extension" );
+    for my $path ( grep { defined && length } $explicit, $built ) {
+        return $path if -f $path;
+    }
+    Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
+        reason => 'library not found: RICEMATH_SAMPLING_LIB=' . ( $explicit // '(unset)' ) . " or $built" );
+    return;
+}
+
+my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
+$ffi->type( '(opaque)->uint64' => 'next_u64' );
+$ffi->type('record(Math::RiceMath::Sampling::FFI::Detail)*' => 'detail_t');
+
+my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['int32'] => 'int32' );
+my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['int32'] => 'string' );
+
+sub function {
+    my ( $c_name, $types ) = @_;
+    return $ffi->function( $c_name => [ @{$types}, 'detail_t' ] => 'int32' );
+}
+
+sub callback {
+    my ($code) = @_;
+    return $ffi->closure($code);
+}
+
+sub kind      { return $kind_of->call( $_[0] ) }
+sub kind_name { return $kind_name_of->call( $_[0] ) }
+
+1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Sampling::FFI - Internal FFI::Platypus plumbing
+
+=head1 DESCRIPTION
+
+Internal. This module finds the C library (the path in the environment variable
+C<RICEMATH_SAMPLING_LIB>, else C<target/release/libricemath_sampling_capi.so> under
+the repository root) and declares the error detail record. A missing library
+throws C<Math::RiceMath::Sampling::Error::LibraryNotFound>, naming both places.
+
+=head1 FUNCTIONS
+
+=over 4
+
+=item library_path
+
+The path of the C library.
+
+=item function
+
+Binds a C function by name and argument types, with the detail record last.
+
+=item callback
+
+Wraps a code reference as the C random source type.
+
+=item kind, kind_name
+
+The kind and the static kind name of a C status code.
+
+=back
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+Copyright Kevin J. Rice.
+
+=cut
