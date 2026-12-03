@@ -26,32 +26,63 @@ pub enum Fault {
     /// Core error with C argument positions and detail text.
     Core(capi::Fault),
 }
-fn bad() -> Fault { Fault::BadCall("invalid argument list") }
+fn bad() -> Fault {
+    Fault::BadCall("invalid argument list")
+}
+#[rustfmt::skip]
 fn count(value: f64) -> Result<usize, Fault> {
-    let n = value.to_string().parse::<usize>().map_err(|_| bad())?;
+    if value.to_bits() != value.floor().to_bits() { return Err(bad()); }
+    let n = value.floor_to_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(bad)?;
     if n <= LIMIT { Ok(n) } else { Err(bad()) }
 }
 struct Input<'a>(&'a [f64]);
 impl Input<'_> {
     fn slot(&mut self) -> Result<f64, Fault> {
-        let (v, rest) = self.0.split_first().ok_or_else(bad)?; self.0 = rest; Ok(*v)
+        let (v, rest) = self.0.split_first().ok_or_else(bad)?;
+        self.0 = rest;
+        Ok(*v)
     }
     fn list(&mut self) -> Result<&[f64], Fault> {
         let n = count(self.slot()?)?;
-        let (v, rest) = self.0.split_at_checked(n).ok_or_else(bad)?; self.0 = rest; Ok(v)
+        let (v, rest) = self.0.split_at_checked(n).ok_or_else(bad)?;
+        self.0 = rest;
+        Ok(v)
     }
-    fn end(&self) -> Result<(), Fault> { if self.0.is_empty() { Ok(()) } else { Err(bad()) } }
+    fn end(&self) -> Result<(), Fault> {
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(bad())
+        }
+    }
 }
-struct Words<'a> { words: core::slice::Iter<'a, f64>, exhausted: bool }
+struct Words<'a> {
+    words: core::slice::Iter<'a, f64>,
+    exhausted: bool,
+}
 impl RandomSource for Words<'_> {
     fn next_u64(&mut self) -> u64 {
-        self.words.next().map_or_else(|| { self.exhausted = true; 1 << 63 }, |v| v.to_bits())
+        self.words.next().map_or_else(
+            || {
+                self.exhausted = true;
+                1 << 63
+            },
+            |v| v.to_bits(),
+        )
     }
 }
-fn floats<T: Float>(a: &[f64]) -> Vec<T> { a.iter().copied().map(T::from_f64).collect() }
-fn integers(a: &[f64]) -> Vec<u64> { a.iter().map(|v| v.to_bits()).collect() }
-fn emit<T: Float>(out: &mut Vec<f64>, a: &[T]) { out.extend(a.iter().map(|v| v.to_f64())); }
-fn emit_int(out: &mut Vec<f64>, a: &[u64]) { out.extend(a.iter().copied().map(f64::from_bits)); }
+fn floats<T: Float>(a: &[f64]) -> Vec<T> {
+    a.iter().copied().map(T::from_f64).collect()
+}
+fn integers(a: &[f64]) -> Vec<u64> {
+    a.iter().map(|v| v.to_bits()).collect()
+}
+fn emit<T: Float>(out: &mut Vec<f64>, a: &[T]) {
+    out.extend(a.iter().map(|v| v.to_f64()));
+}
+fn emit_int(out: &mut Vec<f64>, a: &[u64]) {
+    out.extend(a.iter().copied().map(f64::from_bits));
+}
 fn core<T>(r: Result<T, ricemath_sampling::Error>, names: &[&str]) -> Result<T, Fault> {
     r.map_err(|e| Fault::Core(capi::fault_of(&e, names)))
 }
@@ -59,7 +90,7 @@ macro_rules! scalar {
     ($a:ident, $out:ident, $f:path $(, $p:ident)*) => {{
         $(let $p = T::from_f64($a.slot()?);)*
         let mut rng = Words { words: $a.0.iter(), exhausted: false };
-        let y = core($f($($p,)* &mut rng), &[$(stringify!($p),)* "next_u64", "ctx", "out"])?;
+        let y: T = core($f($($p,)* &mut rng), &[$(stringify!($p),)* "next_u64", "ctx", "out"])?;
         if rng.exhausted { return Err(bad()); } $out.push(y.to_f64());
     }};
 }
@@ -69,15 +100,27 @@ macro_rules! scalar {
 /// and `Core` for a core validation or sampling error.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > LIMIT { return Err(bad()); }
+    if args.len() > LIMIT {
+        return Err(bad());
+    }
     let result = dispatch::<T>(function, &mut Input(args), out);
-    if result.is_err() { out.clear(); } result
+    let result = result.and_then(|()| {
+        if out.len() <= LIMIT {
+            Ok(())
+        } else {
+            Err(bad())
+        }
+    });
+    if result.is_err() {
+        out.clear();
+    }
+    result
 }
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
         0 => { scalar!(a, out, normal::standard_normal); }
-        1 => { scalar!(a, out, normal::normal, mean, standard_deviation); }
+        1 => { scalar!(a, out, normal, mean, standard_deviation); }
         2 => { let lower = T::from_f64(a.slot()?); let mut rng = Words { words: a.0.iter(), exhausted: false }; let y = core(normal::normal_tail(lower, &mut rng), &["a", "next_u64", "ctx", "out"])?; if rng.exhausted { return Err(bad()); } out.push(y.to_f64()); }
         3 => { scalar!(a, out, inversion::exponential, rate); }
         4 => { scalar!(a, out, inversion::weibull, shape, scale); }
@@ -123,7 +166,8 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
 }
 #[rustfmt::skip]
 fn build<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let n = args.len(); let weights = integers(args); let float_weights = floats::<T>(args);
+    let n = args.len(); if n > (LIMIT - 1) / (if function == 28 { 4 } else if function == 23 { 3 } else { 1 }) { return Err(bad()); }
+    let weights = if function == 23 { integers(args) } else { Vec::new() }; let float_weights = if function == 23 { Vec::new() } else { floats::<T>(args) };
     let (mut scaled, mut threshold, mut aliases, mut work) = (vec![0; n], vec![0; n], vec![0; n], vec![0; n]);
     if function == 27 {
         out.push(f64::from(core(alias::alias_weights_from_float(&float_weights, &mut scaled), &["weights", "scaled"])?)); emit_int(out, &scaled);
@@ -140,9 +184,16 @@ fn detail(code: i32, reason: &str) -> RmSamplingErrorDetail {
     let mut d = RmSamplingErrorDetail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
     for (slot, byte) in d.reason.iter_mut().zip(reason.bytes()) { *slot = core::ffi::c_char::from_ne_bytes([byte]); } d
 }
-struct State { args: Vec<f64>, result: Vec<f64>, detail: RmSamplingErrorDetail, valid: bool }
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmSamplingErrorDetail,
+    valid: bool,
+}
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: detail(0, ""), valid: true }); }
-fn address<T>(p: *const T) -> u32 { u32::try_from(p as usize).unwrap_or(0) }
+// WebAssembly linear-memory addresses fit u32; native tests never dereference these exports.
+#[rustfmt::skip]
+fn address<T>(p: *const T) -> u32 { (p as usize).to_le_bytes().into_iter().take(4).enumerate().fold(0, |a, (i, b)| a | (u32::from(b) << (i * 8))) }
 #[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|s| {
@@ -165,21 +216,131 @@ macro_rules! export {
         pub extern "C" fn $name($($p: $t),*) -> $r { $body }
     };
 }
-export!(rm_sampling_wasm_call(function: u32) -> i32, run::<f64>(function));
-export!(rm_sampling_wasm_call_f32(function: u32) -> i32, run::<f32>(function));
+export!(
+    rm_sampling_wasm_call(function: u32) -> i32,
+    run::<f64>(function)
+);
+export!(
+    rm_sampling_wasm_call_f32(function: u32) -> i32,
+    run::<f32>(function)
+);
 export!(rm_sampling_wasm_result_ptr() -> u32, STATE.with(|s| address(s.borrow().result.as_ptr())));
 export!(rm_sampling_wasm_result_len() -> u32, STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0)));
 export!(rm_sampling_wasm_error_ptr() -> u32, STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
 export!(rm_sampling_wasm_function_count() -> u32, u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0));
-export!(rm_sampling_wasm_function_name(function: u32) -> u32, FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |n| address(n.as_ptr())));
-export!(rm_sampling_wasm_status_name(status: i32) -> u32, if status == 100 { address(c"bad_call".as_ptr()) } else { address(capi::rm_sampling_error_kind_name(status)) });
+export!(
+    rm_sampling_wasm_function_name(function: u32) -> u32,
+    FUNCTION_NAMES
+        .get(usize::try_from(function).unwrap_or(usize::MAX))
+        .map_or(0, |n| address(n.as_ptr()))
+);
+export!(
+    rm_sampling_wasm_status_name(status: i32) -> u32,
+    if status == 100 {
+        address(c"bad_call".as_ptr())
+    } else {
+        address(capi::rm_sampling_error_kind_name(status))
+    }
+);
 export!(rm_sampling_wasm_version() -> u32, address(capi::rm_sampling_version()));
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
-    #[test]
-    fn bad_call_clears_result() {
+    use super::*;
+    fn same<T: Float>(number: u32, args: &[f64], expected: &[f64]) {
         let mut out = vec![1.0];
-        assert!(super::call::<f64>(u32::MAX, &[], &mut out).is_err());
-        assert!(out.is_empty());
+        assert!(call::<T>(number, args, &mut out).is_ok(), "function {number}");
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {number}");
+    }
+    fn replay<T: Float>() -> Result<(), Fault> {
+        let words = vec![f64::from_bits(1 << 63); 64];
+        macro_rules! check {
+            ($id:expr, $f:path $(, $p:expr)*) => {{
+                let mut rng = Words { words: words.iter(), exhausted: false };
+                let y: T = core($f($(T::from_f64($p),)* &mut rng), &[])?;
+                let mut args = vec![$($p,)*]; args.extend_from_slice(&words);
+                same::<T>($id, &args, &[y.to_f64()]);
+            }};
+        }
+        check!(0, normal::standard_normal); check!(1, normal::normal, 1.00000003, 2.00000007);
+        check!(2, normal::normal_tail, 1.00000003); check!(3, inversion::exponential, 2.00000007);
+        check!(4, inversion::weibull, 2.00000007, 3.00000009); check!(5, inversion::gumbel, 1.00000003, 2.00000007);
+        check!(6, inversion::logistic, 1.00000003, 2.00000007); check!(7, inversion::cauchy, 1.00000003, 2.00000007);
+        check!(8, inversion::pareto, 2.00000007, 3.00000009); check!(35, normal::normal_truncated, -1.0, 2.0);
+        check!(36, normal::normal_between, 1.00000003, 2.00000007, -1.0, 3.0);
+        let mut rng = Words { words: words.iter(), exhausted: false };
+        same::<T>(13, &words, &[uniform::uniform_fine::<T, _>(&mut rng).to_f64()]);
+        same::<T>(14, &words[..1], &[uniform::uniform_open::<T>(1 << 63).to_f64()]);
+        let mut args = vec![f64::from_bits(u64::MAX)]; args.extend_from_slice(&words);
+        let mut rng = Words { words: words.iter(), exhausted: false };
+        same::<T>(18, &args, &[f64::from_bits(core(uniform::uniform_below(u64::MAX, &mut rng), &[])?)]);
+        let mut items = [u64::MAX, 1, 1 << 63];
+        let mut args = vec![3.0]; emit_int(&mut args, &items); args.extend_from_slice(&words);
+        let mut rng = Words { words: words.iter(), exhausted: false }; core(uniform::shuffle(&mut items, &mut rng), &[])?;
+        let mut expected = Vec::new(); emit_int(&mut expected, &items); same::<T>(19, &args, &expected);
+        let float_weights = floats::<T>(&[1.00000003, 2.00000007, 3.00000009]);
+        for id in [23, 27, 28] {
+            let (mut scaled, mut threshold, mut aliases, mut work) = ([0; 3], [0; 3], [0; 3], [0; 3]);
+            let mut expected = Vec::new();
+            let args = if id == 23 { vec![f64::from_bits(1), f64::from_bits(2), f64::from_bits(3)] } else { vec![1.00000003, 2.00000007, 3.00000009] };
+            if id == 27 {
+                expected.push(f64::from(core(alias::alias_weights_from_float(&float_weights, &mut scaled), &[])?)); emit_int(&mut expected, &scaled);
+            } else {
+                let total = if id == 23 { core(alias::alias_build(&[1, 2, 3], &mut threshold, &mut aliases, &mut work), &[])? }
+                    else { core(alias::alias_build_float(&float_weights, &mut scaled, &mut threshold, &mut aliases, &mut work), &[])? };
+                expected.push(f64::from_bits(total)); if id == 28 { emit_int(&mut expected, &scaled); } emit_int(&mut expected, &threshold);
+                expected.extend(aliases.map(f64::from)); expected.extend(work.map(f64::from));
+                let mut sample = vec![3.0]; emit_int(&mut sample, &threshold); sample.push(3.0); sample.extend(aliases.map(f64::from)); sample.push(f64::from_bits(total)); sample.extend_from_slice(&words);
+                let mut rng = Words { words: words.iter(), exhausted: false };
+                let index = core(alias::alias_sample(&threshold, &aliases, total, &mut rng), &[])?;
+                same::<T>(24, &sample, &[f64::from(u32::try_from(index).map_err(|_| bad())?)]);
+            }
+            same::<T>(id, &args, &expected);
+        }
+        let covariance = floats::<T>(&[4.00000013, 1.0, 1.0, 2.00000007]); let mut lower = [T::ZERO; 4];
+        core(normal::cholesky_lower(&covariance, 2, &mut lower), &[])?;
+        let mut expected = Vec::new(); emit(&mut expected, &lower);
+        same::<T>(37, &[4.0, 4.00000013, 1.0, 1.0, 2.00000007, 2.0], &expected);
+        for id in 38..=40 {
+            let mean = floats::<T>(&[1.00000003, 2.00000007]); let mut values = [T::ZERO; 2]; let mut args = Vec::new();
+            if id == 38 { args.push(2.0); emit(&mut args, &mean); args.push(4.0); emit(&mut args, &lower); }
+            args.push(2.0); args.extend_from_slice(&words);
+            let mut rng = Words { words: words.iter(), exhausted: false };
+            core(match id { 38 => normal::multivariate_normal(&mean, &lower, &mut values, &mut rng), 39 => normal::unit_sphere(&mut values, &mut rng), _ => normal::unit_ball(&mut values, &mut rng) }, &[])?;
+            let mut expected = Vec::new(); emit(&mut expected, &values); same::<T>(id, &args, &expected);
+        }
+        Ok(())
+    }
+    #[test] fn core_bits_f64() -> Result<(), Fault> { replay::<f64>() }
+    #[test] fn core_bits_f32() -> Result<(), Fault> { replay::<f32>() }
+    #[test] fn errors_and_state() {
+        for f32_mode in [false, true] {
+            for (id, args, code, field) in [(18, vec![f64::from_bits(0)], 257, "n"), (23, vec![], 257, "weights"), (3, vec![-1.0], 257, "rate"), (1, vec![0.0, -1.0], 513, "standard_deviation")] {
+                STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.valid = true; s.result = vec![1.0]; });
+                assert_eq!(if f32_mode { rm_sampling_wasm_call_f32(id) } else { rm_sampling_wasm_call(id) }, code);
+                STATE.with(|s| { let s = s.borrow(); assert!(s.result.is_empty()); assert_eq!(s.detail.code, code); assert_eq!(s.detail.set, 0); assert_eq!(s.detail.field.iter().take(field.len()).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
+            }
+            for (id, args) in [(14, vec![]), (14, vec![0.0, 0.0]), (3, vec![]), (3, vec![1.0]), (24, vec![3.0]), (37, vec![0.5]), (9, vec![]), (u32::MAX, vec![])] {
+                STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.result = vec![1.0]; });
+                assert_eq!(if f32_mode { rm_sampling_wasm_call_f32(id) } else { rm_sampling_wasm_call(id) }, 100); assert_eq!(rm_sampling_wasm_result_len(), 0);
+            }
+        }
+        assert_eq!(rm_sampling_wasm_args(16_777_217), 0); assert_eq!(run::<f64>(14), 100);
+        rm_sampling_wasm_args(1); assert_eq!(run::<f64>(14), 0);
+        STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, 0); assert!(s.detail.field.iter().chain(&s.detail.reason).all(|c| *c == 0)); });
+    }
+    #[test] fn function_numbers_follow_c_exports() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let mut names = Vec::new();
+        for line in source.lines() {
+            let name = if line.starts_with("draw!(\"") { line.split(", ").nth(1) }
+                else if line.starts_with("draw!(@open ") { line.strip_prefix("draw!(@open ").and_then(|s| s.split(',').next()) }
+                else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
+            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
+        }
+        assert_eq!(names.len(), 27);
+        assert_eq!(names.len() + 18, FUNCTION_NAMES.len());
+        for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
+        assert_eq!(rm_sampling_wasm_function_count(), 45); assert_eq!(rm_sampling_wasm_function_name(45), 0);
     }
 }
