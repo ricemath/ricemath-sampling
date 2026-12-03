@@ -1,0 +1,12 @@
+SAMPLING-WASM-2: numbered calls of gamma, bernoulli, stratified, subset and weighted_reservoir
+
+Adds calls 9-12, 15-17, 20-22, 25, 26, 29-34 and 41-44 to wasm/src/lib.rs,
+native tests (core bits for f64 and f32, one core error per module, wrong
+counts give 100) and the new rows of the table in docs/wasm.md.
+
+Release build for wasm32-unknown-unknown: 248061 bytes. The module is
+no_std with no import in the source; WebAssembly.Module.imports was not run
+by hand because node was refused in this session.
+tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
