@@ -31,9 +31,11 @@ RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" perl -I
 ```
 
 For a local Perl installation, run `perl Makefile.PL`, `make`, `make test` and
-`make install` inside a separate copy of `perl/`. Set `RICEMATH_SAMPLING_LIB` to
-the shared library's absolute path for installed modules. The Perl tarball does
-not contain or build the C library. Match its architecture to the Perl process.
+`make install` inside the `perl/` directory of a separate repository copy.
+Repository tests also use the sibling documents and fixtures. Set
+`RICEMATH_SAMPLING_LIB` to the shared library's absolute path for installed
+modules. The Perl tarball does not contain or build the C library. Match its
+architecture to the Perl process.
 
 ## API
 
