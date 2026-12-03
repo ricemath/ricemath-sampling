@@ -10,7 +10,7 @@ use ricemath_sampling_wasm::{FUNCTION_NAMES, Fault, call};
 use std::fmt::Write as _;
 
 const CAP: usize = 1024;
-const FILES: [(&str, bool); 21] = [
+const FILES: [(&str, bool); 18] = [
     (include_str!("../../tests/fixtures/integers.tsv"), false),
     (include_str!("../../tests/fixtures/values.tsv"), false),
     (include_str!("../../tests/fixtures/values_f32.tsv"), true),
@@ -257,7 +257,7 @@ fn main() {
             let number = u32::try_from(number).unwrap_or(u32::MAX);
             let multinomial = name == "multinomial";
             let error = f.get(if multinomial { 5 } else { 3 }).copied().unwrap_or("-");
-            let args = if multinomial { f.get(2).copied().unwrap_or("") } else { f.get(2).copied().unwrap_or("") };
+            let args = f.get(2).copied().unwrap_or("");
             let f32m = f32file || variant.starts_with("f32");
             let result = if multinomial {
                 multi(f32m, variant, &f)
