@@ -9,29 +9,44 @@ from ._errors import check
 from ._native import CALLBACK, LIB, PROTOTYPES, Detail, KINDS
 
 EXTRA_PROTOTYPES = (
-    ('fisher_f', 'd1:d d2:d out:D next_u64:r ctx:v detail:e', 'i'),
-    ('dirichlet', 'alpha:D alpha_len:z out:D out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('poisson', 'mean:d out:Q next_u64:r ctx:v detail:e', 'i'),
-    ('binomial', 'n:q p:d out:Q next_u64:r ctx:v detail:e', 'i'),
-    ('multinomial', 'n:q weights:D weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('latin_hypercube_centred', 'n:z out:D out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('jittered_grid', 'k:u d:z out:D out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('reservoir_skip_start', 'k:q out:D next_u64:r ctx:v detail:e', 'i'),
-    ('reservoir_skip_next', 'k:q w:D out:Q slot:Q next_u64:r ctx:v detail:e', 'i'),
-    ('fisher_f_f32', 'd1:f d2:f out:F next_u64:r ctx:v detail:e', 'i'),
-    ('dirichlet_f32', 'alpha:F alpha_len:z out:F out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('poisson_f32', 'mean:f out:Q next_u64:r ctx:v detail:e', 'i'),
-    ('binomial_f32', 'n:q p:f out:Q next_u64:r ctx:v detail:e', 'i'),
-    ('multinomial_f32', 'n:q weights:F weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('latin_hypercube_centred_f32', 'n:z out:F out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('jittered_grid_f32', 'k:u d:z out:F out_len:z next_u64:r ctx:v detail:e', 'i'),
-    ('reservoir_skip_start_f32', 'k:q out:F next_u64:r ctx:v detail:e', 'i'),
-    ('reservoir_skip_next_f32', 'k:q w:F out:Q slot:Q next_u64:r ctx:v detail:e', 'i'),
-    ('hypergeometric', 'population:q successes:q draws:q out:Q next_u64:r ctx:v detail:e', 'i'),
+    ("fisher_f", "d1:d d2:d out:D next_u64:r ctx:v detail:e", "i"),
+    ("dirichlet", "alpha:D alpha_len:z out:D out_len:z next_u64:r ctx:v detail:e", "i"),
+    ("poisson", "mean:d out:Q next_u64:r ctx:v detail:e", "i"),
+    ("binomial", "n:q p:d out:Q next_u64:r ctx:v detail:e", "i"),
+    ("multinomial", "n:q weights:D weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e", "i"),
+    (
+        "latin_hypercube_centred",
+        "n:z out:D out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e",
+        "i",
+    ),
+    ("jittered_grid", "k:u d:z out:D out_len:z next_u64:r ctx:v detail:e", "i"),
+    ("reservoir_skip_start", "k:q out:D next_u64:r ctx:v detail:e", "i"),
+    ("reservoir_skip_next", "k:q w:D out:Q slot:Q next_u64:r ctx:v detail:e", "i"),
+    ("fisher_f_f32", "d1:f d2:f out:F next_u64:r ctx:v detail:e", "i"),
+    ("dirichlet_f32", "alpha:F alpha_len:z out:F out_len:z next_u64:r ctx:v detail:e", "i"),
+    ("poisson_f32", "mean:f out:Q next_u64:r ctx:v detail:e", "i"),
+    ("binomial_f32", "n:q p:f out:Q next_u64:r ctx:v detail:e", "i"),
+    (
+        "multinomial_f32",
+        "n:q weights:F weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e",
+        "i",
+    ),
+    (
+        "latin_hypercube_centred_f32",
+        "n:z out:F out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e",
+        "i",
+    ),
+    ("jittered_grid_f32", "k:u d:z out:F out_len:z next_u64:r ctx:v detail:e", "i"),
+    ("reservoir_skip_start_f32", "k:q out:F next_u64:r ctx:v detail:e", "i"),
+    ("reservoir_skip_next_f32", "k:q w:F out:Q slot:Q next_u64:r ctx:v detail:e", "i"),
+    ("hypergeometric", "population:q successes:q draws:q out:Q next_u64:r ctx:v detail:e", "i"),
 )
 PROTOTYPES += tuple(
-    ("rm_sampling_" + name, tuple((key, KINDS[kind]) for item in args.split()
-     for key, kind in [item.split(":")]), c.c_int32)
+    (
+        "rm_sampling_" + name,
+        tuple((key, KINDS[kind]) for item in args.split() for key, kind in [item.split(":")]),
+        c.c_int32,
+    )
     for name, args, _ in EXTRA_PROTOTYPES
 )
 for symbol, parameters, result in PROTOTYPES:
@@ -39,7 +54,7 @@ for symbol, parameters, result in PROTOTYPES:
     native_call.argtypes = [kind for _, kind in parameters]
     native_call.restype = result
 
-FUNCTIONS = {
+PART2_FUNCTIONS = {
     "gamma": "shape scale rng",
     "beta": "a b rng",
     "chi_squared": "degrees_of_freedom rng",
@@ -62,6 +77,9 @@ FUNCTIONS = {
     "reservoir_skip_start": "k rng",
     "reservoir_skip_next": "k w rng",
     "weighted_reservoir_offer": "items keys len item weight rng",
+}
+
+FUNCTIONS = {
     "uniform_open": "bits",
     "uniform_fine": "rng",
     "uniform_below": "n rng",
@@ -94,7 +112,21 @@ def factory(name: str, parameters: str, suffix: str) -> object:
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
     )
     native = "rm_sampling_" + ("shuffle_u64" if name == "shuffle" else name)
-    native += "" if name in {"uniform_below", "shuffle", "alias_build", "alias_sample", "bernoulli_ratio", "hypergeometric", "choose_sorted", "reservoir_offer"} else suffix
+    native += (
+        ""
+        if name
+        in {
+            "uniform_below",
+            "shuffle",
+            "alias_build",
+            "alias_sample",
+            "bernoulli_ratio",
+            "hypergeometric",
+            "choose_sorted",
+            "reservoir_offer",
+        }
+        else suffix
+    )
     prototype = next(args for symbol, args, _ in PROTOTYPES if symbol == native)
 
     def invoke(*args: object, **kwargs: object) -> object:
@@ -178,6 +210,6 @@ def argument(key: str, kind: type, state: tuple) -> object:
 
 PUBLIC = {
     name + suffix: factory(name, parameters, suffix)
-    for name, parameters in FUNCTIONS.items()
+    for name, parameters in (FUNCTIONS | PART2_FUNCTIONS).items()
     for suffix in ("", "_f32")
 }
