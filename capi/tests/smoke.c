@@ -110,7 +110,8 @@ int main(void)
     double result = -99.0; float xf = 0.0f;
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;
     int32_t trial = -1;
-    CHECK(rm_sampling_hypergeometric(10, 4, 3, &n, splitmix64, &s, NULL) == 0 && n <= 3);
+    { struct source h = {0, 0};
+      CHECK(rm_sampling_hypergeometric(10, 4, 3, &n, splitmix64, &h, NULL) == 0 && n <= 3); }
     CHECK(splitmix64(&s) == UINT64_C(16294208416658607535));
     CHECK(rm_sampling_uniform_open(0, &result, NULL) == 0 &&
           result >= ldexp(1.0, -53) && result <= ldexp(1.0, -53));
