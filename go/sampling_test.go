@@ -80,7 +80,7 @@ func TestFixtureTables(t *testing.T) {
 		rows    int
 		columns string
 	}{
-		{"integers.tsv", 493, "function variant args error o"},
+		{"integers.tsv", 502, "function variant args error o"},
 		{"values.tsv", 1105, "function variant args error o o_dec scale k x"},
 		{"values_f32.tsv", 1090, "function variant args error o o_dec scale k x"},
 	} {
