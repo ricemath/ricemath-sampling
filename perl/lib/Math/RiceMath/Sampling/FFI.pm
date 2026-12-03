@@ -4,20 +4,27 @@ use 5.020;
 use strict;
 use warnings;
 
-use FFI::Platypus::Record qw(record_layout_1);
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
 
-# Field order and types of rm_sampling_error_detail (208 bytes).
-record_layout_1(
-    int32        => 'code',
-    uint32       => 'set',
-    uint64       => 'expected',
-    uint64       => 'found',
-    uint64       => 'index',
-    double       => 'expected_value',
-    double       => 'found_value',
-    'string(32)' => 'field',
-    'string(128)' => 'reason',
-);
+# The record of rm_sampling_error_detail, 208 bytes. FFI::Platypus::Record is a separate
+# distribution, so the record is a zeroed buffer with the C field order and types:
+# int32 code, uint32 set, uint64 expected, found, index, double expected_value,
+# found_value, char field[32], char reason[128].
+my $LAYOUT = 'l L Q Q Q d d Z32 Z128';
+my @FIELDS = qw(code set expected found index expected_value found_value field reason);
+
+sub new {
+    my ($class) = @_;
+    my $bytes = "\0" x 208;
+    return bless \$bytes, $class;
+}
+
+sub pointer { my ($self) = @_; return ( scalar_to_buffer ${$self} )[0] }
+
+for my $position ( 0 .. $#FIELDS ) {
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the accessors from one list
+    *{ __PACKAGE__ . "::$FIELDS[$position]" } = sub { my ($self) = @_; return ( unpack $LAYOUT, ${$self} )[$position] };
+}
 
 package Math::RiceMath::Sampling::FFI;
 
@@ -43,14 +50,13 @@ sub library_path {
 
 my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
 $ffi->type( '(opaque)->uint64' => 'next_u64' );
-$ffi->type('record(Math::RiceMath::Sampling::FFI::Detail)*' => 'detail_t');
 
 my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['int32'] => 'int32' );
 my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['int32'] => 'string' );
 
 sub function {
     my ( $c_name, $types ) = @_;
-    return $ffi->function( $c_name => [ @{$types}, 'detail_t' ] => 'int32' );
+    return $ffi->function( $c_name => [ @{$types}, 'opaque' ] => 'int32' );
 }
 
 sub callback {
