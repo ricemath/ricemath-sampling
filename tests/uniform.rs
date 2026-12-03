@@ -81,14 +81,16 @@ fn replay_integers() {
     assert_eq!(shuffled, (18, 0));
 }
 
-/// The test generator gives the outputs of the oracle generator.
+/// Given the original seeds and all nine seeds that overflowed at density 10, when
+/// their first four words are replayed, then they equal the oracle exactly.
 #[test]
 fn the_test_generator_matches_the_oracle() {
     let rows = ints::replay_ints("splitmix64", |v, _| {
         let (mut r, _) = rng::seeded(v);
         Ok((0..4).map(|_| r.next_u64()).collect())
     });
-    assert_eq!(rows, (3, 0));
+    assert!(rows.0 >= 12);
+    assert_eq!(rows.1, 0);
 }
 
 /// Route P: the ends of `uniform_open`, and the symmetry `u(b) + u(!b) = 1`.
