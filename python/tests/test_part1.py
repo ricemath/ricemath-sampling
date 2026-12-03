@@ -135,10 +135,11 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str) -
         ("alias_build", ([], [], [], []), "weights", 0),
     ],
 )
-def test_errors(name: str, args: tuple, field: str, position: int) -> None:
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_errors(name: str, args: tuple, field: str, position: int, suffix: str) -> None:
     """Given invalid input, when called, then C status and per-call detail survive."""
     with pytest.raises(sampling.InvalidInputError) as caught:
-        getattr(sampling, name)(*args)
+        getattr(sampling, name + suffix)(*args)
     error = caught.value
     assert (error.status, error.name, error.position) == (257, field, position)
     assert error.reason
@@ -179,3 +180,10 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
     assert "target/release" in result.stderr
+
+
+@pytest.mark.parametrize("word", [-1, 1 << 64])
+def test_callback_range(word: int) -> None:
+    """Given an invalid source word, when called, then conversion cannot silently wrap."""
+    with pytest.raises(OverflowError):
+        sampling.uniform_fine(lambda: word)

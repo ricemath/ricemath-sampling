@@ -3,6 +3,7 @@
 import ctypes as c
 import logging
 from inspect import Parameter, Signature
+from operator import index
 
 from ._errors import check
 from ._native import CALLBACK, LIB, PROTOTYPES, Detail
@@ -50,7 +51,7 @@ def factory(name: str, parameters: str, suffix: str) -> object:
         def draw(_context: object) -> int:
             try:
                 source = bound["rng"]
-                return source() if callable(source) else next(source)
+                return source_word(source() if callable(source) else next(source))
             except Exception as error:
                 logging.getLogger(__name__).exception("Random source callback failed")
                 failures.append(error)
@@ -83,6 +84,15 @@ def factory(name: str, parameters: str, suffix: str) -> object:
         signature,
     )
     return invoke
+
+
+def source_word(value: object) -> int:
+    """Reject random words outside the C unsigned integer range."""
+    word = index(value)
+    if not 0 <= word < 1 << 64:
+        message = "random source words must be unsigned 64-bit integers"
+        raise OverflowError(message)
+    return word
 
 
 def argument(key: str, kind: type, state: tuple) -> object:
