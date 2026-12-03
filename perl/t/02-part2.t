@@ -25,16 +25,9 @@ BEGIN {
 sub number { return unpack 'd', pack 'Q', hex $_[0] }
 
 my %NAMES = %Math::RiceMath::Sampling::ARGUMENTS;
-my %BUFFER_OUT = (
-    alias_build              => [qw(threshold alias work)],
-    alias_weights_from_float => [qw(scaled)],
-    alias_build_float        => [qw(scaled threshold alias work)],
-    shuffle                  => [qw(items)],
-    cholesky_lower           => [qw(lower)],
-    multivariate_normal      => [qw(out)],
-    unit_sphere              => [qw(out)],
-    unit_ball                => [qw(out)],
-);
+my %BUFFER_OUT = ( alias_build => 'threshold alias work', alias_weights_from_float => 'scaled', shuffle => 'items',
+    alias_build_float => 'scaled threshold alias work', cholesky_lower => 'lower', multivariate_normal => 'out',
+    unit_sphere => 'out', unit_ball => 'out' );
 my %SPLIT = map { $_ => 1 } qw(alias_sample multivariate_normal cholesky_lower shuffle);
 my %BOTH  = map { $_ => 1 } qw(uniform_below shuffle alias_build alias_sample);
 
@@ -103,7 +96,7 @@ for my $case ( cases() ) {
     my $params   = parameters( $name, \@raw, \@values );
     my $function = \&{ 'Math::RiceMath::Sampling::' . $name . ( $precision eq 'f32' ? '_f32' : q{} ) };
     my $result   = $function->( @{$params}{ split q{ }, $NAMES{$name} } );
-    my @outputs  = ( defined $result ? $result : (), map { @{ $params->{$_} } } @{ $BUFFER_OUT{$name} // [] } );
+    my @outputs  = ( defined $result ? $result : (), map { @{ $params->{$_} } } split q{ }, $BUFFER_OUT{$name} // q{} );
     my @bits     = $expected eq q{-} ? () : map { hex } split /,/msx, $expected;
     is( scalar @outputs, scalar @bits, "$precision $name: output count ($arguments)" );
     my @bad = grep { !same_bits( $precision, $name, $params, $_, $outputs[$_], $bits[$_] ) } 0 .. $#bits;
@@ -112,13 +105,9 @@ for my $case ( cases() ) {
 
 # Given invalid input in each module, when called, then the class and the C detail fields come out.
 for my $suffix ( q{}, '_f32' ) {
-    my @errors = (
-        [ 'uniform_below', [ 0, [] ],                    'n' ],
-        [ 'exponential',   [ -1, [] ],                   'rate' ],
-        [ 'normal',        [ 9**9**9 / 9**9**9, 1, [] ], 'mean' ],
-        [ 'alias_build',   [ [], [], [], [] ],           'weights' ],
-    );
-    for my $error (@errors) {
+    my $nan = 9**9**9 / 9**9**9;
+    for my $error ( [ 'uniform_below', [ 0, [] ], 'n' ], [ 'exponential', [ -1, [] ], 'rate' ],
+        [ 'normal', [ $nan, 1, [] ], 'mean' ], [ 'alias_build', [ [], [], [], [] ], 'weights' ] ) {
         my ( $name, $args, $field ) = @{$error};
         my $caught = dies { no strict 'refs'; &{"Math::RiceMath::Sampling::$name$suffix"}( @{$args} ) };    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- calls by name
         isa_ok( $caught, ['Math::RiceMath::Sampling::Error::InvalidInput'], "$name$suffix throws InvalidInput" );
