@@ -1,8 +1,0 @@
-SAMPLING-WASM-5: docs/wasm.md complete, Node example checked by the gate
-
-Add wasm/js/example.mjs, the gate step that compares its output with the
-block in docs/wasm.md, and the README, CHANGELOG and PLAN lines.
-Failure try: with a different block (a placeholder) the step failed with a
-diff; with the block copied from the run the gate is green.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
