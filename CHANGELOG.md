@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_sampling` via ctypes, fixture replay, thread checks and a checked example in `docs/python.md` (not published, no wheel).
 - C library `capi/` (static and shared library, generated header `capi/include/ricemath_sampling.h`, every sampler in f64 and f32 with a caller random source and an optional error detail struct, not published).
 - WebAssembly module `wasm/` with the JavaScript wrapper `wasm/js/sampling.js`, `docs/wasm.md` and a Node example checked by the gate (not published).
 
