@@ -35,7 +35,7 @@ Status is 0 on success, the C error code on a core error, or 100 (`bad_call`) fo
 
 The error record is the C library's `RmSamplingErrorDetail`, 208 bytes: `code: i32` at 0, `set: u32` at 4, `expected: u64` at 8, `found: u64` at 16, `index: u64` at 24, `expected_value: f64` at 32, `found_value: f64` at 40, `field: char[32]` at 48, `reason: char[128]` at 80. Strings are NUL-terminated. Number fields and `set` are zero; `field` names the core argument on an input error.
 
-Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry; reserved entries return 100 in this part.
+Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry. Unknown numbers return 100.
 
 | Number | Function | Arguments | Results |
 |---|---|---|---|
