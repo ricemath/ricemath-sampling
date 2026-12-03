@@ -123,8 +123,8 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
         35 => { scalar!(a, out, normal::normal_truncated, lower, upper); }
         36 => { scalar!(a, out, normal::normal_between, mean, std_dev, lower, upper); }
         37 => {
-            let covariance = floats::<T>(a.list()?); let n = count(a.slot()?)?; a.end()?;
-            let size = n.checked_mul(n).filter(|&v| v <= LIMIT).ok_or_else(bad)?; let mut lower = vec![T::ZERO; size];
+            let covariance = floats::<T>(a.list()?); let n = count(a.slot()?)?;
+            let size = if a.0.is_empty() { n.checked_mul(n).filter(|&v| v <= LIMIT).ok_or_else(bad)? } else { count(a.slot()?)? }; a.end()?; let mut lower = vec![T::ZERO; size];
             core(normal::cholesky_lower(&covariance, n, &mut lower), &["covariance", "n", "lower"])?; emit(out, &lower);
         }
         38..=40 => {
@@ -482,5 +482,36 @@ mod tests {
         assert_eq!(names.len() + 18, FUNCTION_NAMES.len());
         for (name, actual) in names.iter().zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
         assert_eq!(rm_sampling_wasm_function_count(), 45); assert_eq!(rm_sampling_wasm_function_name(45), 0);
+    }
+}
+
+#[cfg(test)]
+mod replay_output_tests {
+    use super::{Fault, call};
+
+    #[test]
+    fn cholesky_optional_output_length_replays_invalid_lower() {
+        let mut out = Vec::new();
+        let args = [1.0, 9.0, 1.0];
+        call::<f64>(37, &args, &mut out).unwrap();
+        assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+        call::<f64>(37, &[1.0, 9.0, 1.0, 1.0], &mut out).unwrap();
+        assert_eq!(out[0].to_bits(), 3.0_f64.to_bits());
+        for result in [
+            call::<f64>(37, &[1.0, 9.0, 1.0, 2.0], &mut out),
+            call::<f32>(37, &[1.0, 9.0, 1.0, 2.0], &mut out),
+        ] {
+            let Err(Fault::Core(fault)) = result else {
+                panic!("expected core validation error")
+            };
+            assert_eq!(
+                fault.detail().field[..5]
+                    .iter()
+                    .map(|c| c.to_ne_bytes()[0])
+                    .collect::<Vec<_>>(),
+                b"lower"
+            );
+        }
+        assert_eq!(out.len(), 0);
     }
 }
