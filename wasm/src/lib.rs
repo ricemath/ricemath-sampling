@@ -143,7 +143,15 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
 fn words<'a>(a: &Input<'a>) -> Words<'a> { Words { words: a.0.iter(), exhausted: false } }
 #[rustfmt::skip]
 fn done(r: &Words<'_>) -> Result<(), Fault> { if r.exhausted { Err(bad()) } else { Ok(()) } }
-/// Part 2 calls: numbers 9-12, 15-17, 20-22, 25, 26, 29-34 and 41-44.
+/// Length `k^d * d` of a jittered grid; zero when `k` or `d` is zero so that the core reports it.
+#[rustfmt::skip]
+fn grid_len(k: u32, d: usize) -> Result<usize, Fault> {
+    if k == 0 || d == 0 { return Ok(0); }
+    let base = usize::try_from(k).map_err(|_| bad())?; let mut size = 1_usize;
+    for _ in 0..d { size = size.checked_mul(base).filter(|&v| v <= LIMIT).ok_or_else(bad)?; }
+    size.checked_mul(d).filter(|&v| v <= LIMIT).ok_or_else(bad)
+}
+/// Part 2 calls:numbers 9-12, 15-17, 20-22, 25, 26, 29-34 and 41-44.
 #[rustfmt::skip]
 fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let tail = ["next_u64", "ctx", "out"];
@@ -203,6 +211,15 @@ fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Resul
             let mut values = vec![T::ZERO; grid_len(k, d)?]; let mut r = words(a);
             core(stratified::jittered_grid(k, d, &mut values, &mut r), &["k", "d", "out", "out_len"])?; done(&r)?; emit(out, &values);
         }
+        _ => return subsets::<T>(function, a, out),
+    }
+    Ok(())
+}
+/// Part 2 calls of the subset modules: numbers 20-22, 43 and 44.
+#[rustfmt::skip]
+fn subsets<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let tail = ["next_u64", "ctx", "out"];
+    match function {
         20 => {
             let n = a.slot()?.to_bits(); let mut chosen = vec![0_u64; count(a.slot()?)?]; let mut r = words(a);
             core(subset::choose_sorted(n, &mut chosen, &mut r), &["n", "out", "out_len"])?; done(&r)?; emit_int(out, &chosen);
