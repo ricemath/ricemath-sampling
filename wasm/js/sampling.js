@@ -1,0 +1,181 @@
+// JavaScript wrapper of the ricemath sampling WebAssembly module (see docs/wasm.md).
+// The wrapper computes nothing: every number comes from the module.
+
+/** Status kinds of the C library, and the code of a malformed call. */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+});
+
+/** Error of a failed call. */
+export class SamplingError extends Error {
+  /**
+   * @param {number} status Full status code of the call.
+   * @param {string} input Name of the core argument in error, or an empty string.
+   * @param {string} reason Reason text of the detail record.
+   */
+  constructor(status, input, reason) {
+    const kind = status === STATUS.BAD_CALL ? status : status & 0xff;
+    const code = (Object.entries(STATUS).find(([, v]) => v === kind) ?? ['UNKNOWN_ERROR'])[0].toLowerCase();
+    super(`${code}${input ? ` (${input})` : ''}${reason ? `: ${reason}` : ''}`);
+    this.name = 'SamplingError';
+    /** @type {number} */ this.status = status;
+    /** @type {string} */ this.code = code;
+    /** @type {string} */ this.input = input;
+    /** @type {string} */ this.reason = reason;
+  }
+}
+
+const LIST = 'R';
+// Argument spec: `name` is an f64 slot, `:U` a u64 slot (BigInt), `[name]` a counted list,
+// `name...` the rest of the slots, `R` the random words (BigInt array).
+// Result spec: `x` f64, `u` u64 (BigInt), `*` a vector; fields `name:kind` make an object.
+/** @type {ReadonlyArray<readonly [string, string, string, string]>} member, function, arguments, result */
+const TABLE = [
+  ['standardNormal', 'standard_normal', 'R', 'x'],
+  ['normal', 'normal', 'mean standard_deviation R', 'x'],
+  ['normalTail', 'normal_tail', 'a R', 'x'],
+  ['exponential', 'exponential', 'rate R', 'x'],
+  ['weibull', 'weibull', 'shape scale R', 'x'],
+  ['gumbel', 'gumbel', 'location scale R', 'x'],
+  ['logistic', 'logistic', 'location scale R', 'x'],
+  ['cauchy', 'cauchy', 'location scale R', 'x'],
+  ['pareto', 'pareto', 'shape scale R', 'x'],
+  ['gamma', 'gamma', 'shape scale R', 'x'],
+  ['beta', 'beta', 'a b R', 'x'],
+  ['chiSquared', 'chi_squared', 'degrees_of_freedom R', 'x'],
+  ['studentT', 'student_t', 'degrees_of_freedom R', 'x'],
+  ['uniformFine', 'uniform_fine', 'R', 'x'],
+  ['uniformOpen', 'uniform_open', 'bits:U', 'x'],
+  ['bernoulli', 'bernoulli', 'p R', 'x'],
+  ['geometric', 'geometric', 'p R', 'u'],
+  ['bernoulliRatio', 'bernoulli_ratio', 'numerator:U denominator:U R', 'x'],
+  ['uniformBelow', 'uniform_below', 'n:U R', 'u'],
+  ['shuffle', 'shuffle', '[items:U] R', 'u*'],
+  ['chooseSorted', 'choose_sorted', 'n:U count R', 'u*'],
+  ['reservoirOffer', 'reservoir_offer', '[items:U] seen:U item:U R', 'items:u* seen:u'],
+  ['weightedReservoirOffer', 'weighted_reservoir_offer', '[items:U] [keys] len item:U weight R', 'items:u* keys:x* len:x'],
+  ['aliasBuild', 'alias_build', 'weights:U...', 'total:u threshold:u* alias:x* work:x*'],
+  ['aliasSample', 'alias_sample', '[threshold:U] [alias] total:U R', 'x'],
+  ['stratified', 'stratified', 'count R', 'x*'],
+  ['latinHypercube', 'latin_hypercube', 'n count R', 'x*'],
+  ['aliasWeightsFromFloat', 'alias_weights_from_float', 'weights...', 'lost:x scaled:u*'],
+  ['aliasBuildFloat', 'alias_build_float', 'weights...', 'total:u scaled:u* threshold:u* alias:x* work:x*'],
+  ['poisson', 'poisson', 'mean R', 'u'],
+  ['binomial', 'binomial', 'n:U p R', 'u'],
+  ['hypergeometric', 'hypergeometric', 'population:U successes:U draws:U R', 'u'],
+  ['multinomial', 'multinomial', 'n:U [weights] count R', 'u*'],
+  ['dirichlet', 'dirichlet', '[alpha] R', 'x*'],
+  ['fisherF', 'fisher_f', 'd1 d2 R', 'x'],
+  ['normalTruncated', 'normal_truncated', 'lower upper R', 'x'],
+  ['normalBetween', 'normal_between', 'mean std_dev lower upper R', 'x'],
+  ['choleskyLower', 'cholesky_lower', '[covariance] n', 'x*'],
+  ['multivariateNormal', 'multivariate_normal', '[mean] [lower] count R', 'x*'],
+  ['unitSphere', 'unit_sphere', 'count R', 'x*'],
+  ['unitBall', 'unit_ball', 'count R', 'x*'],
+  ['latinHypercubeCentred', 'latin_hypercube_centred', 'n count R', 'x*'],
+  ['jitteredGrid', 'jittered_grid', 'k d R', 'x*'],
+  ['reservoirSkipStart', 'reservoir_skip_start', 'k:U R', 'x'],
+  ['reservoirSkipNext', 'reservoir_skip_next', 'k:U w R', 'w:x skip:u slot:u'],
+];
+
+const bad = (reason) => new SamplingError(STATUS.BAD_CALL, '', reason);
+
+/** Flatten positional arguments to slots (numbers or BigInts). */
+function slotsOf(spec, args) {
+  const out = [];
+  const put = (v, big) => {
+    if (typeof v !== (big ? 'bigint' : 'number')) throw bad(`expected ${big ? 'bigint' : 'number'}`);
+    out.push(v);
+  };
+  const tokens = spec.split(' ');
+  if (args.length !== tokens.length) throw bad('wrong number of arguments');
+  tokens.forEach((t, i) => {
+    const v = args[i];
+    const big = t === LIST || t.includes(':U');
+    if (t === LIST || t.endsWith('...')) {
+      if (!Array.isArray(v)) throw bad('expected array');
+      v.forEach((e) => put(e, big));
+    } else if (t.startsWith('[')) {
+      if (!Array.isArray(v)) throw bad('expected array');
+      out.push(v.length);
+      v.forEach((e) => put(e, big));
+    } else put(v, big);
+  });
+  return out;
+}
+
+/** Decode result slots by result spec. */
+function decode(spec, length, f, u) {
+  const read = (kind, at, n) => {
+    const a = Array.from({ length: n }, (_, i) => (kind === 'u' ? u(at + i) : f(at + i)));
+    return a;
+  };
+  if (!spec.includes(':')) {
+    return spec.endsWith('*') ? Object.freeze(read(spec[0], 0, length)) : read(spec, 0, 1)[0];
+  }
+  const fields = spec.split(' ').map((t) => t.split(':'));
+  const stars = fields.filter(([, k]) => k.endsWith('*')).length;
+  const share = stars ? Math.floor((length - (fields.length - stars)) / stars) : 0;
+  const result = {};
+  let at = 0;
+  for (const [name, k] of fields) {
+    const n = k.endsWith('*') ? share : 1;
+    const part = read(k[0], at, n);
+    result[name] = k.endsWith('*') ? Object.freeze(part) : part[0];
+    at += n;
+  }
+  return Object.freeze(result);
+}
+
+const text = (bytes) => new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0) < 0 ? bytes.length : bytes.indexOf(0)));
+
+/**
+ * Load the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const e = instance.exports;
+  const cstr = (ptr) => {
+    const bytes = new Uint8Array(e.memory.buffer);
+    return text(bytes.subarray(ptr, bytes.indexOf(0, ptr)));
+  };
+  const functionNames = Object.freeze(Array.from({ length: e.rm_sampling_wasm_function_count() }, (_, i) => cstr(e.rm_sampling_wasm_function_name(i))));
+  const rows = new Map(TABLE.map((r) => [r[1], r]));
+
+  const precision = (entry) => {
+    const call = (name, args) => {
+      const row = rows.get(name);
+      const number = functionNames.indexOf(name);
+      if (!row || number < 0) throw bad(`unknown function: ${name}`);
+      const slots = slotsOf(row[2], args);
+      const ptr = e.rm_sampling_wasm_args(slots.length);
+      if (ptr === 0 && slots.length > 0) throw bad('too many arguments');
+      const view = new DataView(e.memory.buffer);
+      slots.forEach((v, i) => (typeof v === 'bigint' ? view.setBigUint64(ptr + 8 * i, v, true) : view.setFloat64(ptr + 8 * i, v, true)));
+      const status = e[entry](number);
+      const after = new DataView(e.memory.buffer);
+      if (status !== 0) {
+        const at = e.rm_sampling_wasm_error_ptr();
+        const raw = new Uint8Array(e.memory.buffer, at, 208);
+        throw new SamplingError(status, text(raw.subarray(48, 80)), text(raw.subarray(80, 208)));
+      }
+      const base = e.rm_sampling_wasm_result_ptr();
+      const n = e.rm_sampling_wasm_result_len();
+      const f = (i) => after.getFloat64(base + 8 * i, true);
+      return decode(row[3], n, f, (i) => after.getBigUint64(base + 8 * i, true));
+    };
+    const api = { call };
+    for (const [member, name] of TABLE) api[member] = (...a) => call(name, a);
+    return Object.freeze(api);
+  };
+
+  return Object.freeze({
+    version: cstr(e.rm_sampling_wasm_version()),
+    exports: e,
+    functionNames,
+    f64: precision('rm_sampling_wasm_call'),
+    f32: precision('rm_sampling_wasm_call_f32'),
+  });
+}
