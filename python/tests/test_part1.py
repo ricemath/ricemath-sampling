@@ -20,7 +20,7 @@ def number(bits: str) -> float:
 
 def cases() -> list:
     """Use two successful native calls per function and precision, without oracle edits."""
-    counts, rows = {}, []
+    counts, rows, seen = {}, [], set()
     source = Path(os.environ["RICEMATH_SAMPLING_RESULTS"])
     for line in source.read_text().splitlines():
         fields = line.split()
@@ -28,9 +28,17 @@ def cases() -> list:
             continue
         _, precision, name, _, arguments, expected, status, _ = fields
         key = (precision, name)
-        if name in FUNCTIONS and status == "0" and counts.get(key, 0) < 2:
+        if (
+            name in FUNCTIONS
+            and status == "0"
+            and counts.get(key, 0) < 2
+            and (key, arguments) not in seen
+        ):
+            seen.add((key, arguments))
             counts[key] = counts.get(key, 0) + 1
             rows.append((precision, name, arguments, expected))
+            if name in {"uniform_below", "shuffle", "alias_build", "alias_sample"}:
+                rows.append(("f32", name, arguments, expected))
     assert len(counts) == len(FUNCTIONS) * 2 - 4
     assert all(count == 2 for count in counts.values())
     return rows
