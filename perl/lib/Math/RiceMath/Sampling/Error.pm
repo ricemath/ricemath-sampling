@@ -3,6 +3,7 @@ package Math::RiceMath::Sampling::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 
 use overload
     q{""}    => \&message,
@@ -23,7 +24,7 @@ sub class_for_kind {
 
 sub throw {
     my ( $class, %fields ) = @_;
-    die bless {%fields}, $class;
+    croak bless {%fields}, $class;
 }
 
 sub message {

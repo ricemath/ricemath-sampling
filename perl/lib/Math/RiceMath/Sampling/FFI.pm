@@ -1,4 +1,4 @@
-package Math::RiceMath::Sampling::FFI::Detail;
+package Math::RiceMath::Sampling::FFI::Detail;    ## no critic (Modules::RequireFilenameMatchesPackage) -- internal helper class of this file
 
 use 5.020;
 use strict;
@@ -8,7 +8,7 @@ use warnings;
 my $LAYOUT = 'l L Q Q Q d d Z32 Z128';
 my @FIELDS = qw(code set expected found index expected_value found_value field reason);
 
-sub new { my $bytes = "\0" x 208; return bless \$bytes, $_[0] }
+sub new { my ($class) = @_; my $bytes = "\0" x 208; return bless \$bytes, $class }
 
 sub pointer { my ($self) = @_; return Math::RiceMath::Sampling::FFI::buffer_pointer( ${$self} ) }
 
@@ -17,7 +17,7 @@ for my $position ( 0 .. $#FIELDS ) {
     *{ __PACKAGE__ . "::$FIELDS[$position]" } = sub { my ($self) = @_; return ( unpack $LAYOUT, ${$self} )[$position] };
 }
 
-package Math::RiceMath::Sampling::FFI;
+package Math::RiceMath::Sampling::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- the detail buffer class sits beside its only user
 
 use File::Basename qw(dirname);
 use File::Spec     ();
@@ -30,7 +30,9 @@ require FFI::Platypus;
 require FFI::Platypus::Buffer;
 FFI::Platypus->VERSION(2.00);
 
-sub buffer_pointer { return ( FFI::Platypus::Buffer::scalar_to_buffer( $_[0] ) )[0] }
+sub buffer_pointer {    ## no critic (Subroutines::RequireArgUnpacking) -- needs the caller's own scalar, not a copy
+    return ( FFI::Platypus::Buffer::scalar_to_buffer( $_[0] ) )[0];
+}
 
 sub library_path {
     my $explicit = $ENV{RICEMATH_SAMPLING_LIB};
@@ -50,10 +52,10 @@ $ffi->type( '(opaque)->uint64' => 'next_u64' );
 my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['sint32'] => 'sint32' );
 my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['sint32'] => 'string' );
 
-sub function { return $ffi->function( $_[0] => [ @{ $_[1] }, 'opaque' ] => 'sint32' ) }
-sub callback { return $ffi->closure( $_[0] ) }
-sub kind      { return $kind_of->call( $_[0] ) }
-sub kind_name { return $kind_name_of->call( $_[0] ) }
+sub function  { my ( $name, $types ) = @_; return $ffi->function( $name => [ @{$types}, 'opaque' ] => 'sint32' ) }
+sub callback  { my ($code) = @_; return $ffi->closure($code) }
+sub kind      { my ($code) = @_; return $kind_of->call($code) }
+sub kind_name { my ($code) = @_; return $kind_name_of->call($code) }
 
 1;
 
