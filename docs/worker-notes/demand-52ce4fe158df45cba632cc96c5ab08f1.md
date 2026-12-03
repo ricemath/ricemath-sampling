@@ -3,3 +3,4 @@ Investigate native fixture replay failure for latin_hypercube and formatting gat
 Fix allowed implementation files, prove focused checks and negative checks, then run tools/gate.sh.
 Baseline example reproduced; inspecting packed-call word handling and fixture dimensions before the minimal fix.
 Baseline failed with 216 rows: Latin hypercube dimensions and error-row stream positions are incorrect. Fixed both mappings; rerunning native replay.
+Focused run still finds invalid special-case rows. Preserving fixture error conventions and malformed-output cases; no fixture changes.
