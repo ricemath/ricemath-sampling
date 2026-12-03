@@ -1,9 +1,14 @@
 """Per-call exceptions decoded from C status and detail."""
+
 from enum import IntEnum
 
 from ._native import LIB, Detail
 
-ErrorKind = IntEnum("ErrorKind", "OK INVALID_INPUT NO_VALUE NO_CONVERGENCE NULL_POINTER PANIC UNKNOWN_ERROR", start=0)
+ErrorKind = IntEnum(
+    "ErrorKind",
+    "OK INVALID_INPUT NO_VALUE NO_CONVERGENCE NULL_POINTER PANIC UNKNOWN_ERROR",
+    start=0,
+)
 
 
 class SamplingError(Exception):
@@ -28,7 +33,14 @@ NoConvergenceError = type("NoConvergenceError", (SamplingError, ArithmeticError)
 NullPointerError = type("NullPointerError", (SamplingError, ValueError), {})
 PanicError = type("PanicError", (SamplingError, ArithmeticError), {})
 UnknownError = type("UnknownError", (SamplingError, ArithmeticError), {})
-ERRORS = (InvalidInputError, NoValueError, NoConvergenceError, NullPointerError, PanicError, UnknownError)
+ERRORS = (
+    InvalidInputError,
+    NoValueError,
+    NoConvergenceError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+)
 
 
 def check(code: int, detail: Detail) -> None:

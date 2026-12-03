@@ -1,4 +1,5 @@
 """Given native Rust replay rows, prove ctypes returns identical bits and errors."""
+
 import ast
 import inspect
 import os
@@ -8,7 +9,6 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_sampling as sampling
 from ricemath_sampling._functions import FUNCTIONS
 
@@ -36,54 +36,98 @@ def cases() -> list:
     return rows
 
 
-@pytest.mark.parametrize(("precision", "name", "arguments", "expected"), cases())
-def test_native_bits(precision: str, name: str, arguments: str, expected: str):
-    """When replaying Rust words, then outputs preserve every f32 or f64 bit."""
-    raw = [int(v, 16) for v in arguments.split(",")] if arguments != "-" else []
-    values = [number(v) for v in arguments.split(",")] if arguments != "-" else []
-    suffix = "_f32" if precision == "f32" else ""
-    params, cursor, outputs = {}, 0, []
+def parameters(name: str, raw: list, values: list) -> dict:
+    """Translate the Rust replay protocol to caller buffers and parameter names."""
+    params, cursor = {}, 0
     build = name in {"alias_build", "alias_build_float", "alias_weights_from_float"}
     for param in FUNCTIONS[name].split():
         if param == "rng":
             params[param] = iter(raw[cursor:])
         elif build:
-            params[param] = (raw if name == "alias_build" else values)[:] if param == "weights" else [0] * len(values)
+            params[param] = (
+                (raw if name == "alias_build" else values)[:]
+                if param == "weights"
+                else [0] * len(values)
+            )
         elif param == "lower" and name == "cholesky_lower":
             params[param] = [0] * params["n"] ** 2
         elif param == "out":
             params[param] = [0] * int(values[cursor])
             cursor += 1
-        elif param in {"threshold", "alias", "covariance", "mean", "lower", "items"} and name in {"alias_sample", "multivariate_normal", "cholesky_lower", "shuffle"}:
+        elif param in {"threshold", "alias", "covariance", "mean", "lower", "items"} and name in {
+            "alias_sample",
+            "multivariate_normal",
+            "cholesky_lower",
+            "shuffle",
+        }:
             count = int(values[cursor])
             cursor += 1
             integer = name == "shuffle" or param == "threshold"
-            params[param] = (raw if integer else values)[cursor:cursor + count]
+            params[param] = (raw if integer else values)[cursor : cursor + count]
             if param == "alias":
                 params[param] = [int(v) for v in params[param]]
             cursor += count
         else:
-            params[param] = raw[cursor] if param in {"bits", "total"} or name == "uniform_below" else values[cursor]
+            params[param] = (
+                raw[cursor]
+                if param in {"bits", "total"} or name == "uniform_below"
+                else values[cursor]
+            )
             if param == "n":
                 params[param] = int(params[param])
             cursor += 1
+    return params
+
+
+@pytest.mark.parametrize(("precision", "name", "arguments", "expected"), cases())
+def test_native_bits(precision: str, name: str, arguments: str, expected: str) -> None:
+    """When replaying Rust words, then outputs preserve every f32 or f64 bit."""
+    raw = [int(v, 16) for v in arguments.split(",")] if arguments != "-" else []
+    values = [number(v) for v in arguments.split(",")] if arguments != "-" else []
+    suffix = "_f32" if precision == "f32" else ""
+    params, outputs = parameters(name, raw, values), []
     result = getattr(sampling, name + suffix)(**params)
     if result is not None:
         outputs.append(result)
-    for key in {"alias_build": ("threshold", "alias", "work"), "alias_weights_from_float": ("scaled",), "alias_build_float": ("scaled", "threshold", "alias", "work"), "shuffle": ("items",), "cholesky_lower": ("lower",), "multivariate_normal": ("out",), "unit_sphere": ("out",), "unit_ball": ("out",)}.get(name, ()):
+    for key in {
+        "alias_build": ("threshold", "alias", "work"),
+        "alias_weights_from_float": ("scaled",),
+        "alias_build_float": ("scaled", "threshold", "alias", "work"),
+        "shuffle": ("items",),
+        "cholesky_lower": ("lower",),
+        "multivariate_normal": ("out",),
+        "unit_sphere": ("out",),
+        "unit_ball": ("out",),
+    }.get(name, ()):
         outputs.extend(params[key])
     expected_bits = [int(v, 16) for v in expected.split(",")] if expected != "-" else []
     integer_positions = name in {"uniform_below", "shuffle", "alias_build", "alias_build_float"}
     for index, (actual, bits) in enumerate(zip(outputs, expected_bits, strict=True)):
-        if integer_positions and (name in {"shuffle", "uniform_below"} or index <= len(params["weights"]) * (2 if name == "alias_build_float" else 1)) or name == "alias_weights_from_float" and index > 0:
+        if (
+            integer_positions
+            and (
+                name in {"shuffle", "uniform_below"}
+                or index <= len(params["weights"]) * (2 if name == "alias_build_float" else 1)
+            )
+        ) or (name == "alias_weights_from_float" and index > 0):
             assert actual == bits
         else:
             format_code = "<f" if precision == "f32" else "<d"
-            assert struct.pack(format_code, actual) == struct.pack(format_code, number(f"{bits:016x}"))
+            assert struct.pack(format_code, actual) == struct.pack(
+                format_code, number(f"{bits:016x}")
+            )
 
 
-@pytest.mark.parametrize(("name", "args", "field", "position"), [("uniform_below", (0, iter(())), "n", 0), ("exponential", (-1, iter(())), "rate", 0), ("normal", (float("nan"), 1, iter(())), "mean", 0), ("alias_build", ([], [], [], []), "weights", 0)])
-def test_errors(name: str, args: tuple, field: str, position: int):
+@pytest.mark.parametrize(
+    ("name", "args", "field", "position"),
+    [
+        ("uniform_below", (0, iter(())), "n", 0),
+        ("exponential", (-1, iter(())), "rate", 0),
+        ("normal", (float("nan"), 1, iter(())), "mean", 0),
+        ("alias_build", ([], [], [], []), "weights", 0),
+    ],
+)
+def test_errors(name: str, args: tuple, field: str, position: int) -> None:
     """Given invalid input, when called, then C status and per-call detail survive."""
     with pytest.raises(sampling.InvalidInputError) as caught:
         getattr(sampling, name)(*args)
@@ -94,24 +138,35 @@ def test_errors(name: str, args: tuple, field: str, position: int):
     assert error.expected is None
 
 
-def test_metadata():
+def test_metadata() -> None:
     """Given all exports, when inspected, then stubs and native version agree."""
     stub = Path(sampling.__file__).with_suffix(".pyi")
     tree = ast.parse(stub.read_text())
-    signatures = {node.name: [arg.arg for arg in node.args.args] for node in tree.body if isinstance(node, ast.FunctionDef)}
+    signatures = {
+        node.name: [arg.arg for arg in node.args.args]
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+    }
     for name in FUNCTIONS:
         for suffix in ("", "_f32"):
-            assert signatures[name + suffix] == list(inspect.signature(getattr(sampling, name + suffix)).parameters)
+            assert signatures[name + suffix] == list(
+                inspect.signature(getattr(sampling, name + suffix)).parameters
+            )
     assert all(name in stub.read_text() for name in sampling.__all__)
-    assert "version = \"" + sampling.__version__ + "\"" in Path("Cargo.toml").read_text()
+    assert 'version = "' + sampling.__version__ + '"' in Path("Cargo.toml").read_text()
 
 
-
-def test_missing_library(tmp_path: Path):
+def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit path, when importing, then both locations are named."""
     missing = tmp_path / "missing.so"
     env = {**os.environ, "RICEMATH_SAMPLING_LIB": str(missing)}
-    result = subprocess.run([sys.executable, "-c", "import ricemath_sampling"], env=env, capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        [sys.executable, "-c", "import ricemath_sampling"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
