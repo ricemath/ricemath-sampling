@@ -680,9 +680,9 @@ def geometric_rows(gen: Gen) -> None:
                     if not (q ** (g + 1) < u <= q**g):
                         msg = f"route S: geometric p={pt} seed={seed}"
                         raise RuntimeError(msg)
-                int_row(gen, "geometric", f"{typ.name}/p/s{seed}/i0", [text(pt)], "-", [g])
+                int_row(gen, "geometric", f"{typ.name}/p/s{seed}/i0", [text(pt)], [g])
         for bad in (0.0, -1.0, 2.0, math.nan):
-            int_row(gen, "geometric", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p", [])
+            int_row(gen, "geometric", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p")
 
 
 def weighted_rows(gen: Gen) -> None:
@@ -704,9 +704,9 @@ def weighted_rows(gen: Gen) -> None:
                     gen.dropped["weighted reservoir: a key comparison differs"] += 1
                     continue
                 int_row(gen, "weighted_reservoir_offer", f"{typ.name}/{case}/k{k}/s{seed}",
-                        [text(v) for v in w], "-", items)
+                        [text(v) for v in w], items)
         int_row(gen, "weighted_reservoir_offer", f"{typ.name}/neg/k1/s1", ["1.0", "-1.0"],
-                "InvalidInput:weight", [])
+                "InvalidInput:weight")
 
 
 # ---------------------------------------------------------------- route S: distribution tests
@@ -769,55 +769,68 @@ def t_cdf(nu: float) -> Callable[[float], float]:
     return cdf
 
 
+class Fixed:
+    """A source of uniform_below results taken from a fixed sequence."""
+
+    def __init__(self, seq: tuple[int, ...]) -> None:
+        """Keep the sequence."""
+        self.seq = list(seq)
+
+    def below(self, _n: int) -> int:
+        """Return the next result of the sequence."""
+        return self.seq.pop(0)
+
+
+def enum_run(fn: Callable[[Callable[[int], int]], tuple], bounds: list[int]) -> Counter:
+    """Count the outputs of `fn` over every result sequence within `bounds`."""
+    out: Counter = Counter()
+    for seq in product(*(range(b) for b in bounds)):
+        out[fn(Fixed(seq).below)] += 1
+    return out
+
+
+def enum_shuffle4(below: Callable[[int], int]) -> tuple:
+    """Shuffle 4 items with the given uniform_below."""
+    v = list(range(4))
+    for i in range(3, 0, -1):
+        j = below(i + 1)
+        v[i], v[j] = v[j], v[i]
+    return tuple(v)
+
+
+def enum_choose(below: Callable[[int], int]) -> tuple:
+    """Choose 3 of 6 with the given uniform_below."""
+    out: list[int] = []
+    for j in range(3, 6):
+        t = below(j + 1)
+        out.append(j if t in out else t)
+    return tuple(sorted(out))
+
+
+def enum_reservoir(below: Callable[[int], int]) -> tuple:
+    """Reservoir of 2 over 5 items with the given uniform_below."""
+    items = [0, 1]
+    for seen in range(2, 5):
+        j = below(seen + 1)
+        if j < 2:
+            items[j] = seen
+    return tuple(sorted(items))
+
+
 def enumeration_tests(gen: Gen) -> None:
     """Route S of shuffle, choose_sorted and reservoir: every choice sequence of small cases.
 
     The draws of uniform_below are replaced by every sequence of results; each output must
     come from the same number of sequences (the exact uniform law).
     """
-    class Fixed:
-        def __init__(self, seq: tuple[int, ...]) -> None:
-            self.seq = list(seq)
-
-        def below(self, _n: int) -> int:
-            return self.seq.pop(0)
-
-    def run(fn: Callable[[Callable[[int], int]], tuple], bounds: list[int]) -> Counter:
-        out: Counter = Counter()
-        for seq in product(*(range(b) for b in bounds)):
-            out[fn(Fixed(seq).below)] += 1
-        return out
-
-    def shuffle4(below: Callable[[int], int]) -> tuple:
-        v = list(range(4))
-        for i in range(3, 0, -1):
-            j = below(i + 1)
-            v[i], v[j] = v[j], v[i]
-        return tuple(v)
-
-    def choose(below: Callable[[int], int]) -> tuple:
-        out: list[int] = []
-        for j in range(3, 6):
-            t = below(j + 1)
-            out.append(j if t in out else t)
-        return tuple(sorted(out))
-
-    def res(below: Callable[[int], int]) -> tuple:
-        items = [0, 1]
-        for seen in range(2, 5):
-            j = below(seen + 1)
-            if j < 2:
-                items[j] = seen
-        return tuple(sorted(items))
-
-    for name, fn, bounds, size in (("shuffle", shuffle4, [4, 3, 2], 24),
-                                   ("choose_sorted", choose, [4, 5, 6], 20),
-                                   ("reservoir", res, [3, 4, 5], 10)):
-        c = run(fn, bounds)
+    for name, fn, bounds, size in (("shuffle", enum_shuffle4, [4, 3, 2], 24),
+                                   ("choose_sorted", enum_choose, [4, 5, 6], 20),
+                                   ("reservoir", enum_reservoir, [3, 4, 5], 10)):
+        c = enum_run(fn, bounds)
         if len(c) != size or len(set(c.values())) != 1:
             msg = f"route S: the enumeration of {name} is not uniform"
             raise RuntimeError(msg)
-    if set(run(shuffle4, [4, 3, 2])) != set(permutations(range(4))):
+    if set(enum_run(enum_shuffle4, [4, 3, 2])) != set(permutations(range(4))):
         msg = "route S: shuffle misses an order"
         raise RuntimeError(msg)
     gen.notes.append("enumeration: shuffle 4 items, choose 3 of 6, reservoir 2 of 5: uniform")
