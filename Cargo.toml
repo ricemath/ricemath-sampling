@@ -31,7 +31,7 @@ workspace = true
 # A crate without a workspace of its own has an empty workspace table; the two tables below are
 # lint standard v1 (tools/lint/check_lints.py compares them).
 [workspace]
-members = ["capi"]
+members = ["capi", "wasm"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
