@@ -61,21 +61,9 @@ C<UnknownError> and C<LibraryNotFound>, in the namespace of this class.
 
 =head1 METHODS
 
-=over 4
-
-=item throw
-
-Class method: C<< Class->throw(%fields) >> dies with a new object.
-
-=item status, kind, kind_name, field, reason, position
-
-The C code, its kind (1 to 6), the kind name, the core input name, the core text and
-the zero-based argument position (or undef).
-
-=item expected, found, index, expected_value, found_value
-
-The number fields that the C detail marks in its C<set> bits. Others are undef.
-
-=back
+C<< Class->throw(%fields) >> dies with a new object. Accessors: C<status>, C<kind>,
+C<kind_name>, C<field>, C<reason>, C<position> (zero-based or undef), and the number
+fields C<expected>, C<found>, C<index>, C<expected_value>, C<found_value> that the C
+detail marks in its C<set> bits (others are undef).
 
 =cut
