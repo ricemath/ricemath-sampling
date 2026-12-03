@@ -49,7 +49,10 @@ def test_document_covers_public_api() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in document
     table = document.split("## API\n", 1)[1].split("## Threads\n", 1)[0]
-    names = set(re.findall(r"`([A-Za-z_][A-Za-z_0-9]*)`", "\n".join(
-        line for line in table.splitlines() if line.startswith("|")
-    )))
+    names = set(
+        re.findall(
+            r"`([A-Za-z_][A-Za-z_0-9]*)`",
+            "\n".join(line for line in table.splitlines() if line.startswith("|")),
+        )
+    )
     assert set(sampling.__all__) <= names, set(sampling.__all__) - names
