@@ -6,6 +6,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-cache}"
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -149,6 +151,20 @@ if have_go "cross builds"; then
     (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
   done
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+fi
+
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! have node; then
+  :
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host; WebAssembly replay"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm target/wasm/sampling.wasm
+  node wasm/tests/check-types.mjs target/wasm/sampling.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/sampling.wasm target/wasm/fixture_results.tsv
 fi
 
 printf '\nGATE GREEN\n'
