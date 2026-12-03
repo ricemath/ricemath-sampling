@@ -1,7 +1,7 @@
 //! Plain numbered WebAssembly ABI; see `docs/wasm.md` for the slot encoding.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_sampling::{Float, RandomSource, alias, inversion, normal, uniform};
+use ricemath_sampling::{Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform, weighted_reservoir};
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
 
 /// Invalid encoding or a function reserved for a later part.
@@ -131,6 +131,100 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
             let r = match function { 38 => normal::multivariate_normal(&mean, &lower, &mut values, &mut rng), 39 => normal::unit_sphere(&mut values, &mut rng), _ => normal::unit_ball(&mut values, &mut rng) };
             core(r, if function == 38 { &["mean", "lower", "out"] } else { &["out"] })?;
             if rng.exhausted { return Err(bad()); } emit(out, &values);
+        }
+        _ => return more::<T>(function, a, out),
+    }
+    Ok(())
+}
+#[rustfmt::skip]
+fn words<'a>(a: &Input<'a>) -> Words<'a> { Words { words: a.0.iter(), exhausted: false } }
+#[rustfmt::skip]
+fn done(r: &Words<'_>) -> Result<(), Fault> { if r.exhausted { Err(bad()) } else { Ok(()) } }
+/// Part 2 calls: numbers 9-12, 15-17, 20-22, 25, 26, 29-34 and 41-44.
+#[rustfmt::skip]
+fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let tail = ["next_u64", "ctx", "out"];
+    match function {
+        9 => { scalar!(a, out, gamma::gamma, shape, scale); }
+        10 => {
+            let (p, q) = (T::from_f64(a.slot()?), T::from_f64(a.slot()?)); let mut r = words(a);
+            let y = core(gamma::beta(p, q, &mut r), &["a", "b", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(y.to_f64());
+        }
+        11 => { scalar!(a, out, gamma::chi_squared, degrees_of_freedom); }
+        12 => { scalar!(a, out, gamma::student_t, degrees_of_freedom); }
+        34 => { scalar!(a, out, gamma::fisher_f, d1, d2); }
+        33 => {
+            let alpha = floats::<T>(a.list()?); let mut values = vec![T::ZERO; alpha.len()]; let mut r = words(a);
+            core(gamma::dirichlet(&alpha, &mut values, &mut r), &["alpha", "alpha_len", "out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        29 => {
+            let mean = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::poisson(mean, &mut r), &["mean", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        30 => {
+            let n = a.slot()?.to_bits(); let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::binomial(n, p, &mut r), &["n", "p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        15 => {
+            let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::bernoulli(p, &mut r), &["p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from(u8::from(y)));
+        }
+        16 => {
+            let p = T::from_f64(a.slot()?); let mut r = words(a);
+            let y = core(bernoulli::geometric(p, &mut r), &["p", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        17 => {
+            let (num, den) = (a.slot()?.to_bits(), a.slot()?.to_bits()); let mut r = words(a);
+            let y = core(bernoulli::bernoulli_ratio(num, den, &mut r), &["numerator", "denominator", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from(u8::from(y)));
+        }
+        31 => {
+            let (p, s, d) = (a.slot()?.to_bits(), a.slot()?.to_bits(), a.slot()?.to_bits()); let mut r = words(a);
+            let y = core(bernoulli::hypergeometric(p, s, d, &mut r), &["population", "successes", "draws", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(f64::from_bits(y));
+        }
+        32 => {
+            let n = a.slot()?.to_bits(); let w = floats::<T>(a.list()?); let mut counts = vec![0_u64; count(a.slot()?)?]; let mut r = words(a);
+            core(bernoulli::multinomial(n, &w, &mut counts, &mut r), &["n", "weights", "weights_len", "out", "out_len"])?; done(&r)?; emit_int(out, &counts);
+        }
+        25 => {
+            let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut r = words(a);
+            core(stratified::stratified(&mut values, &mut r), &["out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        26 | 41 => {
+            let n = count(a.slot()?)?; let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut perm = vec![0_u32; n]; let mut r = words(a);
+            let names = ["n", "out", "out_len", "perm", "perm_len"];
+            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centred(n, &mut values, &mut perm, &mut r) }, &names)?;
+            done(&r)?; emit(out, &values);
+        }
+        42 => {
+            let k = u32::try_from(count(a.slot()?)?).map_err(|_| bad())?; let d = count(a.slot()?)?;
+            let mut size = if k == 0 || d == 0 { 0 } else { 1_usize };
+            for _ in 0..if k == 0 { 0 } else { d } { size = size.checked_mul(k as usize).filter(|&v| v <= LIMIT).ok_or_else(bad)?; }
+            let mut values = vec![T::ZERO; size.checked_mul(d).filter(|&v| v <= LIMIT).ok_or_else(bad)?]; let mut r = words(a);
+            core(stratified::jittered_grid(k, d, &mut values, &mut r), &["k", "d", "out", "out_len"])?; done(&r)?; emit(out, &values);
+        }
+        20 => {
+            let n = a.slot()?.to_bits(); let mut chosen = vec![0_u64; count(a.slot()?)?]; let mut r = words(a);
+            core(subset::choose_sorted(n, &mut chosen, &mut r), &["n", "out", "out_len"])?; done(&r)?; emit_int(out, &chosen);
+        }
+        21 => {
+            let mut items = integers(a.list()?); let mut seen = a.slot()?.to_bits(); let item = a.slot()?.to_bits(); let mut r = words(a);
+            core(subset::reservoir_offer(&mut items, &mut seen, item, &mut r), &["items", "items_len", "seen", "item"])?; done(&r)?;
+            emit_int(out, &items); out.push(f64::from_bits(seen));
+        }
+        22 => {
+            let mut items = integers(a.list()?); let mut keys = floats::<T>(a.list()?); let mut len = count(a.slot()?)?;
+            let item = a.slot()?.to_bits(); let weight = T::from_f64(a.slot()?); let mut r = words(a);
+            core(weighted_reservoir::weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut r), &["items", "items_len", "keys", "keys_len", "len", "item", "weight"])?; done(&r)?;
+            emit_int(out, &items); emit(out, &keys); out.push(f64::from(u32::try_from(len).map_err(|_| bad())?));
+        }
+        43 => {
+            let k = a.slot()?.to_bits(); let mut r = words(a);
+            let y: T = core(subset::reservoir_skip_start(k, &mut r), &["k", tail[0], tail[1], tail[2]])?; done(&r)?; out.push(y.to_f64());
+        }
+        44 => {
+            let k = a.slot()?.to_bits(); let mut w = T::from_f64(a.slot()?); let mut r = words(a);
+            let (skip, slot) = core(subset::reservoir_skip_next(k, &mut w, &mut r), &["k", "w", tail[0], tail[1]])?; done(&r)?;
+            out.push(w.to_f64()); out.push(f64::from_bits(skip)); out.push(f64::from_bits(slot));
         }
         _ => return Err(Fault::BadCall("unknown or reserved function")),
     }
