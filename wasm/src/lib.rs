@@ -1,7 +1,10 @@
 //! Plain numbered WebAssembly ABI; see `docs/wasm.md` for the slot encoding.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_sampling::{Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform, weighted_reservoir};
+use ricemath_sampling::{
+    Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform,
+    weighted_reservoir,
+};
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
 
 /// Invalid encoding or a function reserved for a later part.
@@ -197,9 +200,7 @@ fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Resul
         }
         42 => {
             let k = u32::try_from(count(a.slot()?)?).map_err(|_| bad())?; let d = count(a.slot()?)?;
-            let mut size = if k == 0 || d == 0 { 0 } else { 1_usize };
-            for _ in 0..if k == 0 { 0 } else { d } { size = size.checked_mul(k as usize).filter(|&v| v <= LIMIT).ok_or_else(bad)?; }
-            let mut values = vec![T::ZERO; size.checked_mul(d).filter(|&v| v <= LIMIT).ok_or_else(bad)?]; let mut r = words(a);
+            let mut values = vec![T::ZERO; grid_len(k, d)?]; let mut r = words(a);
             core(stratified::jittered_grid(k, d, &mut values, &mut r), &["k", "d", "out", "out_len"])?; done(&r)?; emit(out, &values);
         }
         20 => {
