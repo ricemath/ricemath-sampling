@@ -12,3 +12,5 @@ Both deliberate failures passed: removed Functions member caused exit 1; wasm32-
 Both negative checks failed as required (types 0.12 s; swapped wasm arguments: 123 differences in 0.86 s), then restored. Both skip branches reached GATE GREEN. Starting full gate.
 Full gate is running after formatting and lint corrections; fixture manifest and specs checks passed. Working tree snapshots are handled by the launcher.
 Gate passed formatting, Clippy, repository lint checks, and C lint/build; workspace tests are still running. No fixture or dependency changes.
+Focused timing: native fixture generation 7293 rows in 48.75 s; Node replay equal bits in 0.80 s, both under one minute.
+Workspace compilation completed; existing replay, strata, and property tests are passing. The separate timing attempt waited for Cargo lock, so execution timing will use the built native example directly.
