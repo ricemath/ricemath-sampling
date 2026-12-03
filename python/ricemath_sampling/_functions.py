@@ -52,7 +52,7 @@ def factory(name: str, parameters: str, suffix: str) -> object:
                 source = bound["rng"]
                 return source() if callable(source) else next(source)
             except Exception as error:
-                logging.exception("Random source callback failed")
+                logging.getLogger(__name__).exception("Random source callback failed")
                 failures.append(error)
                 return 1 << 63
 
