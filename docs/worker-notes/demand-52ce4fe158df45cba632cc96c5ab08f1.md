@@ -23,3 +23,4 @@ Full gate with writable tool caches: exit 127 in 36.69 seconds.
 Added writable default tool caches under target/, preserving explicit environment overrides. Editing the running gate shifted its shell input and interrupted that run; now rerunning the stable gate without overrides.
 Stable gate rerun passed workspace checks and is finishing no_std tests. Default cache paths now stay within target/; no code edits during this run.
 Stable gate reached Go static analysis after all Rust, no_std, documentation, cross-target Rust, and C checks passed; writable caches removed the prior permission blocker.
+Go static analysis reported zero issues; race tests and one-shot benchmarks passed. Gate is running Go cross-builds before the final wasm step.
