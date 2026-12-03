@@ -1,8 +1,8 @@
 //! Plain numbered WebAssembly ABI; see `docs/wasm.md` for the slot encoding.
+use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_sampling::{Float, RandomSource, alias, inversion, normal, uniform};
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
-use core::cell::RefCell;
 
 /// Invalid encoding or a function reserved for a later part.
 pub const RM_SAMPLING_WASM_BAD_CALL: i32 = 100;
