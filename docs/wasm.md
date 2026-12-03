@@ -167,7 +167,13 @@ The gate runs `wasm/js/example.mjs` and compares its output with the block below
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version 0.1.0, 45 functions
+standardNormal 1.6004459762362668
+exponential 0.46402251474585177
+uniformBelow "6n"
+gamma 4.704250117917177
+normal f32 1.6004458665847778
+error status=257 code=invalid_input input=rate reason=must be finite and positive
 ```
 
 ## Tests and proof of equal bits
