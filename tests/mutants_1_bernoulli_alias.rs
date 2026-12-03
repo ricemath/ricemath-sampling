@@ -56,12 +56,19 @@ fn alias_weights_from_float_sum_reaching_two_pow_64_exactly() {
     assert_eq!(scaled, [4095_u64 << 51, 1_u64 << 51]);
 }
 
+/// The type parameter is `&mut Constant` at the call: the draw goes through the forwarding impl.
+fn draw_below_ten<R: RandomSource>(mut rng: R) -> Result<u64, Error> {
+    uniform_below(10, &mut rng)
+}
+
 // uniform.rs `<impl RandomSource for &mut R>::next_u64`: the word passes through.
 #[test]
 fn reference_source_forwards_the_word() {
-    let mut source = Constant { word: 3 << 62, draws: 0 };
-    let mut by_reference = &mut source;
-    assert_eq!(uniform_below(10, &mut by_reference), Ok(7));
+    let mut source = Constant {
+        word: 3 << 62,
+        draws: 0,
+    };
+    assert_eq!(draw_below_ten(&mut source), Ok(7));
     assert_eq!(source.draws, 1);
 }
 
@@ -89,7 +96,10 @@ fn uniform_fine_stops_on_zero_words() {
 #[test]
 fn bernoulli_stops_when_no_digits_remain() {
     let words = [1_u64 << 63, u64::MAX];
-    let mut source = Cycle { words: &words, draws: 0 };
+    let mut source = Cycle {
+        words: &words,
+        draws: 0,
+    };
     assert_eq!(bernoulli(0.5_f64, &mut source), Ok(false));
     assert_eq!(source.draws, 1);
 }
@@ -100,7 +110,10 @@ fn bernoulli_stops_when_no_digits_remain() {
 fn poisson_sum_equal_to_mean_counts_the_event() {
     let words = [1_u64 << 63, 0];
     let mean = -libm::log(0.5);
-    let mut source = Cycle { words: &words, draws: 0 };
+    let mut source = Cycle {
+        words: &words,
+        draws: 0,
+    };
     assert_eq!(poisson(mean, &mut source), Ok(1));
 }
 
@@ -149,11 +162,17 @@ fn unit_sphere_sum_of_squares_is_compensated() {
         }
         for n in [3_u32, 5, 6, 7] {
             let mut out = [0.0_f64; 7];
-            let slice = out.get_mut(..usize::try_from(n).unwrap_or(0)).unwrap_or_default();
+            let slice = out
+                .get_mut(..usize::try_from(n).unwrap_or(0))
+                .unwrap_or_default();
             let mut source = Constant { word, draws: 0 };
             assert_eq!(unit_sphere(slice, &mut source), Ok(()));
             let radius = libm::sqrt(rounded_multiple(z * z, n));
-            assert_eq!(out[0].to_bits(), (z / radius).to_bits(), "word {word:#x} n {n}");
+            assert_eq!(
+                out[0].to_bits(),
+                (z / radius).to_bits(),
+                "word {word:#x} n {n}"
+            );
             checked += 1;
         }
     }
