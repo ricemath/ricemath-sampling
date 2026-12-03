@@ -88,8 +88,10 @@ PROTOTYPES = (
     ),
     (
         "alias_build",
-        "weights:Z weights_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U "
-        "work_len:z out:Z detail:e",
+        (
+            "weights:Z weights_len:z threshold:Z threshold_len:z alias:U alias_len:z work:U "
+            "work_len:z out:Z detail:e"
+        ),
         "i",
     ),
     (
@@ -115,8 +117,10 @@ PROTOTYPES = (
     ),
     (
         "alias_build_float",
-        "weights:D weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
-        "alias:U alias_len:z work:U work_len:z out:Z detail:e",
+        (
+            "weights:D weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
+            "alias:U alias_len:z work:U work_len:z out:Z detail:e"
+        ),
         "i",
     ),
     ("cholesky_lower", "covariance:D covariance_len:z n:z lower:D lower_len:z detail:e", "i"),
@@ -134,8 +138,10 @@ PROTOTYPES = (
     ),
     (
         "alias_build_float_f32",
-        "weights:F weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
-        "alias:U alias_len:z work:U work_len:z out:Z detail:e",
+        (
+            "weights:F weights_len:z scaled:Z scaled_len:z threshold:Z threshold_len:z "
+            "alias:U alias_len:z work:U work_len:z out:Z detail:e"
+        ),
         "i",
     ),
     ("cholesky_lower_f32", "covariance:F covariance_len:z n:z lower:F lower_len:z detail:e", "i"),
