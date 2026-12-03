@@ -6,3 +6,4 @@ Added f64/f32 comparisons for all 23 functions and state/error tests. Fixed gene
 Focused error/state and C-order tests pass. Bit comparisons exposed rejection of a constant source in alias sampling; changed test words to an accepted nonzero low-bit pattern. Resolving lint findings.
 All four focused tests and strict clippy now pass. Added full ABI documentation and registry; building the standalone wasm32 artifact.
 Release wasm32 build passed: WebAssembly.Module.imports is []; artifact size is 184025 bytes. Node instantiated the module and checked names, uniform output, and error state. Gate rerun follows rustfmt import ordering correction.
+Kept implementation and documentation compact to respect the 400-line row limit. Gate has passed fixtures, spec checks, formatting and strict lint and is running workspace tests.
