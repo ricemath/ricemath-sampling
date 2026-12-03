@@ -6,6 +6,8 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-cache}"
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
