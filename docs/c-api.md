@@ -73,7 +73,7 @@ is always last, after `out`. Buffer outputs retain their Rust argument position.
 has a callback. `shuffle` is named `rm_sampling_shuffle_u64`: shuffle an index
 array to permute data of another type.
 
-All 27 core functions are listed below. Names omit `rm_sampling_`. In argument
+All 35 exported core functions are listed below. Names omit `rm_sampling_`. In argument
 lists, `R` expands to `rm_sampling_next_u64 next_u64, void *ctx`, and `D` to
 `rm_sampling_error_detail *detail`. `T` means `double` (or `float` with `_f32`).
 Each buffer pointer is immediately followed by its explicit element count.
@@ -97,6 +97,13 @@ than zero, except that `normal` allows zero standard deviation.
 | normal | `standard_normal` | `R, T *out, D` | Finite real |
 | normal | `normal` | `T mean, T standard_deviation, R, T *out, D` | Finite real |
 | normal | `normal_tail` | `T a, R, T *out, D` | At least `a`, `0 <= a <= 2^32` |
+| normal | `normal_truncated` | `T lower, T upper, R, T *out, D` | Standard normal restricted to the bounds |
+| normal | `normal_between` | `T mean, T std_dev, T lower, T upper, R, T *out, D` | Normal restricted to the bounds |
+| normal | `cholesky_lower` | `const T *covariance, size_t covariance_len, size_t n, T *lower, size_t lower_len, D` | Lower triangular factor |
+| normal | `multivariate_normal` | `const T *mean, size_t mean_len, const T *lower, size_t lower_len, T *out, size_t out_len, R, D` | Multivariate normal vector |
+| normal | `unit_sphere`, `unit_ball` | `T *out, size_t out_len, R, D` | Vector on the sphere or in the ball |
+| alias | `alias_weights_from_float` | `const T *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint32_t *out, D` | Number of positive weights lost in scaling |
+| alias | `alias_build_float` | `const T *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint64_t *threshold, size_t threshold_len, uint32_t *alias, size_t alias_len, uint32_t *work, size_t work_len, uint64_t *out, D` | Total integer weight; fills buffers |
 | gamma | `gamma` | `T shape, T scale, R, T *out, D` | Nonnegative, positive shape and scale |
 | gamma | `beta` | `T a, T b, R, T *out, D` | `[0, 1]`, positive `a` and `b` |
 | gamma | `chi_squared` | `T degrees_of_freedom, R, T *out, D` | Nonnegative, positive degrees of freedom |

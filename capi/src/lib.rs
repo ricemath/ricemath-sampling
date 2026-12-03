@@ -514,6 +514,119 @@ pub extern "C" fn rm_sampling_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
+#[rustfmt::skip]
+draw!("Draw a bounded normal sample.", rm_sampling_normal_truncated, rm_sampling_normal_truncated_f32, ricemath_sampling::normal::normal_truncated, lower, upper);
+#[rustfmt::skip]
+draw!("Draw a bounded normal sample.", rm_sampling_normal_between, rm_sampling_normal_between_f32, ricemath_sampling::normal::normal_between, mean, std_dev, lower, upper);
+/// Call the core `alias_weights_from_float` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_weights_from_float(weights: *const f64, weights_len: usize, scaled: *mut u64, scaled_len: usize, out: *mut u32, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, out], [weights, scaled, out], out, [], ricemath_sampling::alias::alias_weights_from_float(buffer!(const weights, weights_len), buffer!(scaled, scaled_len)))
+}
+/// Call the core `alias_build_float` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_build_float(weights: *const f64, weights_len: usize, scaled: *mut u64, scaled_len: usize, threshold: *mut u64, threshold_len: usize, alias: *mut u32, alias_len: usize, work: *mut u32, work_len: usize, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, threshold, threshold_len, alias, alias_len, work, work_len, out], [weights, scaled, threshold, alias, work, out], out, [], ricemath_sampling::alias::alias_build_float(buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len)))
+}
+/// Call the core `cholesky_lower` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_cholesky_lower(covariance: *const f64, covariance_len: usize, n: usize, lower: *mut f64, lower_len: usize, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [covariance, covariance_len, n, lower, lower_len], [covariance, lower], core::ptr::from_mut(&mut ()), [], ricemath_sampling::normal::cholesky_lower(buffer!(const covariance, covariance_len), n, buffer!(lower, lower_len)))
+}
+/// Call the core `multivariate_normal` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_multivariate_normal(mean: *const f64, mean_len: usize, lower: *const f64, lower_len: usize, out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [mean, mean_len, lower, lower_len, out, out_len, next_u64, ctx], [mean, lower, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::multivariate_normal(buffer!(const mean, mean_len), buffer!(const lower, lower_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `unit_sphere` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_unit_sphere(out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::unit_sphere(buffer!(out, out_len), &mut rng))
+}
+/// Call the core `unit_ball` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_unit_ball(out: *mut f64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::unit_ball(buffer!(out, out_len), &mut rng))
+}
+/// Call the core `alias_weights_from_float` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_weights_from_float_f32(weights: *const f32, weights_len: usize, scaled: *mut u64, scaled_len: usize, out: *mut u32, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, out], [weights, scaled, out], out, [], ricemath_sampling::alias::alias_weights_from_float(buffer!(const weights, weights_len), buffer!(scaled, scaled_len)))
+}
+/// Call the core `alias_build_float` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_alias_build_float_f32(weights: *const f32, weights_len: usize, scaled: *mut u64, scaled_len: usize, threshold: *mut u64, threshold_len: usize, alias: *mut u32, alias_len: usize, work: *mut u32, work_len: usize, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, threshold, threshold_len, alias, alias_len, work, work_len, out], [weights, scaled, threshold, alias, work, out], out, [], ricemath_sampling::alias::alias_build_float(buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len)))
+}
+/// Call the core `cholesky_lower` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_cholesky_lower_f32(covariance: *const f32, covariance_len: usize, n: usize, lower: *mut f32, lower_len: usize, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [covariance, covariance_len, n, lower, lower_len], [covariance, lower], core::ptr::from_mut(&mut ()), [], ricemath_sampling::normal::cholesky_lower(buffer!(const covariance, covariance_len), n, buffer!(lower, lower_len)))
+}
+/// Call the core `multivariate_normal` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_multivariate_normal_f32(mean: *const f32, mean_len: usize, lower: *const f32, lower_len: usize, out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [mean, mean_len, lower, lower_len, out, out_len, next_u64, ctx], [mean, lower, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::multivariate_normal(buffer!(const mean, mean_len), buffer!(const lower, lower_len), buffer!(out, out_len), &mut rng))
+}
+/// Call the core `unit_sphere` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_unit_sphere_f32(out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::unit_sphere(buffer!(out, out_len), &mut rng))
+}
+/// Call the core `unit_ball` function with caller-owned buffers.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint; the callback must return normally.
+/// `detail` may be null or valid for one disjoint write.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_unit_ball_f32(out: *mut f32, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [out, out_len, next_u64, ctx], [out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::normal::unit_ball(buffer!(out, out_len), &mut rng))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
