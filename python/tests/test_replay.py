@@ -76,6 +76,17 @@ FUNCTIONS = {
     "reservoir_skip_next": (sampling.reservoir_skip_next, "k:b w:f rng:r", "w:f result:b"),
 }
 
+# Most native stream calls already use C positions. These calls instead list
+# logical buffers without their lengths (wasm/src/lib.rs); the C header inserts
+# one length after each buffer. Entries give zero-based C positions in logical
+# order, including functions whose current fixture errors only name argument 0.
+C_ARGUMENT_POSITIONS = {
+    "alias_weights_from_float": (0, 2),
+    "alias_build_float": (0, 2, 4, 6, 8),
+    "cholesky_lower": (0, 2, 3),
+    "multivariate_normal": (0, 2, 4),
+}
+
 
 @dataclass(frozen=True)
 class Row:
@@ -195,6 +206,15 @@ def result_bits(row: Row, params: dict, result: object) -> tuple[int, ...]:
     return tuple(outputs)
 
 
+def expected_status(row: Row) -> int:
+    """Translate the stream's logical position to the documented C parameter position."""
+    positions = C_ARGUMENT_POSITIONS.get(row.name)
+    position = (row.status >> 8) - 1
+    if positions is None or position < 0:
+        return row.status
+    return ((positions[position] + 1) << 8) | (row.status & 255)
+
+
 def compare_row(row: Row) -> str | None:
     """Replay one call with private buffers; return a diagnostic on any mismatch."""
     function = FUNCTIONS[row.name][0]
@@ -207,7 +227,7 @@ def compare_row(row: Row) -> str | None:
         actual = error.status, (), error.name
     else:
         actual = 0, result_bits(row, params, result), ""
-    expected = row.status, row.results, row.field
+    expected = expected_status(row), row.results, row.field
     if actual != expected:
         return f"{row.precision} {row.name} {row.case}: got {actual!r}; expected {expected!r}"
     return None
