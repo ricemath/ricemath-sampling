@@ -4,8 +4,6 @@ use 5.020;
 use strict;
 use warnings;
 
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
-
 # The record of rm_sampling_error_detail, 208 bytes. FFI::Platypus::Record is a separate
 # distribution, so the record is a zeroed buffer with the C field order and types:
 # int32 code, uint32 set, uint64 expected, found, index, double expected_value,
@@ -19,7 +17,7 @@ sub new {
     return bless \$bytes, $class;
 }
 
-sub pointer { my ($self) = @_; return ( scalar_to_buffer ${$self} )[0] }
+sub pointer { my ($self) = @_; return Math::RiceMath::Sampling::FFI::buffer_pointer( ${$self} ) }
 
 for my $position ( 0 .. $#FIELDS ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the accessors from one list
@@ -30,10 +28,17 @@ package Math::RiceMath::Sampling::FFI;
 
 use File::Basename qw(dirname);
 use File::Spec     ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::Sampling::Error ();
 
 our $VERSION = '0.1.0';
+
+# FFI::Platypus loads when this module runs, not when it compiles, so that a syntax check
+# works on a machine without it.
+require FFI::Platypus;
+require FFI::Platypus::Buffer;
+FFI::Platypus->VERSION(2.00);
+
+sub buffer_pointer { return ( FFI::Platypus::Buffer::scalar_to_buffer( $_[0] ) )[0] }
 
 sub library_path {
     my $explicit = $ENV{RICEMATH_SAMPLING_LIB};
