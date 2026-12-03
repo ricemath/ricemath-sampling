@@ -448,7 +448,7 @@ def normal_rows(gen: Gen) -> None:
               rules(fin("mean"), lambda v: None if math.isfinite(v) and v >= 0
                     else "InvalidInput:standard_deviation"))
     deep = [(m.seed_for(w, 0), 0) for w in (1 << 3, 1 << 30, 1)]
-    add_float(gen, "normal_tail", lambda s, q: s.normal_tail(q[0]),
+    add_float(gen, ("normal_tail", lambda s, q: s.normal_tail(q[0])),
               [("a0", [0.0]), ("a1", [1.0]), ("r", [3.6541528853610088]), ("a10", [10.0]),
                ("a1e3", [1e3]), ("a2p32", [4294967296.0]), ("neg", [-1.0]),
                ("nan", [math.nan]), ("big", [1e10])],
@@ -460,21 +460,21 @@ def normal_rows(gen: Gen) -> None:
 def gamma_rows(gen: Gen) -> None:
     """Add the rows of gamma, beta, chi_squared and student_t."""
     draws = [(s, i) for s in seeds(8) for i in dindex((0, 3))]
-    add_float(gen, "gamma", lambda s, q: s.gamma(q[0], q[1]),
+    add_float(gen, ("gamma", lambda s, q: s.gamma(q[0], q[1])),
               [("a1", [1.0, 1.0]), ("a2_5", [2.5, 0.1]), ("a100", [100.0, 3.0]),
                ("a1e6", [1e6, 1.0]), ("a03", [0.3, 1.0]), ("a01", [0.1, 2.0]),
                ("zero_shape", [0.0, 1.0]), ("neg_scale", [1.0, -2.0]),
                ("inf_shape", [math.inf, 1.0])],
               draws, rules(pos("shape"), pos("scale")))
-    add_float(gen, "beta", lambda s, q: s.beta(q[0], q[1]),
+    add_float(gen, ("beta", lambda s, q: s.beta(q[0], q[1])),
               [("half", [0.5, 0.5]), ("a2b5", [2.0, 5.0]), ("a01b3", [0.1, 3.0]),
                ("big", [300.0, 200.0]), ("zero_a", [0.0, 1.0]), ("nan_b", [1.0, math.nan])],
               draws, rules(pos("a"), pos("b")))
-    add_float(gen, "chi_squared", lambda s, q: s.chi_squared(q[0]),
+    add_float(gen, ("chi_squared", lambda s, q: s.chi_squared(q[0])),
               [("k1", [1.0]), ("k3", [3.0]), ("k50", [50.0]), ("k05", [0.5]),
                ("zero", [0.0])],
               draws, rules(pos("degrees_of_freedom")))
-    add_float(gen, "student_t", lambda s, q: s.student_t(q[0]),
+    add_float(gen, ("student_t", lambda s, q: s.student_t(q[0])),
               [("nu1", [1.0]), ("nu3", [3.0]), ("nu30", [30.0]), ("nu05", [0.5]),
                ("nu1e6", [1e6]), ("neg", [-1.0])],
               draws, rules(pos("degrees_of_freedom")))
@@ -492,7 +492,7 @@ def uniform_rows(gen: Gen) -> None:
             gen.frows[typ.name].append(FRow("uniform_open", f"b{w}", [], o=mpmath.mpf(v)))
     crafted = [(m.seed_for(w, 0), 0) for w in (1, 1 << 10, 1 << 63, (1 << 64) - 1, 1 << 40)]
     draws = [(s, i) for s in seeds() for i in dindex((0, 5))] + crafted
-    add_float(gen, "uniform_fine", lambda s, _q: (s.fine(), None), [("fine", [])], draws,
+    add_float(gen, ("uniform_fine", lambda s, _q: (s.fine(), None)), [("fine", [])], draws,
               lambda _p: None)
     for typ in (m.F64, m.F32):
         for row in gen.frows[typ.name]:
@@ -509,8 +509,9 @@ def stratified_rows(gen: Gen) -> None:
             mir = gen.sampler(typ.name, typ, seed).stratified(n)
             xs = gen.sampler("f64", typ, seed).stratified(n)
             for i in range(n):
-                gen.frows[typ.name].append(stratum_row("stratified", f"n{n}", [float(n)],
-                                                       seed, i, vals[i], mir[i], xs[i], typ))
+                gen.frows[typ.name].append(stratum_row(
+                    ("stratified", f"n{n}", [float(n)]), (seed, i),
+                    (vals[i], mir[i], xs[i]), typ))
             check_strata([vals], n, "stratified")
         gen.frows[typ.name].append(FRow("stratified", "empty/s1/i0", [0.0],
                                         error="InvalidInput:out"))
@@ -521,17 +522,24 @@ def stratified_rows(gen: Gen) -> None:
             xs = gen.sampler("f64", typ, seed).latin_hypercube(n, dim)
             for i in range(n * dim):
                 gen.frows[typ.name].append(stratum_row(
-                    "latin_hypercube", f"n{n}/d{dim}", [float(n), float(dim)], seed, i,
-                    vals[i], mir[i], xs[i], typ))
+                    ("latin_hypercube", f"n{n}/d{dim}", [float(n), float(dim)]), (seed, i),
+                    (vals[i], mir[i], xs[i]), typ))
             check_strata([vals[j::dim] for j in range(dim)], n, "latin_hypercube")
         for case, args, err in (("zero_n", [0.0, 1.0], "InvalidInput:n"),
                                 ("zero_dim", [3.0, 0.0], "InvalidInput:out")):
             gen.frows[typ.name].append(FRow("latin_hypercube", f"{case}/s1/i0", args, error=err))
 
 
-def stratum_row(fn: str, case: str, args: list[float], seed: int, i: int, o: mpmath.mpf,
-                mir: float, x: float, typ: m.Typ) -> FRow:
-    """Return one row of a stratified sample."""
+def stratum_row(name: tuple[str, str, list[float]], pick: tuple[int, int],
+                vals: tuple[mpmath.mpf, float, float], typ: m.Typ) -> FRow:
+    """Return one row of a stratified sample.
+
+    `name` is (function, case, arguments), `pick` is (seed, index), `vals` is (exact value,
+    mirror value, route X value).
+    """
+    fn, case, args = name
+    seed, i = pick
+    o, mir, x = vals
     scale = float(2 * abs(o))
     err = float(abs(mpmath.mpf(float(mir)) - o)) / (typ.eps * scale)
     return FRow(fn, variant_of(case, seed, i), args, o=o, scale=scale, x=float(x),
