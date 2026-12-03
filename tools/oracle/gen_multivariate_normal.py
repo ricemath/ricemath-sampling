@@ -94,8 +94,9 @@ def sample_rows(gen: Gen, typ: Typ) -> None:
                                                           for v in r]
         for j in range(n):
             for seed in shared.seeds(6):
-                row = shared.run_float(gen, typ, "multivariate_normal",
-                                       partial(sample, n=n, j=j), case, params, seed, 0)
+                row = shared.run_float(
+                    gen, typ, ("multivariate_normal", partial(sample, n=n, j=j)),
+                    (case, params), (seed, 0))
                 if row is not None:
                     row.variant = f"{case}/s{seed}/j{j}"
                     gen.frows[typ.name].append(row)

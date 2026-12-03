@@ -164,10 +164,17 @@ def draw_to(draw: Draw, s: m.Sampler, q: list, index: int, limit: float | None) 
     return value, scale
 
 
-def run_float(gen: Gen, typ: m.Typ, fn: str, draw: Draw, case: str, params: list[float],
-              seed: int, index: int) -> FRow | None:
-    """Return the row of draw number `index` of a seed, or None when it is dropped."""
-    row = FRow(fn, variant_of(case, seed, index), params)
+def run_float(gen: Gen, typ: m.Typ, sampler: tuple[str, Draw], case: tuple[str, list[float]],
+              pick: tuple[int, int]) -> FRow | None:
+    """Return the row of draw number `index` of a seed, or None when it is dropped.
+
+    `sampler` is (function name, draw), `case` is (case name, parameters), `pick` is
+    (seed, index).
+    """
+    fn, draw = sampler
+    case_name, params = case
+    seed, index = pick
+    row = FRow(fn, variant_of(case_name, seed, index), params)
     runs = {}
     for kind in ("mp", typ.name):
         s = gen.sampler(kind, typ, seed)
@@ -205,9 +212,10 @@ def run_float(gen: Gen, typ: m.Typ, fn: str, draw: Draw, case: str, params: list
     return row
 
 
-def add_float(gen: Gen, fn: str, draw: Draw, cases: list[tuple[str, list[float]]],
+def add_float(gen: Gen, sampler: tuple[str, Draw], cases: list[tuple[str, list[float]]],
               draws: list[tuple[int, int]], invalid: Callable[[list[float]], str | None]) -> None:
-    """Add the rows of one float sampler for both types."""
+    """Add the rows of one float sampler (function name, draw) for both types."""
+    fn = sampler[0]
     for typ in (m.F64, m.F32):
         for case, raw in cases:
             params = [typ.round(p) for p in raw]
@@ -216,7 +224,7 @@ def add_float(gen: Gen, fn: str, draw: Draw, cases: list[tuple[str, list[float]]
                 gen.frows[typ.name].append(FRow(fn, f"{case}/s1/i0", params, error=bad))
                 continue
             for seed, index in draws:
-                row = run_float(gen, typ, fn, draw, case, params, seed, index)
+                row = run_float(gen, typ, sampler, (case, params), (seed, index))
                 if row is not None:
                     gen.frows[typ.name].append(row)
 
@@ -354,7 +362,7 @@ def inversion_rows(gen: Gen) -> None:
         def draw(s: m.Sampler, q: list, fn: str = fn) -> tuple:
             return s.inversion(fn, q)[0], None
         cases = INV_CASES[fn] + INV_BAD[fn]
-        add_float(gen, fn, draw, cases, draws, check)
+        add_float(gen, (fn, draw), cases, draws, check)
     for typ in (m.F64, m.F32):
         for row in gen.frows[typ.name]:
             if row.function not in INVERSION or row.error != "-":
@@ -429,9 +437,9 @@ def normal_rows(gen: Gen) -> None:
                    0xFFC0_0000_0000_0000 | 0x17F, 0xFFFF_0000_0000_0000 | 1]
     crafted = [(m.seed_for(w, 0), 0) for w in tail_words + wedge_words]
     draws = [(s, i) for s in seeds() for i in dindex(INDICES)] + crafted
-    add_float(gen, "standard_normal", lambda s, _q: s.standard_normal(), [("std", [])],
+    add_float(gen, ("standard_normal", lambda s, _q: s.standard_normal()), [("std", [])],
               draws, lambda _p: None)
-    add_float(gen, "normal", lambda s, q: s.normal(q[0], q[1]),
+    add_float(gen, ("normal", lambda s, q: s.normal(q[0], q[1])),
               [("std", [0.0, 1.0]), ("shift", [1e3, 0.5]), ("small", [-2e-3, 1e-6]),
                ("zero_sd", [4.0, 0.0]), ("big", [0.0, 1e300]),
                ("nan_mean", [math.nan, 1.0]), ("neg_sd", [0.0, -1.0]),
@@ -440,7 +448,7 @@ def normal_rows(gen: Gen) -> None:
               rules(fin("mean"), lambda v: None if math.isfinite(v) and v >= 0
                     else "InvalidInput:standard_deviation"))
     deep = [(m.seed_for(w, 0), 0) for w in (1 << 3, 1 << 30, 1)]
-    add_float(gen, "normal_tail", lambda s, q: s.normal_tail(q[0]),
+    add_float(gen, ("normal_tail", lambda s, q: s.normal_tail(q[0])),
               [("a0", [0.0]), ("a1", [1.0]), ("r", [3.6541528853610088]), ("a10", [10.0]),
                ("a1e3", [1e3]), ("a2p32", [4294967296.0]), ("neg", [-1.0]),
                ("nan", [math.nan]), ("big", [1e10])],
@@ -452,21 +460,21 @@ def normal_rows(gen: Gen) -> None:
 def gamma_rows(gen: Gen) -> None:
     """Add the rows of gamma, beta, chi_squared and student_t."""
     draws = [(s, i) for s in seeds(8) for i in dindex((0, 3))]
-    add_float(gen, "gamma", lambda s, q: s.gamma(q[0], q[1]),
+    add_float(gen, ("gamma", lambda s, q: s.gamma(q[0], q[1])),
               [("a1", [1.0, 1.0]), ("a2_5", [2.5, 0.1]), ("a100", [100.0, 3.0]),
                ("a1e6", [1e6, 1.0]), ("a03", [0.3, 1.0]), ("a01", [0.1, 2.0]),
                ("zero_shape", [0.0, 1.0]), ("neg_scale", [1.0, -2.0]),
                ("inf_shape", [math.inf, 1.0])],
               draws, rules(pos("shape"), pos("scale")))
-    add_float(gen, "beta", lambda s, q: s.beta(q[0], q[1]),
+    add_float(gen, ("beta", lambda s, q: s.beta(q[0], q[1])),
               [("half", [0.5, 0.5]), ("a2b5", [2.0, 5.0]), ("a01b3", [0.1, 3.0]),
                ("big", [300.0, 200.0]), ("zero_a", [0.0, 1.0]), ("nan_b", [1.0, math.nan])],
               draws, rules(pos("a"), pos("b")))
-    add_float(gen, "chi_squared", lambda s, q: s.chi_squared(q[0]),
+    add_float(gen, ("chi_squared", lambda s, q: s.chi_squared(q[0])),
               [("k1", [1.0]), ("k3", [3.0]), ("k50", [50.0]), ("k05", [0.5]),
                ("zero", [0.0])],
               draws, rules(pos("degrees_of_freedom")))
-    add_float(gen, "student_t", lambda s, q: s.student_t(q[0]),
+    add_float(gen, ("student_t", lambda s, q: s.student_t(q[0])),
               [("nu1", [1.0]), ("nu3", [3.0]), ("nu30", [30.0]), ("nu05", [0.5]),
                ("nu1e6", [1e6]), ("neg", [-1.0])],
               draws, rules(pos("degrees_of_freedom")))
@@ -484,7 +492,7 @@ def uniform_rows(gen: Gen) -> None:
             gen.frows[typ.name].append(FRow("uniform_open", f"b{w}", [], o=mpmath.mpf(v)))
     crafted = [(m.seed_for(w, 0), 0) for w in (1, 1 << 10, 1 << 63, (1 << 64) - 1, 1 << 40)]
     draws = [(s, i) for s in seeds() for i in dindex((0, 5))] + crafted
-    add_float(gen, "uniform_fine", lambda s, _q: (s.fine(), None), [("fine", [])], draws,
+    add_float(gen, ("uniform_fine", lambda s, _q: (s.fine(), None)), [("fine", [])], draws,
               lambda _p: None)
     for typ in (m.F64, m.F32):
         for row in gen.frows[typ.name]:
@@ -501,8 +509,9 @@ def stratified_rows(gen: Gen) -> None:
             mir = gen.sampler(typ.name, typ, seed).stratified(n)
             xs = gen.sampler("f64", typ, seed).stratified(n)
             for i in range(n):
-                gen.frows[typ.name].append(stratum_row("stratified", f"n{n}", [float(n)],
-                                                       seed, i, vals[i], mir[i], xs[i], typ))
+                gen.frows[typ.name].append(stratum_row(
+                    ("stratified", f"n{n}", [float(n)]), (seed, i),
+                    (vals[i], mir[i], xs[i]), typ))
             check_strata([vals], n, "stratified")
         gen.frows[typ.name].append(FRow("stratified", "empty/s1/i0", [0.0],
                                         error="InvalidInput:out"))
@@ -513,17 +522,24 @@ def stratified_rows(gen: Gen) -> None:
             xs = gen.sampler("f64", typ, seed).latin_hypercube(n, dim)
             for i in range(n * dim):
                 gen.frows[typ.name].append(stratum_row(
-                    "latin_hypercube", f"n{n}/d{dim}", [float(n), float(dim)], seed, i,
-                    vals[i], mir[i], xs[i], typ))
+                    ("latin_hypercube", f"n{n}/d{dim}", [float(n), float(dim)]), (seed, i),
+                    (vals[i], mir[i], xs[i]), typ))
             check_strata([vals[j::dim] for j in range(dim)], n, "latin_hypercube")
         for case, args, err in (("zero_n", [0.0, 1.0], "InvalidInput:n"),
                                 ("zero_dim", [3.0, 0.0], "InvalidInput:out")):
             gen.frows[typ.name].append(FRow("latin_hypercube", f"{case}/s1/i0", args, error=err))
 
 
-def stratum_row(fn: str, case: str, args: list[float], seed: int, i: int, o: mpmath.mpf,
-                mir: float, x: float, typ: m.Typ) -> FRow:
-    """Return one row of a stratified sample."""
+def stratum_row(name: tuple[str, str, list[float]], pick: tuple[int, int],
+                vals: tuple[mpmath.mpf, float, float], typ: m.Typ) -> FRow:
+    """Return one row of a stratified sample.
+
+    `name` is (function, case, arguments), `pick` is (seed, index), `vals` is (exact value,
+    mirror value, route X value).
+    """
+    fn, case, args = name
+    seed, i = pick
+    o, mir, x = vals
     scale = float(2 * abs(o))
     err = float(abs(mpmath.mpf(float(mir)) - o)) / (typ.eps * scale)
     return FRow(fn, variant_of(case, seed, i), args, o=o, scale=scale, x=float(x),
@@ -540,45 +556,57 @@ def check_strata(columns: list[list[mpmath.mpf]], n: int, what: str) -> None:
 
 # ---------------------------------------------------------------- integer samplers
 
-def int_row(gen: Gen, fn: str, variant: str, args: list, error: str, out: list[int]) -> None:
-    """Add one row of integers.tsv."""
+def int_row(gen: Gen, fn: str, variant: str, args: list, out: list[int] | str) -> None:
+    """Add one row of integers.tsv; `out` is the list of integers, or the error name."""
     a = ",".join(str(v) for v in args) if args else "-"
-    o = ",".join(str(v) for v in out) if error == "-" else "-"
-    gen.irows.append((fn, variant, a, error, o or "-"))
+    if isinstance(out, str):
+        gen.irows.append((fn, variant, a, out, "-"))
+    else:
+        gen.irows.append((fn, variant, a, "-", ",".join(str(v) for v in out) or "-"))
 
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
     for seed in dseeds((0, 1, 0x9E3779B97F4A7C15)):
         r = m.SplitMix64(seed)
-        int_row(gen, "splitmix64", f"s{seed}", [], "-", [r.next() for _ in range(4)])
-    big = [1, 2, 3, 10, 1000, (1 << 32) + 1, (1 << 63) + 1, (1 << 64) - 1, 6, (1 << 62) * 3]
+        int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
+    below_rows(gen)
+    permutation_rows(gen)
+    alias_rows(gen)
+    bernoulli_rows(gen)
+    weighted_rows(gen)
+
+
+def below_rows(gen: Gen) -> None:
+    """Add the rows of uniform_below."""
+    big =[1, 2, 3, 10, 1000, (1 << 32) + 1, (1 << 63) + 1, (1 << 64) - 1, 6, (1 << 62) * 3]
     for n in big:
         for seed in seeds(5):
             for index in dindex((0, 3)):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
                     v = m.below(n, r)
-                int_row(gen, "uniform_below", variant_of(f"n{n}", seed, index), [n], "-", [v])
-    int_row(gen, "uniform_below", "n0/s1/i0", [0], "InvalidInput:n", [])
+                int_row(gen, "uniform_below", variant_of(f"n{n}", seed, index), [n], [v])
+    int_row(gen, "uniform_below", "n0/s1/i0", [0], "InvalidInput:n")
+
+
+def permutation_rows(gen: Gen) -> None:
+    """Add the rows of shuffle, choose_sorted and reservoir_offer."""
     for n in (0, 1, 2, 5, 12, 52):
         for seed in dseeds((1, 2, 3)):
             items = list(range(n))
             m.shuffle(items, m.SplitMix64(seed))
-            int_row(gen, "shuffle", f"n{n}/s{seed}", [n], "-", items)
+            int_row(gen, "shuffle", f"n{n}/s{seed}", [n], items)
     for n, k in ((5, 0), (5, 5), (10, 3), (1000, 7), ((1 << 64) - 1, 4), (52, 13), (1, 1)):
         for seed in dseeds((1, 2)):
-            int_row(gen, "choose_sorted", f"n{n}/k{k}/s{seed}", [n, k], "-",
+            int_row(gen, "choose_sorted", f"n{n}/k{k}/s{seed}", [n, k],
                     m.choose_sorted(n, k, m.SplitMix64(seed)))
-    int_row(gen, "choose_sorted", "n3/k4/s1", [3, 4], "InvalidInput:out", [])
+    int_row(gen, "choose_sorted", "n3/k4/s1", [3, 4], "InvalidInput:out")
     for n, k in ((3, 5), (5, 5), (20, 3), (1000, 10), (100, 1)):
         for seed in dseeds((1, 2)):
-            int_row(gen, "reservoir_offer", f"n{n}/k{k}/s{seed}", [n, k], "-",
+            int_row(gen, "reservoir_offer", f"n{n}/k{k}/s{seed}", [n, k],
                     m.reservoir(n, k, m.SplitMix64(seed)))
-    int_row(gen, "reservoir_offer", "n3/k0/s1", [3, 0], "InvalidInput:items", [])
-    alias_rows(gen)
-    bernoulli_rows(gen)
-    weighted_rows(gen)
+    int_row(gen, "reservoir_offer", "n3/k0/s1", [3, 0], "InvalidInput:items")
 
 
 ALIAS_CASES = [
@@ -598,17 +626,17 @@ def alias_rows(gen: Gen) -> None:
             if mass != w[i] * n:
                 msg = f"route S: alias table {case}: index {i}"
                 raise RuntimeError(msg)
-        int_row(gen, "alias_build", case, w, "-", [total, *th, *al])
+        int_row(gen, "alias_build", case, w, [total, *th, *al])
         for seed in dseeds((1, 2, 3)):
             for index in (0, 4):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
                     v = m.alias_sample(th, al, total, r)
-                int_row(gen, "alias_sample", variant_of(case, seed, index), w, "-", [v])
+                int_row(gen, "alias_sample", variant_of(case, seed, index), w, [v])
     for case, w, err in (("empty", [], "InvalidInput:weights"),
                          ("all_zero", [0, 0], "InvalidInput:weights"),
                          ("overflow", [(1 << 64) - 1, 1], "InvalidInput:weights")):
-        int_row(gen, "alias_build", case, w, err, [])
+        int_row(gen, "alias_build", case, w, err)
 
 
 def bernoulli_rows(gen: Gen) -> None:
@@ -621,15 +649,15 @@ def bernoulli_rows(gen: Gen) -> None:
             first = int(pt * 2**64) if pt < 1 else 0
             for seed in (1, 2, 3, m.seed_for(0, 0), m.seed_for(first, 0)):
                 out = m.bernoulli_words(pt, typ, m.SplitMix64(seed))
-                int_row(gen, "bernoulli", f"{typ.name}/p/s{seed}/i0", [text(pt)], "-", [int(out)])
+                int_row(gen, "bernoulli", f"{typ.name}/p/s{seed}/i0", [text(pt)], [int(out)])
         for bad in (-0.5, 1.5, math.nan):
-            int_row(gen, "bernoulli", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p", [])
+            int_row(gen, "bernoulli", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p")
     for num, den in ((0, 1), (1, 1), (1, 3), (2, 3), (999, 1000), (1, (1 << 64) - 1)):
         for seed in dseeds((1, 2, 3)):
             out = m.below(den, m.SplitMix64(seed)) < num
-            int_row(gen, "bernoulli_ratio", f"r/s{seed}/i0", [num, den], "-", [int(out)])
-    int_row(gen, "bernoulli_ratio", "zero_den/s1/i0", [0, 0], "InvalidInput:denominator", [])
-    int_row(gen, "bernoulli_ratio", "num_above/s1/i0", [4, 3], "InvalidInput:numerator", [])
+            int_row(gen, "bernoulli_ratio", f"r/s{seed}/i0", [num, den], [int(out)])
+    int_row(gen, "bernoulli_ratio", "zero_den/s1/i0", [0, 0], "InvalidInput:denominator")
+    int_row(gen, "bernoulli_ratio", "num_above/s1/i0", [4, 3], "InvalidInput:numerator")
     geometric_rows(gen)
 
 
@@ -652,9 +680,9 @@ def geometric_rows(gen: Gen) -> None:
                     if not (q ** (g + 1) < u <= q**g):
                         msg = f"route S: geometric p={pt} seed={seed}"
                         raise RuntimeError(msg)
-                int_row(gen, "geometric", f"{typ.name}/p/s{seed}/i0", [text(pt)], "-", [g])
+                int_row(gen, "geometric", f"{typ.name}/p/s{seed}/i0", [text(pt)], [g])
         for bad in (0.0, -1.0, 2.0, math.nan):
-            int_row(gen, "geometric", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p", [])
+            int_row(gen, "geometric", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p")
 
 
 def weighted_rows(gen: Gen) -> None:
@@ -676,9 +704,9 @@ def weighted_rows(gen: Gen) -> None:
                     gen.dropped["weighted reservoir: a key comparison differs"] += 1
                     continue
                 int_row(gen, "weighted_reservoir_offer", f"{typ.name}/{case}/k{k}/s{seed}",
-                        [text(v) for v in w], "-", items)
+                        [text(v) for v in w], items)
         int_row(gen, "weighted_reservoir_offer", f"{typ.name}/neg/k1/s1", ["1.0", "-1.0"],
-                "InvalidInput:weight", [])
+                "InvalidInput:weight")
 
 
 # ---------------------------------------------------------------- route S: distribution tests
@@ -741,55 +769,68 @@ def t_cdf(nu: float) -> Callable[[float], float]:
     return cdf
 
 
+class Fixed:
+    """A source of uniform_below results taken from a fixed sequence."""
+
+    def __init__(self, seq: tuple[int, ...]) -> None:
+        """Keep the sequence."""
+        self.seq = list(seq)
+
+    def below(self, _n: int) -> int:
+        """Return the next result of the sequence."""
+        return self.seq.pop(0)
+
+
+def enum_run(fn: Callable[[Callable[[int], int]], tuple], bounds: list[int]) -> Counter:
+    """Count the outputs of `fn` over every result sequence within `bounds`."""
+    out: Counter = Counter()
+    for seq in product(*(range(b) for b in bounds)):
+        out[fn(Fixed(seq).below)] += 1
+    return out
+
+
+def enum_shuffle4(below: Callable[[int], int]) -> tuple:
+    """Shuffle 4 items with the given uniform_below."""
+    v = list(range(4))
+    for i in range(3, 0, -1):
+        j = below(i + 1)
+        v[i], v[j] = v[j], v[i]
+    return tuple(v)
+
+
+def enum_choose(below: Callable[[int], int]) -> tuple:
+    """Choose 3 of 6 with the given uniform_below."""
+    out: list[int] = []
+    for j in range(3, 6):
+        t = below(j + 1)
+        out.append(j if t in out else t)
+    return tuple(sorted(out))
+
+
+def enum_reservoir(below: Callable[[int], int]) -> tuple:
+    """Reservoir of 2 over 5 items with the given uniform_below."""
+    items = [0, 1]
+    for seen in range(2, 5):
+        j = below(seen + 1)
+        if j < 2:
+            items[j] = seen
+    return tuple(sorted(items))
+
+
 def enumeration_tests(gen: Gen) -> None:
     """Route S of shuffle, choose_sorted and reservoir: every choice sequence of small cases.
 
     The draws of uniform_below are replaced by every sequence of results; each output must
     come from the same number of sequences (the exact uniform law).
     """
-    class Fixed:
-        def __init__(self, seq: tuple[int, ...]) -> None:
-            self.seq = list(seq)
-
-        def below(self, _n: int) -> int:
-            return self.seq.pop(0)
-
-    def run(fn: Callable[[Callable[[int], int]], tuple], bounds: list[int]) -> Counter:
-        out: Counter = Counter()
-        for seq in product(*(range(b) for b in bounds)):
-            out[fn(Fixed(seq).below)] += 1
-        return out
-
-    def shuffle4(below: Callable[[int], int]) -> tuple:
-        v = list(range(4))
-        for i in range(3, 0, -1):
-            j = below(i + 1)
-            v[i], v[j] = v[j], v[i]
-        return tuple(v)
-
-    def choose(below: Callable[[int], int]) -> tuple:
-        out: list[int] = []
-        for j in range(3, 6):
-            t = below(j + 1)
-            out.append(j if t in out else t)
-        return tuple(sorted(out))
-
-    def res(below: Callable[[int], int]) -> tuple:
-        items = [0, 1]
-        for seen in range(2, 5):
-            j = below(seen + 1)
-            if j < 2:
-                items[j] = seen
-        return tuple(sorted(items))
-
-    for name, fn, bounds, size in (("shuffle", shuffle4, [4, 3, 2], 24),
-                                   ("choose_sorted", choose, [4, 5, 6], 20),
-                                   ("reservoir", res, [3, 4, 5], 10)):
-        c = run(fn, bounds)
+    for name, fn, bounds, size in (("shuffle", enum_shuffle4, [4, 3, 2], 24),
+                                   ("choose_sorted", enum_choose, [4, 5, 6], 20),
+                                   ("reservoir", enum_reservoir, [3, 4, 5], 10)):
+        c = enum_run(fn, bounds)
         if len(c) != size or len(set(c.values())) != 1:
             msg = f"route S: the enumeration of {name} is not uniform"
             raise RuntimeError(msg)
-    if set(run(shuffle4, [4, 3, 2])) != set(permutations(range(4))):
+    if set(enum_run(enum_shuffle4, [4, 3, 2])) != set(permutations(range(4))):
         msg = "route S: shuffle misses an order"
         raise RuntimeError(msg)
     gen.notes.append("enumeration: shuffle 4 items, choose 3 of 6, reservoir 2 of 5: uniform")

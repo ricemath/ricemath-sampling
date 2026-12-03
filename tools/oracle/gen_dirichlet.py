@@ -60,7 +60,7 @@ def rows(gen: Gen, typ: Typ) -> None:
                     return FUNCTIONS[fn](s, q)[j]
                 for seed in shared.seeds(6):
                     for index in (0,) if fn == "dirichlet" else (0, 3):
-                        row = shared.run_float(gen, typ, fn, draw, case, params, seed, index)
+                        row = shared.run_float(gen, typ, (fn, draw), (case, params), (seed, index))
                         if row is not None:
                             if fn == "dirichlet":
                                 row.variant = f"{case}/s{seed}/j{j}"

@@ -26,11 +26,11 @@ Prints `check_lints: <path>: <fault>` for each fault and exits 1; else prints
 
 from __future__ import annotations
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -258,6 +258,15 @@ def ruff_pairs_of_baseline(text: str) -> set[tuple[str, str]]:
     return pairs
 
 
+async def run_ruff_async(ruff: str, root: pathlib.Path, py: list[str]) -> str:
+    """Run ruff (no shell) on the Python files `py` under `root`; return its standard output."""
+    process = await asyncio.create_subprocess_exec(
+        ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py,
+        cwd=root, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    out, _err = await process.communicate()
+    return out.decode("utf-8")
+
+
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     """R5: the shape of ruff-baseline.toml, and its pairs when ruff is installed."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -273,11 +282,9 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
           if (root / d).is_dir()]
     if not py:
         return
-    run = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
-        cwd=root, capture_output=True, text=True, check=False)
+    stdout = asyncio.run(run_ruff_async(ruff, root, py))
     found = {(str(pathlib.Path(r["filename"]).resolve().relative_to(root.resolve())), r["code"])
-             for r in json.loads(run.stdout or "[]") if r.get("code")}
+             for r in json.loads(stdout or "[]") if r.get("code")}
     want = ruff_pairs_of_baseline(text)
     faults.extend(f"{f}: ruff {c} fires, not in tools/lint/ruff-baseline.toml"
                   for f, c in sorted(found - want))
