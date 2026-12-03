@@ -10,7 +10,6 @@ use overload
 
 our $VERSION = '0.1.0';
 
-# One subclass per C kind (code 1 to 6) and one for a missing library.
 my %KIND_CLASS = (
     1 => 'InvalidInput',
     2 => 'NoValue',
@@ -26,8 +25,7 @@ for my $suffix ( values %KIND_CLASS, 'LibraryNotFound' ) {
 
 sub class_for_kind {
     my ( $class, $kind ) = @_;
-    my $suffix = $KIND_CLASS{ $kind // 0 } // 'UnknownError';
-    return __PACKAGE__ . "::$suffix";
+    return __PACKAGE__ . q{::} . ( $KIND_CLASS{ $kind // 0 } // 'UnknownError' );
 }
 
 sub throw {
@@ -54,24 +52,12 @@ __END__
 
 Math::RiceMath::Sampling::Error - Errors of the RiceMath sampling binding
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sampling qw(uniform_below);
-    my $word = eval { uniform_below( 0, sub { 1 } ) };
-    if ( my $e = $@ ) {
-        print $e->kind_name, ' ', $e->field, ' ', $e->position, "\n";
-    }
-
 =head1 DESCRIPTION
 
-Every function of the binding throws an object of a subclass of this class when
-the C library returns a non-zero code. The object stringifies to its message.
-
-=head1 SUBCLASSES
-
-C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic> and
-C<UnknownError> (one for each C kind) and C<LibraryNotFound>, all in the
-namespace C<Math::RiceMath::Sampling::Error>.
+A function of the binding throws an object of a subclass of this class when the C
+library returns a non-zero code. The object stringifies to its message. Subclasses:
+C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>,
+C<UnknownError> and C<LibraryNotFound>, in the namespace of this class.
 
 =head1 METHODS
 
@@ -81,37 +67,14 @@ namespace C<Math::RiceMath::Sampling::Error>.
 
 Class method: C<< Class->throw(%fields) >> dies with a new object.
 
-=item status
+=item status, kind, kind_name, field, reason, position
 
-The C return code, C<kind + 256 * (position + 1)> or the kind alone.
-
-=item kind
-
-The C kind, 1 to 6.
-
-=item kind_name
-
-The name of the kind, such as C<invalid_input>.
-
-=item field
-
-The name of the core input, empty when the error has none.
-
-=item reason
-
-The text of the core error.
-
-=item position
-
-The zero-based C argument position, or undef.
+The C code, its kind (1 to 6), the kind name, the core input name, the core text and
+the zero-based argument position (or undef).
 
 =item expected, found, index, expected_value, found_value
 
 The number fields that the C detail marks in its C<set> bits. Others are undef.
-
-=item message
-
-The text that the object stringifies to.
 
 =back
 
