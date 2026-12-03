@@ -172,9 +172,9 @@ def run_float(gen: Gen, typ: m.Typ, sampler: tuple[str, Draw], case: tuple[str, 
     (seed, index).
     """
     fn, draw = sampler
-    case, params = case
+    case_name, params = case
     seed, index = pick
-    row = FRow(fn, variant_of(case, seed, index), params)
+    row = FRow(fn, variant_of(case_name, seed, index), params)
     runs = {}
     for kind in ("mp", typ.name):
         s = gen.sampler(kind, typ, seed)
