@@ -82,9 +82,7 @@ sub _arguments {
     }
     return ( \@c_args, \@keep, \@changed, $result );
 }
-
 sub _text { my ($text) = @_; $text //= q{}; $text =~ s/\0.*//msx; return $text }
-
 sub _throw {
     my ( $code, $detail ) = @_;
     my %fields = (
@@ -99,7 +97,6 @@ sub _throw {
     Math::RiceMath::Sampling::Error->class_for_kind( $fields{kind} )->throw(%fields);
     return;
 }
-
 sub _make {
     my ( $c_name, $names, $spec, $suffix, $native_suffix ) = @_;
     my @tokens = split q{ }, $spec;
