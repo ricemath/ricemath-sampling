@@ -47,7 +47,7 @@ my %C_TYPE        = ( u => 'uint64', s => 'size_t', i => 'uint32', z => 'size_t'
 my %PACK          = ( u => 'Q', i => 'L', z => 'J' );
 my @DETAIL_BITS   = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ], [ 8, 'expected_value' ], [ 16, 'found_value' ] );
 
-our @EXPORT_OK;
+our ( @EXPORT_OK, %ARGUMENTS );    # %ARGUMENTS: the argument names of each function, for the tests
 
 sub _token { my ($token) = @_; return length $token == 1 ? ( q{}, $token ) : split //msx, $token }
 
@@ -132,6 +132,7 @@ sub _make {
 
 for my $row (@TABLE) {
     my ( $name, $c_name, $names, $spec ) = @{$row};
+    $ARGUMENTS{$name} = $names;
     for my $suffix ( q{}, '_f32' ) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- one table builds every public sub
         *{ __PACKAGE__ . "::$name$suffix" } = _make( $c_name, $names, $spec, $suffix, $NO_NATIVE_F32{$name} ? q{} : $suffix );
@@ -166,36 +167,25 @@ that the C function fills is changed in place. The scalar result is the return v
 
 =over 4
 
-=item uniform_open( $bits ), uniform_open_f32, uniform_fine( $rng ), uniform_fine_f32
+=item uniform_open, uniform_fine, uniform_below, shuffle (each with C<_f32>)
 
-An open-grid value in (0, 1) from 64 bits; a fine value from the smallest positive number to 1.
+Open-grid and fine values in (0, 1), an integer below C<$n>, an in-place shuffle.
 
-=item uniform_below( $n, $rng ), uniform_below_f32, shuffle( $items, $rng ), shuffle_f32
+=item alias_build, alias_sample, alias_weights_from_float, alias_build_float (each with C<_f32>)
 
-An integer from 0 up to but not including C<$n>; a shuffle of an integer array in place.
+Alias tables: build in place, draw an index, scale float weights, scale and build.
 
-=item alias_build( $weights, $threshold, $alias, $work ), alias_build_f32, alias_sample( $threshold, $alias, $total, $rng ), alias_sample_f32
-
-Builds an alias table in place and returns the total; draws an index from a built table.
-
-=item alias_weights_from_float( $weights, $scaled ), alias_weights_from_float_f32, alias_build_float( $weights, $scaled, $threshold, $alias, $work ), alias_build_float_f32
-
-Scales float weights to integers (returns the positive weights lost); scales and builds.
-
-=item exponential( $rate, $rng ), exponential_f32, weibull( $shape, $scale, $rng ), weibull_f32, gumbel( $location, $scale, $rng ), gumbel_f32, logistic( $location, $scale, $rng ), logistic_f32, cauchy( $location, $scale, $rng ), cauchy_f32, pareto( $shape, $scale, $rng ), pareto_f32
+=item exponential, weibull, gumbel, logistic, cauchy, pareto (each with C<_f32>)
 
 One value of the named distribution, by inversion.
 
-=item standard_normal( $rng ), standard_normal_f32, normal( $mean, $standard_deviation, $rng ), normal_f32, normal_tail( $a, $rng ), normal_tail_f32, normal_truncated( $lower, $upper, $rng ), normal_truncated_f32, normal_between( $mean, $std_dev, $lower, $upper, $rng ), normal_between_f32
+=item standard_normal, normal, normal_tail, normal_truncated, normal_between, cholesky_lower, multivariate_normal, unit_sphere, unit_ball (each with C<_f32>)
 
-A normal value: standard, scaled, from the tail at C<$a>, truncated, or scaled and truncated.
-
-=item cholesky_lower( $covariance, $n, $lower ), cholesky_lower_f32, multivariate_normal( $mean, $lower, $out, $rng ), multivariate_normal_f32, unit_sphere( $out, $rng ), unit_sphere_f32, unit_ball( $out, $rng ), unit_ball_f32
-
-Fills C<$lower> with the Cholesky factor; fills C<$out> with a multivariate normal vector, a
-point on the unit sphere or a point in the unit ball.
+Normal values, the Cholesky factor, and points on the unit sphere or in the unit ball.
 
 =back
+
+The arguments are those of the Rust functions of the same name, in the same order.
 
 =head1 ERRORS
 
