@@ -556,45 +556,57 @@ def check_strata(columns: list[list[mpmath.mpf]], n: int, what: str) -> None:
 
 # ---------------------------------------------------------------- integer samplers
 
-def int_row(gen: Gen, fn: str, variant: str, args: list, error: str, out: list[int]) -> None:
-    """Add one row of integers.tsv."""
+def int_row(gen: Gen, fn: str, variant: str, args: list, out: list[int] | str) -> None:
+    """Add one row of integers.tsv; `out` is the list of integers, or the error name."""
     a = ",".join(str(v) for v in args) if args else "-"
-    o = ",".join(str(v) for v in out) if error == "-" else "-"
-    gen.irows.append((fn, variant, a, error, o or "-"))
+    if isinstance(out, str):
+        gen.irows.append((fn, variant, a, out, "-"))
+    else:
+        gen.irows.append((fn, variant, a, "-", ",".join(str(v) for v in out) or "-"))
 
 
 def integer_rows(gen: Gen) -> None:
     """Add the rows of the exact integer samplers."""
     for seed in dseeds((0, 1, 0x9E3779B97F4A7C15)):
         r = m.SplitMix64(seed)
-        int_row(gen, "splitmix64", f"s{seed}", [], "-", [r.next() for _ in range(4)])
-    big = [1, 2, 3, 10, 1000, (1 << 32) + 1, (1 << 63) + 1, (1 << 64) - 1, 6, (1 << 62) * 3]
+        int_row(gen, "splitmix64", f"s{seed}", [], [r.next() for _ in range(4)])
+    below_rows(gen)
+    permutation_rows(gen)
+    alias_rows(gen)
+    bernoulli_rows(gen)
+    weighted_rows(gen)
+
+
+def below_rows(gen: Gen) -> None:
+    """Add the rows of uniform_below."""
+    big =[1, 2, 3, 10, 1000, (1 << 32) + 1, (1 << 63) + 1, (1 << 64) - 1, 6, (1 << 62) * 3]
     for n in big:
         for seed in seeds(5):
             for index in dindex((0, 3)):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
                     v = m.below(n, r)
-                int_row(gen, "uniform_below", variant_of(f"n{n}", seed, index), [n], "-", [v])
-    int_row(gen, "uniform_below", "n0/s1/i0", [0], "InvalidInput:n", [])
+                int_row(gen, "uniform_below", variant_of(f"n{n}", seed, index), [n], [v])
+    int_row(gen, "uniform_below", "n0/s1/i0", [0], "InvalidInput:n")
+
+
+def permutation_rows(gen: Gen) -> None:
+    """Add the rows of shuffle, choose_sorted and reservoir_offer."""
     for n in (0, 1, 2, 5, 12, 52):
         for seed in dseeds((1, 2, 3)):
             items = list(range(n))
             m.shuffle(items, m.SplitMix64(seed))
-            int_row(gen, "shuffle", f"n{n}/s{seed}", [n], "-", items)
+            int_row(gen, "shuffle", f"n{n}/s{seed}", [n], items)
     for n, k in ((5, 0), (5, 5), (10, 3), (1000, 7), ((1 << 64) - 1, 4), (52, 13), (1, 1)):
         for seed in dseeds((1, 2)):
-            int_row(gen, "choose_sorted", f"n{n}/k{k}/s{seed}", [n, k], "-",
+            int_row(gen, "choose_sorted", f"n{n}/k{k}/s{seed}", [n, k],
                     m.choose_sorted(n, k, m.SplitMix64(seed)))
-    int_row(gen, "choose_sorted", "n3/k4/s1", [3, 4], "InvalidInput:out", [])
+    int_row(gen, "choose_sorted", "n3/k4/s1", [3, 4], "InvalidInput:out")
     for n, k in ((3, 5), (5, 5), (20, 3), (1000, 10), (100, 1)):
         for seed in dseeds((1, 2)):
-            int_row(gen, "reservoir_offer", f"n{n}/k{k}/s{seed}", [n, k], "-",
+            int_row(gen, "reservoir_offer", f"n{n}/k{k}/s{seed}", [n, k],
                     m.reservoir(n, k, m.SplitMix64(seed)))
-    int_row(gen, "reservoir_offer", "n3/k0/s1", [3, 0], "InvalidInput:items", [])
-    alias_rows(gen)
-    bernoulli_rows(gen)
-    weighted_rows(gen)
+    int_row(gen, "reservoir_offer", "n3/k0/s1", [3, 0], "InvalidInput:items")
 
 
 ALIAS_CASES = [
@@ -614,17 +626,17 @@ def alias_rows(gen: Gen) -> None:
             if mass != w[i] * n:
                 msg = f"route S: alias table {case}: index {i}"
                 raise RuntimeError(msg)
-        int_row(gen, "alias_build", case, w, "-", [total, *th, *al])
+        int_row(gen, "alias_build", case, w, [total, *th, *al])
         for seed in dseeds((1, 2, 3)):
             for index in (0, 4):
                 r = m.SplitMix64(seed)
                 for _ in range(index + 1):
                     v = m.alias_sample(th, al, total, r)
-                int_row(gen, "alias_sample", variant_of(case, seed, index), w, "-", [v])
+                int_row(gen, "alias_sample", variant_of(case, seed, index), w, [v])
     for case, w, err in (("empty", [], "InvalidInput:weights"),
                          ("all_zero", [0, 0], "InvalidInput:weights"),
                          ("overflow", [(1 << 64) - 1, 1], "InvalidInput:weights")):
-        int_row(gen, "alias_build", case, w, err, [])
+        int_row(gen, "alias_build", case, w, err)
 
 
 def bernoulli_rows(gen: Gen) -> None:
@@ -637,15 +649,15 @@ def bernoulli_rows(gen: Gen) -> None:
             first = int(pt * 2**64) if pt < 1 else 0
             for seed in (1, 2, 3, m.seed_for(0, 0), m.seed_for(first, 0)):
                 out = m.bernoulli_words(pt, typ, m.SplitMix64(seed))
-                int_row(gen, "bernoulli", f"{typ.name}/p/s{seed}/i0", [text(pt)], "-", [int(out)])
+                int_row(gen, "bernoulli", f"{typ.name}/p/s{seed}/i0", [text(pt)], [int(out)])
         for bad in (-0.5, 1.5, math.nan):
-            int_row(gen, "bernoulli", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p", [])
+            int_row(gen, "bernoulli", f"{typ.name}/bad/s1/i0", [text(bad)], "InvalidInput:p")
     for num, den in ((0, 1), (1, 1), (1, 3), (2, 3), (999, 1000), (1, (1 << 64) - 1)):
         for seed in dseeds((1, 2, 3)):
             out = m.below(den, m.SplitMix64(seed)) < num
-            int_row(gen, "bernoulli_ratio", f"r/s{seed}/i0", [num, den], "-", [int(out)])
-    int_row(gen, "bernoulli_ratio", "zero_den/s1/i0", [0, 0], "InvalidInput:denominator", [])
-    int_row(gen, "bernoulli_ratio", "num_above/s1/i0", [4, 3], "InvalidInput:numerator", [])
+            int_row(gen, "bernoulli_ratio", f"r/s{seed}/i0", [num, den], [int(out)])
+    int_row(gen, "bernoulli_ratio", "zero_den/s1/i0", [0, 0], "InvalidInput:denominator")
+    int_row(gen, "bernoulli_ratio", "num_above/s1/i0", [4, 3], "InvalidInput:numerator")
     geometric_rows(gen)
 
 
