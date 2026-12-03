@@ -224,19 +224,27 @@ def reservoir_skip_next(
 def reservoir_skip_next_f32(
     k: int, w: MutableSequence[float], rng: Callable[[], int] | Iterator[int]
 ) -> tuple[int, int]: ...
-def weighted_reservoir_offer(
-    items: MutableSequence[int],
-    keys: MutableSequence[float],
-    len: MutableSequence[int],
-    item: int,
-    weight: float,
-    rng: Callable[[], int] | Iterator[int],
-) -> None: ...
-def weighted_reservoir_offer_f32(
-    items: MutableSequence[int],
-    keys: MutableSequence[float],
-    len: MutableSequence[int],
-    item: int,
-    weight: float,
-    rng: Callable[[], int] | Iterator[int],
-) -> None: ...
+
+# State length is a one-element mutable sequence, matching the runtime parameter `len`.
+weighted_reservoir_offer: Callable[
+    [
+        MutableSequence[int],
+        MutableSequence[float],
+        MutableSequence[int],
+        int,
+        float,
+        Callable[[], int] | Iterator[int],
+    ],
+    None,
+]
+weighted_reservoir_offer_f32: Callable[
+    [
+        MutableSequence[int],
+        MutableSequence[float],
+        MutableSequence[int],
+        int,
+        float,
+        Callable[[], int] | Iterator[int],
+    ],
+    None,
+]

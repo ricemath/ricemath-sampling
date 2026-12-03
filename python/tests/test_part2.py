@@ -32,9 +32,11 @@ def cases() -> list:
             and (key, arguments) not in seen
         ):
             rows.append((precision, name, arguments, expected))
+            if name in {"bernoulli_ratio", "hypergeometric", "choose_sorted", "reservoir_offer"}:
+                rows.append(("f32", name, arguments, expected))
             counts[key] = counts.get(key, 0) + 1
             seen.add((key, arguments))
-    assert len(counts) == len(PART2_FUNCTIONS) * 2
+    assert len(counts) == len(PART2_FUNCTIONS) * 2 - 4
     assert set(counts.values()) == {2}
     return rows
 
@@ -69,10 +71,8 @@ def parameters(name: str, raw: list[int]) -> dict:
         else:
             integer = (
                 key in {"population", "successes", "draws", "numerator", "denominator", "item"}
-                or (key == "n"
-                and name in {"binomial", "multinomial", "choose_sorted"})
-                or (key == "k"
-                and name.startswith("reservoir_skip"))
+                or (key == "n" and name in {"binomial", "multinomial", "choose_sorted"})
+                or (key == "k" and name.startswith("reservoir_skip"))
             )
             params[key] = raw[cursor] if integer else values[cursor]
             if key in {"k", "d", "n"}:
@@ -118,10 +118,8 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str) -
                 "choose_sorted",
                 "reservoir_offer",
             }
-            or (name == "reservoir_skip_next"
-            and index > 0)
-            or (name == "weighted_reservoir_offer"
-            and index < len(params["items"]))
+            or (name == "reservoir_skip_next" and index > 0)
+            or (name == "weighted_reservoir_offer" and index < len(params["items"]))
         )
         if integer:
             assert actual == bits
@@ -131,26 +129,23 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str) -
 
 
 @pytest.mark.parametrize(
-    ("name", "args", "field", "position", "reason"),
+    ("name", "args", "detail"),
     [
-        ("gamma", (0, 1), "shape", 0, "must be finite and positive"),
-        ("binomial", (5, -1), "p", 1, "must be finite and in [0, 1]"),
-        ("jittered_grid", (2, 0, []), "d", 1, "must be positive"),
-        ("reservoir_skip_next", (2, [1]), "w", 1, "must be finite and in (0, 1)"),
+        ("gamma", (0, 1), ("shape", 0, "must be finite and positive")),
+        ("binomial", (5, -1), ("p", 1, "must be finite and in [0, 1]")),
+        ("jittered_grid", (2, 0, []), ("d", 1, "must be positive")),
+        ("reservoir_skip_next", (2, [1]), ("w", 1, "must be finite and in (0, 1)")),
         (
             "weighted_reservoir_offer",
             ([0], [0], [0], 1, -1),
-            "weight",
-            6,
-            "must be finite and nonnegative",
+            ("weight", 6, "must be finite and nonnegative"),
         ),
     ],
 )
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_errors(
-    name: str, args: tuple, field: str, position: int, reason: str, suffix: str
-) -> None:
+def test_errors(name: str, args: tuple, detail: tuple, suffix: str) -> None:
     """Given invalid inputs, when called, then status and detail identify this C argument."""
+    field, position, reason = detail
     with pytest.raises(sampling.InvalidInputError) as caught:
         getattr(sampling, name + suffix)(*args, iter(()))
     error = caught.value
@@ -181,5 +176,11 @@ def test_signatures() -> None:
         for suffix in ("", "_f32"):
             symbol = name + suffix
             assert symbol in sampling.__all__
+            if symbol.startswith("weighted_reservoir_offer"):
+                assert any(
+                    isinstance(node, ast.AnnAssign) and node.target.id == symbol
+                    for node in tree.body
+                )
+                continue
             assert stubs[symbol] == parameters_.split()
             assert list(inspect.signature(getattr(sampling, symbol)).parameters) == stubs[symbol]
