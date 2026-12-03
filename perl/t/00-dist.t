@@ -1,47 +1,52 @@
+package Math::RiceMath::Sampling::Test::Dist;
+
 use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close);
 
 use File::Find qw(find);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 
 # Given the dist, when its inventory is read, then MANIFEST covers every file.
 my $dist = "$Bin/..";
 open my $manifest, '<', "$dist/MANIFEST";
-my @listed = sort map { chomp; $_ } <$manifest>;
+my @listed = <$manifest>;
+chomp @listed;
+@listed = sort @listed;
 close $manifest;
 my @found;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
-            $path =~ s{\A\Q$dist\E/}{};
+            $path =~ s{\A\Q$dist\E/}{}msx;
             push @found, $path;
         },
     },
     $dist,
 );
-is(\@listed, [sort @found], 'MANIFEST lists every distribution file exactly once');
+is( \@listed, [ sort @found ], 'MANIFEST lists every distribution file exactly once' );
 for my $path (@listed) {
-    ok(-f "$dist/$path", "MANIFEST entry exists: $path");
+    ok( -f "$dist/$path", "MANIFEST entry exists: $path" );
 }
 
 # Given the crate version, when the module loads, then its version agrees.
-require_ok('Math::RiceMath::Sampling');
+ok( lives { require Math::RiceMath::Sampling; }, 'module loads' );
 open my $cargo, '<', "$dist/../Cargo.toml";
 my $version;
-while (my $line = <$cargo>) {
-    if ($line =~ /\Aversion\s*=\s*"([^"]+)"/msx) {
+while ( my $line = <$cargo> ) {
+    if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
         $version = $1;
         last;
     }
 }
 close $cargo;
-ok(defined $version, 'Cargo.toml declares a version');
-is($Math::RiceMath::Sampling::VERSION, $version, 'Perl and Cargo versions agree');
+ok( defined $version, 'Cargo.toml declares a version' );
+is( $Math::RiceMath::Sampling::VERSION, $version, 'Perl and Cargo versions agree' );
 
 done_testing;
+
+1;
