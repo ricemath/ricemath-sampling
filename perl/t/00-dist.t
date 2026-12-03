@@ -7,7 +7,13 @@ use autodie qw(open close);
 
 use File::Find qw(find);
 use FindBin    qw($Bin);
-use Test2::V0;
+
+BEGIN {
+    if ( !eval { require Test2::V0; Test2::V0->import; 1; } ) {
+        print "1..0 # SKIP Test2::V0 is not installed\n";
+        exit 0;
+    }
+}
 
 # Given the dist, when its inventory is read, then MANIFEST covers every file.
 my $dist = "$Bin/..";
