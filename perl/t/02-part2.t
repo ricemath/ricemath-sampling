@@ -8,22 +8,18 @@ use autodie qw(open close);
 use FindBin qw($Bin);
 
 BEGIN {
-    if ( !eval { require Test2::V0; Test2::V0->import; 1; } ) {
-        print "1..0 # SKIP Test2::V0 is not installed\n";
+    for my $module ( [ 'Test2::V0', 'Test2::V0' ], [ 'FFI::Platypus', 'FFI::Platypus::Buffer' ] ) {
+        next if eval { require "$_.pm" =~ s{::}{/}grmsx for @{$module}; 1 };
+        print "1..0 # SKIP $module->[0] is not installed\n";
         exit 0;
     }
-    if ( !eval { require FFI::Platypus; require FFI::Platypus::Buffer; 1; } ) {
-        print "1..0 # SKIP FFI::Platypus is not installed\n";
-        exit 0;
-    }
+    Test2::V0->import;
     require Math::RiceMath::Sampling;
 }
 
-# The expected bits come from one run of the Rust core (the wasm example fixture_results):
-# one "R" row per fixture case, with the arguments and the results as hex bits.
+# Expected bits: one run of the Rust core (wasm example fixture_results), one "R" row per case.
 # Floats of f32 rows are f64 bits of the f32 value; compare them after pack 'f'.
 sub number { return unpack 'd', pack 'Q', hex $_[0] }
-
 my %NAMES = %Math::RiceMath::Sampling::ARGUMENTS;
 my %BUFFER_OUT = ( alias_build => 'threshold alias work', alias_weights_from_float => 'scaled', shuffle => 'items',
     alias_build_float => 'scaled threshold alias work', cholesky_lower => 'lower', multivariate_normal => 'out',
