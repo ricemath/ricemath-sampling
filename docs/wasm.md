@@ -12,10 +12,7 @@
 
 ## Module ABI
 
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm`.
-The artifact is `target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm`.
-The module has no imports. Instantiate it with `{}` and use its exported `memory`.
-The module calls the Rust core directly and uses the C library's error encoding.
+Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm`. The artifact is `target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm`. The module has no imports. Instantiate it with `{}` and use its exported `memory`. The module calls the Rust core directly and uses the C library's error encoding.
 
 | Export | Arguments | Result |
 |---|---|---|
@@ -30,37 +27,15 @@ The module calls the Rust core directly and uses the C library's error encoding.
 | `rm_sampling_wasm_status_name` | status: i32 | NUL-terminated UTF-8 status name address |
 | `rm_sampling_wasm_version` | none | NUL-terminated UTF-8 version address |
 
-Call order: allocate arguments, obtain a fresh memory view, fill slots, call the chosen
-precision export, then obtain fresh views for results and details. Allocation or calling
-may grow memory and invalidate previous views. Results and details remain valid until
-the next allocation or call. Argument allocation zeroes slots and clears results and errors.
-State is local to the current thread; an instance on a single thread has one shared call state.
+Call order: allocate arguments, obtain a fresh memory view, fill slots, call the chosen precision export, then obtain fresh views for results and details. Allocation or calling may grow memory and invalidate previous views. Results and details remain valid until the next allocation or call. Argument allocation zeroes slots and clears results and errors. State is local to the current thread; an instance on a single thread has one shared call state.
 
-Every argument and result slot is an eight-byte little-endian f64. Floating results of
-f32 computation are widened to f64. `U` denotes a u64 transported as raw f64 bits,
-including NaN patterns: use DataView BigUint64 access, never numeric conversion or a
-NaN-canonicalizing operation. Counts, u32 indices and alias entries are numeric f64.
-`R` is the remaining list of caller-supplied random u64 words encoded as `U`; unused
-words are allowed. Missing words return 100 if the core would otherwise succeed.
-`[x]` means a numeric count prefix followed by that many slots. Bare `x...` consumes
-the rest of the argument list. No list may exceed 16777216 slots. Output buffers
-are allocated by the module. Scratch buffers are initialized to zero.
+Every argument and result slot is an eight-byte little-endian f64. Floating results of f32 computation are widened to f64. `U` denotes a u64 transported as raw f64 bits, including NaN patterns: use DataView BigUint64 access, never numeric conversion or a NaN-canonicalizing operation. Counts, u32 indices and alias entries are numeric f64. `R` is the remaining list of caller-supplied random u64 words encoded as `U`; unused words are allowed. Missing words return 100 if the core would otherwise succeed. `[x]` means a numeric count prefix followed by that many slots. Bare `x...` consumes the rest of the argument list. No list may exceed 16777216 slots. Output buffers are allocated by the module. Scratch buffers are initialized to zero.
 
-Status is 0 on success, the C error code on a core error, or 100 (`bad_call`) for
-malformed arguments, unsupported function numbers or excessive lists. Core codes
-encode kind in the low byte and the one-based C argument position in higher bytes;
-appended functions use their Rust argument positions. See [C error details](c-api.md).
-Every failed call clears results; success clears the detail record.
+Status is 0 on success, the C error code on a core error, or 100 (`bad_call`) for malformed arguments, unsupported function numbers or excessive lists. Core codes encode kind in the low byte and the one-based C argument position in higher bytes; appended functions use their Rust argument positions. See [C error details](c-api.md). Every failed call clears results; success clears the detail record.
 
-The error record is the C library's `RmSamplingErrorDetail`, 208 bytes:
-`code: i32` at 0, `set: u32` at 4, `expected: u64` at 8, `found: u64` at 16,
-`index: u64` at 24, `expected_value: f64` at 32, `found_value: f64` at 40,
-`field: char[32]` at 48, `reason: char[128]` at 80. Strings are NUL-terminated.
-Number fields and `set` are zero; `field` names the core argument on an input error.
+The error record is the C library's `RmSamplingErrorDetail`, 208 bytes: `code: i32` at 0, `set: u32` at 4, `expected: u64` at 8, `found: u64` at 16, `index: u64` at 24, `expected_value: f64` at 32, `found_value: f64` at 40, `field: char[32]` at 48, `reason: char[128]` at 80. Strings are NUL-terminated. Number fields and `set` are zero; `field` names the core argument on an input error.
 
-Numbers 0–26 follow the logical C exports (one number per f64/f32 pair).
-Numbers 27–44 append functions absent from the C library, in root module order.
-The table lists the complete registry; reserved entries return 100 in this part.
+Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbers 27–44 append functions absent from the C library, in root module order. The table lists the complete registry; reserved entries return 100 in this part.
 
 | Number | Function | Arguments | Results |
 |---|---|---|---|
@@ -94,8 +69,6 @@ The table lists the complete registry; reserved entries return 100 in this part.
 | 40 | unit_ball | output count, R | sample vector... |
 | 41–44 | latin_hypercube_centred, jittered_grid, reservoir_skip_start, reservoir_skip_next | Reserved | none |
 
-Alias output arrays each have the input weight count. Multivariate factors use
-row-major order. No call in this part returns a Rust result struct.
+Alias output arrays each have the input weight count. Multivariate factors use row-major order. No call in this part returns a Rust result struct.
 
-Native tests in `wasm/src/lib.rs` compare all 23 calls with the direct core for both
-precisions, check core error details, reject malformed calls and verify C export order.
+Native tests in `wasm/src/lib.rs` compare all 23 calls with the direct core for both precisions, check core error details, reject malformed calls and verify C export order.

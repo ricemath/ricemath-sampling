@@ -36,53 +36,35 @@ fn count(value: f64) -> Result<usize, Fault> {
     if n <= LIMIT { Ok(n) } else { Err(bad()) }
 }
 struct Input<'a>(&'a [f64]);
+#[rustfmt::skip]
 impl Input<'_> {
     fn slot(&mut self) -> Result<f64, Fault> {
-        let (v, rest) = self.0.split_first().ok_or_else(bad)?;
-        self.0 = rest;
-        Ok(*v)
+        let (v, rest) = self.0.split_first().ok_or_else(bad)?; self.0 = rest; Ok(*v)
     }
     fn list(&mut self) -> Result<&[f64], Fault> {
         let n = count(self.slot()?)?;
-        let (v, rest) = self.0.split_at_checked(n).ok_or_else(bad)?;
-        self.0 = rest;
-        Ok(v)
+        let (v, rest) = self.0.split_at_checked(n).ok_or_else(bad)?; self.0 = rest; Ok(v)
     }
-    fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() {
-            Ok(())
-        } else {
-            Err(bad())
-        }
-    }
+    fn end(&self) -> Result<(), Fault> { if self.0.is_empty() { Ok(()) } else { Err(bad()) } }
 }
 struct Words<'a> {
     words: core::slice::Iter<'a, f64>,
     exhausted: bool,
 }
+#[rustfmt::skip]
 impl RandomSource for Words<'_> {
     fn next_u64(&mut self) -> u64 {
-        self.words.next().map_or_else(
-            || {
-                self.exhausted = true;
-                1 << 63
-            },
-            |v| v.to_bits(),
-        )
+        self.words.next().map_or_else(|| { self.exhausted = true; 1 << 63 }, |v| v.to_bits())
     }
 }
-fn floats<T: Float>(a: &[f64]) -> Vec<T> {
-    a.iter().copied().map(T::from_f64).collect()
-}
-fn integers(a: &[f64]) -> Vec<u64> {
-    a.iter().map(|v| v.to_bits()).collect()
-}
-fn emit<T: Float>(out: &mut Vec<f64>, a: &[T]) {
-    out.extend(a.iter().map(|v| v.to_f64()));
-}
-fn emit_int(out: &mut Vec<f64>, a: &[u64]) {
-    out.extend(a.iter().copied().map(f64::from_bits));
-}
+#[rustfmt::skip]
+fn floats<T: Float>(a: &[f64]) -> Vec<T> { a.iter().copied().map(T::from_f64).collect() }
+#[rustfmt::skip]
+fn integers(a: &[f64]) -> Vec<u64> { a.iter().map(|v| v.to_bits()).collect() }
+#[rustfmt::skip]
+fn emit<T: Float>(out: &mut Vec<f64>, a: &[T]) { out.extend(a.iter().map(|v| v.to_f64())); }
+#[rustfmt::skip]
+fn emit_int(out: &mut Vec<f64>, a: &[u64]) { out.extend(a.iter().copied().map(f64::from_bits)); }
 fn core<T>(r: Result<T, ricemath_sampling::Error>, names: &[&str]) -> Result<T, Fault> {
     r.map_err(|e| Fault::Core(capi::fault_of(&e, names)))
 }
@@ -98,23 +80,13 @@ macro_rules! scalar {
 /// # Errors
 /// Returns `BadCall` for malformed lists, missing words or reserved numbers,
 /// and `Core` for a core validation or sampling error.
+#[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    if args.len() > LIMIT {
-        return Err(bad());
-    }
+    if args.len() > LIMIT { return Err(bad()); }
     let result = dispatch::<T>(function, &mut Input(args), out);
-    let result = result.and_then(|()| {
-        if out.len() <= LIMIT {
-            Ok(())
-        } else {
-            Err(bad())
-        }
-    });
-    if result.is_err() {
-        out.clear();
-    }
-    result
+    let result = result.and_then(|()| if out.len() <= LIMIT { Ok(()) } else { Err(bad()) });
+    if result.is_err() { out.clear(); } result
 }
 #[rustfmt::skip]
 fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
