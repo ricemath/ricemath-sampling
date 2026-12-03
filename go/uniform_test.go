@@ -57,7 +57,7 @@ func TestRandomSourceMatchesOracle(t *testing.T) {
 	checkReport(t, replayInts(t.Errorf, "splitmix64", func(v string, _ []string) ([]uint64, error) {
 		r, _ := seeded(v)
 		return []uint64{r.NextU64(), r.NextU64(), r.NextU64(), r.NextU64()}, nil
-	}), 3, 0, 0)
+	}), 12, 0, 0)
 }
 
 func TestUniformOpenEndsAndSymmetry(t *testing.T) {
