@@ -28,7 +28,8 @@ for my $name (@NAMES) {
 
 # Expected bits come from one run of the Rust core via its fixture_results example.
 # f32 outputs are widened in that stream; compare after pack 'f'. No expected value is typed here.
-sub float_of { return unpack 'd', pack 'Q', $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value decoding helper
+sub word_of  { return unpack 'Q>', pack 'H16', $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- decode full-width words without hex portability warnings
+sub float_of { return unpack 'd',  pack 'Q',   $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value decoding helper
 my %WANTED = map { $_ => 1 } @NAMES;
 my %SHARED = map { $_ => 1 } qw(bernoulli_ratio hypergeometric choose_sorted reservoir_offer);
 
@@ -131,14 +132,14 @@ while ( my $line = <$source> ) {
         my $key = "$ty $name";
         next if ( $counts{$key} // 0 ) >= 2 || $seen{"$key $args"}++;
         $counts{$key}++;
-        my @raw = $args eq q{-} ? () : map {hex} split /,/msx, $args;
+        my @raw = $args eq q{-} ? () : map { word_of($_) } split /,/msx, $args;
         my ( $p, $outputs, $integer ) = parameters( $name, \@raw );
         my $sub = Math::RiceMath::Sampling->can( $name . ( $ty eq 'f32' ? '_f32' : q{} ) );
         next if !$sub;
         my @result = $sub->( @{$p} );
         my @actual = map { ref $_ eq 'ARRAY' ? @{$_} : ${$_} } @{$outputs};
-        push @actual, @result if !@actual || $name eq 'reservoir_skip_next';
-        my @bits   = map {hex} split /,/msx, $expected;
+        push @actual, grep {defined} @result if !@actual || $name eq 'reservoir_skip_next';
+        my @bits   = map { word_of($_) } split /,/msx, $expected;
         my $format = $ty eq 'f32' ? 'f' : 'd';
         my @want = map { $integer->[$_] && $integer->[$_] == 1 ? $bits[$_] : float_of( $bits[$_] ) }
             0 .. $#bits;
@@ -159,10 +160,10 @@ for my $suffix ( q{}, '_f32' ) {
     for my $case (
         [ 'gamma',         [ -1, 1, [] ],  'shape', 'must be positive',          0 ],
         [ 'bernoulli',     [ -1, [] ],     'p',     'must be in [0, 1]',         0 ],
-        [ 'stratified',    [ [], [] ],     'out',   'length must be in 1..2^32', 1 ],
+        [ 'stratified',    [ [], [] ],     'out',   'length must be in 1..2^32', 0 ],
         [ 'choose_sorted', [ 0, [0], [] ], 'out',   'length must not exceed n',  2 ],
         [   'weighted_reservoir_offer', [ [], [], \( my $len = 0 ), 1, 1, [] ],
-            'items', 'must not be empty', 1
+            'items', 'must not be empty', 0
         ]
         )
     {
