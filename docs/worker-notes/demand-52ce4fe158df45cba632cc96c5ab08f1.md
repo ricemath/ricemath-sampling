@@ -4,3 +4,4 @@ Fix allowed implementation files, prove focused checks and negative checks, then
 Baseline example reproduced; inspecting packed-call word handling and fixture dimensions before the minimal fix.
 Baseline failed with 216 rows: Latin hypercube dimensions and error-row stream positions are incorrect. Fixed both mappings; rerunning native replay.
 Focused run still finds invalid special-case rows. Preserving fixture error conventions and malformed-output cases; no fixture changes.
+Fixed Latin hypercube length, sequential overflow rows, deterministic error calls, zero-source sphere rows, and short error-field names. Checking remaining native replay failures.
