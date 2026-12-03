@@ -14,13 +14,14 @@ sub pointer { my ($self) = @_; return Math::RiceMath::Sampling::FFI::buffer_poin
 
 for my $position ( 0 .. $#FIELDS ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the accessors from one list
-    *{ __PACKAGE__ . "::$FIELDS[$position]" } = sub { my ($self) = @_; return ( unpack $LAYOUT, ${$self} )[$position] };
+    *{ __PACKAGE__ . "::$FIELDS[$position]" }
+        = sub { my ($self) = @_; return ( unpack $LAYOUT, ${$self} )[$position] };
 }
 
 package Math::RiceMath::Sampling::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- the detail buffer class sits beside its only user
 
-use File::Basename qw(dirname);
-use File::Spec     ();
+use File::Basename                  qw(dirname);
+use File::Spec                      ();
 use Math::RiceMath::Sampling::Error ();
 
 our $VERSION = '0.1.0';
@@ -35,15 +36,18 @@ sub buffer_pointer {    ## no critic (Subroutines::RequireArgUnpacking) -- needs
 }
 
 sub library_path {
-    my $explicit = $ENV{RICEMATH_SAMPLING_LIB};
+    my $explicit  = $ENV{RICEMATH_SAMPLING_LIB};
     my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $root = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5 );
-    my $built = File::Spec->catfile( $root, 'target', 'release', "libricemath_sampling_capi.$extension" );
+    my $root      = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5 );
+    my $built
+        = File::Spec->catfile( $root, 'target', 'release', "libricemath_sampling_capi.$extension" );
     for my $path ( grep { defined && length } $explicit, $built ) {
         return $path if -f $path;
     }
     Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
-        reason => 'library not found: RICEMATH_SAMPLING_LIB=' . ( $explicit // '(unset)' ) . " or $built" );
+              reason => 'library not found: RICEMATH_SAMPLING_LIB='
+            . ( $explicit // '(unset)' )
+            . " or $built" );
     return;
 }
 
@@ -52,7 +56,10 @@ $ffi->type( '(opaque)->uint64' => 'next_u64' );
 my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['sint32'] => 'sint32' );
 my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['sint32'] => 'string' );
 
-sub function  { my ( $name, $types ) = @_; return $ffi->function( $name => [ @{$types}, 'opaque' ] => 'sint32' ) }
+sub function {
+    my ( $name, $types ) = @_;
+    return $ffi->function( $name => [ @{$types}, 'opaque' ] => 'sint32' );
+}
 sub callback  { my ($code) = @_; return $ffi->closure($code) }
 sub kind      { my ($code) = @_; return $kind_of->call($code) }
 sub kind_name { my ($code) = @_; return $kind_name_of->call($code) }
