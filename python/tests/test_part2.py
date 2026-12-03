@@ -184,3 +184,22 @@ def test_signatures() -> None:
                 continue
             assert stubs[symbol] == parameters_.split()
             assert list(inspect.signature(getattr(sampling, symbol)).parameters) == stubs[symbol]
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("state", [[], [0, 0]])
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("reservoir_offer", ([0],)),
+        ("reservoir_skip_next", (2,)),
+        ("weighted_reservoir_offer", ([0], [0])),
+    ],
+)
+def test_scalar_state_length(name: str, args: tuple, state: list, suffix: str) -> None:
+    """Given invalid scalar storage, when called, then reject it before crossing the ABI."""
+    tail = () if name == "reservoir_skip_next" else (1,)
+    if name == "weighted_reservoir_offer":
+        tail = (1, 1)
+    with pytest.raises(ValueError, match="one element"):
+        getattr(sampling, name + suffix)(*args, state, *tail, iter(()))
