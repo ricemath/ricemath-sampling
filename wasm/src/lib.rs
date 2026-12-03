@@ -123,8 +123,8 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
         35 => { scalar!(a, out, normal::normal_truncated, lower, upper); }
         36 => { scalar!(a, out, normal::normal_between, mean, std_dev, lower, upper); }
         37 => {
-            let covariance = floats::<T>(a.list()?); let n = count(a.slot()?)?; a.end()?;
-            let size = n.checked_mul(n).filter(|&v| v <= LIMIT).ok_or_else(bad)?; let mut lower = vec![T::ZERO; size];
+            let covariance = floats::<T>(a.list()?); let n = count(a.slot()?)?;
+            let size = if a.0.is_empty() { n.checked_mul(n).filter(|&v| v <= LIMIT).ok_or_else(bad)? } else { count(a.slot()?)? }; a.end()?; let mut lower = vec![T::ZERO; size];
             core(normal::cholesky_lower(&covariance, n, &mut lower), &["covariance", "n", "lower"])?; emit(out, &lower);
         }
         38..=40 => {

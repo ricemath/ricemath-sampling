@@ -11,7 +11,7 @@ use ricemath_sampling_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 use std::process::ExitCode;
 
-const CAP: usize = 1024;
+const CAP: usize = 8192;
 const FILES: [(&str, bool); 18] = [
     (include_str!("../../tests/fixtures/integers.tsv"), false),
     (include_str!("../../tests/fixtures/values.tsv"), false),
@@ -120,24 +120,43 @@ impl Chain {
     }
     /// One call with the least number of words; the words are consumed.
     fn next(&mut self, n: u32, prefix: &[f64]) -> Result<Rec, String> {
-        for k in 0..=CAP {
+        let attempt = |k| {
             let mut args = prefix.to_vec();
             args.extend(self.words.iter().skip(self.at).take(k));
-            let (r, bad) = rec(self.f32m, n, args);
-            // Too few words give `BadCall`, or a core error made from the filler word.
+            rec(self.f32m, n, args)
+        };
+        let mut high = 0;
+        loop {
+            let (r, bad) = attempt(high);
             if !bad && (r.status == 0 || self.error) {
-                self.at += k;
-                return Ok(r);
+                break;
+            }
+            if high == CAP {
+                return Err(format!(
+                    "function {n}: no word count up to {CAP} gives a call"
+                ));
+            }
+            high = (high.max(1) * 2).min(CAP);
+        }
+        let mut low = 0;
+        while low < high {
+            let mid = low + (high - low) / 2;
+            let (r, bad) = attempt(mid);
+            if !bad && (r.status == 0 || self.error) {
+                high = mid;
+            } else {
+                low = mid + 1;
             }
         }
-        Err(format!(
-            "function {n}: no word count up to {CAP} gives a call"
-        ))
+        let r = attempt(high).0;
+        self.at += high;
+        Ok(r)
     }
+
     /// One call with 64 words from the start (rows with an error).
     fn fixed(&self, n: u32, prefix: &[f64]) -> Rec {
         let mut args = prefix.to_vec();
-        args.extend(self.words.iter().skip(self.at).take(64));
+        args.extend(self.words.iter().skip(self.at).take(CAP));
         rec(self.f32m, n, args).0
     }
 }
@@ -186,9 +205,8 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
         | "logistic" | "cauchy" | "pareto" | "gamma" | "beta" | "chi_squared" | "student_t"
         | "fisher_f" | "normal_truncated" | "normal_between" | "uniform_fine" | "bernoulli"
         | "geometric" | "poisson" => Some((floats(a)?, true)),
-        "uniform_below" | "bernoulli_ratio" | "hypergeometric" | "reservoir_skip_start" => {
-            Some((ints(a)?, name != "reservoir_skip_start"))
-        }
+        "uniform_below" | "bernoulli_ratio" | "hypergeometric" => Some((ints(a)?, true)),
+        "reservoir_skip_start" => Some((vec![bits(a.split(',').next().ok_or("no k")?)?], false)),
         "binomial" => {
             let (n, p) = a.split_once(',').ok_or("binomial args")?;
             Some((
@@ -201,10 +219,7 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
             p[1] *= p[0];
             Some((p, false))
         }
-        "stratified"
-        | "jittered_grid"
-        | "unit_sphere"
-        | "unit_ball" => Some((floats(a)?, false)),
+        "stratified" | "jittered_grid" | "unit_sphere" | "unit_ball" => Some((floats(a)?, false)),
         "dirichlet" => Some((lens(&floats(a)?), false)),
         "choose_sorted" => {
             let (n, k) = a.split_once(',').ok_or("choose_sorted args")?;
@@ -231,7 +246,11 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
         "cholesky_lower" => {
             let (n, c) = a.split_once(';').ok_or("cholesky args")?;
             let mut v = lens(&floats(c)?);
-            v.push(n.parse::<f64>().map_err(|e| e.to_string())?);
+            let n = n.parse::<f64>().map_err(|e| e.to_string())?;
+            v.push(n);
+            if variant.starts_with("badlower/") {
+                v.push(n * n + 1.0);
+            }
             Some((v, false))
         }
         "multivariate_normal" => {
@@ -253,8 +272,9 @@ fn replay(
     variant: &str,
     a: &str,
     f32m: bool,
-    error: bool,
+    expected_error: &str,
 ) -> Result<Rec, String> {
+    let error = expected_error != "-";
     // A row with no seed in its case needs no words.
     let mut ch = Chain::new(f32m, seg(variant, 's').unwrap_or(0));
     ch.error = error;
@@ -268,7 +288,11 @@ fn replay(
                 return Ok(rec(f32m, number, prefix).0);
             }
             ch.error = false;
-            for _ in 0..if sequential && error && variant.starts_with("huge/") { index } else { 0 } {
+            for _ in 0..if sequential && !expected_error.starts_with("InvalidInput:") {
+                index
+            } else {
+                0
+            } {
                 ch.next(number, &prefix)?;
             }
             return Ok(ch.fixed(number, &prefix));
@@ -423,7 +447,7 @@ fn main() -> ExitCode {
             let result = if multinomial {
                 multi(f32m, variant, &f)
             } else {
-                replay(name, number, variant, args, f32m, error != "-")
+                replay(name, number, variant, args, f32m, error)
             };
             match result {
                 Ok(r) if expected(error, &r) => {
@@ -464,7 +488,7 @@ fn main() -> ExitCode {
             failures.len(),
             failures.len().min(20)
         );
-        for x in failures.iter().take(200) {
+        for x in failures.iter().take(20) {
             let _ = writeln!(report, "{x}");
         }
         let _ = std::io::stderr().write_all(report.as_bytes());
