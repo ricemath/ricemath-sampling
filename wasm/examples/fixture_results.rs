@@ -6,8 +6,8 @@
 //! earlier calls are skipped: the words of a call are the least number that does not give
 //! `BadCall`. A row without an error must give `Ok`, a row with an error the error of its
 //! column; any other result is a failure (stderr, exit 1).
-use ricemath_sampling_wasm::{FUNCTION_NAMES, Fault, call};
 use core::fmt::Write as _;
+use ricemath_sampling_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::Write as _;
 use std::process::ExitCode;
 
@@ -251,7 +251,12 @@ fn replay(
         if error {
             return Ok(ch.fixed(number, &prefix));
         }
-        return seq(&mut ch, number, &prefix, if sequential { index + 1 } else { 1 });
+        return seq(
+            &mut ch,
+            number,
+            &prefix,
+            if sequential { index + 1 } else { 1 },
+        );
     }
     stateful(name, number, variant, a, error, &mut ch, index)
 }
@@ -306,7 +311,7 @@ fn stateful(
                     return Ok(r);
                 }
                 items = r.out.iter().take(k).copied().collect();
-                seen = r.out.get(k).copied().unwrap_or(0.0);
+                offered = r.out.get(k).copied().unwrap_or(0.0);
                 last = Some(r);
             }
             last.ok_or_else(|| "reservoir_offer: no call".to_string())
@@ -369,7 +374,7 @@ fn hex(v: &[f64]) -> String {
         .join(",")
 }
 
-fn main() {
+fn main() -> ExitCode {
     let (mut text, mut count, mut failures) = (String::new(), 0_usize, Vec::new());
     let mut seen = [false; 45];
     for (file, f32file) in FILES {
@@ -402,7 +407,9 @@ fn main() {
             };
             match result {
                 Ok(r) if expected(error, &r) => {
-                    seen[usize::try_from(number).unwrap_or(0)] = true;
+                    if let Some(s) = seen.get_mut(usize::try_from(number).unwrap_or(usize::MAX)) {
+                        *s = true;
+                    }
                     count += 1;
                     let ty = if f32m { "f32" } else { "f64" };
                     let field = if r.field.is_empty() { "-" } else { &r.field };
@@ -428,17 +435,20 @@ fn main() {
         }
     }
     if failures.is_empty() {
-        print!("{text}END {count}\n");
+        let _ = writeln!(text, "END {count}");
+        let _ = std::io::stdout().write_all(text.as_bytes());
+        ExitCode::SUCCESS
     } else {
-        eprintln!(
-            "{} failures, first {}:",
+        let mut report = format!(
+            "{} failures, first {}:\n",
             failures.len(),
             failures.len().min(20)
         );
         for x in failures.iter().take(20) {
-            eprintln!("{x}");
+            let _ = writeln!(report, "{x}");
         }
-        std::process::exit(1);
+        let _ = std::io::stderr().write_all(report.as_bytes());
+        ExitCode::FAILURE
     }
 }
 
