@@ -21,26 +21,26 @@ def uniform_below_f32(n: int, rng: Callable[[], int] | Iterator[int]) -> int: ..
 def shuffle(items: MutableSequence[int], rng: Callable[[], int] | Iterator[int]) -> None: ...
 def shuffle_f32(items: MutableSequence[int], rng: Callable[[], int] | Iterator[int]) -> None: ...
 def alias_build(
-    weights: Sequence[float],
+    weights: Sequence[int],
     threshold: MutableSequence[int],
     alias: MutableSequence[int],
     work: MutableSequence[int],
 ) -> int: ...
 def alias_build_f32(
-    weights: Sequence[float],
+    weights: Sequence[int],
     threshold: MutableSequence[int],
     alias: MutableSequence[int],
     work: MutableSequence[int],
 ) -> int: ...
 def alias_sample(
-    threshold: MutableSequence[int],
-    alias: MutableSequence[int],
+    threshold: Sequence[int],
+    alias: Sequence[int],
     total: int,
     rng: Callable[[], int] | Iterator[int],
 ) -> int: ...
 def alias_sample_f32(
-    threshold: MutableSequence[int],
-    alias: MutableSequence[int],
+    threshold: Sequence[int],
+    alias: Sequence[int],
     total: int,
     rng: Callable[[], int] | Iterator[int],
 ) -> int: ...
@@ -96,8 +96,8 @@ def normal_between(
 def normal_between_f32(
     mean: float, std_dev: float, lower: float, upper: float, rng: Callable[[], int] | Iterator[int]
 ) -> float: ...
-def cholesky_lower(covariance: Sequence[float], n: int, lower: Sequence[float]) -> None: ...
-def cholesky_lower_f32(covariance: Sequence[float], n: int, lower: Sequence[float]) -> None: ...
+def cholesky_lower(covariance: MutableSequence[float], n: int, lower: MutableSequence[float]) -> None: ...
+def cholesky_lower_f32(covariance: MutableSequence[float], n: int, lower: MutableSequence[float]) -> None: ...
 def multivariate_normal(
     mean: Sequence[float],
     lower: Sequence[float],
