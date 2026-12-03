@@ -10,22 +10,15 @@ use overload
 
 our $VERSION = '0.1.0';
 
-my %KIND_CLASS = (
-    1 => 'InvalidInput',
-    2 => 'NoValue',
-    3 => 'NoConvergence',
-    4 => 'NullPointer',
-    5 => 'Panic',
-    6 => 'UnknownError',
-);
-for my $suffix ( values %KIND_CLASS, 'LibraryNotFound' ) {
+my @KIND_CLASS = ( undef, qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError) );
+for my $suffix ( @KIND_CLASS[ 1 .. $#KIND_CLASS ], 'LibraryNotFound' ) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- builds the class tree from one list
     @{ __PACKAGE__ . "::${suffix}::ISA" } = (__PACKAGE__);
 }
 
 sub class_for_kind {
     my ( $class, $kind ) = @_;
-    return __PACKAGE__ . q{::} . ( $KIND_CLASS{ $kind // 0 } // 'UnknownError' );
+    return __PACKAGE__ . q{::} . ( $KIND_CLASS[ $kind // 0 ] // 'UnknownError' );
 }
 
 sub throw {
@@ -58,8 +51,6 @@ A function of the binding throws an object of a subclass of this class when the 
 library returns a non-zero code. The object stringifies to its message. Subclasses:
 C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>, C<Panic>,
 C<UnknownError> and C<LibraryNotFound>, in the namespace of this class.
-
-=head1 METHODS
 
 C<< Class->throw(%fields) >> dies with a new object. Accessors: C<status>, C<kind>,
 C<kind_name>, C<field>, C<reason>, C<position> (zero-based or undef), and the number

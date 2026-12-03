@@ -61,13 +61,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Sampling::FFI - Internal FFI::Platypus plumbing
-
-=head1 DESCRIPTION
-
-Internal. It finds the C library (the path in C<RICEMATH_SAMPLING_LIB>, else
-C<target/release/libricemath_sampling_capi.so> under the repository root), binds C
-functions and declares the error detail record. A missing library throws
-C<Math::RiceMath::Sampling::Error::LibraryNotFound>, naming both places.
+Math::RiceMath::Sampling::FFI - Internal: finds the C library (C<RICEMATH_SAMPLING_LIB>, else C<target/release/libricemath_sampling_capi.so>) and binds it
 
 =cut
