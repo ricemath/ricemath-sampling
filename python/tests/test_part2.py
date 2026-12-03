@@ -55,12 +55,14 @@ def parameters(name: str, raw: list[int]) -> dict:
             cursor += count
         elif key == "out":
             count = (
-                int(values[0]) ** int(values[1]) * int(values[1])
+                len(params["alpha"])
+                if name == "dirichlet"
+                else int(values[0]) ** int(values[1]) * int(values[1])
                 if name == "jittered_grid"
                 else int(values[cursor])
             )
             params[key] = [0] * count
-            cursor += name != "jittered_grid"
+            cursor += name not in {"jittered_grid", "dirichlet"}
         elif key == "perm":
             params[key] = [0] * params["n"]
         elif key in {"w", "seen", "len"}:
