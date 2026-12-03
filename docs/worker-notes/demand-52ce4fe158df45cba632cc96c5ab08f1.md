@@ -21,3 +21,4 @@ Full gate exit 1 in 218.54 seconds.
 First full gate stopped after 218.54 s because staticcheck tried its read-only home cache. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.
 Full gate with writable tool caches: exit 127 in 36.69 seconds.
 Added writable default tool caches under target/, preserving explicit environment overrides. Editing the running gate shifted its shell input and interrupted that run; now rerunning the stable gate without overrides.
+Stable gate rerun passed workspace checks and is finishing no_std tests. Default cache paths now stay within target/; no code edits during this run.
