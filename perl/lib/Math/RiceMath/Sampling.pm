@@ -46,22 +46,15 @@ my %NO_NATIVE_F32 = map { $_ => 1 } qw(uniform_below shuffle alias_build alias_s
 my %C_TYPE        = ( u => 'uint64', s => 'size_t', i => 'uint32', z => 'size_t' );
 my %PACK          = ( u => 'Q', i => 'L', z => 'J' );
 my @DETAIL_BITS   = ( [ 1, 'expected' ], [ 2, 'found' ], [ 4, 'index' ], [ 8, 'expected_value' ], [ 16, 'found_value' ] );
-
 our ( @EXPORT_OK, %ARGUMENTS );    # %ARGUMENTS: the argument names of each function, for the tests
-
 sub _token { my ($token) = @_; return length $token == 1 ? ( q{}, $token ) : split //msx, $token }
 
 sub _types_for {
     my ( $tokens, $float ) = @_;
     my %type = ( %C_TYPE, T => $float );
-    my @types;
-    for my $token ( @{$tokens} ) {
-        my ( $mode, $kind ) = _token($token);
-        push @types, $kind eq 'r' ? ( 'next_u64', 'opaque' ) : $mode eq q{} ? $type{$kind} : $mode eq '>' ? 'opaque' : ( 'opaque', 'size_t' );
-    }
+    my @types = map { my ( $m, $k ) = _token($_); $k eq 'r' ? ( 'next_u64', 'opaque' ) : $m eq q{} ? $type{$k} : $m eq '>' ? 'opaque' : ( 'opaque', 'size_t' ) } @{$tokens};
     return \@types;
 }
-
 sub _word_source {
     my ( $rng, $failures ) = @_;
     return sub {
@@ -71,7 +64,6 @@ sub _word_source {
         return 1 << 63;
     };
 }
-
 # Pack the buffers; return the C arguments, the packed buffers, the in-place ones and the result.
 sub _arguments {
     my ( $tokens, $values, $pack, $source ) = @_;
