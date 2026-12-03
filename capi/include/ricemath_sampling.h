@@ -123,6 +123,34 @@ int32_t rm_sampling_cholesky_lower_f32(const float *covariance, size_t covarianc
 int32_t rm_sampling_multivariate_normal_f32(const float *mean, size_t mean_len, const float *lower, size_t lower_len, float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_unit_sphere_f32(float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_unit_ball_f32(float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* gamma */
+int32_t rm_sampling_fisher_f(double d1, double d2, double *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_dirichlet(const double *alpha, size_t alpha_len, double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* bernoulli */
+int32_t rm_sampling_poisson(double mean, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_binomial(uint64_t n, double p, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_multinomial(uint64_t n, const double *weights, size_t weights_len, uint64_t *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* stratified */
+int32_t rm_sampling_latin_hypercube_centred(size_t n, double *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_jittered_grid(uint32_t k, size_t d, double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* subset */
+int32_t rm_sampling_reservoir_skip_start(uint64_t k, double *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_reservoir_skip_next(uint64_t k, double *w, uint64_t *out, uint64_t *slot, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* gamma */
+int32_t rm_sampling_fisher_f_f32(float d1, float d2, float *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_dirichlet_f32(const float *alpha, size_t alpha_len, float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* bernoulli */
+int32_t rm_sampling_poisson_f32(float mean, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_binomial_f32(uint64_t n, float p, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_multinomial_f32(uint64_t n, const float *weights, size_t weights_len, uint64_t *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* stratified */
+int32_t rm_sampling_latin_hypercube_centred_f32(size_t n, float *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_jittered_grid_f32(uint32_t k, size_t d, float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* subset */
+int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_reservoir_skip_next_f32(uint64_t k, float *w, uint64_t *out, uint64_t *slot, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* bernoulli */
+int32_t rm_sampling_hypergeometric(uint64_t population, uint64_t successes, uint64_t draws, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
