@@ -6,9 +6,62 @@ from inspect import Parameter, Signature
 from operator import index
 
 from ._errors import check
-from ._native import CALLBACK, LIB, PROTOTYPES, Detail
+from ._native import CALLBACK, LIB, PROTOTYPES, Detail, KINDS
+
+EXTRA_PROTOTYPES = (
+    ('fisher_f', 'd1:d d2:d out:D next_u64:r ctx:v detail:e', 'i'),
+    ('dirichlet', 'alpha:D alpha_len:z out:D out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('poisson', 'mean:d out:Q next_u64:r ctx:v detail:e', 'i'),
+    ('binomial', 'n:q p:d out:Q next_u64:r ctx:v detail:e', 'i'),
+    ('multinomial', 'n:q weights:D weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('latin_hypercube_centred', 'n:z out:D out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('jittered_grid', 'k:u d:z out:D out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('reservoir_skip_start', 'k:q out:D next_u64:r ctx:v detail:e', 'i'),
+    ('reservoir_skip_next', 'k:q w:D out:Q slot:Q next_u64:r ctx:v detail:e', 'i'),
+    ('fisher_f_f32', 'd1:f d2:f out:F next_u64:r ctx:v detail:e', 'i'),
+    ('dirichlet_f32', 'alpha:F alpha_len:z out:F out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('poisson_f32', 'mean:f out:Q next_u64:r ctx:v detail:e', 'i'),
+    ('binomial_f32', 'n:q p:f out:Q next_u64:r ctx:v detail:e', 'i'),
+    ('multinomial_f32', 'n:q weights:F weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('latin_hypercube_centred_f32', 'n:z out:F out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('jittered_grid_f32', 'k:u d:z out:F out_len:z next_u64:r ctx:v detail:e', 'i'),
+    ('reservoir_skip_start_f32', 'k:q out:F next_u64:r ctx:v detail:e', 'i'),
+    ('reservoir_skip_next_f32', 'k:q w:F out:Q slot:Q next_u64:r ctx:v detail:e', 'i'),
+    ('hypergeometric', 'population:q successes:q draws:q out:Q next_u64:r ctx:v detail:e', 'i'),
+)
+PROTOTYPES += tuple(
+    ("rm_sampling_" + name, tuple((key, KINDS[kind]) for item in args.split()
+     for key, kind in [item.split(":")]), c.c_int32)
+    for name, args, _ in EXTRA_PROTOTYPES
+)
+for symbol, parameters, result in PROTOTYPES:
+    native_call = getattr(LIB, symbol)
+    native_call.argtypes = [kind for _, kind in parameters]
+    native_call.restype = result
 
 FUNCTIONS = {
+    "gamma": "shape scale rng",
+    "beta": "a b rng",
+    "chi_squared": "degrees_of_freedom rng",
+    "student_t": "degrees_of_freedom rng",
+    "dirichlet": "alpha out rng",
+    "fisher_f": "d1 d2 rng",
+    "poisson": "mean rng",
+    "binomial": "n p rng",
+    "bernoulli": "p rng",
+    "bernoulli_ratio": "numerator denominator rng",
+    "geometric": "p rng",
+    "hypergeometric": "population successes draws rng",
+    "multinomial": "n weights out rng",
+    "stratified": "out rng",
+    "latin_hypercube": "n out perm rng",
+    "latin_hypercube_centred": "n out perm rng",
+    "jittered_grid": "k d out rng",
+    "choose_sorted": "n out rng",
+    "reservoir_offer": "items seen item rng",
+    "reservoir_skip_start": "k rng",
+    "reservoir_skip_next": "k w rng",
+    "weighted_reservoir_offer": "items keys len item weight rng",
     "uniform_open": "bits",
     "uniform_fine": "rng",
     "uniform_below": "n rng",
@@ -41,7 +94,7 @@ def factory(name: str, parameters: str, suffix: str) -> object:
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
     )
     native = "rm_sampling_" + ("shuffle_u64" if name == "shuffle" else name)
-    native += "" if name in {"uniform_below", "shuffle", "alias_build", "alias_sample"} else suffix
+    native += "" if name in {"uniform_below", "shuffle", "alias_build", "alias_sample", "bernoulli_ratio", "hypergeometric", "choose_sorted", "reservoir_offer"} else suffix
     prototype = next(args for symbol, args, _ in PROTOTYPES if symbol == native)
 
     def invoke(*args: object, **kwargs: object) -> object:
@@ -62,13 +115,15 @@ def factory(name: str, parameters: str, suffix: str) -> object:
             (kind._type_ for key, kind in prototype if key == "out" and key not in bound), None
         )
         output = output_kind() if output_kind else None
+        slot = c.c_uint64()
+        bound["_slot"] = slot
         bound["_output"] = output
         state = (bound, buffers, callback, detail)
         actual = [argument(key, kind, state) for key, kind in prototype]
         code = getattr(LIB, native)(*actual)
         for key, value in buffers.items():
             if (
-                key not in {"weights", "covariance", "mean"}
+                key not in {"weights", "covariance", "mean", "alpha"}
                 and not (key == "lower" and name == "multivariate_normal")
                 and name != "alias_sample"
             ):
@@ -76,6 +131,8 @@ def factory(name: str, parameters: str, suffix: str) -> object:
         if failures:
             raise failures[0]
         check(code, detail)
+        if name == "reservoir_skip_next":
+            return output.value, slot.value
         return output.value if output is not None else None
 
     invoke.__name__, invoke.__doc__, invoke.__signature__ = (
@@ -104,6 +161,8 @@ def argument(key: str, kind: type, state: tuple) -> object:
         value = callback
     elif key == "ctx":
         value = None
+    elif key == "slot":
+        value = c.byref(bound["_slot"])
     elif key.endswith("_len"):
         value = len(bound[key[:-4]])
     elif key == "out" and key not in bound:
