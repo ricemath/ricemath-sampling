@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | Module ABI, uniform, alias, inversion and normal calls | Implemented |
 | 2 | Remaining numbered calls | Implemented |
-| 3 | JavaScript wrapper and BigInt conversion | Pending |
+| 3 | JavaScript wrapper and BigInt conversion | done |
 | 4 | Gate integration, types and fixture replay | Pending |
 | 5 | Wrapper documentation and example | Pending |
 
