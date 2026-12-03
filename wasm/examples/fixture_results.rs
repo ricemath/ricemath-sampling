@@ -137,7 +137,7 @@ impl Chain {
     /// One call with 64 words from the start (rows with an error).
     fn fixed(&self, n: u32, prefix: &[f64]) -> Rec {
         let mut args = prefix.to_vec();
-        args.extend(self.words.iter().take(64));
+        args.extend(self.words.iter().skip(self.at).take(64));
         rec(self.f32m, n, args).0
     }
 }
@@ -196,9 +196,12 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
                 true,
             ))
         }
+        "latin_hypercube" | "latin_hypercube_centred" => {
+            let mut p = floats(a)?;
+            p[1] *= p[0];
+            Some((p, false))
+        }
         "stratified"
-        | "latin_hypercube"
-        | "latin_hypercube_centred"
         | "jittered_grid"
         | "unit_sphere"
         | "unit_ball" => Some((floats(a)?, false)),
@@ -258,6 +261,10 @@ fn replay(
     let index = usize::try_from(seg(variant, 'i').unwrap_or(0)).map_err(|e| e.to_string())?;
     if let Some((prefix, sequential)) = simple(name, variant, a)? {
         if error {
+            ch.error = false;
+            for _ in 0..if sequential { index } else { 0 } {
+                ch.next(number, &prefix)?;
+            }
             return Ok(ch.fixed(number, &prefix));
         }
         return seq(

@@ -2,3 +2,4 @@ Continue existing WebAssembly gate implementation; preserve packet scope and fix
 Investigate native fixture replay failure for latin_hypercube and formatting gate findings.
 Fix allowed implementation files, prove focused checks and negative checks, then run tools/gate.sh.
 Baseline example reproduced; inspecting packed-call word handling and fixture dimensions before the minimal fix.
+Baseline failed with 216 rows: Latin hypercube dimensions and error-row stream positions are incorrect. Fixed both mappings; rerunning native replay.
