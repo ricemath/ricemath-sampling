@@ -26,3 +26,4 @@ Stable gate reached Go static analysis after all Rust, no_std, documentation, cr
 Go static analysis reported zero issues; race tests and one-shot benchmarks passed. Gate is running Go cross-builds before the final wasm step.
 Stable gate without environment overrides: exit 0 in 194.42 seconds.
 Go cross-builds continue without errors. The completed focused wasm replay remains 7293 equal-bit rows; waiting for the gate to repeat that proof.
+COMPLETE: stable tools/gate.sh exited 0 in 194.42 s and ended GATE GREEN; types check matched 3 value exports and 46 functions; wasm replay matched all 7293 rows. Both deliberate failures and both missing-prerequisite skip branches were verified; mutations restored, fixtures unchanged. Launcher handles commits.
