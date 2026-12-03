@@ -179,6 +179,8 @@ The package `python/ricemath_sampling` uses standard-library `ctypes` to call th
 It is not published; no wheel is distributed. See [docs/python.md](docs/python.md) for setup,
 the API, thread rules and a checked example.
 
+A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
+
 ## Licence
 
 MIT OR Apache-2.0.
