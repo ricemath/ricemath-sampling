@@ -36,8 +36,8 @@ my %BOTH  = map { $_ => 1 } qw(uniform_below shuffle alias_build alias_sample);
 
 sub cases {
     my ( %counts, %seen, @rows );
-    open my $source, '<',
-        $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";    ## no critic (InputOutput::RequireBriefOpen) -- the loop below reads the handle
+    my $path = $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
+    open my $source, '<', $path;    ## no critic (InputOutput::RequireBriefOpen) -- the loop below reads the handle
     while ( my $line = <$source> ) {
         my @f = split q{ }, $line;
         next if !@f || $f[0] ne 'R';
