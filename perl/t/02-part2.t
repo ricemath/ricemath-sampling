@@ -9,7 +9,7 @@ use FindBin qw($Bin);
 
 BEGIN {
     for my $module ( [ 'Test2::V0', 'Test2::V0' ], [ 'FFI::Platypus', 'FFI::Platypus::Buffer' ] ) {
-        next if eval { require "$_.pm" =~ s{::}{/}grmsx for @{$module}; 1 };
+        next if eval { require "$_.pm" =~ s{::}{/}grmsx for @{$module}; 1 };    ## no critic (Modules::RequireBarewordIncludes) -- loads a module by a computed name
         print "1..0 # SKIP $module->[0] is not installed\n";
         exit 0;
     }
@@ -19,7 +19,7 @@ BEGIN {
 
 # Expected bits: one run of the Rust core (wasm example fixture_results), one "R" row per case.
 # Floats of f32 rows are f64 bits of the f32 value; compare them after pack 'f'.
-sub float_of { return unpack 'd', pack 'Q', hex $_[0] }
+sub float_of { return unpack 'd', pack 'Q', hex $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- one-line helper on a single argument
 my %NAMES = %Math::RiceMath::Sampling::ARGUMENTS;
 my %BUFFER_OUT = ( alias_build => 'threshold alias work', alias_weights_from_float => 'scaled', shuffle => 'items',
     alias_build_float => 'scaled threshold alias work', cholesky_lower => 'lower', multivariate_normal => 'out',
@@ -29,7 +29,7 @@ my %BOTH  = map { $_ => 1 } qw(uniform_below shuffle alias_build alias_sample);
 
 sub cases {
     my ( %counts, %seen, @rows );
-    open my $source, '<', $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
+    open my $source, '<', $ENV{RICEMATH_SAMPLING_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";    ## no critic (InputOutput::RequireBriefOpen) -- the loop below reads the handle
     while ( my $line = <$source> ) {
         my @f = split q{ }, $line;
         next if !@f || $f[0] ne 'R';
@@ -51,7 +51,7 @@ sub parameters {
     my $cursor = 0;
     my $build = $name =~ /\Aalias_(?:build|build_float|weights_from_float)\z/msx;
     for my $param ( split q{ }, $NAMES{$name} ) {
-        if ( $param eq 'rng' ) { $params{$param} = [ @{$raw}[ $cursor .. $#{$raw} ] ] }
+        if ( $param eq 'rng' ) { $params{$param} = [ @{$raw}[ $cursor .. $#{$raw} ] ] }    ## no critic (ControlStructures::ProhibitCascadingIfElse) -- one branch per parameter kind
         elsif ($build) {
             $params{$param} = $param eq 'weights' ? [ @{ $name eq 'alias_build' ? $raw : $values } ] : [ (0) x @{$values} ];
         }
@@ -73,7 +73,7 @@ sub parameters {
     return \%params;
 }
 
-sub same_bits {
+sub same_bits {    ## no critic (Subroutines::ProhibitManyArgs) -- test helper, named list from the caller
     my ( $precision, $name, $params, $index, $actual, $bits ) = @_;
     my $count = @{ $params->{weights} // [] };
     my $exact = ( $name =~ /\A(?:shuffle|uniform_below)\z/msx )
