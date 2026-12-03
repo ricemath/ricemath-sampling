@@ -10,3 +10,4 @@ Kept implementation and documentation compact to respect the 400-line row limit.
 Workspace tests passed, including all WebAssembly native tests and core doctests. The gate is checking no_std mode, documentation, C integration and Go compatibility next.
 The no_std test suite passed. Final formatting and strict lint checks passed after compacting helper layout; rebuilding the final artifact while the gate completes documentation and language integration.
 Final artifact rebuild and native tests passed (4 tests, 0 failures, 0.01 s). Final WebAssembly size: 184029 bytes; imports: []; final Node ABI smoke passed. All 23 named core functions remain available; no signature or behavior discrepancy was found.
+Gate reached Go lint but staticcheck could not write its default cache outside the sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE redirected under target/.
