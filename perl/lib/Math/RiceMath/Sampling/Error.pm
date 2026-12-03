@@ -78,10 +78,4 @@ The number fields that the C detail marks in its C<set> bits. Others are undef.
 
 =back
 
-=head1 LICENSE
-
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
-
 =cut

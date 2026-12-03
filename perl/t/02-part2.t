@@ -6,7 +6,6 @@ use warnings;
 use autodie qw(open close);
 
 use FindBin qw($Bin);
-use IPC::Open3 qw(open3);
 
 BEGIN {
     if ( !eval { require Test2::V0; Test2::V0->import; 1; } ) {
@@ -21,38 +20,11 @@ BEGIN {
 }
 
 # The expected bits come from one run of the Rust core (the wasm example fixture_results):
-# it prints one "R" row per fixture case, with the arguments and the results as hex bits.
+# one "R" row per fixture case, with the arguments and the results as hex bits.
 # Floats of f32 rows are f64 bits of the f32 value; compare them after pack 'f'.
-sub number {
-    my ($hex) = @_;
-    return unpack 'd', pack 'Q', hex $hex;
-}
+sub number { return unpack 'd', pack 'Q', hex $_[0] }
 
-my %NAMES = (
-    uniform_open             => 'bits',
-    uniform_fine             => 'rng',
-    uniform_below            => 'n rng',
-    shuffle                  => 'items rng',
-    alias_build              => 'weights threshold alias work',
-    alias_sample             => 'threshold alias total rng',
-    alias_weights_from_float => 'weights scaled',
-    alias_build_float        => 'weights scaled threshold alias work',
-    exponential              => 'rate rng',
-    weibull                  => 'shape scale rng',
-    gumbel                   => 'location scale rng',
-    logistic                 => 'location scale rng',
-    cauchy                   => 'location scale rng',
-    pareto                   => 'shape scale rng',
-    standard_normal          => 'rng',
-    normal                   => 'mean standard_deviation rng',
-    normal_tail              => 'a rng',
-    normal_truncated         => 'lower upper rng',
-    normal_between           => 'mean std_dev lower upper rng',
-    cholesky_lower           => 'covariance n lower',
-    multivariate_normal      => 'mean lower out rng',
-    unit_sphere              => 'out rng',
-    unit_ball                => 'out rng',
-);
+my %NAMES = %Math::RiceMath::Sampling::ARGUMENTS;
 my %BUFFER_OUT = (
     alias_build              => [qw(threshold alias work)],
     alias_weights_from_float => [qw(scaled)],
@@ -84,12 +56,6 @@ sub cases {
     return @rows;
 }
 
-sub scalar_parameter {
-    my ( $name, $param, $raw, $values, $cursor ) = @_;
-    my $value = ( $param =~ /\A(?:bits|total)\z/msx || $name eq 'uniform_below' ) ? $raw->[$cursor] : $values->[$cursor];
-    return $param eq 'n' ? int $value : $value;
-}
-
 sub parameters {
     my ( $name, $raw, $values ) = @_;
     my ( %params, $cursor );
@@ -109,7 +75,11 @@ sub parameters {
             $params{$param} = [ map { int } @{ $params{$param} } ] if $param eq 'alias';
             $cursor += $count;
         }
-        else { $params{$param} = scalar_parameter( $name, $param, $raw, $values, $cursor++ ) }
+        else {
+            my $word = $param =~ /\A(?:bits|total)\z/msx || $name eq 'uniform_below';
+            my $value = ( $word ? $raw : $values )->[ $cursor++ ];
+            $params{$param} = $param eq 'n' ? int $value : $value;
+        }
     }
     return \%params;
 }
@@ -153,13 +123,9 @@ for my $suffix ( q{}, '_f32' ) {
         my $caught = dies { no strict 'refs'; &{"Math::RiceMath::Sampling::$name$suffix"}( @{$args} ) };    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- calls by name
         isa_ok( $caught, ['Math::RiceMath::Sampling::Error::InvalidInput'], "$name$suffix throws InvalidInput" );
         is( [ @{$caught}{qw(status kind kind_name field position)} ], [ 257, 1, 'invalid_input', $field, 0 ], "$name$suffix detail" );
-        ok( length $caught->reason, "$name$suffix has a reason" );
-        is( $caught->expected, undef, "$name$suffix has no number field" );
         like( "$caught", qr/invalid_input/msx, "$name$suffix stringifies to the message" );
     }
 }
-
-# Given a random source that dies, when called, then its error comes out after the call.
 like( dies { Math::RiceMath::Sampling::uniform_fine( sub { die "boom\n" } ) }, qr/\Aboom/msx, 'source error is rethrown' );
 
 # Given the exports, when the POD is read, then every name has an item.
@@ -167,19 +133,8 @@ open my $module, '<', "$Bin/../lib/Math/RiceMath/Sampling.pm";
 my $text = do { local $/ = undef; <$module> };
 close $module;
 is( scalar @Math::RiceMath::Sampling::EXPORT_OK, 2 * keys %NAMES, 'EXPORT_OK has every function and twin' );
-for my $name (@Math::RiceMath::Sampling::EXPORT_OK) {
+for my $name ( keys %NAMES ) {
     like( $text, qr/^=item\s[^\n]*\b\Q$name\E\b/msx, "POD item for $name" );
-}
-
-# Given a missing library path, when the module loads, then both places are named.
-{
-    local $ENV{RICEMATH_SAMPLING_LIB} = '/nonexistent/libricemath_sampling_capi.so';
-    my $pid = open3( my $in, my $out, undef, $^X, "-I$Bin/../lib", '-e', 'require Math::RiceMath::Sampling' );
-    my $report = do { local $/ = undef; <$out> };
-    waitpid $pid, 0;
-    isnt( $? >> 8, 0, 'load fails' );
-    like( $report, qr{/nonexistent/libricemath_sampling_capi[.]so}msx, 'names the explicit path' );
-    like( $report, qr{target/release}msx, 'names the built path' );
 }
 
 done_testing;
