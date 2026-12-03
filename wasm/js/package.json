@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/sampling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath sampling WebAssembly module.",
+  "type": "module",
+  "main": "sampling.js",
+  "types": "sampling.d.ts",
+  "exports": {
+    ".": {
+      "types": "./sampling.d.ts",
+      "default": "./sampling.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
