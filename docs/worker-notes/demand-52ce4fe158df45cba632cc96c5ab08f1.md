@@ -17,3 +17,5 @@ Workspace compilation completed; existing replay, strata, and property tests are
 Workspace tests passed, including eight wasm tests. Native replay timing passed at 48.75 s including Cargo wait/build; Node replay passed at 0.80 s. Gate is compiling no_std tests next.
 No_std tests are passing through replay guards and vector samplers; waiting for documentation, cross-build, C, Go, and final wasm steps.
 No_std tests, documentation, microcontroller build, generated C header, and 377 C smoke checks passed. Gate continues through C and Go checks before final wasm replay.
+Full gate exit 1 in 218.54 seconds.
+First full gate stopped after 218.54 s because staticcheck tried its read-only home cache. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.
