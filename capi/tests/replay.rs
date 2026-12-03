@@ -303,7 +303,7 @@ fn replay_values_and_integers() {
     for (name, text, expected, expected_errors, functions) in [
         ("values.tsv", FLOAT64, 1105, 35, 17),
         ("values_f32.tsv", FLOAT32, 1090, 41, 17),
-        ("integers.tsv", INTEGERS, 493, 24, 11),
+        ("integers.tsv", INTEGERS, 502, 24, 11),
     ] {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
