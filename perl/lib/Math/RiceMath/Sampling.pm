@@ -12,9 +12,8 @@ our $VERSION = '0.1.0';
 # Loaded when this module runs, not when it compiles (a syntax check needs no FFI::Platypus).
 require Math::RiceMath::Sampling::FFI;
 
-# Tokens in C order (a buffer is followed by its length, the detail is last):
-#   T float  u uint64  s size_t  r random source  <x read only  =x in place  >x result (x: T u i z)
-# Row: Perl name, C name, Perl argument names, tokens. A twin _f32 uses float for T.
+# Row: Perl name, C name, argument names, tokens in C order (T float, u uint64, s size_t, r source;
+# <x read only, =x in place, >x result; x is T u i z). A twin _f32 uses float for T.
 my @TABLE = (
     [ 'uniform_open',             'uniform_open',             'bits',                                'u >T' ],
     [ 'uniform_fine',             'uniform_fine',             'rng',                                 'r >T' ],
@@ -139,26 +138,19 @@ Math::RiceMath::Sampling - Sampling through the RiceMath C library
 
 =head1 DESCRIPTION
 
-The Perl binding for the RiceMath sampling C library (FFI::Platypus). Each function has
-a C<_f32> twin that uses C float. A C<$rng> is a code reference that returns one 64-bit
-word per call, or an array reference of words. An array reference that the C function
-fills is changed in place. The scalar result is the return value.
+Binding of the RiceMath sampling C library (FFI::Platypus). A C<$rng> is a code reference
+that returns one 64-bit word per call, or an array reference of words. An array reference
+that the C function fills is changed in place. The scalar result is the return value.
 
 =head1 FUNCTIONS
 
 =over 4
 
-=item uniform_open, uniform_fine, uniform_below, shuffle
-
-=item alias_build, alias_sample, alias_weights_from_float, alias_build_float
-
-=item exponential, weibull, gumbel, logistic, cauchy, pareto
-
-=item standard_normal, normal, normal_tail, normal_truncated, normal_between, cholesky_lower, multivariate_normal, unit_sphere, unit_ball
-
-=back
+=item uniform_open, uniform_fine, uniform_below, shuffle, alias_build, alias_sample, alias_weights_from_float, alias_build_float, exponential, weibull, gumbel, logistic, cauchy, pareto, standard_normal, normal, normal_tail, normal_truncated, normal_between, cholesky_lower, multivariate_normal, unit_sphere, unit_ball
 
 Each has a C<_f32> twin. The arguments are those of the Rust functions of the same name.
+
+=back
 
 =head1 ERRORS
 
