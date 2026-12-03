@@ -2,7 +2,7 @@
 use core::ffi::CStr;
 use ricemath_sampling::{Float, RandomSource, alias, inversion, normal, uniform};
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 /// Invalid encoding or a function reserved for a later part.
 pub const RM_SAMPLING_WASM_BAD_CALL: i32 = 100;
@@ -253,7 +253,7 @@ mod tests {
         assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {number}");
     }
     fn replay<T: Float>() -> Result<(), Fault> {
-        let words = vec![f64::from_bits(1 << 63); 64];
+        let words = vec![f64::from_bits((1 << 63) + 1); 64];
         macro_rules! check {
             ($id:expr, $f:path $(, $p:expr)*) => {{
                 let mut rng = Words { words: words.iter(), exhausted: false };
@@ -262,15 +262,15 @@ mod tests {
                 same::<T>($id, &args, &[y.to_f64()]);
             }};
         }
-        check!(0, normal::standard_normal); check!(1, normal::normal, 1.00000003, 2.00000007);
-        check!(2, normal::normal_tail, 1.00000003); check!(3, inversion::exponential, 2.00000007);
-        check!(4, inversion::weibull, 2.00000007, 3.00000009); check!(5, inversion::gumbel, 1.00000003, 2.00000007);
-        check!(6, inversion::logistic, 1.00000003, 2.00000007); check!(7, inversion::cauchy, 1.00000003, 2.00000007);
-        check!(8, inversion::pareto, 2.00000007, 3.00000009); check!(35, normal::normal_truncated, -1.0, 2.0);
-        check!(36, normal::normal_between, 1.00000003, 2.00000007, -1.0, 3.0);
+        check!(0, normal::standard_normal); check!(1, normal, 1.000_000_03, 2.000_000_07);
+        check!(2, normal::normal_tail, 1.000_000_03); check!(3, inversion::exponential, 2.000_000_07);
+        check!(4, inversion::weibull, 2.000_000_07, 3.000_000_09); check!(5, inversion::gumbel, 1.000_000_03, 2.000_000_07);
+        check!(6, inversion::logistic, 1.000_000_03, 2.000_000_07); check!(7, inversion::cauchy, 1.000_000_03, 2.000_000_07);
+        check!(8, inversion::pareto, 2.000_000_07, 3.000_000_09); check!(35, normal::normal_truncated, -1.0, 2.0);
+        check!(36, normal::normal_between, 1.000_000_03, 2.000_000_07, -1.0, 3.0);
         let mut rng = Words { words: words.iter(), exhausted: false };
         same::<T>(13, &words, &[uniform::uniform_fine::<T, _>(&mut rng).to_f64()]);
-        same::<T>(14, &words[..1], &[uniform::uniform_open::<T>(1 << 63).to_f64()]);
+        same::<T>(14, &words[..1], &[uniform::uniform_open::<T>((1 << 63) + 1).to_f64()]);
         let mut args = vec![f64::from_bits(u64::MAX)]; args.extend_from_slice(&words);
         let mut rng = Words { words: words.iter(), exhausted: false };
         same::<T>(18, &args, &[f64::from_bits(core(uniform::uniform_below(u64::MAX, &mut rng), &[])?)]);
@@ -278,11 +278,11 @@ mod tests {
         let mut args = vec![3.0]; emit_int(&mut args, &items); args.extend_from_slice(&words);
         let mut rng = Words { words: words.iter(), exhausted: false }; core(uniform::shuffle(&mut items, &mut rng), &[])?;
         let mut expected = Vec::new(); emit_int(&mut expected, &items); same::<T>(19, &args, &expected);
-        let float_weights = floats::<T>(&[1.00000003, 2.00000007, 3.00000009]);
+        let float_weights = floats::<T>(&[1.000_000_03, 2.000_000_07, 3.000_000_09]);
         for id in [23, 27, 28] {
             let (mut scaled, mut threshold, mut aliases, mut work) = ([0; 3], [0; 3], [0; 3], [0; 3]);
             let mut expected = Vec::new();
-            let args = if id == 23 { vec![f64::from_bits(1), f64::from_bits(2), f64::from_bits(3)] } else { vec![1.00000003, 2.00000007, 3.00000009] };
+            let args = if id == 23 { vec![f64::from_bits(1), f64::from_bits(2), f64::from_bits(3)] } else { vec![1.000_000_03, 2.000_000_07, 3.000_000_09] };
             if id == 27 {
                 expected.push(f64::from(core(alias::alias_weights_from_float(&float_weights, &mut scaled), &[])?)); emit_int(&mut expected, &scaled);
             } else {
@@ -297,12 +297,12 @@ mod tests {
             }
             same::<T>(id, &args, &expected);
         }
-        let covariance = floats::<T>(&[4.00000013, 1.0, 1.0, 2.00000007]); let mut lower = [T::ZERO; 4];
+        let covariance = floats::<T>(&[4.000_000_13, 1.0, 1.0, 2.000_000_07]); let mut lower = [T::ZERO; 4];
         core(normal::cholesky_lower(&covariance, 2, &mut lower), &[])?;
         let mut expected = Vec::new(); emit(&mut expected, &lower);
-        same::<T>(37, &[4.0, 4.00000013, 1.0, 1.0, 2.00000007, 2.0], &expected);
+        same::<T>(37, &[4.0, 4.000_000_13, 1.0, 1.0, 2.000_000_07, 2.0], &expected);
         for id in 38..=40 {
-            let mean = floats::<T>(&[1.00000003, 2.00000007]); let mut values = [T::ZERO; 2]; let mut args = Vec::new();
+            let mean = floats::<T>(&[1.000_000_03, 2.000_000_07]); let mut values = [T::ZERO; 2]; let mut args = Vec::new();
             if id == 38 { args.push(2.0); emit(&mut args, &mean); args.push(4.0); emit(&mut args, &lower); }
             args.push(2.0); args.extend_from_slice(&words);
             let mut rng = Words { words: words.iter(), exhausted: false };
@@ -318,7 +318,7 @@ mod tests {
             for (id, args, code, field) in [(18, vec![f64::from_bits(0)], 257, "n"), (23, vec![], 257, "weights"), (3, vec![-1.0], 257, "rate"), (1, vec![0.0, -1.0], 513, "standard_deviation")] {
                 STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.valid = true; s.result = vec![1.0]; });
                 assert_eq!(if f32_mode { rm_sampling_wasm_call_f32(id) } else { rm_sampling_wasm_call(id) }, code);
-                STATE.with(|s| { let s = s.borrow(); assert!(s.result.is_empty()); assert_eq!(s.detail.code, code); assert_eq!(s.detail.set, 0); assert_eq!(s.detail.field.iter().take(field.len()).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.result.len(), 0); assert_eq!(s.detail.code, code); assert_eq!(s.detail.set, 0); assert_eq!(s.detail.field.iter().take(field.len()).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
             }
             for (id, args) in [(14, vec![]), (14, vec![0.0, 0.0]), (3, vec![]), (3, vec![1.0]), (24, vec![3.0]), (37, vec![0.5]), (9, vec![]), (u32::MAX, vec![])] {
                 STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.result = vec![1.0]; });
