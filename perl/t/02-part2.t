@@ -20,7 +20,11 @@ BEGIN {
 # Expected bits: one run of the Rust core (wasm example fixture_results), one "R" row per case.
 # Floats of f32 rows are f64 bits of the f32 value; compare them after pack 'f'.
 sub float_of { return unpack 'd', pack 'Q', hex $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- one-line helper on a single argument
-my %NAMES      = %Math::RiceMath::Sampling::ARGUMENTS;
+my %NAMES = map { $_ => $Math::RiceMath::Sampling::ARGUMENTS{$_} }
+    qw(uniform_open uniform_fine uniform_below shuffle alias_build alias_sample
+    alias_weights_from_float alias_build_float exponential weibull gumbel logistic cauchy pareto
+    standard_normal normal normal_tail normal_truncated normal_between cholesky_lower
+    multivariate_normal unit_sphere unit_ball);
 my %BUFFER_OUT = (
     alias_build              => 'threshold alias work',
     alias_weights_from_float => 'scaled',
@@ -162,7 +166,7 @@ like(
 # Given the exports, when the POD is read, then every name has an item.
 my $text = do { local ( @ARGV, $/ ) = "$Bin/../lib/Math/RiceMath/Sampling.pm"; <> };
 is( scalar @Math::RiceMath::Sampling::EXPORT_OK,
-    2 * keys %NAMES,
+    2 * keys %Math::RiceMath::Sampling::ARGUMENTS,
     'EXPORT_OK has every function and twin'
 );
 like( $text, qr/^=item\s[^\n]*\b\Q$_\E\b/msx, "POD item for $_" ) for keys %NAMES;
