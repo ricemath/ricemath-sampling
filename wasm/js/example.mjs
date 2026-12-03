@@ -10,7 +10,7 @@ console.log(`version ${m.version}, ${m.functionNames.length} functions`);
 show('standardNormal', m.f64.standardNormal(words));
 show('exponential', m.f64.exponential(2, words));
 show('uniformBelow', m.f64.uniformBelow(10n, words));
-show('poisson', m.f64.poisson(4, words));
+show('gamma', m.f64.gamma(2, 1, words));
 show('normal f32', m.f32.normal(0, 1, words));
 try {
   m.f64.exponential(-1, words);
