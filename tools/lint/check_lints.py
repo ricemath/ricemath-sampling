@@ -258,6 +258,18 @@ def ruff_pairs_of_baseline(text: str) -> set[tuple[str, str]]:
     return pairs
 
 
+def run_ruff(root: pathlib.Path) -> subprocess.CompletedProcess[str]:
+    """Run ruff on the folders tools and tests under `root`; return the finished process.
+
+    The command is a list of literals (ruff comes from PATH; `rule_5` checks with
+    `shutil.which` that it is installed), so no input of the caller reaches the command.
+    """
+    return subprocess.run(  # ruff: literal command, no shell
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+         "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False)
+
+
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     """R5: the shape of ruff-baseline.toml, and its pairs when ruff is installed."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -273,9 +285,7 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
           if (root / d).is_dir()]
     if not py:
         return
-    run = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
-        cwd=root, capture_output=True, text=True, check=False)
+    run = run_ruff(root)
     found = {(str(pathlib.Path(r["filename"]).resolve().relative_to(root.resolve())), r["code"])
              for r in json.loads(run.stdout or "[]") if r.get("code")}
     want = ruff_pairs_of_baseline(text)
