@@ -46,13 +46,13 @@ fn latin_hypercube_centred_rejects_empty_out() {
     let mut out: [f64; 0] = [];
     let mut perm = [0_u32; 3];
     assert_eq!(
-        input_name(latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
+        input_name(&latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
         "out"
     );
     // Length not a multiple of n, but not shorter than n.
     let mut out = [0.0_f64; 7];
     assert_eq!(
-        input_name(latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
+        input_name(&latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
         "out"
     );
 }
@@ -62,7 +62,7 @@ fn jittered_grid_cell_count_limit_is_exclusive() {
     // k^d = 2^32 exactly must be refused with the name `d`.
     let mut out: [f64; 0] = [];
     assert_eq!(
-        input_name(jittered_grid(65_536, 2, &mut out, &mut Zero)),
+        input_name(&jittered_grid(65_536, 2, &mut out, &mut Zero)),
         "d"
     );
 }
