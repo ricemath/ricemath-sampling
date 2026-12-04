@@ -28,18 +28,21 @@ def parse():
         if not m or m.group(1) in ("error_kind",):
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
-        entry = {"c": name, "params": [], "out": None, "words": False}
+        entry = {"c": name, "params": [], "out": None, "words": False, "order": []}
         ok = True
         for p in params:
             pm = re.match(r"^(?:const )?([\w ]+?) ?(\*?) ?(\w+)$", p.replace("*", " * "))
             typ, star, pname = pm.group(1).strip(), pm.group(2), pm.group(3)
             if p.startswith("rm_sampling_next_u64"):
                 entry["words"] = True
+                entry["order"].append("nx, ctx")
             elif pname in ("ctx", "detail"):
                 continue
             elif star and pname == "out" and typ in OUT_KIND and entry["out"] is None:
                 entry["out"] = (typ, OUT_KIND[typ])
+                entry["order"].append("(%s *)out" % typ)
             elif not star and typ in SCALAR and not pname.endswith("_len"):
+                entry["order"].append(CAST[typ] + "a[%d]" % len(entry["params"]))
                 entry["params"].append((typ, pname))
             else:
                 ok = False
