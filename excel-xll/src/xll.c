@@ -137,30 +137,11 @@ static XLOPER12 *invoke(enum function fn, const char *kinds, const struct argume
 #include "udf_list.h"
 #undef UDF
 struct registration { const char *procedure; const char *type; const char *name; const char *args; const char *help; };
-#define TYPE_DDDDR "QBBBBQ$"
-#define TYPE_DDR "QBBQ$"
-#define TYPE_DR "QBQ$"
-#define TYPE_FFFR "QQQQQ$"
-#define TYPE_FFR "QQQQ$"
-#define TYPE_FI "QQQ$"
-#define TYPE_FIIJJ "QQQQQQ$"
-#define TYPE_FR "QQQ$"
-#define TYPE_FZF "QQBQ$"
-#define TYPE_IFZUDR "QQQBBBQ$"
-#define TYPE_IIJJ "QQQQQ$"
-#define TYPE_IJUR "QQQBQ$"
-#define TYPE_IUUR "QQBBQ$"
-#define TYPE_KZFR "QBBQQ$"
-#define TYPE_R "QQ$"
-#define TYPE_U "QB$"
-#define TYPE_UDR "QBBQ$"
-#define TYPE_UFIR "QBQQQ$"
-#define TYPE_UIR "QBQQ$"
-#define TYPE_UR "QBQ$"
-#define TYPE_UUR "QBBQ$"
-#define TYPE_UUUR "QBBBQ$"
-#define TYPE_ZFJR "QBQQQ$"
-#define UDF(name, id, shape, args, help) {"xll_" #name, TYPE_##shape, "SAMPLING." #id, args, help},
+static void type_signature(char *type, const char *shape) {
+    size_t n = strlen(shape); type[0] = 'Q';
+    for (size_t i = 0; i < n; ++i) { type[i + 1] = strchr("DUZK", shape[i]) != NULL ? 'B' : 'Q'; } type[n + 1] = '$'; type[n + 2] = '\0';
+}
+#define UDF(name, id, shape, args, help) {"xll_" #name, #shape, "SAMPLING." #id, args, help},
 static const struct registration registrations[] = {
 #include "udf_list.h"
 };
@@ -180,7 +161,8 @@ int WINAPI xlAutoOpen(void) {
     int success = 1;
     for (size_t i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
         const struct registration *r = &registrations[i];
-        const char *strings[] = {"", r->procedure, r->type, r->name, r->args, "", "ricemath sampling", "", "", r->help, r->args};
+        char signature[16]; type_signature(signature, r->type);
+        const char *strings[] = {"", r->procedure, signature, r->name, r->args, "", "ricemath sampling", "", "", r->help, r->args};
         XLOPER12 values[11] = {0}; XLOPER12 registered = {0}; XLOPER12 *args[11]; XCHAR buffers[11][256];
         for (size_t j = 0; j < 11; ++j) { text(&values[j], buffers[j], strings[j]); }
         values[0] = module; values[5].xltype = xltypeInt; values[5].val.w = 1;
