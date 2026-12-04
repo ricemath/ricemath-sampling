@@ -76,17 +76,6 @@ FUNCTIONS = {
     "reservoir_skip_next": (sampling.reservoir_skip_next, "k:b w:f rng:r", "w:f result:b"),
 }
 
-# Most native stream calls already use C positions. These calls instead list
-# logical buffers without their lengths (wasm/src/lib.rs); the C header inserts
-# one length after each buffer. Entries give zero-based C positions in logical
-# order, including functions whose current fixture errors only name argument 0.
-C_ARGUMENT_POSITIONS = {
-    "alias_weights_from_float": (0, 2),
-    "alias_build_float": (0, 2, 4, 6, 8),
-    "cholesky_lower": (0, 2, 3),
-    "multivariate_normal": (0, 2, 4),
-}
-
 
 @dataclass(frozen=True)
 class Row:
@@ -207,12 +196,8 @@ def result_bits(row: Row, params: dict, result: object) -> tuple[int, ...]:
 
 
 def expected_status(row: Row) -> int:
-    """Translate the stream's logical position to the documented C parameter position."""
-    positions = C_ARGUMENT_POSITIONS.get(row.name)
-    position = (row.status >> 8) - 1
-    if positions is None or position < 0:
-        return row.status
-    return ((positions[position] + 1) << 8) | (row.status & 255)
+    """Return the C status of the reference row: it already holds the documented C position."""
+    return row.status
 
 
 def compare_row(row: Row) -> str | None:
@@ -257,9 +242,7 @@ def test_replay_rejects_changed_bits_and_error_details() -> None:
         success = next(
             row for row in rows if row.precision == precision and not row.status and row.results
         )
-        error = next(
-            row for row in rows if row.precision == precision and expected_status(row) != row.status
-        )
+        error = next(row for row in rows if row.precision == precision and row.status and row.field)
         assert compare_row(success) is None
         assert compare_row(error) is None
         assert (
