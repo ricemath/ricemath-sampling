@@ -8,3 +8,6 @@ no_std tests, microcontroller builds, C smoke tests, and C documentation example
 Go race tests and benchmarks passed; offline cross builds are still running. README resolution remains complete.
 Go cross builds, WebAssembly replay (7293 rows), and Python binding tests (222) passed; Perl and remaining binding checks continue.
 MATLAB/Octave package tests and 7293-row replay passed; Excel documentation tests passed. Waiting for the remaining gate checks.
+Full gate stopped in the unrelated Excel XLL clang-tidy check at excel-xll/src/xll.c:153 (assigned value is garbage or undefined); GATE GREEN was not reached.
+A standalone diagnostic attempt lacked the Windows header configuration and reported windows.h missing; no XLL files were changed.
+Finished: README retains both documentation additions, conflict markers are removed, focused checks and git diff --check passed. Launcher handles the commit.
