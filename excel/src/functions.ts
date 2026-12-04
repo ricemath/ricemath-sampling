@@ -1,8 +1,9 @@
 import { call, engine, integerResult, uint64, words } from "./engine.ts";
 
 type Cell = number | string;
-const column = (values: readonly number[]): number[][] => values.map((v: number): number[] => [v]);
-const nums = (range: number[][]): number[] => range.flat();
+type Rows = number[][];
+const column = (values: readonly number[]): Rows => values.map((v: number): number[] => [v]);
+const nums = (range: Rows): number[] => range.flat();
 
 /**
  * Return a uniform value on the open unit grid.
@@ -49,7 +50,6 @@ export function shuffle(items: number[][], rng: number[][]): (number | string)[]
       .map((value: bigint): (number | string)[] => [integerResult(value)]),
   );
 }
-
 /**
  * Return an exponential sample.
  * @customfunction EXPONENTIAL
@@ -60,7 +60,6 @@ export function shuffle(items: number[][], rng: number[][]): (number | string)[]
 export function exponential(rate: number, rng: number[][]): number {
   return call(() => engine().f64.exponential(rate, words(rng, "rng")));
 }
-
 /**
  * Return a Weibull sample.
  * @customfunction WEIBULL
@@ -72,7 +71,6 @@ export function exponential(rate: number, rng: number[][]): number {
 export function weibull(shape: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.weibull(shape, scale, words(rng, "rng")));
 }
-
 /**
  * Return a Gumbel sample.
  * @customfunction GUMBEL
@@ -84,7 +82,6 @@ export function weibull(shape: number, scale: number, rng: number[][]): number {
 export function gumbel(location: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.gumbel(location, scale, words(rng, "rng")));
 }
-
 /**
  * Return a logistic sample.
  * @customfunction LOGISTIC
@@ -96,7 +93,6 @@ export function gumbel(location: number, scale: number, rng: number[][]): number
 export function logistic(location: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.logistic(location, scale, words(rng, "rng")));
 }
-
 /**
  * Return a Cauchy sample.
  * @customfunction CAUCHY
@@ -108,7 +104,6 @@ export function logistic(location: number, scale: number, rng: number[][]): numb
 export function cauchy(location: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.cauchy(location, scale, words(rng, "rng")));
 }
-
 /**
  * Return a Pareto sample.
  * @customfunction PARETO
@@ -120,7 +115,6 @@ export function cauchy(location: number, scale: number, rng: number[][]): number
 export function pareto(shape: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.pareto(shape, scale, words(rng, "rng")));
 }
-
 /**
  * Return a standard normal sample.
  * @customfunction STANDARD_NORMAL
@@ -130,7 +124,6 @@ export function pareto(shape: number, scale: number, rng: number[][]): number {
 export function standard_normal(rng: number[][]): number {
   return call(() => engine().f64.standardNormal(words(rng, "rng")));
 }
-
 /**
  * Return a normal sample.
  * @customfunction NORMAL
@@ -142,7 +135,6 @@ export function standard_normal(rng: number[][]): number {
 export function normal(mean: number, standard_deviation: number, rng: number[][]): number {
   return call(() => engine().f64.normal(mean, standard_deviation, words(rng, "rng")));
 }
-
 /**
  * Return a standard normal sample above a cut.
  * @customfunction NORMAL_TAIL
@@ -153,7 +145,6 @@ export function normal(mean: number, standard_deviation: number, rng: number[][]
 export function normal_tail(a: number, rng: number[][]): number {
   return call(() => engine().f64.normalTail(a, words(rng, "rng")));
 }
-
 /**
  * Return a standard normal sample between two bounds.
  * @customfunction NORMAL_TRUNCATED
@@ -165,7 +156,6 @@ export function normal_tail(a: number, rng: number[][]): number {
 export function normal_truncated(lower: number, upper: number, rng: number[][]): number {
   return call(() => engine().f64.normalTruncated(lower, upper, words(rng, "rng")));
 }
-
 /**
  * Return a normal sample between two bounds.
  * @customfunction NORMAL_BETWEEN
@@ -179,7 +169,6 @@ export function normal_truncated(lower: number, upper: number, rng: number[][]):
 export function normal_between(mean: number, std_dev: number, lower: number, upper: number, rng: number[][]): number {
   return call(() => engine().f64.normalBetween(mean, std_dev, lower, upper, words(rng, "rng")));
 }
-
 /**
  * Return a gamma sample.
  * @customfunction GAMMA
@@ -191,7 +180,6 @@ export function normal_between(mean: number, std_dev: number, lower: number, upp
 export function gamma(shape: number, scale: number, rng: number[][]): number {
   return call(() => engine().f64.gamma(shape, scale, words(rng, "rng")));
 }
-
 /**
  * Return a beta sample.
  * @customfunction BETA
@@ -203,7 +191,6 @@ export function gamma(shape: number, scale: number, rng: number[][]): number {
 export function beta(a: number, b: number, rng: number[][]): number {
   return call(() => engine().f64.beta(a, b, words(rng, "rng")));
 }
-
 /**
  * Build an alias table from integer weights.
  * @customfunction ALIAS_BUILD
@@ -217,7 +204,6 @@ export function alias_build(weights: number[][]): Cell[][] {
     return [[...big, ...t.alias, ...t.work]];
   });
 }
-
 /**
  * Draw an index from an alias table.
  * @customfunction ALIAS_SAMPLE
@@ -228,10 +214,11 @@ export function alias_build(weights: number[][]): Cell[][] {
  * @returns Dimensionless index in [0, n).
  */
 export function alias_sample(threshold: Rows, alias: Rows, total: number, rng: Rows): number {
-  const t = uint64(total, "total");
-  return call(() => engine().f64.aliasSample(words(threshold, "t"), nums(alias), t, words(rng, "r")));
+  return call(() => {
+    const [t, r] = [words(threshold, "threshold"), words(rng, "rng")];
+    return engine().f64.aliasSample(t, nums(alias), uint64(total, "total"), r);
+  });
 }
-
 /**
  * Scale float weights to integer weights.
  * @customfunction ALIAS_WEIGHTS_FROM_FLOAT
@@ -244,7 +231,6 @@ export function alias_weights_from_float(weights: number[][]): Cell[][] {
     return [[r.lost, ...r.scaled.map(integerResult)]];
   });
 }
-
 /**
  * Build an alias table from float weights.
  * @customfunction ALIAS_BUILD_FLOAT
@@ -258,7 +244,6 @@ export function alias_build_float(weights: number[][]): Cell[][] {
     return [[...big, ...t.alias, ...t.work]];
   });
 }
-
 /**
  * Return the lower Cholesky factor of a covariance matrix.
  * @customfunction CHOLESKY_LOWER
@@ -269,7 +254,6 @@ export function alias_build_float(weights: number[][]): Cell[][] {
 export function cholesky_lower(covariance: number[][], n: number): number[][] {
   return call(() => column(engine().f64.choleskyLower(nums(covariance), n)));
 }
-
 /**
  * Return a multivariate normal sample.
  * @customfunction MULTIVARIATE_NORMAL
@@ -279,17 +263,12 @@ export function cholesky_lower(covariance: number[][], n: number): number[][] {
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns Column of sample values in the units of mean.
  */
-export function multivariate_normal(
-  mean: number[][],
-  lower: number[][],
-  out: number,
-  rng: number[][],
-): number[][] {
-  return call(() =>
-    column(engine().f64.multivariateNormal(nums(mean), nums(lower), out, words(rng, "rng"))),
-  );
+export function multivariate_normal(mean: Rows, lower: Rows, out: number, rng: Rows): Rows {
+  return call(() => {
+    const w = words(rng, "rng");
+    return column(engine().f64.multivariateNormal(nums(mean), nums(lower), out, w));
+  });
 }
-
 /**
  * Return a point on the unit sphere.
  * @customfunction UNIT_SPHERE
@@ -300,7 +279,6 @@ export function multivariate_normal(
 export function unit_sphere(out: number, rng: number[][]): number[][] {
   return call(() => column(engine().f64.unitSphere(out, words(rng, "rng"))));
 }
-
 /**
  * Return a point in the unit ball.
  * @customfunction UNIT_BALL
