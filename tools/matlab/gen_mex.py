@@ -39,22 +39,40 @@ SLICES = {
     "alias_build_float": (
         "weights:T",
         "scaled threshold alias out",
-        {"scaled": "weights", "threshold": "weights", "alias": "weights", "work": "weights"},
+        {
+            "scaled": "weights",
+            "threshold": "weights",
+            "alias": "weights",
+            "work": "weights",
+        },
     ),
-    "cholesky_lower": ("covariance:T n:z", "lower", {"lower": "covariance"}),
-    "multivariate_normal": ("mean:T lower:T", "out", {"out": "mean"}),
+    "cholesky_lower": ("covariance:T n:z count:z", "lower", {"lower": "count"}),
+    "multivariate_normal": ("mean:T lower:T count:z", "out", {"out": "count"}),
     "unit_sphere": ("count:z", "out", {"out": "count"}),
     "unit_ball": ("count:z", "out", {"out": "count"}),
     "dirichlet": ("alpha:T", "out", {"out": "alpha"}),
-    "multinomial": ("n:u weights:T", "out", {"out": "weights"}),
+    "multinomial": ("n:u weights:T count:z", "out", {"out": "count"}),
     "stratified": ("count:z", "out", {"out": "count"}),
     "latin_hypercube": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
-    "latin_hypercube_centred": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
+    "latin_hypercube_centred": (
+        "n:z d:z",
+        "out",
+        {"out": "rmx_product(n, d)", "perm": "n"},
+    ),
     "jittered_grid": ("k:j d:z", "out", {"out": "rmx_grid(k, d)"}),
     "choose_sorted": ("n:u count:z", "out", {"out": "count"}),
     "reservoir_offer": ("items:u seen:u item:u", "items seen", {}),
-    "weighted_reservoir_offer": ("items:u keys:T len:z item:u weight:T", "items keys len", {}),
+    "weighted_reservoir_offer": (
+        "items:u keys:T len:z item:u weight:T",
+        "items keys len",
+        {},
+    ),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
+}
+BUFFER_COUNTS = {
+    "cholesky_lower": "n * n",
+    "multivariate_normal": "numel(mean)",
+    "multinomial": "numel(weights)",
 }
 TYPES = {
     "double": "mxDOUBLE_CLASS",
@@ -140,24 +158,50 @@ def slice_files() -> dict[Path, str]:
             continue
         public = "shuffle" if base == "shuffle_u64" else base
         words = "next_u64" in types
-        args = ins + (["words"] if words else [])
+        args = [v for v in ins if v != "count" or base not in BUFFER_COUNTS]
+        args += ["words"] if words else []
+        defaults = []
+        if base in BUFFER_COUNTS:
+            args.append("count")
+            defaults = [
+                f"  if nargin < {len(args)}",
+                f"    count = {BUFFER_COUNTS[base]};",
+                "  end",
+            ]
         call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [
-                f"function [{', '.join(outs)}] = {public}({', '.join(args)})",
+                f"function [{', '.join([*outs, 'err'])}] = {public}({', '.join(args)})",
                 f"% {public.upper()}  C slice operation; vectors use zero-based C order.",
                 f"%   Inputs: {inputs}; T real single/double, u uint64, j uint32, z size.",
                 "%   words: uint64 random words in draw order; units: pure numbers.",
                 f"%   Outputs: {outputs}; buffers are column vectors; T follows input precision.",
                 "%   Buffer lengths: " + str(lengths),
+                "%   Request err after all outputs to return C errors without throwing.",
+                *(
+                    ["%   count: optional output length; default " + BUFFER_COUNTS[base] + "."]
+                    if base in BUFFER_COUNTS
+                    else []
+                ),
                 "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
                 "%   " + COPYRIGHT,
-                f"  [{', '.join(outs)}] = ricemath_sampling_call({call_args});",
+                *defaults,
+                f"  if nargout > {len(outs)}",
+                f"    [{', '.join([*outs, 'err'])}] = ricemath_sampling_call({call_args});",
+                "  else",
+                f"    [{', '.join(outs)}] = ricemath_sampling_call({call_args});",
+                "    err = [];",
+                "  end",
                 "end",
                 "",
             ]
         )
-    lines += ["static const rmx_slice_entry rmx_slices[] = {", ",\n".join(rows), "};", ""]
+    lines += [
+        "static const rmx_slice_entry rmx_slices[] = {",
+        ",\n".join(rows),
+        "};",
+        "",
+    ]
     files[OUT / "ricemath_sampling_mex_slices.h"] = "\n".join(lines)
     return files
 
@@ -181,7 +225,13 @@ def parse() -> tuple[dict[str, dict[str, Entry]], list[str]]:
         if not m or m.group(1) == "error_kind":
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
-        entry: Entry = {"c": name, "params": [], "out": None, "words": False, "order": []}
+        entry: Entry = {
+            "c": name,
+            "params": [],
+            "out": None,
+            "words": False,
+            "order": [],
+        }
         ok = True
         for p in params:
             pm = re.match(r"^(?:const )?([\w ]+?) ?(\*?) ?(\w+)$", p.replace("*", " * "))
@@ -195,7 +245,8 @@ def parse() -> tuple[dict[str, dict[str, Entry]], list[str]]:
                 entry["out"] = (typ, OUT_KIND[typ])
                 entry["order"].append(f"({typ} *)out")
             elif not star and typ in SCALAR and not pname.endswith("_len"):
-                entry["order"].append(CAST[typ] + f"a[{len(entry['params'])}]")
+                member = "r" if typ in ("float", "double") else "u"
+                entry["order"].append(CAST[typ] + f"a[{len(entry['params'])}].{member}")
                 entry["params"].append((typ, pname))
             else:
                 ok = False
@@ -224,7 +275,7 @@ def table(bound: dict[str, dict[str, Entry]]) -> str:
             fn = "rmx_" + entry["c"]
             names[prec] = fn
             lines += [
-                f"static int32_t {fn}(const double *a, rm_sampling_next_u64 nx, void *ctx,",
+                f"static int32_t {fn}(const rmx_arg *a, rm_sampling_next_u64 nx, void *ctx,",
                 "    void *out, rm_sampling_error_detail *dt)",
                 "{",
                 "    (void)a;",
@@ -253,6 +304,14 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     """Render one namespace wrapper and its help."""
     e = slot["f64"]
     names = [p for _, p in e["params"]] + (["words"] if e["words"] else [])
+    precision = name in {
+        "uniform_open",
+        "uniform_fine",
+        "standard_normal",
+        "reservoir_skip_start",
+    }
+    if precision:
+        names.append("precision")
     help_lines = [
         f"% {name.upper()}  Sample or evaluate {name} through the C library.",
         "%   OUT = ricemath.sampling.{}({})".format(name, ", ".join(names)),
@@ -265,6 +324,7 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
         help_lines.append("%     words  uint64 vector, the words of the random source, in order")
     help_lines += [
         "%   Output: array of the input size; single when an input is single.",
+        "%   [out, err] returns C errors without throwing; err is empty on success.",
         "%   Errors: ricemath:sampling:<kind name> with the detail text of the C library;",
         "%     ricemath:sampling:words when the words end before the call is done.",
         "%   " + COPYRIGHT,
@@ -273,11 +333,26 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
         [f"'{name}'", "words" if e["words"] else "zeros(0, 1, 'uint64')"]
         + [p for _, p in e["params"]]
     )
+    defaults = []
+    if precision:
+        defaults = [
+            f"  if nargin < {len(names)}",
+            "    precision = 'double';",
+            "  end",
+        ]
+        help_lines.append("%   precision: optional 'single' or 'double' (default).")
+        call += ", precision"
     return "\n".join(
         [
-            "function out = {}({})".format(name, ", ".join(names)),
+            "function [out, err] = {}({})".format(name, ", ".join(names)),
             *help_lines,
-            f"  out = ricemath_sampling_call({call});",
+            *defaults,
+            "  if nargout > 1",
+            f"    [out, err] = ricemath_sampling_call({call});",
+            "  else",
+            f"    out = ricemath_sampling_call({call});",
+            "    err = [];",
+            "  end",
             "end",
             "",
         ]

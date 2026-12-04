@@ -191,11 +191,14 @@ static int32_t rmx_slice_cholesky_lower(const mxArray **a, mxArray **b, rmx_word
     mxArray *v_covariance = rmx_copy(a[0], mxDOUBLE_CLASS, 0);
     mxArray *v_n = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_lower = rmx_buffer(mxGetNumberOfElements(v_covariance), mxDOUBLE_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_lower = rmx_buffer(count, mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_cholesky_lower((double *)mxGetData(v_covariance), mxGetNumberOfElements(v_covariance), n, (double *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), dt);
     b[0] = v_lower;
     mxDestroyArray(v_covariance);
     mxDestroyArray(v_n);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_multivariate_normal(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -203,11 +206,14 @@ static int32_t rmx_slice_multivariate_normal(const mxArray **a, mxArray **b, rmx
     (void)src;
     mxArray *v_mean = rmx_copy(a[0], mxDOUBLE_CLASS, 0);
     mxArray *v_lower = rmx_copy(a[1], mxDOUBLE_CLASS, 0);
-    mxArray *v_out = rmx_buffer(mxGetNumberOfElements(v_mean), mxDOUBLE_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_out = rmx_buffer(count, mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_multivariate_normal((double *)mxGetData(v_mean), mxGetNumberOfElements(v_mean), (double *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), (double *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_mean);
     mxDestroyArray(v_lower);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_unit_sphere(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -268,11 +274,14 @@ static int32_t rmx_slice_cholesky_lower_f32(const mxArray **a, mxArray **b, rmx_
     mxArray *v_covariance = rmx_copy(a[0], mxSINGLE_CLASS, 0);
     mxArray *v_n = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_lower = rmx_buffer(mxGetNumberOfElements(v_covariance), mxSINGLE_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_lower = rmx_buffer(count, mxSINGLE_CLASS);
     const int32_t status = rm_sampling_cholesky_lower_f32((float *)mxGetData(v_covariance), mxGetNumberOfElements(v_covariance), n, (float *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), dt);
     b[0] = v_lower;
     mxDestroyArray(v_covariance);
     mxDestroyArray(v_n);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_multivariate_normal_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -280,11 +289,14 @@ static int32_t rmx_slice_multivariate_normal_f32(const mxArray **a, mxArray **b,
     (void)src;
     mxArray *v_mean = rmx_copy(a[0], mxSINGLE_CLASS, 0);
     mxArray *v_lower = rmx_copy(a[1], mxSINGLE_CLASS, 0);
-    mxArray *v_out = rmx_buffer(mxGetNumberOfElements(v_mean), mxSINGLE_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_out = rmx_buffer(count, mxSINGLE_CLASS);
     const int32_t status = rm_sampling_multivariate_normal_f32((float *)mxGetData(v_mean), mxGetNumberOfElements(v_mean), (float *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), (float *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_mean);
     mxDestroyArray(v_lower);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_unit_sphere_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -325,11 +337,14 @@ static int32_t rmx_slice_multinomial(const mxArray **a, mxArray **b, rmx_words *
     mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
     const uint64_t n = *(uint64_t *)mxGetData(v_n);
     mxArray *v_weights = rmx_copy(a[1], mxDOUBLE_CLASS, 0);
-    mxArray *v_out = rmx_buffer(mxGetNumberOfElements(v_weights), mxUINT64_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_out = rmx_buffer(count, mxUINT64_CLASS);
     const int32_t status = rm_sampling_multinomial(n, (double *)mxGetData(v_weights), mxGetNumberOfElements(v_weights), (uint64_t *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_n);
     mxDestroyArray(v_weights);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_latin_hypercube_centred(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -393,11 +408,14 @@ static int32_t rmx_slice_multinomial_f32(const mxArray **a, mxArray **b, rmx_wor
     mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
     const uint64_t n = *(uint64_t *)mxGetData(v_n);
     mxArray *v_weights = rmx_copy(a[1], mxSINGLE_CLASS, 0);
-    mxArray *v_out = rmx_buffer(mxGetNumberOfElements(v_weights), mxUINT64_CLASS);
+    mxArray *v_count = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
+    const size_t count = *(size_t *)mxGetData(v_count);
+    mxArray *v_out = rmx_buffer(count, mxUINT64_CLASS);
     const int32_t status = rm_sampling_multinomial_f32(n, (float *)mxGetData(v_weights), mxGetNumberOfElements(v_weights), (uint64_t *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_n);
     mxDestroyArray(v_weights);
+    mxDestroyArray(v_count);
     return status;
 }
 static int32_t rmx_slice_latin_hypercube_centred_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -459,23 +477,23 @@ static const rmx_slice_entry rmx_slices[] = {
     {"latin_hypercube_f32", rmx_slice_latin_hypercube_f32, 2, 1},
     {"alias_weights_from_float", rmx_slice_alias_weights_from_float, 1, 2},
     {"alias_build_float", rmx_slice_alias_build_float, 1, 4},
-    {"cholesky_lower", rmx_slice_cholesky_lower, 2, 1},
-    {"multivariate_normal", rmx_slice_multivariate_normal, 2, 1},
+    {"cholesky_lower", rmx_slice_cholesky_lower, 3, 1},
+    {"multivariate_normal", rmx_slice_multivariate_normal, 3, 1},
     {"unit_sphere", rmx_slice_unit_sphere, 1, 1},
     {"unit_ball", rmx_slice_unit_ball, 1, 1},
     {"alias_weights_from_float_f32", rmx_slice_alias_weights_from_float_f32, 1, 2},
     {"alias_build_float_f32", rmx_slice_alias_build_float_f32, 1, 4},
-    {"cholesky_lower_f32", rmx_slice_cholesky_lower_f32, 2, 1},
-    {"multivariate_normal_f32", rmx_slice_multivariate_normal_f32, 2, 1},
+    {"cholesky_lower_f32", rmx_slice_cholesky_lower_f32, 3, 1},
+    {"multivariate_normal_f32", rmx_slice_multivariate_normal_f32, 3, 1},
     {"unit_sphere_f32", rmx_slice_unit_sphere_f32, 1, 1},
     {"unit_ball_f32", rmx_slice_unit_ball_f32, 1, 1},
     {"dirichlet", rmx_slice_dirichlet, 1, 1},
-    {"multinomial", rmx_slice_multinomial, 2, 1},
+    {"multinomial", rmx_slice_multinomial, 3, 1},
     {"latin_hypercube_centred", rmx_slice_latin_hypercube_centred, 2, 1},
     {"jittered_grid", rmx_slice_jittered_grid, 2, 1},
     {"reservoir_skip_next", rmx_slice_reservoir_skip_next, 2, 3},
     {"dirichlet_f32", rmx_slice_dirichlet_f32, 1, 1},
-    {"multinomial_f32", rmx_slice_multinomial_f32, 2, 1},
+    {"multinomial_f32", rmx_slice_multinomial_f32, 3, 1},
     {"latin_hypercube_centred_f32", rmx_slice_latin_hypercube_centred_f32, 2, 1},
     {"jittered_grid_f32", rmx_slice_jittered_grid_f32, 2, 1},
     {"reservoir_skip_next_f32", rmx_slice_reservoir_skip_next_f32, 2, 3}
