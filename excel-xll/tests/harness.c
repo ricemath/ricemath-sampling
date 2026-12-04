@@ -121,7 +121,8 @@ static void test_alias(table build) { XLOPER12 cells[2] = {{.val.num = 1, .xltyp
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
-#include <../tests/replay.c>
+#define XLL_REPLAY
+#include "udf_list.h"
 static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) { if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
 static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) { static XLOPER12 cells[7][4096];
