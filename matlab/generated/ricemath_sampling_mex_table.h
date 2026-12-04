@@ -87,14 +87,6 @@ static int32_t rmx_chi_squared(const double *a, rm_sampling_next_u64 nx, void *c
     (void)ctx;
     return rm_sampling_chi_squared(a[0], nx, ctx, (double *)out, dt);
 }
-static int32_t rmx_choose_sorted(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_choose_sorted((uint64_t)a[0], (size_t)a[1], nx, ctx, (uint64_t *)out, dt);
-}
 static int32_t rmx_exponential_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
 {
@@ -182,22 +174,6 @@ static int32_t rmx_hypergeometric(const double *a, rm_sampling_next_u64 nx, void
     (void)nx;
     (void)ctx;
     return rm_sampling_hypergeometric((uint64_t)a[0], (uint64_t)a[1], (uint64_t)a[2], nx, ctx, (uint64_t *)out, dt);
-}
-static int32_t rmx_jittered_grid_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_jittered_grid_f32((uint32_t)a[0], (size_t)a[1], (size_t)a[2], nx, ctx, (float *)out, dt);
-}
-static int32_t rmx_jittered_grid(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_jittered_grid((uint32_t)a[0], (size_t)a[1], (size_t)a[2], nx, ctx, (double *)out, dt);
 }
 static int32_t rmx_logistic_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -343,22 +319,6 @@ static int32_t rmx_standard_normal(const double *a, rm_sampling_next_u64 nx, voi
     (void)ctx;
     return rm_sampling_standard_normal(nx, ctx, (double *)out, dt);
 }
-static int32_t rmx_stratified_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_stratified_f32((size_t)a[0], nx, ctx, (float *)out, dt);
-}
-static int32_t rmx_stratified(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_stratified((size_t)a[0], nx, ctx, (double *)out, dt);
-}
 static int32_t rmx_student_t_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
 {
@@ -415,38 +375,6 @@ static int32_t rmx_uniform_open(const double *a, rm_sampling_next_u64 nx, void *
     (void)ctx;
     return rm_sampling_uniform_open((uint64_t)a[0], (double *)out, dt);
 }
-static int32_t rmx_unit_ball_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_unit_ball_f32((size_t)a[0], nx, ctx, (float *)out, dt);
-}
-static int32_t rmx_unit_ball(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_unit_ball((size_t)a[0], nx, ctx, (double *)out, dt);
-}
-static int32_t rmx_unit_sphere_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_unit_sphere_f32((size_t)a[0], nx, ctx, (float *)out, dt);
-}
-static int32_t rmx_unit_sphere(const double *a, rm_sampling_next_u64 nx, void *ctx,
-    void *out, rm_sampling_error_detail *dt)
-{
-    (void)a;
-    (void)nx;
-    (void)ctx;
-    return rm_sampling_unit_sphere((size_t)a[0], nx, ctx, (double *)out, dt);
-}
 static int32_t rmx_weibull_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
 {
@@ -470,14 +398,12 @@ static const rmx_entry rmx_table[] = {
     {"binomial", 2, "ur", 'u', rmx_binomial, rmx_binomial_f32},
     {"cauchy", 2, "rr", 'r', rmx_cauchy, rmx_cauchy_f32},
     {"chi_squared", 1, "r", 'r', rmx_chi_squared, rmx_chi_squared_f32},
-    {"choose_sorted", 2, "uu", 'u', rmx_choose_sorted, NULL},
     {"exponential", 1, "r", 'r', rmx_exponential, rmx_exponential_f32},
     {"fisher_f", 2, "rr", 'r', rmx_fisher_f, rmx_fisher_f_f32},
     {"gamma", 2, "rr", 'r', rmx_gamma, rmx_gamma_f32},
     {"geometric", 1, "r", 'u', rmx_geometric, rmx_geometric_f32},
     {"gumbel", 2, "rr", 'r', rmx_gumbel, rmx_gumbel_f32},
     {"hypergeometric", 3, "uuu", 'u', rmx_hypergeometric, NULL},
-    {"jittered_grid", 3, "uuu", 'r', rmx_jittered_grid, rmx_jittered_grid_f32},
     {"logistic", 2, "rr", 'r', rmx_logistic, rmx_logistic_f32},
     {"normal", 2, "rr", 'r', rmx_normal, rmx_normal_f32},
     {"normal_between", 4, "rrrr", 'r', rmx_normal_between, rmx_normal_between_f32},
@@ -487,13 +413,10 @@ static const rmx_entry rmx_table[] = {
     {"poisson", 1, "r", 'u', rmx_poisson, rmx_poisson_f32},
     {"reservoir_skip_start", 1, "u", 'r', rmx_reservoir_skip_start, rmx_reservoir_skip_start_f32},
     {"standard_normal", 0, "", 'r', rmx_standard_normal, rmx_standard_normal_f32},
-    {"stratified", 1, "u", 'r', rmx_stratified, rmx_stratified_f32},
     {"student_t", 1, "r", 'r', rmx_student_t, rmx_student_t_f32},
     {"uniform_below", 1, "u", 'u', rmx_uniform_below, NULL},
     {"uniform_fine", 0, "", 'r', rmx_uniform_fine, rmx_uniform_fine_f32},
     {"uniform_open", 1, "u", 'r', rmx_uniform_open, rmx_uniform_open_f32},
-    {"unit_ball", 1, "u", 'r', rmx_unit_ball, rmx_unit_ball_f32},
-    {"unit_sphere", 1, "u", 'r', rmx_unit_sphere, rmx_unit_sphere_f32},
     {"weibull", 2, "rr", 'r', rmx_weibull, rmx_weibull_f32}
 };
-#define RMX_COUNT 31
+#define RMX_COUNT 26
