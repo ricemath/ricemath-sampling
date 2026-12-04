@@ -4,6 +4,7 @@ function [items, seen, err] = reservoir_offer(items, seen, item, words)
 %   words: uint64 random words in draw order; units: pure numbers.
 %   Outputs: items seen; buffers are column vectors; T follows input precision.
 %   Buffer lengths: {}
+%   Request err after all outputs to return C errors without throwing.
 %   Errors: ricemath:sampling:<C kind>; words when the source ends.
 %   Copyright (c) 2026 Kevin J. Rice
   if nargout > 2

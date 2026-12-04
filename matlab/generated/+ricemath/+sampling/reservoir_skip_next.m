@@ -4,6 +4,7 @@ function [out, slot, w, err] = reservoir_skip_next(k, w, words)
 %   words: uint64 random words in draw order; units: pure numbers.
 %   Outputs: out slot w; buffers are column vectors; T follows input precision.
 %   Buffer lengths: {}
+%   Request err after all outputs to return C errors without throwing.
 %   Errors: ricemath:sampling:<C kind>; words when the source ends.
 %   Copyright (c) 2026 Kevin J. Rice
   if nargout > 3

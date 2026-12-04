@@ -4,6 +4,7 @@ function [out, err] = uniform_open(bits, precision)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
 %     bits  numeric, double or single; the C argument of that name
 %   Output: array of the input size; single when an input is single.
+%   [out, err] returns C errors without throwing; err is empty on success.
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice

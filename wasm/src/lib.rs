@@ -490,6 +490,28 @@ mod replay_output_tests {
     use super::{Fault, call};
 
     #[test]
+    fn replay_errors_use_c_argument_positions() {
+        let cases = [
+            (37, vec![1.0, 9.0, 0.0], 769),
+            (37, vec![1.0, 9.0, 1.0, 2.0], 1025),
+            (38, vec![1.0, 0.0, 0.0, 1.0], 769),
+            (38, vec![1.0, 0.0, 1.0, 1.0, 2.0], 1281),
+        ];
+        for (function, args, code) in cases {
+            let mut out = Vec::new();
+            for result in [
+                call::<f64>(function, &args, &mut out),
+                call::<f32>(function, &args, &mut out),
+            ] {
+                let Err(Fault::Core(fault)) = result else {
+                    panic!("expected a core error");
+                };
+                assert_eq!(fault.detail().code, code);
+            }
+        }
+    }
+
+    #[test]
     fn cholesky_optional_output_length_replays_invalid_lower() {
         let mut out = Vec::new();
         let args = [1.0, 9.0, 1.0];
