@@ -6,3 +6,4 @@ Existing 53 Node regression tests pass; the prior Windows-path fix is already pr
 The existing Wine command uses Windows separators; investigating runtime DLL dependencies rather than changing test scope.
 Full gate passes prerequisite, fixture, formatting, lint, and initial Rust tests so far. Waiting for XLL build artifacts to inspect loader dependencies.
 Examining MinGW runtime library locations while the full gate runs; no production checks have been weakened.
+Both normal and no_std Rust suites are progressing successfully. Retaining the original prerequisite and workflow-pin regression coverage.
