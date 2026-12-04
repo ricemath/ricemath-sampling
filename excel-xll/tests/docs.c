@@ -1,4 +1,3 @@
-#include "replay.c"
 /* Given the guide, when exported UDFs run, then its names and example agree. */
 static void docs_value(char *line, size_t capacity, const char *formula, const XLOPER12 *value) {
     if (value != NULL && value->xltype == xltypeNum) {
