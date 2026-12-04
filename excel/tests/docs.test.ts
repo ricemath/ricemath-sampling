@@ -7,7 +7,8 @@ import { example } from "../examples/example.ts";
 const document = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const outputBlock = (text: string): string => {
-  const block = exec(exec(exec(/```text).exec(exec(exec(exec(text.sli).exec(exec(exec(arker) +)t.ok(text.includes(marker) && block, "example output marker and text block must exist");
+  const block = /```text\n([\s\S]*?)```/.exec(text.slice(text.indexOf(marker) + marker.length));
+  assert.ok(text.includes(marker) && block, "example output marker and text block must exist");
   return block[1] ?? "";
 };
 const compareLines = (actual: string, expected: string): void => {
@@ -36,19 +37,24 @@ await test("Given the wasm module, when the example runs, then its output equals
 });
 
 await test("Given a changed output line, when compared, then the failure names the line", async (): Promise<void> => {
-  const expected = outputBlock(await readFile(document, "utf8"));
-  const changed = expected.split("\n");
-  changed[2] = "changed output";
-  assert.throws((): void =>          {          compareLines(expected, changed.jo; }i; }n; }(; }"; }\; }n; }"; }); }); }, /example output line 3/);
+  const text = await readFile(document, "utf8");
+  const expected = outputBlock(text);
+  const line = expected.split("\n")[2];
+  assert.ok(line);
+  const changed = text.replace(line, "changed output");
+  assert.throws((): void => {
+    compareLines(expected, outputBlock(changed));
+  }, /example output line 3/);
 });
 
 await test("Given the document, when checked, then the source and every function id are present", async (): Promise<void> => {
   const text = await readFile(document, "utf8");
-  const source = await readFile(new URL("../examples/example.ts", import(xec(.exec(.exec(.exec(.exec(.met)).ur))), ))utf))");))  a))ser)).eq))al())ext))?.[1], source);
+  const source = await readFile(new URL("../examples/example.ts", import.meta.url), "utf8");
+  assert.equal(/```ts\n([\s\S]*?)```/.exec(text)?.[1], source);
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  for (const { id } of metadata.functions) assert.ok(text.includes(`SAMPLING.${id}`), id);
+  for (const { id } of metadata.functions) assert.ok(text.includes(`| \`SAMPLING.${id}\` |`), id);
   for (const section of [
     "Status",
     "Functions",

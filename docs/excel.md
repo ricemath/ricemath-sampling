@@ -16,51 +16,51 @@ Input matrices are flattened row by row. Vector outputs spill as columns; compou
 
 | Excel name | Arguments, units and ranges | Rust function | Result and layout |
 |---|---|---|---|
-| `SAMPLING.UNIFORM_OPEN` | `bits`: Dimensionless u64 word, whole number in [0, 2^64). | `uniform_open` | Dimensionless sample >= 0. |
-| `SAMPLING.UNIFORM_FINE` | `rng`: R | `uniform_fine` | Dimensionless sample >= 0. |
-| `SAMPLING.UNIFORM_BELOW` | `n`: Dimensionless whole-number bound in [1, 2^64).; `rng`: R | `uniform_below` | Dimensionless sample >= 0. |
-| `SAMPLING.SHUFFLE` | `items`: Values with caller units, whole numbers in [0, 2^64), read row by row; may be empty.; `rng`: R | `shuffle` | Dimensionless sample >= 0. |
-| `SAMPLING.EXPONENTIAL` | `rate`: Events per unit of time. Finite, > 0.; `rng`: R | `exponential` | Dimensionless sample >= 0. |
-| `SAMPLING.WEIBULL` | `shape`: Dimensionless. Finite, > 0.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `weibull` | Dimensionless sample >= 0. |
-| `SAMPLING.GUMBEL` | `location`: Unit of the result, finite.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `gumbel` | Dimensionless sample >= 0. |
-| `SAMPLING.LOGISTIC` | `location`: Unit of the result, finite.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `logistic` | Dimensionless sample >= 0. |
-| `SAMPLING.CAUCHY` | `location`: Unit of the result, finite.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `cauchy` | Dimensionless sample >= 0. |
-| `SAMPLING.PARETO` | `shape`: Dimensionless. Finite, > 0.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `pareto` | Dimensionless sample >= 0. |
-| `SAMPLING.STANDARD_NORMAL` | `rng`: R | `standard_normal` | Dimensionless sample >= 0. |
-| `SAMPLING.NORMAL` | `mean`: Unit of the result, finite.; `standard_deviation`: Unit of the result, finite and > 0.; `rng`: R | `normal` | Dimensionless sample >= 0. |
-| `SAMPLING.NORMAL_TAIL` | `a`: Dimensionless cut, finite and > 0.; `rng`: R | `normal_tail` | Dimensionless sample >= 0. |
-| `SAMPLING.NORMAL_TRUNCATED` | `lower`: Dimensionless lower bound.; `upper`: Dimensionless upper bound, above lower.; `rng`: R | `normal_truncated` | Dimensionless sample >= 0. |
-| `SAMPLING.NORMAL_BETWEEN` | `mean`: Unit of the result, finite.; `std_dev`: Unit of the result, finite and > 0.; `lower`: Unit of the result.; `upper`: Unit of the result, above lower.; `rng`: R | `normal_between` | Dimensionless sample >= 0. |
-| `SAMPLING.GAMMA` | `shape`: Dimensionless. Finite, > 0.; `scale`: Unit of the result. Finite, > 0.; `rng`: R | `gamma` | Dimensionless sample >= 0. |
-| `SAMPLING.BETA` | `a`: Dimensionless. Finite, > 0.; `b`: Dimensionless. Finite, > 0.; `rng`: R | `beta` | Dimensionless sample >= 0. |
-| `SAMPLING.ALIAS_BUILD` | `weights`: Dimensionless whole numbers in [0, 2^64), read row by row; sum below 2^64. | `alias_build` | Dimensionless sample >= 0. |
-| `SAMPLING.ALIAS_SAMPLE` | `threshold`: Dimensionless whole numbers in [0, 2^64), one per weight, read row by row.; `alias`: Dimensionless indices in [0, n), one per weight, read row by row.; `total`: Dimensionless whole number in [1, 2^64), the weight total.; `rng`: R | `alias_sample` | Dimensionless sample >= 0. |
-| `SAMPLING.ALIAS_WEIGHTS_FROM_FLOAT` | `weights`: Dimensionless finite weights >= 0, read row by row. | `alias_weights_from_float` | Dimensionless sample >= 0. |
-| `SAMPLING.ALIAS_BUILD_FLOAT` | `weights`: Dimensionless finite weights >= 0, read row by row. | `alias_build_float` | Dimensionless sample >= 0. |
-| `SAMPLING.CHOLESKY_LOWER` | `covariance`: Caller units squared, symmetric positive definite n by n, read row by row.; `n`: Dimensionless whole number in [1, 2^32), the matrix order. | `cholesky_lower` | Dimensionless sample >= 0. |
-| `SAMPLING.MULTIVARIATE_NORMAL` | `mean`: Caller units, finite means, read row by row.; `lower`: Lower Cholesky factor, n by n, read row by row.; `out`: Dimensionless whole number, the output length, normally n.; `rng`: R | `multivariate_normal` | Dimensionless sample >= 0. |
-| `SAMPLING.UNIT_SPHERE` | `out`: Dimensionless whole number, the dimension.; `rng`: R | `unit_sphere` | Dimensionless sample >= 0. |
-| `SAMPLING.UNIT_BALL` | `out`: Dimensionless whole number, the dimension.; `rng`: R | `unit_ball` | Dimensionless sample >= 0. |
-| `SAMPLING.CHI_SQUARED` | `degrees_of_freedom`: Dimensionless, finite and > 0.; `rng`: R | `chi_squared` | Dimensionless sample >= 0. |
-| `SAMPLING.STUDENT_T` | `degrees_of_freedom`: Dimensionless, finite and > 0.; `rng`: R | `student_t` | Dimensionless sample. |
-| `SAMPLING.DIRICHLET` | `alpha`: Dimensionless finite positive shapes, nonempty, read row by row.; `rng`: R | `dirichlet` | Column of dimensionless proportions in [0, 1], summing to 1 up to rounding. |
-| `SAMPLING.FISHER_F` | `d1`: Dimensionless numerator degrees of freedom, finite and > 0.; `d2`: Dimensionless denominator degrees of freedom, finite and > 0.; `rng`: R | `fisher_f` | Dimensionless sample >= 0. |
-| `SAMPLING.POISSON` | `mean`: Dimensionless expected count, finite in [0, 2^53).; `rng`: R | `poisson` | Dimensionless whole-number count; large integers are digit text. |
-| `SAMPLING.BINOMIAL` | `n`: Dimensionless whole-number trial count in [0, 2^53).; `p`: Dimensionless finite probability in [0, 1].; `rng`: R | `binomial` | Dimensionless count in [0, n]. |
-| `SAMPLING.BERNOULLI` | `p`: Dimensionless finite probability in [0, 1].; `rng`: R | `bernoulli` | Dimensionless TRUE with probability p, otherwise FALSE. |
-| `SAMPLING.BERNOULLI_RATIO` | `numerator`: Dimensionless whole number in [0, denominator].; `denominator`: Dimensionless whole number in [1, 2^64).; `rng`: R | `bernoulli_ratio` | Dimensionless TRUE with probability numerator/denominator, otherwise FALSE. |
-| `SAMPLING.GEOMETRIC` | `p`: Dimensionless finite probability in (0, 1].; `rng`: R | `geometric` | Dimensionless whole-number count >= 0; large integers are digit text. |
-| `SAMPLING.HYPERGEOMETRIC` | `population`: Dimensionless whole number in [0, 2^32).; `successes`: Dimensionless whole number in [0, population].; `draws`: Dimensionless whole number in [0, population].; `rng`: R | `hypergeometric` | Dimensionless whole-number marked count. |
-| `SAMPLING.MULTINOMIAL` | `n`: Dimensionless whole-number trial count in [0, 2^53).; `weights`: Dimensionless finite nonnegative weights, nonempty with finite positive sum, read row by row.; `out`: Dimensionless whole-number output length, equal to the weight count.; `rng`: R | `multinomial` | Column of dimensionless whole-number counts summing to n. |
-| `SAMPLING.STRATIFIED` | `out`: Dimensionless whole-number output length in [1, 2^32).; `rng`: R | `stratified` | Column of dimensionless samples in their respective strata of [0, 1). |
-| `SAMPLING.LATIN_HYPERCUBE` | `n`: Dimensionless whole-number point count in [1, 2^32).; `out`: Dimensionless whole-number output length, at least n and divisible by n.; `rng`: R | `latin_hypercube` | Column of dimensionless coordinates in [0, 1), in point-major order. |
-| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | `n`: Dimensionless whole-number point count in [1, 2^32).; `out`: Dimensionless whole-number output length, at least n and divisible by n.; `rng`: R | `latin_hypercube_centred` | Column of dimensionless stratum midpoints in [0, 1), in point-major order. |
-| `SAMPLING.JITTERED_GRID` | `k`: Dimensionless whole-number cells per axis in [1, 2^32).; `d`: Dimensionless whole-number dimension in [1, 2^32); k^d times d must fit the wrapper.; `rng`: R | `jittered_grid` | Column of k^d times d dimensionless coordinates in lexicographic cell order. |
-| `SAMPLING.CHOOSE_SORTED` | `n`: Dimensionless whole-number population size in [0, 2^64).; `out`: Dimensionless whole-number subset size in [0, n].; `rng`: R | `choose_sorted` | Column of distinct dimensionless indices in [0, n); large integers are digit text. |
-| `SAMPLING.RESERVOIR_OFFER` | `items`: Caller-unit whole numbers in [0, 2^64), nonempty, read row by row.; `seen`: Dimensionless whole-number prior offer count in [0, 2^64 - 1).; `item`: Caller-unit whole-number identifier in [0, 2^64).; `rng`: R | `reservoir_offer` | One row: updated items (caller units), then seen (dimensionless); large integers are digit text. |
-| `SAMPLING.RESERVOIR_SKIP_START` | `k`: Dimensionless whole-number reservoir size in [1, 2^64).; `rng`: R | `reservoir_skip_start` | Dimensionless starting weight exp(ln(U)/k). |
-| `SAMPLING.RESERVOIR_SKIP_NEXT` | `k`: Dimensionless whole-number reservoir size in [1, 2^64).; `w`: Dimensionless finite weight in (0, 1), preserved between calls.; `rng`: R | `reservoir_skip_next` | One row: w, skip, slot, all dimensionless; large integers are digit text. |
-| `SAMPLING.WEIGHTED_RESERVOIR_OFFER` | `items`: Caller-unit whole numbers in [0, 2^64), nonempty, read row by row.; `keys`: Dimensionless keys, same length as items, read row by row.; `len`: Dimensionless whole-number filled length in [0, items.length].; `item`: Caller-unit whole-number identifier in [0, 2^64).; `weight`: Finite nonnegative relative weight, common units across offers.; `rng`: R | `weighted_reservoir_offer` | One row: items (caller units), keys, len (dimensionless); large integers are digit text. |
+| `SAMPLING.UNIFORM_OPEN` | `bits`: Dimensionless u64 word, whole number in [0, 2^64). | `uniform_open` | Dimensionless value from 2^-53 to 1 - 2^-53. |
+| `SAMPLING.UNIFORM_FINE` | `rng`: R | `uniform_fine` | Dimensionless value in (0, 1), reaching the smallest normal f64. |
+| `SAMPLING.UNIFORM_BELOW` | `n`: Dimensionless whole-number bound in [1, 2^64); `rng`: R | `uniform_below` | Dimensionless index in [0, n); large integers are digit text. |
+| `SAMPLING.SHUFFLE` | `items`: Values with caller units, whole numbers in [0, 2^64), read row by row; may be empty; `rng`: R | `shuffle` | Column with the input units; large integers are digit text. |
+| `SAMPLING.EXPONENTIAL` | `rate`: Events per unit of time. Finite, > 0; `rng`: R | `exponential` | Time in the unit of 1/rate, >= 0. |
+| `SAMPLING.WEIBULL` | `shape`: Dimensionless. Finite, > 0; `scale`: Unit of the result. Finite, > 0; `rng`: R | `weibull` | Value in the unit of scale, >= 0. |
+| `SAMPLING.GUMBEL` | `location`: Unit of the result, finite; `scale`: Unit of the result. Finite, > 0; `rng`: R | `gumbel` | Value in the unit of location. |
+| `SAMPLING.LOGISTIC` | `location`: Unit of the result, finite; `scale`: Unit of the result. Finite, > 0; `rng`: R | `logistic` | Value in the unit of location. |
+| `SAMPLING.CAUCHY` | `location`: Unit of the result, finite; `scale`: Unit of the result. Finite, > 0; `rng`: R | `cauchy` | Value in the unit of location. |
+| `SAMPLING.PARETO` | `shape`: Dimensionless. Finite, > 0; `scale`: Unit of the result. Finite, > 0; `rng`: R | `pareto` | Value in the unit of scale, >= scale. |
+| `SAMPLING.STANDARD_NORMAL` | `rng`: R | `standard_normal` | Dimensionless value. |
+| `SAMPLING.NORMAL` | `mean`: Unit of the result, finite; `standard_deviation`: Unit of the result, finite and > 0; `rng`: R | `normal` | Value in the unit of mean. |
+| `SAMPLING.NORMAL_TAIL` | `a`: Dimensionless cut, finite and > 0; `rng`: R | `normal_tail` | Dimensionless value >= a. |
+| `SAMPLING.NORMAL_TRUNCATED` | `lower`: Dimensionless lower bound; `upper`: Dimensionless upper bound, above lower; `rng`: R | `normal_truncated` | Dimensionless value in [lower, upper]. |
+| `SAMPLING.NORMAL_BETWEEN` | `mean`: Unit of the result, finite; `std_dev`: Unit of the result, finite and > 0; `lower`: Unit of the result; `upper`: Unit of the result, above lower; `rng`: R | `normal_between` | Value in the unit of mean, in [lower, upper]. |
+| `SAMPLING.GAMMA` | `shape`: Dimensionless. Finite, > 0; `scale`: Unit of the result. Finite, > 0; `rng`: R | `gamma` | Value in the unit of scale, > 0. |
+| `SAMPLING.BETA` | `a`: Dimensionless. Finite, > 0; `b`: Dimensionless. Finite, > 0; `rng`: R | `beta` | Dimensionless value in [0, 1]. |
+| `SAMPLING.ALIAS_BUILD` | `weights`: Dimensionless whole numbers in [0, 2^64), read row by row; sum below 2^64. | `alias_build` | One row: total, then n thresholds, n aliases and n work entries (n = weight count). |
+| `SAMPLING.ALIAS_SAMPLE` | `threshold`: Dimensionless whole numbers in [0, 2^64), one per weight, read row by row; `alias`: Dimensionless indices in [0, n), one per weight, read row by row; `total`: Dimensionless whole number in [1, 2^64), the weight total; `rng`: R | `alias_sample` | Dimensionless index in [0, n). |
+| `SAMPLING.ALIAS_WEIGHTS_FROM_FLOAT` | `weights`: Dimensionless finite weights >= 0, read row by row. | `alias_weights_from_float` | One row: lost count, then the scaled whole-number weights (large ones as digit text). |
+| `SAMPLING.ALIAS_BUILD_FLOAT` | `weights`: Dimensionless finite weights >= 0, read row by row. | `alias_build_float` | One row: total, n scaled weights, n thresholds, n aliases and n work entries. |
+| `SAMPLING.CHOLESKY_LOWER` | `covariance`: Caller units squared, symmetric positive definite n by n, read row by row; `n`: Dimensionless whole number in [1, 2^32), the matrix order. | `cholesky_lower` | Column of n times n factor entries, row by row, in the unit of the input roots. |
+| `SAMPLING.MULTIVARIATE_NORMAL` | `mean`: Caller units, finite means, read row by row; `lower`: Lower Cholesky factor, n by n, read row by row; `out`: Dimensionless whole number, the output length, normally n; `rng`: R | `multivariate_normal` | Column of sample values in the units of mean. |
+| `SAMPLING.UNIT_SPHERE` | `out`: Dimensionless whole number, the dimension; `rng`: R | `unit_sphere` | Column of coordinates with squares that sum to 1. |
+| `SAMPLING.UNIT_BALL` | `out`: Dimensionless whole number, the dimension; `rng`: R | `unit_ball` | Column of coordinates with squares that sum to at most 1. |
+| `SAMPLING.CHI_SQUARED` | `degrees_of_freedom`: Dimensionless, finite and > 0; `rng`: R | `chi_squared` | Dimensionless sample >= 0. |
+| `SAMPLING.STUDENT_T` | `degrees_of_freedom`: Dimensionless, finite and > 0; `rng`: R | `student_t` | Dimensionless sample. |
+| `SAMPLING.DIRICHLET` | `alpha`: Dimensionless finite positive shapes, nonempty, read row by row; `rng`: R | `dirichlet` | Column of dimensionless proportions in [0, 1], summing to 1 up to rounding. |
+| `SAMPLING.FISHER_F` | `d1`: Dimensionless numerator degrees of freedom, finite and > 0; `d2`: Dimensionless denominator degrees of freedom, finite and > 0; `rng`: R | `fisher_f` | Dimensionless sample >= 0. |
+| `SAMPLING.POISSON` | `mean`: Dimensionless expected count, finite in [0, 2^53); `rng`: R | `poisson` | Dimensionless whole-number count; large integers are digit text. |
+| `SAMPLING.BINOMIAL` | `n`: Dimensionless whole-number trial count in [0, 2^53); `p`: Dimensionless finite probability in [0, 1]; `rng`: R | `binomial` | Dimensionless count in [0, n]. |
+| `SAMPLING.BERNOULLI` | `p`: Dimensionless finite probability in [0, 1]; `rng`: R | `bernoulli` | Dimensionless TRUE with probability p, otherwise FALSE. |
+| `SAMPLING.BERNOULLI_RATIO` | `numerator`: Dimensionless whole number in [0, denominator]; `denominator`: Dimensionless whole number in [1, 2^64); `rng`: R | `bernoulli_ratio` | Dimensionless TRUE with probability numerator/denominator, otherwise FALSE. |
+| `SAMPLING.GEOMETRIC` | `p`: Dimensionless finite probability in (0, 1]; `rng`: R | `geometric` | Dimensionless whole-number count >= 0; large integers are digit text. |
+| `SAMPLING.HYPERGEOMETRIC` | `population`: Dimensionless whole number in [0, 2^32); `successes`: Dimensionless whole number in [0, population]; `draws`: Dimensionless whole number in [0, population]; `rng`: R | `hypergeometric` | Dimensionless whole-number marked count. |
+| `SAMPLING.MULTINOMIAL` | `n`: Dimensionless whole-number trial count in [0, 2^53); `weights`: Dimensionless finite nonnegative weights, nonempty with finite positive sum, read row by row; `out`: Dimensionless whole-number output length, equal to the weight count; `rng`: R | `multinomial` | Column of dimensionless whole-number counts summing to n. |
+| `SAMPLING.STRATIFIED` | `out`: Dimensionless whole-number output length in [1, 2^32); `rng`: R | `stratified` | Column of dimensionless samples in their respective strata of [0, 1). |
+| `SAMPLING.LATIN_HYPERCUBE` | `n`: Dimensionless whole-number point count in [1, 2^32); `out`: Dimensionless whole-number output length, at least n and divisible by n; `rng`: R | `latin_hypercube` | Column of dimensionless coordinates in [0, 1), in point-major order. |
+| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | `n`: Dimensionless whole-number point count in [1, 2^32); `out`: Dimensionless whole-number output length, at least n and divisible by n; `rng`: R | `latin_hypercube_centred` | Column of dimensionless stratum midpoints in [0, 1), in point-major order. |
+| `SAMPLING.JITTERED_GRID` | `k`: Dimensionless whole-number cells per axis in [1, 2^32); `d`: Dimensionless whole-number dimension in [1, 2^32); k^d times d must fit the wrapper; `rng`: R | `jittered_grid` | Column of k^d times d dimensionless coordinates in lexicographic cell order. |
+| `SAMPLING.CHOOSE_SORTED` | `n`: Dimensionless whole-number population size in [0, 2^64); `out`: Dimensionless whole-number subset size in [0, n]; `rng`: R | `choose_sorted` | Column of distinct dimensionless indices in [0, n); large integers are digit text. |
+| `SAMPLING.RESERVOIR_OFFER` | `items`: Caller-unit whole numbers in [0, 2^64), nonempty, read row by row; `seen`: Dimensionless whole-number prior offer count in [0, 2^64 - 1); `item`: Caller-unit whole-number identifier in [0, 2^64); `rng`: R | `reservoir_offer` | One row: updated items (caller units), then seen (dimensionless); large integers are digit text. |
+| `SAMPLING.RESERVOIR_SKIP_START` | `k`: Dimensionless whole-number reservoir size in [1, 2^64); `rng`: R | `reservoir_skip_start` | Dimensionless starting weight exp(ln(U)/k). |
+| `SAMPLING.RESERVOIR_SKIP_NEXT` | `k`: Dimensionless whole-number reservoir size in [1, 2^64); `w`: Dimensionless finite weight in (0, 1), preserved between calls; `rng`: R | `reservoir_skip_next` | One row: w, skip, slot, all dimensionless; large integers are digit text. |
+| `SAMPLING.WEIGHTED_RESERVOIR_OFFER` | `items`: Caller-unit whole numbers in [0, 2^64), nonempty, read row by row; `keys`: Dimensionless keys, same length as items, read row by row; `len`: Dimensionless whole-number filled length in [0, items.length]; `item`: Caller-unit whole-number identifier in [0, 2^64); `weight`: Finite nonnegative relative weight, common units across offers; `rng`: R | `weighted_reservoir_offer` | One row: items (caller units), keys, len (dimensionless); large integers are digit text. |
 
 ## Errors
 
