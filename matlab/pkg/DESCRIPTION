@@ -1,0 +1,10 @@
+Name: ricemath-sampling
+Version: 0.1.0
+Date: 2026-12-04
+Title: RiceMath sampling through the C library
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB and Octave functions over the RiceMath sampling C library,
+ with caller-supplied random words and double or single precision.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
