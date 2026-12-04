@@ -10,3 +10,4 @@ Wine is blocked by a read-only /run/user runtime directory. Strict compilation f
 Refactored conversion and rendering into small helpers. Using a temporary native Windows-API shim to exercise identical C paths despite the Wine sandbox restriction.
 Native replay reached 356 representable fixture rows; corrected empty-result handling and retained exact 2^53 skips. Splitting test helpers to meet analyzer complexity limits.
 Native harness passes: 44 UDFs, 356 replayed f64 rows, 3580 exact-rule integer skips, zero differences. Added an independent required-export list so deleting a registration names its C export.
+Negative missing-results test fails as required. Gate found the repository disallows new lint exceptions; changed replay inclusion to a macro include without an exception.

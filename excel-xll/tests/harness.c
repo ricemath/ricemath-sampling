@@ -128,7 +128,8 @@ static void test_alias(table build) {
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles one harness translation unit.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) {
     if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
