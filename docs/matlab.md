@@ -2,8 +2,7 @@
 
 ## Status
 
-`ricemath.sampling` calls the C library through one MEX gateway. It is not published. The package contains a host-specific MEX; rebuild for another platform,
-architecture or Octave ABI.
+`ricemath.sampling` calls the C library through one MEX gateway. It is not published. The package contains a host-specific MEX; rebuild for another platform, architecture or Octave ABI.
 
 ## Build with Octave
 
