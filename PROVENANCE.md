@@ -14,6 +14,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Bentley and Floyd (1987); Vitter (1985); Efraimidis and Spirakis (2006) | as published | papers (cite) | text | subsets, reservoirs, weighted reservoirs; not read for the seed (`read: none`) |
 | McKay, Beckman and Conover (1979); Devroye (1986); Downey (2007) | as published | paper and book (cite) | text | Latin hypercube samples, inversion and exact Bernoulli trials, the fine uniform value; not read for the seed (`read: none`) |
 
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
 The Rust code is written new from the mathematics. The exact uniform values (`uniform_open` on the grid
 `(2 j + 1) 2^-M`, `uniform_fine` from leading zero bits and a significand word), the two-sided tail
 probability `p = uniform_fine / 2`, the `ln_1p` forms of the quantiles, the word comparison of the exact
