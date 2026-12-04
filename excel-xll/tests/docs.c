@@ -7,11 +7,10 @@ static void docs_value(char *line, size_t capacity, const char *formula, const X
     } else { (void)snprintf(line, capacity, "%s | unexpected XLL result", formula); }
 }
 static void docs_example(HMODULE dll, char lines[4][160]) {
-    scalar open; bound exponential; bound bernoulli;
+    scalar open; bound exponential; bound bernoulli; uint64_t word = UINT64_C(1) << 52;
     load((void *)&open, sizeof open, dll, "xll_uniform_open");
     load((void *)&exponential, sizeof exponential, dll, "xll_exponential");
     load((void *)&bernoulli, sizeof bernoulli, dll, "xll_bernoulli");
-    uint64_t word = UINT64_C(1) << 52;
     XLOPER12 cells[4] = {{.xltype = xltypeNum}, {.xltype = xltypeNum}, {.xltype = xltypeNum}, {.xltype = xltypeNum}};
     for (size_t i = 0; i < 4; ++i) { memcpy(&cells[i].val.num, &word, sizeof word); }
     XLOPER12 rng = {.val.array = {cells, 1, 4}, .xltype = xltypeMulti};
@@ -22,12 +21,9 @@ static void docs_example(HMODULE dll, char lines[4][160]) {
     for (size_t i = 0; i < 4; ++i) { (void)puts(lines[i]); }
 }
 static int docs_line(FILE *file, char *line, size_t capacity) {
-    line[0] = '\0';
-    if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    size_t end = strcspn(line, "\r\n");
-    if (end >= capacity) { return 0; }
-    line[end] = '\0'; return 1;
-}
+    line[0] = '\0'; if (fgets(line, (int)capacity, file) == NULL) { return 0; }
+    size_t end = strcspn(line, "\r\n"); if (end >= capacity) { return 0; }
+    line[end] = '\0'; return 1; }
 static int docs_output(FILE *file, const char *const lines[4]) {
     char line[2048] = {0};
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```text") != 0) {
@@ -62,7 +58,5 @@ static int test_docs(HMODULE dll) {
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
         if (found[i] == 0) { (void)fprintf(stderr, "XLL docs: missing registered function %s\n", names[i]); ++errors; }
     }
-    if (ferror(file) != 0) { ++errors; }
-    if (fclose(file) != 0) { ++errors; }
-    return errors;
-}
+    if (ferror(file) != 0) { ++errors; } if (fclose(file) != 0) { ++errors; }
+    return errors; }
