@@ -73,6 +73,8 @@ function xmlElements(xml) {
     if (token.index !== end) fail("Invalid XML token");
     end = token.index + token[0].length;
     if (token[0].startsWith("<!") || token[0].startsWith("<?")) continue;
+    if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token[0]))
+      fail("Invalid XML entity");
     if (token[2] !== undefined) {
       if (!stack.length && token[2].trim()) fail("Invalid XML text");
       continue;
@@ -81,9 +83,11 @@ function xmlElements(xml) {
     if (tag.startsWith("/")) {
       if (stack.pop() !== tag.slice(1).trim()) fail("Invalid XML closing tag");
     } else {
-      const name = tag.match(/^[\w:.-]+/)?.[0];
+      const name = tag.match(/^[a-zA-Z_][\w:.-]*/)?.[0];
       if (!name) fail("Invalid XML name");
       const rest = tag.slice(name.length).replace(/\/$/, "");
+      const attributes = [...rest.matchAll(/\s+([\w:.-]+)\s*=/g)].map((m) => m[1]);
+      if (new Set(attributes).size !== attributes.length) fail("Invalid XML duplicate attribute");
       if (rest.replace(/\s+[\w:.-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*')/g, "").trim())
         fail("Invalid XML attributes");
       if (!stack.length) roots++;
