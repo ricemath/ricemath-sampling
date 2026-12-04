@@ -124,7 +124,7 @@ static void test_alias(table build) { XLOPER12 cells[2] = {{.val.num = 1, .xltyp
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is the harness translation unit, not a second program
+#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c and replay.c share the harness translation unit
 static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) { if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
 static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) { static XLOPER12 cells[7][4096];
@@ -196,10 +196,6 @@ static int check_scope(HMODULE dll) { static const char *const required[] = {"un
         if (row == sizeof procedures / sizeof procedures[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
     } return missing;
 }
-/* The document test shares this translation unit, its callback and loader. */
-#define XLL_DOC_TEST "docs.c"
-#include XLL_DOC_TEST
-#undef XLL_DOC_TEST
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
