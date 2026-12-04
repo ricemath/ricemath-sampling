@@ -12,7 +12,10 @@ const path = process.env.RICEMATH_SAMPLING_WASM;
 assert.ok(path, "RICEMATH_SAMPLING_WASM must name the wasm module");
 const sampling = await load(await readFile(path));
 setEngine(sampling);
-const rng = [[2 ** 63, 2 ** 62], [2 ** 61, 2 ** 60]];
+const rng = [
+  [2 ** 63, 2 ** 62],
+  [2 ** 61, 2 ** 60],
+];
 const words = rng.flat().map((word: number): bigint => BigInt(word));
 const bits = (value: number): bigint => {
   const view = new DataView(new ArrayBuffer(8));
@@ -26,15 +29,22 @@ await test("four custom functions replay the f64 wrapper", (): void => {
   }
   assert.equal(bits(uniform_fine(rng)), bits(sampling.f64.uniformFine(words)));
   assert.equal(uniform_below(10, rng), Number(sampling.f64.uniformBelow(10n, words)));
-  const items = [[3, 5], [7, 2 ** 63]];
+  const items = [
+    [3, 5],
+    [7, 2 ** 63],
+  ];
   assert.deepEqual(
     shuffle(items, rng),
-    sampling.f64.shuffle(items.flat().map(BigInt), words).map((v: bigint): [number | string] => [
-      v > BigInt(Number.MAX_SAFE_INTEGER) ? v.toString() : Number(v),
-    ]),
+    sampling.f64
+      .shuffle(items.flat().map(BigInt), words)
+      .map((v: bigint): [number | string] => [
+        v > BigInt(Number.MAX_SAFE_INTEGER) ? v.toString() : Number(v),
+      ]),
   );
-  assert.equal(uniform_below(2 ** 64 - 2048, rng),
-    sampling.f64.uniformBelow(BigInt(2 ** 64 - 2048), words).toString());
+  assert.equal(
+    uniform_below(2 ** 64 - 2048, rng),
+    sampling.f64.uniformBelow(BigInt(2 ** 64 - 2048), words).toString(),
+  );
   assert.deepEqual(shuffle([], []), []);
   assert.deepEqual(shuffle([[1]], []), [[1]]);
 });
@@ -49,15 +59,32 @@ await test("invalid integers and core inputs name the input with NUM", (): void 
 });
 
 await test("error kinds, factory and unrelated exceptions", (): void => {
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.NO_CONVERGENCE, STATUS.BAD_CALL]) {
+  for (const status of [
+    STATUS.INVALID_INPUT,
+    STATUS.NO_VALUE,
+    STATUS.NO_CONVERGENCE,
+    STATUS.BAD_CALL,
+  ]) {
     const error = new SamplingError(status, "n", "reason");
-    assert.throws((): unknown => call((): never => { throw error; }), {
-      code: status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!",
-      message: /n.*reason/,
-    });
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw error;
+        }),
+      {
+        code: status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!",
+        message: /n.*reason/,
+      },
+    );
   }
   const other = new Error("unchanged");
-  assert.throws((): unknown => call((): never => { throw other; }), (e: unknown): boolean => e === other);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw other;
+      }),
+    (e: unknown): boolean => e === other,
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   assert.throws((): unknown => uniform_below(0, rng), /#NUM!.*n/);
 });

@@ -4,7 +4,8 @@ import type { Sampling } from "../../wasm/js/sampling.js";
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 let current: Sampling | undefined;
-let errorFactory: ErrorFactory = (code, message): Error => Object.assign(new Error(message), { code });
+let errorFactory: ErrorFactory = (code, message): Error =>
+  Object.assign(new Error(message), { code });
 
 export function setEngine(value: Sampling): void {
   current = value;
