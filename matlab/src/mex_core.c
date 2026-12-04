@@ -200,8 +200,9 @@ static size_t rmx_grid(uint32_t k, size_t d)
 static mxArray *rmx_buffer(size_t count, mxClassID cls)
 {
     /* Allocate one element even for an empty slice: C requires a non-null pointer. */
-    mxArray *out = mxCreateNumericMatrix(count == 0 ? 1 : count, 1, cls, mxREAL);
-    mxSetM(out, count);
+    if (count > PTRDIFF_MAX) { rmx_fail("invalid_input", "buffer length exceeds host size"); }
+    mxArray *out = mxCreateNumericMatrix((mwSize)(count == 0 ? 1 : count), 1, cls, mxREAL);
+    mxSetM(out, (mwSize)count);
     return out;
 }
 
