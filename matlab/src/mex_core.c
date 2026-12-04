@@ -128,7 +128,7 @@ static mxArray *rmx_detail(int32_t status, const rm_sampling_error_detail *dt)
     mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
     mxSetField(out, 0, "status", mxCreateDoubleScalar(status));
     mxSetField(out, 0, "kind_name", mxCreateString(rm_sampling_error_kind_name(status)));
-    mxSetField(out, 0, "argument_position", mxCreateDoubleScalar((status / 256) - 1));
+    mxSetField(out, 0, "argument_position", mxCreateDoubleScalar((double)((status >> 8) - 1)));
     mxArray *set = mxCreateNumericMatrix(1, 1, mxUINT32_CLASS, mxREAL);
     *(uint32_t *)mxGetData(set) = dt->set;
     mxSetField(out, 0, "set", set);
