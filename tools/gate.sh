@@ -150,8 +150,8 @@ test ! -e go/go.sum
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
-  done
-fi
+  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
+done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 (cd go && golangci-lint run ./...)
