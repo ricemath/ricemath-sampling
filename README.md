@@ -180,7 +180,10 @@ It is not published; no wheel is distributed. See [docs/python.md](docs/python.m
 the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
-- [Excel add-in](docs/excel.md)
+
+MATLAB/Octave functions are in `matlab/`; see [docs/matlab.md](docs/matlab.md).
+
+The Excel add-in is in `excel/`; see [docs/excel.md](docs/excel.md).
 
 ## Licence
 
