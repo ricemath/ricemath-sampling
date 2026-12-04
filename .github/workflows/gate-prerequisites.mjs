@@ -260,7 +260,10 @@ exit 72
 });
 
 const releaseStep = 'step "release files: CITATION.cff and .zenodo.json"';
-const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+const citation = readFileSync(
+  new URL("../../CITATION.cff", import.meta.url),
+  "utf8",
+);
 
 function releaseCheck(cff, zenodo) {
   const start = gate.indexOf(`${releaseStep}\n`);
@@ -271,11 +274,15 @@ function releaseCheck(cff, zenodo) {
   try {
     writeFileSync(join(root, "CITATION.cff"), cff);
     writeFileSync(join(root, ".zenodo.json"), zenodo);
-    return spawnSync("/bin/bash", ["-ec", gate.slice(start + releaseStep.length, end + 6)], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 1000,
-    });
+    return spawnSync(
+      "/bin/bash",
+      ["-ec", gate.slice(start + releaseStep.length, end + 6)],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 1000,
+      },
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -283,7 +290,10 @@ function releaseCheck(cff, zenodo) {
 
 test("release files pass with empty owner fields", () => {
   // Given the release files, when the gate checks them, then empty owner fields pass.
-  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  const zenodo = readFileSync(
+    new URL("../../.zenodo.json", import.meta.url),
+    "utf8",
+  );
   const result = releaseCheck(citation, zenodo);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(JSON.parse(zenodo).title, "ricemath-sampling");
@@ -292,7 +302,10 @@ test("release files pass with empty owner fields", () => {
 for (const field of ["doi", "date-released", "orcid"]) {
   test(`filled CITATION.cff ${field} fails the release check`, () => {
     // Given a filled owner field, when the gate checks the copy, then it fails.
-    const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+    const zenodo = readFileSync(
+      new URL("../../.zenodo.json", import.meta.url),
+      "utf8",
+    );
     const result = releaseCheck(`${citation}\n${field}: "filled"\n`, zenodo);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, new RegExp(field));
@@ -301,7 +314,9 @@ for (const field of ["doi", "date-released", "orcid"]) {
 
 for (const field of ["doi", "publication_date", "orcid", "title", "license"]) {
   test(`invalid .zenodo.json ${field} fails the release check`, () => {
-    const zenodo = JSON.parse(readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"));
+    const zenodo = JSON.parse(
+      readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+    );
     if (field === "orcid") zenodo.creators[0].orcid = "filled";
     else zenodo[field] = "filled";
     const result = releaseCheck(citation, JSON.stringify(zenodo));
@@ -319,9 +334,13 @@ test("CI provisions prerequisites and runs the gate on pushes and pull requests"
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
   assert.equal(actions.length, 3);
-  for (const action of actions) assert.match(action, /uses: actions\/[\w-]+@[a-f0-9]{40} # v\S+$/);
+  for (const action of actions)
+    assert.match(action, /uses: actions\/[\w-]+@[a-f0-9]{40} # v\S+$/);
   assert.doesNotMatch(workflow, /dtolnay/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+  assert.match(
+    workflow,
+    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
+  );
   assert.match(workflow, /rustup default 1\.100\.1/);
   const commands = [
     "bash .github/workflows/gate-setup.sh",
@@ -334,7 +353,45 @@ test("CI provisions prerequisites and runs the gate on pushes and pull requests"
     assert.ok(position > previous, `${command} must run in order`);
     previous = position;
   }
-  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const result = spawnSync("/bin/bash", ["-n"], { input: setup, encoding: "utf8" });
+  const setup = readFileSync(
+    new URL("./gate-setup.sh", import.meta.url),
+    "utf8",
+  );
+  const result = spawnSync("/bin/bash", ["-n"], {
+    input: setup,
+    encoding: "utf8",
+  });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("explicit empty citation fields and a nested creator orcid pass", () => {
+  const zenodo = readFileSync(
+    new URL("../../.zenodo.json", import.meta.url),
+    "utf8",
+  );
+  const result = releaseCheck(
+    `${citation.replace("    given-names:", '    orcid: ""\n    given-names:')}\ndoi: ""\ndate-released: ""\n`,
+    zenodo,
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("a filled nested citation orcid fails", () => {
+  const zenodo = readFileSync(
+    new URL("../../.zenodo.json", import.meta.url),
+    "utf8",
+  );
+  const result = releaseCheck(
+    citation.replace(
+      "    given-names:",
+      '    orcid: "filled"\n    given-names:',
+    ),
+    zenodo,
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /orcid/);
+});
+
+test("malformed Zenodo JSON fails", () => {
+  assert.notEqual(releaseCheck(citation, "{").status, 0);
 });
