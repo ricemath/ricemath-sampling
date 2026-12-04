@@ -26,7 +26,8 @@ const funcs = fn as unknown as Record<string, (...x: unknown[]) => unknown>;
 /** A sampler: `k` double arguments, then the random words. */
 const sampler = (name: string, k: number): [string, Planner] => [
   name,
-  (a) => plan(() => funcs[name]?.(...a.slice(0, k).map(f), col(a.slice(k))), a.slice(k)),
+  (a: Slots): Plan =>
+    plan(() => funcs[name]?.(...a.slice(0, k).map(f), col(a.slice(k))), a.slice(k)),
 ];
 /** Split `parts` count-prefixed segments off the front; the last item holds the rest. */
 function split(a: Slots, parts: number): Slots[] {
@@ -38,39 +39,34 @@ function split(a: Slots, parts: number): Slots[] {
   }
   return [...out, a.slice(at)];
 }
+const table: Record<string, Planner> = {
+  alias_build: (a) => plan(() => fn.alias_build(col(a)), a, (i, len) => i <= (len - 1) / 3),
+  alias_sample: (a) => {
+    const [thr, alias, [total = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
+    const run = (): unknown => fn.alias_sample(col(thr), doubles(alias), n(total), col(rest));
+    return plan(run, [...thr, total, ...rest]);
+  },
+  alias_weights_from_float: (a) =>
+    plan(() => fn.alias_weights_from_float(doubles(a)), [], (i) => i > 0),
+  alias_build_float: (a) =>
+    plan(() => fn.alias_build_float(doubles(a)), [], (i, len) => i <= (len - 1) / 2),
+  cholesky_lower: (a) => {
+    const [cov, [k = 0n, ...extra]] = split(a, 1) as [Slots, Slots];
+    return extra.length === 0 ? plan(() => fn.cholesky_lower(doubles(cov), f(k))) : undefined;
+  },
+  multivariate_normal: (a) => {
+    const [mean, lower, [out = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
+    const run = (): unknown => fn.multivariate_normal(doubles(mean), doubles(lower), f(out), col(rest));
+    return plan(run, rest);
+  },
+};
 const planners = new Map<string, Planner>([
   sampler("standard_normal", 0),
   ...["normal", "normal_truncated", "weibull", "gumbel", "logistic"].map((s) => sampler(s, 2)),
   ...["cauchy", "pareto", "gamma", "beta"].map((s) => sampler(s, 2)),
   ...["normal_tail", "exponential", "unit_sphere", "unit_ball"].map((s) => sampler(s, 1)),
   sampler("normal_between", 4),
-  ["alias_build", (a) => plan(() => fn.alias_build(col(a)), a, (i, len) => i <= (len - 1) / 3)],
-  [
-    "alias_sample",
-    (a) => {
-      const [thr = [], alias = [], [total = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
-      return plan(() => fn.alias_sample(col(thr), doubles(alias), n(total), col(rest)), [...thr, total, ...rest]);
-    },
-  ],
-  ["alias_weights_from_float", (a) => plan(() => fn.alias_weights_from_float(doubles(a)), [], (i) => i > 0)],
-  [
-    "alias_build_float",
-    (a) => plan(() => fn.alias_build_float(doubles(a)), [], (i, len) => i <= (len - 1) / 2),
-  ],
-  [
-    "cholesky_lower",
-    (a) => {
-      const [cov = [], [k = 0n, ...extra]] = split(a, 1) as [Slots, Slots];
-      return extra.length === 0 ? plan(() => fn.cholesky_lower(doubles(cov), f(k))) : undefined;
-    },
-  ],
-  [
-    "multivariate_normal",
-    (a) => {
-      const [mean = [], lower = [], [out = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
-      return plan(() => fn.multivariate_normal(doubles(mean), doubles(lower), f(out), col(rest)), rest);
-    },
-  ],
+  ...Object.entries(table),
 ]);
 /** Replay one line: "ok", or a text that names the difference. */
 function replayLine(status: number, out: Slots, p: Plan): string {
@@ -101,12 +97,12 @@ await test("every R line of a bound function gives equal bits or the mapped erro
     if (!planner) unbound.set(line.name, (unbound.get(line.name) ?? 0) + 1);
     const p = planner?.(line.args);
     // A word above 2^53 cannot pass through a double cell: such a line is not replayed.
-    if (!p || !p.slots.every((s) => BigInt(n(s)) === s)) continue;
+    if (!p?.slots.every((s) => BigInt(n(s)) === s)) continue;
     const verdict = replayLine(line.status, line.out, p);
     if (verdict === "ok") replayed += 1;
     else differences.push(`${line.name} ${line.variant}: ${verdict}`);
   }
-  console.log(`excel replay: ${replayed} lines with equal bits`);
+  console.log(`excel replay: ${String(replayed)} lines with equal bits`);
   console.log(`excel replay: not bound yet ${JSON.stringify(Object.fromEntries(unbound))}`);
   assert.deepEqual(differences.slice(0, 20), []);
   assert.ok(replayed > 0, "no line was replayed");
