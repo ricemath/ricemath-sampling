@@ -20,3 +20,5 @@ No further implementation changes are needed. Waiting for the full gate; Windows
 The complete gate continues through existing binding checks; focused XLL checks remain green, with no further source changes.
 The complete gate continues through existing binding checks; focused XLL checks remain green, with no further source changes.
 Clarified the ABI size derivation comment: the 20-byte single-reference variant rounds the union to 24, then the complete object to 32. No layout or executable code changed.
+The complete gate continues through existing binding checks; focused XLL checks remain green, with no further source changes.
+Finished: tools/gate.sh exited 0 with last line GATE GREEN. XLL gate seconds: static library 0, cross build 0, analyzers 1, wine 0 (all skipped for missing Rust windows-gnu target); fresh/kept wine-prefix timings unavailable. Separate mingw -Werror, clang-tidy, cppcheck, native harness (zero failures) and missing-callback checks passed.
