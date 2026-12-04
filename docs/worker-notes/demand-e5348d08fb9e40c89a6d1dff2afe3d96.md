@@ -10,3 +10,4 @@ Generated drift detection passes; full gate also passes no_std tests, docs, head
 Go build and vet passed; Go formatter checks passed. Waiting for remaining binding checks; no code changes made.
 Go static analysis reports 0 issues; gate is running Go race tests and benchmarks before the binding and MATLAB checks.
 Gate remains active in Go cross builds; no new failures or source changes. Retained Ruff findings are already resolved at this checkout.
+Go cross builds and 222 Python binding tests passed; Perl syntax and critic passed. Awaiting Perl formatting/replay and MATLAB steps.
