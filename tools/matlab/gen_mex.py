@@ -274,7 +274,7 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     """Render one namespace wrapper and its help."""
     e = slot["f64"]
     names = [p for _, p in e["params"]] + (["words"] if e["words"] else [])
-    precision = name == "uniform_open"
+    precision = name in {"uniform_open", "uniform_fine", "standard_normal", "reservoir_skip_start"}
     if precision:
         names.append("precision")
     help_lines = [
@@ -300,7 +300,7 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     defaults = []
     if precision:
         defaults = [
-            "  if nargin < 2",
+            f"  if nargin < {len(names)}",
             "    precision = 'double';",
             "  end",
         ]

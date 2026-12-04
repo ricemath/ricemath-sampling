@@ -16,7 +16,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
               'weighted_reservoir_offer', 'reservoir_skip_next'};
     slice = any(strcmp(name, slices));
     single_in = false;
-    if strcmp(name, 'uniform_open') && numel(varargin) == 2
+    if ~isempty(varargin) && ischar(varargin{end})
         precision = varargin{end};
         assert(any(strcmp(precision, {'single', 'double'})), 'invalid precision');
         single_in = strcmp(precision, 'single');
