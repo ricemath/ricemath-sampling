@@ -208,6 +208,24 @@ static mxArray *rmx_buffer(size_t count, mxClassID cls)
     return out;
 }
 
+static void rmx_convert(mxArray *out, const mxArray *arg, const double *data, size_t count, mxClassID cls)
+{
+    for (size_t i = 0; i < count; i++) {
+        const double v = data[i];
+        if ((cls == mxUINT64_CLASS || cls == mxUINT32_CLASS) &&
+            !(v >= 0 && v < (cls == mxUINT32_CLASS ? 4294967296.0 : RMX_TWO_POW_64) && floor(v) == v)) {
+            rmx_fail("invalid_input", "integer input is outside its range");
+        }
+        if (cls == mxUINT64_CLASS) {
+            ((uint64_t *)mxGetData(out))[i] = mxIsInt64(arg) ?
+                (uint64_t)((const int64_t *)mxGetData(arg))[i] : (uint64_t)v;
+        }
+        else if (cls == mxUINT32_CLASS) { ((uint32_t *)mxGetData(out))[i] = (uint32_t)v; }
+        else if (cls == mxSINGLE_CLASS) { ((float *)mxGetData(out))[i] = (float)v; }
+        else { ((double *)mxGetData(out))[i] = v; }
+    }
+}
+
 static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
 {
     const size_t count = mxGetNumberOfElements(arg);
@@ -231,20 +249,7 @@ static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
     mxDestroyArray(input);
     const double *data = mxGetPr(converted);
     mxArray *out = rmx_buffer(count, cls);
-    for (size_t i = 0; i < count; i++) {
-        const double v = data[i];
-        if ((cls == mxUINT64_CLASS || cls == mxUINT32_CLASS) &&
-            !(v >= 0 && v < (cls == mxUINT32_CLASS ? 4294967296.0 : RMX_TWO_POW_64) && floor(v) == v)) {
-            rmx_fail("invalid_input", "integer input is outside its range");
-        }
-        if (cls == mxUINT64_CLASS) {
-            ((uint64_t *)mxGetData(out))[i] = mxIsInt64(arg) ?
-                (uint64_t)((const int64_t *)mxGetData(arg))[i] : (uint64_t)v;
-        }
-        else if (cls == mxUINT32_CLASS) { ((uint32_t *)mxGetData(out))[i] = (uint32_t)v; }
-        else if (cls == mxSINGLE_CLASS) { ((float *)mxGetData(out))[i] = (float)v; }
-        else { ((double *)mxGetData(out))[i] = v; }
-    }
+    rmx_convert(out, arg, data, count, cls);
     mxDestroyArray(converted);
     return out;
 }
@@ -258,42 +263,43 @@ typedef struct rmx_slice_entry {
 
 #include "ricemath_sampling_mex_slices.h"
 
+static const rmx_slice_entry *rmx_slice_find(char *name, size_t capacity, int single)
+{
+    if (single && strlen(name) + 4 < capacity) {
+        char candidate[64];
+        (void)snprintf(candidate, sizeof candidate, "%.59s_f32", name);
+        for (size_t j = 0; j < sizeof rmx_slices / sizeof rmx_slices[0]; j++) {
+            if (strcmp(candidate, rmx_slices[j].name) == 0) { return &rmx_slices[j]; }
+        }
+    }
+    for (size_t j = 0; j < sizeof rmx_slices / sizeof rmx_slices[0]; j++) {
+        if (strcmp(name, rmx_slices[j].name) == 0) { return &rmx_slices[j]; }
+    }
+    rmx_fail("unknown_function", "no such slice function");
+    return &rmx_slices[0];
+}
+
 static void rmx_slice_run(int nlhs, mxArray **plhs, int nrhs, const mxArray **prhs)
 {
     char name[64];
     if (nrhs < 4 || mxGetString(prhs[1], name, sizeof name) != 0 || !mxIsUint64(prhs[3])) {
         rmx_fail("invalid_input", "slice call requires a name, precision and uint64 words");
     }
-    if (mxGetScalar(prhs[2]) != 0.0 && strlen(name) + 4 < sizeof name) {
-        char candidate[64];
-        (void)snprintf(candidate, sizeof candidate, "%.59s_f32", name);
-        for (size_t j = 0; j < sizeof rmx_slices / sizeof rmx_slices[0]; j++) {
-            if (strcmp(candidate, rmx_slices[j].name) == 0) {
-                (void)memcpy(name, candidate, strlen(candidate) + 1);
-                break;
-            }
-        }
+    const rmx_slice_entry *e = rmx_slice_find(name, sizeof name, mxGetScalar(prhs[2]) != 0.0);
+    if (nrhs != e->nargs + 4 || nlhs > e->nout) {
+        rmx_fail("invalid_input", "wrong number of slice arguments or outputs");
     }
-    for (size_t j = 0; j < sizeof rmx_slices / sizeof rmx_slices[0]; j++) {
-        const rmx_slice_entry *e = &rmx_slices[j];
-        if (strcmp(e->name, name) != 0) { continue; }
-        if (nrhs != e->nargs + 4 || nlhs > e->nout) {
-            rmx_fail("invalid_input", "wrong number of slice arguments or outputs");
-        }
-        mxArray *out[4] = {NULL, NULL, NULL, NULL};
-        rmx_words src = {(const uint64_t *)mxGetData(prhs[3]), mxGetNumberOfElements(prhs[3]), 0, 0};
-        rm_sampling_error_detail dt;
-        (void)memset(&dt, 0, sizeof dt);
-        const int32_t status = e->call(&prhs[4], out, &src, &dt);
-        if (src.dry != 0) { rmx_fail("words", "the words of the random source are exhausted"); }
-        if (status != 0) { rmx_throw(status, &dt); }
-        for (int k = 0; k < e->nout; k++) {
-            if (k < nlhs) { plhs[k] = out[k]; }
-            else { mxDestroyArray(out[k]); }
-        }
-        return;
+    mxArray *out[4] = {NULL, NULL, NULL, NULL};
+    rmx_words src = {(const uint64_t *)mxGetData(prhs[3]), mxGetNumberOfElements(prhs[3]), 0, 0};
+    rm_sampling_error_detail dt;
+    (void)memset(&dt, 0, sizeof dt);
+    const int32_t status = e->call(&prhs[4], out, &src, &dt);
+    if (src.dry != 0) { rmx_fail("words", "the words of the random source are exhausted"); }
+    if (status != 0) { rmx_throw(status, &dt); }
+    for (int k = 0; k < e->nout; k++) {
+        if (k < nlhs) { plhs[k] = out[k]; }
+        else { mxDestroyArray(out[k]); }
     }
-    rmx_fail("unknown_function", "no such slice function");
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
