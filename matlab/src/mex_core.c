@@ -256,7 +256,7 @@ typedef struct rmx_slice_entry {
     int nout;
 } rmx_slice_entry;
 #include "ricemath_sampling_mex_slices.h"
-static const rmx_slice_entry *rmx_slice_find(char *name, size_t capacity, int single)
+static const rmx_slice_entry *rmx_slice_find(const char *name, size_t capacity, int single)
 {
     if (single && strlen(name) + 4 < capacity) {
         char candidate[64];
