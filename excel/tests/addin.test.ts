@@ -6,20 +6,17 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { SamplingError, STATUS } from "../../wasm/js/sampling.js";
 import { call } from "../src/engine.ts";
-
 const root = new URL("../", import.meta.url);
 let ready: (() => Promise<void>) | undefined;
 const text = async (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
 const run = (dir: string, ...args: string[]): ReturnType<typeof spawnSync> =>
   spawnSync(process.execPath, [join(dir, "tools/addin.mjs"), ...args], { encoding: "utf8" });
-
 await test("Given JSDoc, when metadata is checked, then all 45 functions match", async () => {
   const result = run(root.pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(await text("generated/functions.json")) as { functions: unknown[] };
   assert.equal(metadata.functions.length, 45);
 });
-
 await test("Given edited inputs, when checked, then stale metadata and bad manifests fail", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sampling-addin-"));
   try {
@@ -57,7 +54,6 @@ await test("Given edited inputs, when checked, then stale metadata and bad manif
     await rm(dir, { recursive: true, force: true });
   }
 });
-
 await test("Given metadata, when registered, then the map has exactly its function ids", async () => {
   Object.assign(globalThis, {
     Office: {
@@ -73,7 +69,6 @@ await test("Given metadata, when registered, then the map has exactly its functi
   assert.deepEqual(Object.keys(functions).sort(), metadata.functions.map((f) => f.id).sort());
   assert.ok(Object.values(functions).every((fn) => typeof fn === "function"));
 });
-
 await test(
   "Given wasm, when Office is ready, then all functions associate and errors map",
   {
@@ -99,9 +94,10 @@ await test(
         ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
       },
     });
-    globalThis.fetch = async (url): Promise<Response> => {
-      assert.match(String(url), /\/src\/sampling\.wasm$/);
-      return new Response(bytes);
+    globalThis.fetch = (url): Promise<Response> => {
+      assert.ok(url instanceof URL);
+      assert.match(url.pathname, /\/src\/sampling\.wasm$/);
+      return Promise.resolve(new Response(bytes));
     };
     try {
       assert.ok(ready);
@@ -123,7 +119,6 @@ await test(
     }
   },
 );
-
 await test("Given tsc, when built, then every required resource exists", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sampling-build-"));
   try {
