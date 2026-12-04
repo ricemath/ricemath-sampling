@@ -7,3 +7,4 @@ Twenty adapter tests pass in 0.26 seconds; expanded replay currently covers 372 
 All 28 Excel tests pass, including 372 fixture lines; found a lint issue and excess added lines, reducing both before gate completion.
 Replaced handwritten replay planners with the wrapper ABI descriptors, so new wrapper members cannot disappear silently. Preserved explicit exclusions for nonrepresentable u64 cells and malformed extra arguments.
 Lint and strict types corrected; missing-adapter checks now have negative tests for every member. Gate has passed core, C, Go and reached wasm validation.
+ESLint autofix damaged the test helper; repaired manually and rerunning strict checks. Gate passed wasm full replay (7293 rows), Python and Perl.
