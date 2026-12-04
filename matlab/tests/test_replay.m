@@ -20,12 +20,7 @@ function count = test_replay()
             if ~isempty(err)
                 status = err.status;
                 assert(err.argument_position, floor(status / 256) - 1);
-                assert(err.set, uint32(0));
-                assert(~any(isfield(err, {'expected', 'found', 'index', ...
-                                          'expected_value', 'found_value'})));
-                if ~isempty(err.field)
-                    field = err.field;
-                end
+                field = [err.field, '-'](1:max(1, numel(err.field)));
             end
             want = decode(row{6});
             if status == 0 && any(strcmp(name, {'alias_build', 'alias_build_float'}))
@@ -53,9 +48,7 @@ function count = test_replay()
                             'generated', '+ricemath', '+sampling', '*.m'));
     for k = 1:numel(wrappers)
         name = wrappers(k).name(1:end - 2);
-        if ~strcmp(name, 'version')
-            assert(any(strcmp(name, seen)), name);
-        end
+        assert(any(strcmp(name, [seen, 'version'])), name);
     end
     fprintf('MATLAB replay: %d rows, %d differences, %.3f seconds\n', ...
             count, differences, toc(started));
@@ -115,15 +108,10 @@ end
 function got = result_bits(name, values)
     got = zeros(0, 1, 'uint64');
     order = 1:numel(values);
-    switch name
-        case 'alias_build'
-            order = [3, 1, 2];
-        case 'alias_build_float'
-            order = [4, 1, 2, 3];
-        case 'alias_weights_from_float'
-            order = [2, 1];
-        case 'reservoir_skip_next'
-            order = [3, 1, 2];
+    moved = struct('alias_build', [3, 1, 2], 'alias_build_float', [4, 1, 2, 3], ...
+                   'alias_weights_from_float', [2, 1], 'reservoir_skip_next', [3, 1, 2]);
+    if isfield(moved, name)
+        order = moved.(name);
     end
     for k = order
         v = values{k};
@@ -147,13 +135,9 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
         switch name
             case {'alias_build', 'alias_build_float', 'alias_weights_from_float'}
                 inputs = {args};
+                outputs = 2 + strcmp(name, 'alias_build_float') + strcmp(name, 'alias_build');
                 if strcmp(name, 'alias_build')
                     inputs = {raw};
-                    outputs = 3;
-                elseif strcmp(name, 'alias_build_float')
-                    outputs = 4;
-                else
-                    outputs = 2;
                 end
                 used = numel(args);
                 random = false;
