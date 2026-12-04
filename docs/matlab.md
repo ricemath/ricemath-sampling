@@ -1,0 +1,186 @@
+# MATLAB and Octave functions
+
+## Status
+
+`ricemath.sampling` calls the C library through one MEX gateway. It is not published. The package contains a host-specific MEX; rebuild for another platform, architecture or Octave ABI.
+
+## Build with Octave
+
+Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed. These are the gate's host build commands:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-sampling-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sampling_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sampling_mex.mex
+```
+
+In Octave, still from the repository root:
+
+```octave
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
+run('matlab/examples/example.m');
+addpath('matlab/pkg');
+archive = build_pkg(tempname(), which('ricemath_sampling_mex'));
+pkg('install', '-local', archive);
+pkg('load', 'ricemath-sampling');
+```
+
+`build_pkg(out_dir, mex_file)` returns `ricemath-sampling-0.1.0.tar.gz` as an absolute path outside the checkout. It checks the Cargo version and stages the
+helper, namespace, MEX, DESCRIPTION, INDEX from `--list`, and both licences. Staging is cleaned on return or failure; the archive remains in `out_dir`. Building
+requires Python 3; use does not. In later sessions, run `pkg load ricemath-sampling`; remove with `pkg uninstall ricemath-sampling`.
+
+## Build with MATLAB
+
+Build the same Rust static library first. On a Linux host with a configured MATLAB C compiler, run this at the MATLAB prompt from the repository root:
+
+```matlab
+mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
+    'matlab/src/mex_core.c', 'target/release/libricemath_sampling_capi.a', ...
+    '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
+    '-output', 'ricemath_sampling_mex');
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
+```
+
+Adjust library names and linker options for other platforms. The gate runs Octave; no MATLAB licence is available. MATLAB compilation and `checkcode` are owner
+steps (D54). MATLAB users add the directories directly; the package builder and `%!test` runner require Octave.
+
+## API
+
+Calls use the prefix `ricemath.sampling.`. Supply a `uint64` vector of random `words` in draw order. Each call starts at the vector's beginning; no generator or
+persistent state is supplied. Repeated fixed words are for demonstrations only. Exhaustion throws `ricemath:sampling:words` in either output form.
+
+Real arguments default to `double`; any `single` argument selects `_f32` where available. Real outputs follow precision; integer outputs retain their types.
+`uniform_open`, `uniform_fine`, `standard_normal` and `reservoir_skip_start` accept optional `precision`: `'double'` (default) or `'single'`. Integer-only
+functions share exports. Use `uint64` for exact 64-bit inputs. Scalars broadcast to a common array shape; non-scalar shapes must agree. Arrays consume words in
+column order. Slice operations take full real vectors and return columns. Indices, aliases and slots remain zero-based.
+
+C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments and results are listed in order; brackets mark optional arguments. Optional
+`err` follows all normal results.
+
+| Function | C export suffix | MATLAB arguments | Results |
+|---|---|---|---|
+| `alias_build` | `alias_build` | `weights` | threshold (uint64), alias (uint32), out (uint64 total) |
+| `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint64), out (uint64 total) |
+| `alias_sample` | `alias_sample` | `threshold, alias, total, words` | out (uint64) |
+| `alias_weights_from_float` | `alias_weights_from_float / _f32` | `weights` | scaled (uint64), out (uint32 lost flag) |
+| `bernoulli` | `bernoulli / _f32` | `p, words` | out (int32, 0 or 1) |
+| `bernoulli_ratio` | `bernoulli_ratio` | `numerator, denominator, words` | out (int32, 0 or 1) |
+| `beta` | `beta / _f32` | `a, b, words` | out (real) |
+| `binomial` | `binomial / _f32` | `n, p, words` | out (uint64) |
+| `cauchy` | `cauchy / _f32` | `location, scale, words` | out (real) |
+| `chi_squared` | `chi_squared / _f32` | `degrees_of_freedom, words` | out (real) |
+| `cholesky_lower` | `cholesky_lower / _f32` | `covariance, n, [count]` | lower (real) |
+| `choose_sorted` | `choose_sorted` | `n, count, words` | out (uint64) |
+| `dirichlet` | `dirichlet / _f32` | `alpha, words` | out (real) |
+| `exponential` | `exponential / _f32` | `rate, words` | out (real) |
+| `fisher_f` | `fisher_f / _f32` | `d1, d2, words` | out (real) |
+| `gamma` | `gamma / _f32` | `shape, scale, words` | out (real) |
+| `geometric` | `geometric / _f32` | `p, words` | out (uint64) |
+| `gumbel` | `gumbel / _f32` | `location, scale, words` | out (real) |
+| `hypergeometric` | `hypergeometric` | `population, successes, draws, words` | out (uint64) |
+| `jittered_grid` | `jittered_grid / _f32` | `k, d, words` | out (real) |
+| `latin_hypercube` | `latin_hypercube / _f32` | `n, d, words` | out (real) |
+| `latin_hypercube_centred` | `latin_hypercube_centred / _f32` | `n, d, words` | out (real) |
+| `logistic` | `logistic / _f32` | `location, scale, words` | out (real) |
+| `multinomial` | `multinomial / _f32` | `n, weights, words, [count]` | out (uint64) |
+| `multivariate_normal` | `multivariate_normal / _f32` | `mean, lower, words, [count]` | out (real) |
+| `normal` | `normal / _f32` | `mean, standard_deviation, words` | out (real) |
+| `normal_between` | `normal_between / _f32` | `mean, std_dev, lower, upper, words` | out (real) |
+| `normal_tail` | `normal_tail / _f32` | `a, words` | out (real) |
+| `normal_truncated` | `normal_truncated / _f32` | `lower, upper, words` | out (real) |
+| `pareto` | `pareto / _f32` | `shape, scale, words` | out (real) |
+| `poisson` | `poisson / _f32` | `mean, words` | out (uint64) |
+| `reservoir_offer` | `reservoir_offer` | `items, seen, item, words` | items (uint64), seen (uint64) |
+| `reservoir_skip_next` | `reservoir_skip_next / _f32` | `k, w, words` | out (uint64 skip), slot (uint64), w (real) |
+| `reservoir_skip_start` | `reservoir_skip_start / _f32` | `k, words, [precision]` | out (real) |
+| `shuffle` | `shuffle_u64` | `items, words` | items (uint64) |
+| `standard_normal` | `standard_normal / _f32` | `words, [precision]` | out (real) |
+| `stratified` | `stratified / _f32` | `count, words` | out (real) |
+| `student_t` | `student_t / _f32` | `degrees_of_freedom, words` | out (real) |
+| `uniform_below` | `uniform_below` | `n, words` | out (uint64) |
+| `uniform_fine` | `uniform_fine / _f32` | `words, [precision]` | out (real) |
+| `uniform_open` | `uniform_open / _f32` | `bits, [precision]` | out (real) |
+| `unit_ball` | `unit_ball / _f32` | `count, words` | out (real) |
+| `unit_sphere` | `unit_sphere / _f32` | `count, words` | out (real) |
+| `version` | `version` | `none` | text (char) |
+| `weibull` | `weibull / _f32` | `shape, scale, words` | out (real) |
+| `weighted_reservoir_offer` | `weighted_reservoir_offer / _f32` | `items, keys, len, item, weight, words` | items (uint64), keys (real), len (uint64) |
+
+Optional `count` defaults: `cholesky_lower` uses `n*n`, `multivariate_normal` uses `numel(mean)`, `multinomial` uses `numel(weights)`.
+Matrices use flattened C row-major order. Latin hypercubes return `n*d` values; `jittered_grid` returns `k^d*d`.
+`stratified`, `unit_sphere`, `unit_ball` and `choose_sorted` return `count` elements. Work buffers are allocated internally;
+see [the C API](c-api.md) for parameter ranges and buffer preconditions.
+
+### Error forms
+
+`out = ricemath.sampling.exponential(rate, words)` throws on C failure; `[out, err] = ricemath.sampling.exponential(rate, words)`
+returns `out=[]` and an error struct. Success gives `err=[]`. Request `err` after all normal results, for example:
+`[threshold, alias, total, err] = ricemath.sampling.alias_build(weights)`. C errors empty all results; `version()` has no error output.
+
+C error identifiers share `ricemath:sampling:`: `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error`.
+Gateway checks always throw, even with `err` requested: `ricemath:sampling:invalid_input` for arguments/shapes,
+`ricemath:sampling:words` for invalid/exhausted words, `ricemath:sampling:unknown_function` for unknown dispatch names.
+
+| Error field | Meaning |
+|---|---|
+| `status` | Complete C status, kind plus encoded C argument position |
+| `kind_name` | C kind name, such as `invalid_input` |
+| `argument_position` | Zero-based C position, or -1 when none applies |
+| `field` | Core parameter name, possibly empty |
+| `reason` | Copied C detail text |
+| `message` | Rust Display form constructed from kind, field and reason |
+| `set` | uint32 mask of available numeric details |
+| `expected`, `found`, `index` | uint64 fields, present only if their mask bits are set |
+| `expected_value`, `found_value` | double fields, present only if their mask bits are set |
+
+The current C library writes `set=0`, so no numeric detail fields are present. Each call owns its buffers and details; no error state is retained between calls.
+
+## Bits
+
+Equal input precision, argument bits, buffers and ordered random words give equal result bits through C/Rust. Transcendentals use `libm`. Match source algorithm
+and draw order, not just seeds; single precision can change branches and word consumption. See [the C API](c-api.md) for the bit contract.
+
+## Lint and tests
+
+Run `nice -n 10 tools/gate.sh` from the repository root. Its MATLAB checks cover:
+
+- Generated wrappers: `python3 -I tools/matlab/gen_mex.py --check`.
+- `mh_style`, `mh_lint`, `mh_metric --ci` over `matlab/` (`--brief` if `--ci` is unavailable).
+- Gateway C: GCC warnings and analyzer, clang-tidy and cppcheck.
+- MEX compilation and every `matlab/tests/test_*.m` through `run_tests()`.
+- Both precisions' fixture bits, status and details via `RICEMATH_SAMPLING_RESULTS`.
+- `test_docs.m`: script, output, changed-line rejection and every `--list` name.
+- `test_pkg.m`: temporary build/install/load/call/uninstall in a fresh process, with cleanup.
+
+Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. Octave `%!test` documentation and package checks
+finish in under one minute.
+
+## Example
+
+The complete script is [matlab/examples/example.m](../matlab/examples/example.m). Each call starts at the beginning of the demonstration word vector.
+
+```matlab
+% Typical calls with caller-supplied words; these fixed words are for demonstration only.
+% Copyright (c) 2026 Kevin J. Rice
+word = bitor(bitshift(uint64(hex2dec('81234567')), 32), uint64(hex2dec('89abcdef')));
+words = repmat(word, 128, 1);
+fprintf('uniform: %.12g\n', ricemath.sampling.uniform_open(words(1)));
+fprintf('exponential: %.12g\n', ricemath.sampling.exponential(2, words));
+fprintf('normal: %.12g\n', ricemath.sampling.normal(1, 2, words));
+fprintf('beta single: %.12g\n', ricemath.sampling.beta(single(2), single(3), words));
+fprintf('subset: %.12g %.12g\n', ricemath.sampling.choose_sorted(10, 2, words));
+[value, err] = ricemath.sampling.exponential(-1, uint64([]));
+fprintf('error: %s (%s), empty=%d\n', err.kind_name, err.field, isempty(value));
+```
+
+<!-- expected output of matlab/examples/example.m -->
+```text
+uniform: 0.504444444444
+exponential: 0.488935335486
+normal: 0.34755587875
+beta single: 0.371160179377
+subset: 4 5
+error: invalid_input (rate), empty=1
+```
