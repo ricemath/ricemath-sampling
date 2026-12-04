@@ -15,23 +15,41 @@ function varargout = ricemath_sampling_call(name, words, varargin)
               'latin_hypercube_centred', 'jittered_grid', 'choose_sorted', 'reservoir_offer', ...
               'weighted_reservoir_offer', 'reservoir_skip_next'};
     slice = any(strcmp(name, slices));
-    args = cell(1, numel(varargin));
     single_in = false;
+    if ~isempty(varargin) && ischar(varargin{end})
+        precision = varargin{end};
+        assert(any(strcmp(precision, {'single', 'double'})), 'invalid precision');
+        single_in = strcmp(precision, 'single');
+        varargin = varargin(1:end - 1);
+    end
+    args = varargin;
     for k = 1:numel(varargin)
         x = varargin{k};
         if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
             error('ricemath:sampling:invalid_input', 'argument %d must be a real numeric array', k);
         end
         single_in = single_in || isa(x, 'single');
-        if slice
-            args{k} = x;
-        else
-            args{k} = double(x);
-        end
     end
     command = 'call';
     if slice
         command = 'slice';
     end
-    [varargout{1:nargout}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
+    counts = [1, 3, 1, 2, 4, ones(1, 11), 2, 3, 3];
+    outputs = 1;
+    if slice
+        outputs = counts(find(strcmp(name, slices), 1));
+    end
+    values = cell(1, outputs + 1);
+    [values{:}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
+    err = values{end};
+    if ~isempty(err)
+        prefix = strrep(err.kind_name, '_', ' ');
+        prefix = strtrim([prefix, ' ', err.field]);
+        err.message = [prefix, ': ', err.reason];
+        values{end} = err;
+        if nargout <= outputs
+            error(['ricemath:sampling:', err.kind_name], '%s', err.message);
+        end
+    end
+    varargout = values(1:max(1, nargout));
 end

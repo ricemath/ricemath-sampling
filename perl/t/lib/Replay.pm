@@ -60,15 +60,6 @@ my %FUNCTIONS = (
     reservoir_skip_next      => [ 'k:b w:f rng:r',                          'w:f result:b' ],
 );
 
-# The stream lists the logical buffers without lengths; the C header puts one length after each
-# buffer. Zero-based C positions in logical order, to map the argument position of a status.
-my %C_POSITIONS = (
-    alias_weights_from_float => [ 0, 2 ],
-    alias_build_float        => [ 0, 2, 4, 6, 8 ],
-    cholesky_lower           => [ 0, 2, 3 ],
-    multivariate_normal      => [ 0, 2, 4 ],
-);
-
 sub function_names { my @names = sort keys %FUNCTIONS; return @names }
 
 # Bit helpers: a 16 digit hex word, a binary64 value and a binary32 value.
@@ -178,14 +169,8 @@ sub result_bits {
     return @bits;
 }
 
-# The status of the stream counts logical positions; the C status counts C positions.
-sub expected_status {
-    my ($row)     = @_;
-    my $positions = $C_POSITIONS{ $row->{name} };
-    my $position  = ( $row->{status} >> 8 ) - 1;
-    return $row->{status} if !$positions || $position < 0;
-    return ( ( $positions->[$position] + 1 ) << 8 ) | ( $row->{status} & 255 );
-}
+# The status of the stream already holds the C argument position.
+sub expected_status { return $_[0]->{status} }    ## no critic (Subroutines::RequireArgUnpacking) -- one-field accessor
 
 # Replays one row; returns undef when status, bits and detail field agree, else a diagnostic.
 sub compare {
