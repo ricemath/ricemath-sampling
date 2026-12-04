@@ -10,3 +10,4 @@ Reviewed command preservation: Go race testing stays mandatory; only cross-build
 Full gate reached mandatory Go race tests after staticcheck and golangci-lint passed. No implementation changes remain; awaiting cross-language validation.
 Go race tests and benchmarks passed. Gate is compiling all five cross targets before WebAssembly and remaining bindings.
 All Go cross builds passed; WebAssembly replay matched 7293 fixture rows bit for bit. Python and remaining bindings are running.
+Python: 222 tests; Perl: 664 tests; MATLAB/Octave and Excel checks passed. Only absent Excel file guards printed SKIPPED. Final XLL checks running.
