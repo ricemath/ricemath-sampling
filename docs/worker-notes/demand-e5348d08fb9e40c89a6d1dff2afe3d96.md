@@ -14,3 +14,4 @@ Go cross builds and 222 Python binding tests passed; Perl syntax and critic pass
 Gate reproduced the retained Perl formatting finding in perl/t/21-dist.t; applied only the exact perltidy layout. Focused formatter and distribution test run; rerun full gate next.
 Focused perltidy comparison is clean and perl/t/21-dist.t passes all 10 tests. Second full gate passes lint checks and is completing Rust tests.
 Second gate passes the previously failing Perl formatting step and is running Perl tests; Rust, C, Go and Python checks remain green.
+Final: tools/gate.sh exits 0 and ends GATE GREEN. All 664 Perl tests and all 5 Octave tests pass. MATLAB timings: generation 1 s, miss_hit 4 s, C lint 8 s, build/tests 10 s. Only product-tree correction is formatting of perl/t/21-dist.t; generator and generated files unchanged.
