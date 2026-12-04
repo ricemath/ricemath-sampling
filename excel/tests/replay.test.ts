@@ -16,7 +16,8 @@ type Planner = (a: Slots) => Plan | undefined;
 const n = Number;
 const col = (v: readonly (number | bigint)[]): number[][] => v.map((x): number[] => [n(x)]);
 const doubles = (a: Slots): number[][] => col(a.map(f));
-const plan = (run: () => unknown, slots: Slots = [], isInt = (): boolean => false): Plan => ({
+const no = (): boolean => false;
+const plan = (run: () => unknown, slots: Slots = [], isInt: Plan["isInt"] = no): Plan => ({
   run,
   slots,
   isInt,
