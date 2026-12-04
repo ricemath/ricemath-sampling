@@ -248,12 +248,13 @@ printf 'MATLAB generated files: %s seconds\n' "$SECONDS"
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 SECONDS=0
 python3 -I - <<'CHECK'
+import re
 from pathlib import Path
 for path in Path("matlab").rglob("*.m"):
     for line in path.read_text().splitlines():
-        if "mh:ignore_style" in line and not line.split("mh:ignore_style", 1)[1].startswith(" -- "):
+        if "mh:ignore_style" in line and not re.fullmatch(r" -- \S.*", line.split("mh:ignore_style", 1)[1]):
             raise SystemExit(f"{path}: style exception needs -- <reason>")
-        if "pragma Justify" in line and not __import__("re").search(r'Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line):
+        if "pragma Justify" in line and not re.search(r'Justify\(mh_metric, "[^"]+", "[^"\s][^"]*"\);', line):
             raise SystemExit(f"{path}: metric exception needs a reason")
 CHECK
 for tool in mh_style mh_lint mh_metric; do
