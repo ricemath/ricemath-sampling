@@ -2,15 +2,14 @@
 
 ## Status
 
-The `ricemath.sampling` namespace calls the C library through one MEX gateway.
-It is not published; no Octave repository or MATLAB File Exchange upload is made.
-The Octave package includes a compiled MEX file for the host that built it.
+The `ricemath.sampling` namespace calls the C library through one MEX gateway. It is not published; no Octave repository
+or MATLAB File Exchange upload is made. The Octave package includes a compiled MEX file for the host that built it.
 Rebuild for a different platform, architecture or Octave ABI.
 
 ## Build with Octave
 
-Run from the repository root with Rust, Python 3, Octave 8 or newer and its
-`mkoctfile` development tools installed. These are the gate's host build commands:
+Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed.
+These are the gate's host build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-sampling-capi
@@ -30,19 +29,17 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-sampling');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path to
-`ricemath-sampling-0.1.0.tar.gz`. Choose an output directory outside the checkout.
-The builder checks the version against `Cargo.toml`, stages the source helper,
-generated namespace, MEX, DESCRIPTION, an INDEX from the generator's `--list`,
-and both licences. Staging is removed on return or failure. The completed tarball
-stays in `out_dir`. Python 3 is needed to build the package, not to use it.
-`pkg load ricemath-sampling` makes the installed namespace available in a new session.
-Use `pkg uninstall ricemath-sampling` to remove it.
+`build_pkg(out_dir, mex_file)` returns the absolute path to `ricemath-sampling-0.1.0.tar.gz`. Choose an output directory
+outside the checkout. The builder checks the version against `Cargo.toml`, stages the source helper, generated
+namespace, MEX, DESCRIPTION, an INDEX from the generator's `--list`, and both licences. Staging is removed on return or
+failure. The completed tarball stays in `out_dir`. Python 3 is needed to build the package, not to use it. `pkg load
+ricemath-sampling` makes the installed namespace available in a new session. Use `pkg uninstall ricemath-sampling` to
+remove it.
 
 ## Build with MATLAB
 
-Build the same Rust static library first. On a Linux host with a configured MATLAB
-C compiler, run this at the MATLAB prompt from the repository root:
+Build the same Rust static library first. On a Linux host with a configured MATLAB C compiler, run this at the MATLAB
+prompt from the repository root:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -53,34 +50,28 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Use the host's static-library name and system linker options on other platforms.
-The gate runs Octave only: no MATLAB licence is available. MATLAB compilation and
-`checkcode` are owner steps (D54). The Octave package builder and `%!test` runner
-are Octave tools; MATLAB users add the source and generated directories directly.
+Use the host's static-library name and system linker options on other platforms. The gate runs Octave only: no MATLAB
+licence is available. MATLAB compilation and `checkcode` are owner steps (D54). The Octave package builder and `%!test`
+runner are Octave tools; MATLAB users add the source and generated directories directly.
 
 ## API
 
-All calls below use the prefix `ricemath.sampling.`. `words` is a caller-supplied
-`uint64` vector in draw order, consumed from its start on each call. No generator
-or persistent random state is supplied. A repeated fixed word is suitable only
-for demonstrations, not for random sampling. Supply enough words for rejection
-loops; exhausted words throw `ricemath:sampling:words` in either output form.
+All calls below use the prefix `ricemath.sampling.`. `words` is a caller-supplied `uint64` vector in draw order,
+consumed from its start on each call. No generator or persistent random state is supplied. A repeated fixed word is
+suitable only for demonstrations, not for random sampling. Supply enough words for rejection loops; exhausted words
+throw `ricemath:sampling:words` in either output form.
 
-Real numeric arguments use `double` by default. Any `single` argument selects the
-C `_f32` variant when one exists. The optional `precision` argument of
-`uniform_open`, `uniform_fine`, `standard_normal`, and `reservoir_skip_start` is
-`'double'` (default) or `'single'`. Integer-only functions share a C export between
-precisions. Real outputs follow the selected precision; integer outputs keep
-their integer type. Use `uint64` inputs to preserve all 64 bits, rather than a
-rounded double. Scalar operations broadcast scalar arguments to one common array
-shape; non-scalar shapes must agree. Array evaluation consumes words in column
-order. Slice operations accept full real vectors and return column vectors.
+Real numeric arguments use `double` by default. Any `single` argument selects the C `_f32` variant when one exists. The
+optional `precision` argument of `uniform_open`, `uniform_fine`, `standard_normal`, and `reservoir_skip_start` is
+`'double'` (default) or `'single'`. Integer-only functions share a C export between precisions. Real outputs follow the
+selected precision; integer outputs keep their integer type. Use `uint64` inputs to preserve all 64 bits, rather than a
+rounded double. Scalar operations broadcast scalar arguments to one common array shape; non-scalar shapes must agree.
+Array evaluation consumes words in column order. Slice operations accept full real vectors and return column vectors.
 Indices, aliases and slots retain zero-based C indexing.
 
-In the C column below, `rm_sampling_` is implicit; `/ _f32` means the base export
-and the export with `_f32` appended. The arguments column lists the MATLAB
-arguments in order; bracketed arguments are optional. The results column lists
-all normal outputs in order, before the optional final `err`.
+In the C column below, `rm_sampling_` is implicit; `/ _f32` means the base export and the export with `_f32` appended.
+The arguments column lists the MATLAB arguments in order; bracketed arguments are optional. The results column lists all
+normal outputs in order, before the optional final `err`.
 
 | Function | C export suffix | MATLAB arguments | Results |
 |---|---|---|---|
@@ -131,31 +122,26 @@ all normal outputs in order, before the optional final `err`.
 | `weibull` | `weibull / _f32` | `shape, scale, words` | out (real) |
 | `weighted_reservoir_offer` | `weighted_reservoir_offer / _f32` | `items, keys, len, item, weight, words` | items (uint64), keys (real), len (uint64) |
 
-For `cholesky_lower`, optional `count` defaults to `n*n`; covariance and lower
-use flattened row-major C matrix order, not MATLAB matrix storage order.
-For `multivariate_normal`, it defaults to `numel(mean)`; for `multinomial`, to
-`numel(weights)`. `latin_hypercube` and `latin_hypercube_centred` return `n*d`
-values with an internal permutation buffer. `jittered_grid` returns `k^d*d`
-values. `stratified`, `unit_sphere`, `unit_ball` and `choose_sorted` allocate
-`count` output elements. All parameter ranges and buffer preconditions are those
-of [the C API](c-api.md); the wrapper allocates the C work buffers internally.
+For `cholesky_lower`, optional `count` defaults to `n*n`; covariance and lower use flattened row-major C matrix order,
+not MATLAB matrix storage order. For `multivariate_normal`, it defaults to `numel(mean)`; for `multinomial`, to
+`numel(weights)`. `latin_hypercube` and `latin_hypercube_centred` return `n*d` values with an internal permutation
+buffer. `jittered_grid` returns `k^d*d` values. `stratified`, `unit_sphere`, `unit_ball` and `choose_sorted` allocate
+`count` output elements. All parameter ranges and buffer preconditions are those of [the C API](c-api.md); the wrapper
+allocates the C work buffers internally.
 
 ### Error forms
 
-`out = ricemath.sampling.exponential(rate, words)` throws on C failure.
-`[out, err] = ricemath.sampling.exponential(rate, words)` returns `out=[]` and an
-error struct instead. Success returns `err=[]`. For multiple normal outputs,
-request `err` after **all** results: `[threshold, alias, total, err] =
-ricemath.sampling.alias_build(weights)`. All result arrays are empty on C error.
-`version()` returns only its text and has no error output.
+`out = ricemath.sampling.exponential(rate, words)` throws on C failure. `[out, err] =
+ricemath.sampling.exponential(rate, words)` returns `out=[]` and an error struct instead. Success returns `err=[]`. For
+multiple normal outputs, request `err` after **all** results: `[threshold, alias, total, err] =
+ricemath.sampling.alias_build(weights)`. All result arrays are empty on C error. `version()` returns only its text and
+has no error output.
 
-Thrown C identifiers are `ricemath:sampling:invalid_input`,
-`ricemath:sampling:no_value`, `ricemath:sampling:no_convergence`,
-`ricemath:sampling:null_pointer`, `ricemath:sampling:panic`, and
-`ricemath:sampling:unknown_error`. Gateway argument and shape checks throw
-`ricemath:sampling:invalid_input`; invalid or insufficient words throw
-`ricemath:sampling:words`. Gateway failures still throw with `err` requested.
-The internal dispatcher also uses `ricemath:sampling:unknown_function`.
+Thrown C identifiers are `ricemath:sampling:invalid_input`, `ricemath:sampling:no_value`,
+`ricemath:sampling:no_convergence`, `ricemath:sampling:null_pointer`, `ricemath:sampling:panic`, and
+`ricemath:sampling:unknown_error`. Gateway argument and shape checks throw `ricemath:sampling:invalid_input`; invalid or
+insufficient words throw `ricemath:sampling:words`. Gateway failures still throw with `err` requested. The internal
+dispatcher also uses `ricemath:sampling:unknown_function`.
 
 | Error field | Meaning |
 |---|---|
@@ -169,17 +155,15 @@ The internal dispatcher also uses `ricemath:sampling:unknown_function`.
 | `expected`, `found`, `index` | uint64 fields, present only if their mask bits are set |
 | `expected_value`, `found_value` | double fields, present only if their mask bits are set |
 
-The current C library writes `set=0`, so no numeric detail fields are present.
-Each call owns its buffers and details; no error state is retained between calls.
+The current C library writes `set=0`, so no numeric detail fields are present. Each call owns its buffers and details;
+no error state is retained between calls.
 
 ## Bits
 
-The gateway calls the C/Rust methods and does not recompute samples. Equal input
-precision, argument bits, buffers and ordered random words give equal result
-bits. All transcendental calculations stay in the Rust core through `libm`.
-Matching seeds alone does not establish equality: the caller must also match the
-source algorithm and draw order. Single precision can change branches and the
-number of words consumed. See [the C API](c-api.md) for the common bit contract.
+The gateway calls the C/Rust methods and does not recompute samples. Equal input precision, argument bits, buffers and
+ordered random words give equal result bits. All transcendental calculations stay in the Rust core through `libm`.
+Matching seeds alone does not establish equality: the caller must also match the source algorithm and draw order. Single
+precision can change branches and the number of words consumed. See [the C API](c-api.md) for the common bit contract.
 
 ## Lint and tests
 
@@ -197,15 +181,13 @@ Run `nice -n 10 tools/gate.sh` from the repository root. The MATLAB steps check:
 - `test_pkg.m`: build, local install, load, a call and uninstall in a temporary
   prefix and package list in a fresh Octave process, with directory cleanup.
 
-MATLAB lint exceptions use only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. The test suite uses Octave `%!test` blocks;
-new documentation and package tests complete in under one minute.
+MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style --
+<reason>`. The test suite uses Octave `%!test` blocks; new documentation and package tests complete in under one minute.
 
 ## Example
 
-The complete script is [matlab/examples/example.m](../matlab/examples/example.m).
-Each call starts at the beginning of the demonstration word vector.
+The complete script is [matlab/examples/example.m](../matlab/examples/example.m). Each call starts at the beginning of
+the demonstration word vector.
 
 ```matlab
 % Typical calls with caller-supplied words; these fixed words are for demonstration only.
