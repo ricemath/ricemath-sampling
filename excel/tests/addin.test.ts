@@ -27,7 +27,10 @@ await test("Given edited inputs, when checked, then stale metadata and bad manif
       assert.notEqual(result.status, 0);
       assert.match(String(result.stderr), expected);
     };
-    await writeFile(join(dir, "src/functions.ts"), original.replace("word, whole", "word, changed"));
+    await writeFile(
+      join(dir, "src/functions.ts"),
+      original.replace("word, whole", "word, changed"),
+    );
     check("functions-json", /UNIFORM_OPEN.*line/i);
     for (const changed of [
       original.replace("Return a uniform value on the open unit grid.", ""),
