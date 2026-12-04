@@ -64,3 +64,19 @@ end
 %!     assert(caught.message, err.message);
 %!   end
 %! end
+
+%!test
+%! % The C position counts covariance_len before n; the status must stay 769.
+%! [x, err] = ricemath.sampling.cholesky_lower([1, 0, 0, 1], 0);
+%! assert(isempty(x));
+%! assert(err.status, 769);
+%! assert(err.argument_position, 2);
+%! assert(err.field, "n");
+%! assert(err.set, uint32(0));
+%! try
+%!   ricemath.sampling.cholesky_lower([1, 0, 0, 1], 0);
+%!   error("test:missing", "expected a C error");
+%! catch caught
+%!   assert(caught.identifier, "ricemath:sampling:invalid_input");
+%!   assert(caught.message, err.message);
+%! end
