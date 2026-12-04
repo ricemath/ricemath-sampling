@@ -164,7 +164,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
                 used = idx;
             else
                 idx = used + 2:used + 1 + args(used + 1);
-                used = idx(end) + (isempty(idx) * (used + 1 - idx(end)));
+                used = used + 1 + args(used + 1);
             end
             inputs{end + 1} = select(t, args, raw, idx);
         end
