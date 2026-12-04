@@ -17,3 +17,4 @@ Perl suite passed (664 tests), MATLAB lint passed. A shell extraction diagnostic
 Baseline full gate stopped on XLL include-cleaner false positives; Wine also needs a writable XDG runtime directory inside the checkout.
 Wine cannot initialize here: wineserver writes /run/user/1001/wine, which is read-only even with TMPDIR/XDG overrides. Identified LoadLibraryW argument uses POSIX separators; preparing a Windows-path regression.
 New Wine invocation regressions failed on the original POSIX DLL argument (status 72); changed to Windows separators. Clang -idirafter passed both XLL sources without weakening lint.
+All 53 prerequisite/path/exit-status tests now pass. Running the complete gate again with the final changes; Wine runtime remains a sandbox limitation.
