@@ -36,8 +36,8 @@ static XLOPER12 *replay_call(size_t fn, FARPROC proc, struct replay_arg *a) {
 }
 static int range_arg(struct replay_arg *a, size_t at, const uint64_t *raw, size_t n, char kind) { if (n > 16384) { return -1; } int skip = 0;
     for (size_t i = 0; i < n; ++i) {
-        int integer_cell = kind != 'F'; skip |= integer_cell && unavailable(raw[i]);
-        replay_cells[at][i].xltype = xltypeNum; replay_cells[at][i].val.num = integer_cell ? (double)raw[i] : decoded(raw[i]);
+        int bits = kind == 'F' || kind == 'R' || kind == 'J'; skip |= !bits && unavailable(raw[i]);
+        replay_cells[at][i].xltype = xltypeNum; replay_cells[at][i].val.num = bits ? decoded(raw[i]) : (double)raw[i];
     }
     a[at].range.xltype = xltypeMulti; a[at].range.val.array.lparray = replay_cells[at]; a[at].range.val.array.rows = n == 0 ? 0 : 1; a[at].range.val.array.columns = (int32_t)n; return skip;
 }
