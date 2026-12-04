@@ -10,3 +10,5 @@ Gate reproduced Clang uninitialized-read error in XLL registration signature buf
 Full gate rerun continues after initializing the XLL signature buffer; awaiting final validation.
 Full gate rerun continues after initializing the XLL signature buffer; awaiting final validation.
 Full gate rerun continues after initializing the XLL signature buffer; awaiting final validation.
+Full rerun passed code checks including XLL analyzers; Wine startup failed because /run/user/1001 is read-only. Retrying with a workspace runtime directory, without changing gate or tests.
+Finished: README preserves MATLAB/Octave and Excel documentation; initialized XLL signature buffer fixes reproduced Clang error. Documentation tests 14/14 and gate code checks passed. Full gate remains blocked only by Wine runtime startup on read-only /run/user/1001; workspace XDG_RUNTIME_DIR override did not help. No git writes performed; launcher commits.
