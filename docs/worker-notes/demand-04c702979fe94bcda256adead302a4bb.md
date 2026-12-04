@@ -1,0 +1,6 @@
+# SAMPLING-EXCEL-2 replay prettier fix
+
+Review failed because tools/gate.sh exits 1: prettier --check warns on excel/tests/replay.test.ts.
+I will reformat that file with the project's prettier, then re-run the Excel gate steps and tools/gate.sh.
+No other files should need a logic change if the functions and replay tests already exist.
+Scope stays inside excel/ plus this notes file required by the session.
