@@ -15,7 +15,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
               'latin_hypercube_centred', 'jittered_grid', 'choose_sorted', 'reservoir_offer', ...
               'weighted_reservoir_offer', 'reservoir_skip_next'};
     slice = any(strcmp(name, slices));
-    args = cell(1, numel(varargin));
+    args = varargin;
     single_in = false;
     for k = 1:numel(varargin)
         x = varargin{k};
@@ -23,7 +23,6 @@ function varargout = ricemath_sampling_call(name, words, varargin)
             error('ricemath:sampling:invalid_input', 'argument %d must be a real numeric array', k);
         end
         single_in = single_in || isa(x, 'single');
-        args{k} = x;
     end
     command = 'call';
     if slice
@@ -38,15 +37,8 @@ function varargout = ricemath_sampling_call(name, words, varargin)
     [values{:}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
     err = values{end};
     if ~isempty(err)
-        prefixes = {'invalid input', 'no value', 'no convergence'};
-        kind = mod(err.status, 256);
         prefix = strrep(err.kind_name, '_', ' ');
-        if kind >= 1 && kind <= 3
-            prefix = prefixes{kind};
-        end
-        if ~isempty(err.field)
-            prefix = [prefix, ' ', err.field];
-        end
+        prefix = strtrim([prefix, ' ', err.field]);
         err.message = [prefix, ': ', err.reason];
         values{end} = err;
         if nargout <= outputs
