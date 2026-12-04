@@ -18,11 +18,11 @@ typedef int32_t (*rmx_call)(const double *a, rm_sampling_next_u64 nx, void *ctx,
 
 typedef struct rmx_entry {
     const char *name;
-    int nargs;
     const char *kinds; /* r real, u unsigned integer */
-    char out;          /* r real, i int32, u uint64 */
     rmx_call f64;
     rmx_call f32;
+    int nargs;
+    char out;          /* r real, i int32, u uint64 */
 } rmx_entry;
 
 typedef struct rmx_words {
@@ -151,7 +151,7 @@ static void rmx_run(mxArray *plhs[], int nrhs, const mxArray *prhs[])
     const int single = single_in && e->out == 'r';
     mxArray *result = rmx_output(e, single, shape);
     const size_t count = mxGetNumberOfElements(result);
-    const size_t size = e->out == 'i' ? sizeof(int32_t) : (single ? sizeof(float) : sizeof(double));
+    const size_t size = mxGetElementSize(result);
     const rmx_call call = (single_in && e->f32 != NULL) ? e->f32 : e->f64;
     rmx_words src = {(const uint64_t *)mxGetData(prhs[3]), mxGetNumberOfElements(prhs[3]), 0, 0};
     for (size_t i = 0; i < count; i++) {
@@ -185,7 +185,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if (strcmp(command, "functions") == 0) {
         plhs[0] = mxCreateCellMatrix(1, RMX_COUNT);
         for (size_t i = 0; i < RMX_COUNT; i++) {
-            mxSetCell(plhs[0], i, mxCreateString(rmx_table[i].name));
+            mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rmx_table[i].name));
         }
     } else if (strcmp(command, "call") == 0) {
         rmx_run(plhs, nrhs, prhs);
