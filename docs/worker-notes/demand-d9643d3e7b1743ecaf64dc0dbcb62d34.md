@@ -13,3 +13,4 @@ Go lint, race tests, and benchmarks passed. Cross builds continue; retained XLL 
 Building the Windows C API target directly to inspect imports while Go cross-compilation completes.
 Windows C API imports bcryptprimitives.dll; checking Wine support to confirm error 126 root cause.
 WebAssembly replay (7293 rows), Python (222 tests), and Perl lint passed. Wine includes bcryptprimitives.dll; loader diagnostics will distinguish dependency and path errors.
+Perl suite passed (664 tests), MATLAB lint passed. A shell extraction diagnostic failed before running; retrying with exact script slicing.
