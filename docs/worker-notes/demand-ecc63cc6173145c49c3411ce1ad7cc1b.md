@@ -7,3 +7,4 @@ The existing Wine command uses Windows separators; investigating runtime DLL dep
 Full gate passes prerequisite, fixture, formatting, lint, and initial Rust tests so far. Waiting for XLL build artifacts to inspect loader dependencies.
 Examining MinGW runtime library locations while the full gate runs; no production checks have been weakened.
 Both normal and no_std Rust suites are progressing successfully. Retaining the original prerequisite and workflow-pin regression coverage.
+Rust default/no_std suites, docs, C smoke tests, microcontroller builds, and Go lint/race checks pass. Full gate continues toward XLL runtime tests.
