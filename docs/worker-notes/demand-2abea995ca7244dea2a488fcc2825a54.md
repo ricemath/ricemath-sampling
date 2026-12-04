@@ -15,3 +15,4 @@ Kept the required worker note as the only non-XLL change; the checkout already c
 The base XLL fails the new harness and names all 40 missing C exports. Removed generated registration-type duplication to stay below the 400-line row limit.
 Strict Windows compilation and cppcheck pass. Native missing-file and missing-export checks fail as intended; resolving source inclusion under clang-tidy without adding a lint exception.
 Confirmed the scope conflict: compiling replay.c via an include triggers clang-tidy; the required suppression needs a forbidden baseline edit, while separate compilation needs a forbidden gate edit. Preparing an owner question.
+Stopped for the protected lint-baseline/gate decision in NEEDS_OWNER.json. Implemented 40 added UDFs; native harness: 44 valid checks and 356 replayed rows, zero failures. Wine remains blocked by its read-only runtime directory; GATE GREEN was not reached.
