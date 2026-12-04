@@ -77,12 +77,56 @@ const table: Record<string, Planner> = {
     return plan(() => fn.multivariate_normal(m, l, o, col(rest)), rest);
   },
 };
+/** Mixed arguments: u64 slots, double slots, then random words. */
+function mixed(name: string, kinds: string, integer = false): [string, Planner] {
+  return [name, (a): Plan => {
+    const args = [...kinds].map((kind, i) => kind === "u" ? n(a[i] ?? 0n) : f(a[i] ?? 0n));
+    const rest = a.slice(kinds.length);
+    const slots = [...a.slice(0, kinds.length).filter((_, i) => kinds[i] === "u"), ...rest];
+    return plan(() => funcs[name]?.(...args, col(rest)), slots, () => integer);
+  }];
+}
+Object.assign(table, {
+  uniform_open: (a: Slots): Plan => plan(() => fn.uniform_open(n(a[0])), a),
+  uniform_fine: (a: Slots): Plan => plan(() => fn.uniform_fine(col(a)), a),
+  shuffle: (a: Slots): Plan => {
+    const [items, rest] = split(a, 1) as [Slots, Slots];
+    return plan(() => fn.shuffle(col(items), col(rest)), [...items, ...rest], () => true);
+  },
+  dirichlet: (a: Slots): Plan => {
+    const [alpha, rest] = split(a, 1) as [Slots, Slots];
+    return plan(() => fn.dirichlet(doubles(alpha), col(rest)), rest);
+  },
+  multinomial: (a: Slots): Plan => {
+    const [weights, [out = 0n, ...rest]] = split(a.slice(1), 1) as [Slots, Slots];
+    return plan(() => fn.multinomial(n(a[0]), doubles(weights), f(out), col(rest)), [a[0] ?? 0n, ...rest], () => true);
+  },
+  reservoir_offer: (a: Slots): Plan => {
+    const [items, [seen = 0n, item = 0n, ...rest]] = split(a, 1) as [Slots, Slots];
+    return plan(() => fn.reservoir_offer(col(items), n(seen), n(item), col(rest)), [...items, seen, item, ...rest], () => true);
+  },
+  weighted_reservoir_offer: (a: Slots): Plan => {
+    const [items, keys, [len = 0n, item = 0n, weight = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
+    return plan(() => fn.weighted_reservoir_offer(col(items), doubles(keys), f(len), n(item), f(weight), col(rest)), [...items, item, ...rest], (i) => i < items.length);
+  },
+});
 const planners = new Map<string, Planner>([
   sampler("standard_normal", 0),
   ...["normal", "normal_truncated", "weibull", "gumbel", "logistic"].map((s) => sampler(s, 2)),
   ...["cauchy", "pareto", "gamma", "beta"].map((s) => sampler(s, 2)),
   ...["normal_tail", "exponential", "unit_sphere", "unit_ball"].map((s) => sampler(s, 1)),
   sampler("normal_between", 4),
+  ...["chi_squared", "student_t", "stratified", "reservoir_skip_start"].map((s) => sampler(s, 1)),
+  ...["fisher_f", "latin_hypercube", "latin_hypercube_centred", "jittered_grid"].map((s) => sampler(s, 2)),
+  mixed("uniform_below", "u", true), mixed("choose_sorted", "ux", true),
+  mixed("binomial", "ux", true), mixed("hypergeometric", "uuu", true),
+  mixed("geometric", "x", true), mixed("poisson", "x", true),
+  mixed("bernoulli_ratio", "uu"), sampler("bernoulli", 1),
+  mixed("reservoir_skip_start", "u"),
+  ["reservoir_skip_next", (a): Plan => {
+    const [k = 0n, w = 0n, ...rest] = a;
+    return plan(() => fn.reservoir_skip_next(n(k), f(w), col(rest)), [k, ...rest], (i) => i > 0);
+  }],
   ...Object.entries(table),
 ]);
 /** Replay one line: "ok", or a text that names the difference. */
@@ -95,6 +139,7 @@ function replayLine(status: number, out: Slots, p: Plan): string {
     const want = (status & 0xff) === 1 || (status & 0xff) === 2 ? "#NUM!" : "#VALUE!";
     return status !== 0 && code === want ? "ok" : `error ${String(code)}`;
   }
+  if (typeof got === "boolean") got = Number(got);
   const flat: unknown[] = Array.isArray(got) ? (got as unknown[][]).flat() : [got];
   const want = out.map((b, i): unknown => (p.isInt(i, out.length) ? integerResult(b) : f(b)));
   const eq = (v: unknown, i: number): boolean => Object.is(v, want[i]);
@@ -105,7 +150,15 @@ await test("every R line of a bound function gives equal bits or the mapped erro
   const resultsPath = process.env.RICEMATH_SAMPLING_RESULTS;
   const wasmPath = process.env.RICEMATH_SAMPLING_WASM;
   assert.ok(resultsPath && wasmPath, "RICEMATH_SAMPLING_RESULTS and _WASM are required");
-  setEngine(await load(await readFile(wasmPath)));
+  const sampling = await load(await readFile(wasmPath));
+  setEngine(sampling);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const member of Object.keys(sampling.f64).filter((m) => m !== "call")) {
+    const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+    assert.equal(typeof funcs[name], "function", `missing custom function for ${member}`);
+    assert.equal((source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g")) ?? []).length, 1, `missing or duplicate ID for ${member}`);
+    assert.ok(planners.has(name), `missing replay planner for ${member}`);
+  }
   const { lines, end } = readResults(resultsPath);
   assert.equal(lines.length, end, "R line count differs from END");
   const unbound = new Map<string, number>();
@@ -122,7 +175,7 @@ await test("every R line of a bound function gives equal bits or the mapped erro
     else differences.push(`${line.name} ${line.variant}: ${verdict}`);
   }
   console.log(`excel replay: ${String(replayed)} lines with equal bits`);
-  console.log(`excel replay: not bound yet ${JSON.stringify(Object.fromEntries(unbound))}`);
+  assert.deepEqual(Object.fromEntries(unbound), {}, "fixture members without replay planners");
   assert.deepEqual(differences.slice(0, 20), []);
   assert.ok(replayed > 0, "no line was replayed");
 });
