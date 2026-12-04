@@ -60,7 +60,8 @@ static void test_edges(scalar open, range fine, bound below, table build) {
     check_error(below(-1, &rng), xlerrNum); check_error(fine(&rng), xlerrValue);
     check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
     rng.val.array.rows = 0; check_error(fine(&rng), xlerrNum);
-    rng.val.array.rows = 2; cells[1].xltype = xltypeErr; check_error(fine(&rng), xlerrNum);
+    XLOPER12 bad = {.xltype = xltypeErr};
+    XLOPER12 malformed = {.val.array = {&bad, 1, 1}, .xltype = xltypeMulti}; check_error(fine(&malformed), xlerrNum);
 }
 static void test_udfs(HMODULE dll) {
     /* Windows FARPROC conversions preserve the exported function pointer representation. */
