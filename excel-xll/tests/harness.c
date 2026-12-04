@@ -199,7 +199,10 @@ int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
-    HMODULE dll = LoadLibraryW(path);
+    WCHAR absolute[32768];
+    DWORD length = GetFullPathNameW(path, 32768, absolute, NULL);
+    if (length == 0 || length >= 32768) { return 2; }
+    HMODULE dll = LoadLibraryW(absolute);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 2; }
     if (check_scope(dll) != 0) { (void)FreeLibrary(dll); return 1; }
     test_udfs(dll);
