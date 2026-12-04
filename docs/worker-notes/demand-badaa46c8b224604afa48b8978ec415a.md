@@ -8,3 +8,5 @@ All 28 Excel tests pass, including 372 fixture lines; found a lint issue and exc
 Replaced handwritten replay planners with the wrapper ABI descriptors, so new wrapper members cannot disappear silently. Preserved explicit exclusions for nonrepresentable u64 cells and malformed extra arguments.
 Lint and strict types corrected; missing-adapter checks now have negative tests for every member. Gate has passed core, C, Go and reached wasm validation.
 ESLint autofix damaged the test helper; repaired manually and rerunning strict checks. Gate passed wasm full replay (7293 rows), Python and Perl.
+Manual repair passes strict TypeScript, eslint and all 28 Excel tests in under one second. Restarted the full gate after its earlier run encountered the temporary test syntax error.
+Final Excel changes add 396 lines, within 400; all 28 tests pass. Full replay remains blocked by numeric-only u64 transport and the wrapper-only malformed Cholesky argument.
