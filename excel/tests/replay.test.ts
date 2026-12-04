@@ -59,6 +59,12 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
     (i) => kinds[i] ?? false,
   );
 }
+await test("unexpected fixture slots fail instead of silently skipping replay", () => {
+  assert.throws(
+    () => fixturePlan("uniform_open", [0n, 0n], 1),
+    /unexpected fixture slots for uniform_open/,
+  );
+});
 /** Replay one line: "ok", or a text that names the difference. */
 function replayLine(status: number, out: Slots, p: Plan): string {
   let got: unknown;
