@@ -27,14 +27,14 @@ static int docs_line(FILE *file, char *line, size_t capacity) {
     if (end >= capacity) { return 0; }
     line[end] = '\0'; return 1;
 }
-static int docs_output(FILE *file, const char *lines) {
+static int docs_output(FILE *file, const char *const lines[4]) {
     char line[2048] = {0};
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```text") != 0) {
         (void)fprintf(stderr, "XLL docs: expected text fence, found: %s\n", line); return 1;
     }
     for (size_t i = 0; i < 4; ++i) {
-        if (docs_line(file, line, sizeof line) == 0 || strcmp(line, lines + i * 160) != 0) {
-            (void)fprintf(stderr, "XLL docs example line %llu: expected [%s], found [%s]\n", (unsigned long long)(i + 1), lines + i * 160, line); return 1;
+        if (docs_line(file, line, sizeof line) == 0 || strcmp(line, lines[i]) != 0) {
+            (void)fprintf(stderr, "XLL docs example line %llu: expected [%s], found [%s]\n", (unsigned long long)(i + 1), lines[i], line); return 1;
         }
     }
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```") != 0) {
@@ -43,6 +43,7 @@ static int docs_output(FILE *file, const char *lines) {
 }
 static int test_docs(HMODULE dll) {
     char lines[4][160]; docs_example(dll, lines);
+    const char *const expected[] = {lines[0], lines[1], lines[2], lines[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)fputs("XLL docs: cannot open docs/excel-xll.md\n", stderr); return 1; }
     unsigned found[sizeof names / sizeof names[0]] = {0};
@@ -53,7 +54,7 @@ static int test_docs(HMODULE dll) {
             if (strstr(line, entry) != NULL && registered[i] == 1) { found[i] = 1; }
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            ++checked; errors += docs_output(file, lines[0]);
+            ++checked; errors += docs_output(file, expected);
         }
     }
     if (checked != 1) { (void)fputs("XLL docs: expected one example marker\n", stderr); ++errors; }
