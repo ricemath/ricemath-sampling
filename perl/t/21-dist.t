@@ -26,11 +26,8 @@ plan skip_all => "make is not installed ($make)"
 
 # Given the dist, when configured and packed, then all build products stay outside the tree.
 my $dist = "$Bin/..";
-is(
-    system( $^X, '-c', "$dist/examples/example.pl" ),
-    0,
-    'example syntax check needs no binding or C library'
-);
+is( system( $^X, '-c', "$dist/examples/example.pl" ),
+    0, 'example syntax check needs no binding or C library' );
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( -f "$dist/$required", "distribution includes $required" );
 }
