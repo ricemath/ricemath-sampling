@@ -12,10 +12,8 @@ interface Plan {
   slots: Slots;
   isInt: (i: number, len: number) => boolean;
 }
-type Planner = (a: Slots) => Plan | undefined;
 const n = Number;
 const col = (v: readonly (number | bigint)[]): number[][] => v.map((x): number[] => [n(x)]);
-const doubles = (a: Slots): number[][] => col(a.map(f));
 const no = (): boolean => false;
 const plan = (run: () => unknown, slots: Slots = [], isInt: Plan["isInt"] = no): Plan => ({
   run,
@@ -23,162 +21,44 @@ const plan = (run: () => unknown, slots: Slots = [], isInt: Plan["isInt"] = no):
   isInt,
 });
 const funcs = fn as unknown as Record<string, (...x: unknown[]) => unknown>;
-/** A sampler: `k` double arguments, then the random words. */
-const sampler = (name: string, k: number): [string, Planner] => [
-  name,
-  (a: Slots): Plan =>
-    plan(() => funcs[name]?.(...a.slice(0, k).map(f), col(a.slice(k))), a.slice(k)),
-];
-/** Split `parts` count-prefixed segments off the front; the last item holds the rest. */
-function split(a: Slots, parts: number): Slots[] {
-  const out: Slots[] = [];
-  let at = 0;
-  for (let p = 0; p < parts; p += 1) {
-    // The count slot is an f64 (`f64::from(len)`), not an integer bit pattern.
-    const head = a[at];
-    const count = head === undefined ? Number.NaN : f(head);
-    const width = Number.isInteger(count) && count >= 0 ? count : 0;
-    out.push(a.slice(at + 1, at + 1 + width));
-    at += 1 + width;
-  }
-  return [...out, a.slice(at)];
-}
-const table: Record<string, Planner> = {
-  alias_build: (a) =>
-    plan(
-      () => fn.alias_build(col(a)),
-      a,
-      (i, len) => i <= (len - 1) / 3,
-    ),
-  alias_sample: (a) => {
-    const [thr, alias, [total = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
-    const run = (): unknown => fn.alias_sample(col(thr), doubles(alias), n(total), col(rest));
-    return plan(run, [...thr, total, ...rest]);
-  },
-  alias_weights_from_float: (a) =>
-    plan(
-      () => fn.alias_weights_from_float(doubles(a)),
-      [],
-      (i) => i > 0,
-    ),
-  alias_build_float: (a) =>
-    plan(
-      () => fn.alias_build_float(doubles(a)),
-      [],
-      (i, len) => i <= (len - 1) / 2,
-    ),
-  cholesky_lower: (a) => {
-    const [cov, [k = 0n, ...extra]] = split(a, 1) as [Slots, Slots];
-    return extra.length === 0 ? plan(() => fn.cholesky_lower(doubles(cov), f(k))) : undefined;
-  },
-  multivariate_normal: (a) => {
-    const [mean, lower, [out = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
-    const [m, l, o] = [doubles(mean), doubles(lower), f(out)];
-    return plan(() => fn.multivariate_normal(m, l, o, col(rest)), rest);
-  },
-};
-/** Mixed arguments: u64 slots, double slots, then random words. */
-function mixed(name: string, kinds: string, integer = false): [string, Planner] {
-  return [
-    name,
-    (a): Plan => {
-      const args = Array.from(kinds).map((kind, i) =>
-        kind === "u" ? n(a[i] ?? 0n) : f(a[i] ?? 0n),
-      );
-      const rest = a.slice(kinds.length);
-      const slots = [...a.slice(0, kinds.length).filter((_, i) => kinds[i] === "u"), ...rest];
-      return plan(
-        () => funcs[name]?.(...args, col(rest)),
-        slots,
-        () => integer,
-      );
-    },
-  ];
-}
-Object.assign(table, {
-  uniform_open: (a: Slots): Plan => plan(() => fn.uniform_open(n(a[0])), a),
-  uniform_fine: (a: Slots): Plan => plan(() => fn.uniform_fine(col(a)), a),
-  shuffle: (a: Slots): Plan => {
-    const [items, rest] = split(a, 1) as [Slots, Slots];
-    return plan(
-      () => fn.shuffle(col(items), col(rest)),
-      [...items, ...rest],
-      () => true,
-    );
-  },
-  dirichlet: (a: Slots): Plan => {
-    const [alpha, rest] = split(a, 1) as [Slots, Slots];
-    return plan(() => fn.dirichlet(doubles(alpha), col(rest)), rest);
-  },
-  multinomial: (a: Slots): Plan => {
-    const [weights, [out = 0n, ...rest]] = split(a.slice(1), 1) as [Slots, Slots];
-    return plan(
-      () => fn.multinomial(n(a[0]), doubles(weights), f(out), col(rest)),
-      [a[0] ?? 0n, ...rest],
-      () => true,
-    );
-  },
-  reservoir_offer: (a: Slots): Plan => {
-    const [items, [seen = 0n, item = 0n, ...rest]] = split(a, 1) as [Slots, Slots];
-    return plan(
-      () => fn.reservoir_offer(col(items), n(seen), n(item), col(rest)),
-      [...items, seen, item, ...rest],
-      () => true,
-    );
-  },
-  weighted_reservoir_offer: (a: Slots): Plan => {
-    const [items, keys, [len = 0n, item = 0n, weight = 0n, ...rest]] = split(a, 2) as [
-      Slots,
-      Slots,
-      Slots,
-    ];
-    return plan(
-      () =>
-        fn.weighted_reservoir_offer(
-          col(items),
-          doubles(keys),
-          f(len),
-          n(item),
-          f(weight),
-          col(rest),
-        ),
-      [...items, item, ...rest],
-      (i) => i < items.length,
-    );
-  },
-});
-const planners = new Map<string, Planner>([
-  sampler("standard_normal", 0),
-  ...["normal", "normal_truncated", "weibull", "gumbel", "logistic"].map((s) => sampler(s, 2)),
-  ...["cauchy", "pareto", "gamma", "beta"].map((s) => sampler(s, 2)),
-  ...["normal_tail", "exponential", "unit_sphere", "unit_ball"].map((s) => sampler(s, 1)),
-  sampler("normal_between", 4),
-  ...["chi_squared", "student_t", "stratified"].map((s) => sampler(s, 1)),
-  ...["fisher_f", "latin_hypercube", "latin_hypercube_centred", "jittered_grid"].map((s) =>
-    sampler(s, 2),
+// Read the wrapper's declarative ABI table, independently of the Excel adapters.
+const wrapper = await readFile(new URL("../../wasm/js/sampling.js", import.meta.url), "utf8");
+const rows = new Map(
+  Array.from(
+    wrapper.matchAll(/\['(\w+)', '(\w+)', '([^']+)', '([^']+)'\]/g),
+    ([, member = "", name = "", args = "", result = ""]) => [name, { member, args, result }],
   ),
-  mixed("uniform_below", "u", true),
-  mixed("choose_sorted", "ux", true),
-  mixed("binomial", "ux", true),
-  mixed("hypergeometric", "uuu", true),
-  mixed("geometric", "x", true),
-  mixed("poisson", "x", true),
-  mixed("bernoulli_ratio", "uu"),
-  sampler("bernoulli", 1),
-  mixed("reservoir_skip_start", "u"),
-  [
-    "reservoir_skip_next",
-    (a): Plan => {
-      const [k = 0n, w = 0n, ...rest] = a;
-      return plan(
-        () => fn.reservoir_skip_next(n(k), f(w), col(rest)),
-        [k, ...rest],
-        (i) => i > 0,
-      );
-    },
-  ],
-  ...Object.entries(table),
-]);
+);
+function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
+  const row = rows.get(name);
+  assert.ok(row, `missing wrapper descriptor for ${name}`);
+  const args: unknown[] = [],
+    exact: bigint[] = [];
+  let at = 0;
+  for (const token of row.args.split(" ")) {
+    const integer = token === "R" || token.includes(":U");
+    const list = token === "R" || token.endsWith("...") || token.startsWith("[");
+    const count = token.startsWith("[") ? f(a[at++] ?? 0n) : list ? a.length - at : 1;
+    const part = a.slice(at, at + count);
+    at += count;
+    if (integer) exact.push(...part);
+    const values = part.map((v) => (integer ? n(v) : f(v)));
+    args.push(list ? (integer ? col(part) : values.map((v) => [v])) : values[0]);
+  }
+  // The optional malformed Cholesky output length has no Excel argument.
+  if (at !== a.length) return undefined;
+  const fields = row.result.split(" ").map((t) => t.split(":").at(-1) ?? "");
+  const stars = fields.filter((t) => t.endsWith("*")).length;
+  const share = stars ? (length - fields.length + stars) / stars : 1;
+  const kinds = fields.flatMap((t) =>
+    Array.from({ length: t.endsWith("*") ? share : 1 }, () => t.startsWith("u")),
+  );
+  return plan(
+    () => funcs[name]?.(...args),
+    exact,
+    (i) => kinds[i] ?? false,
+  );
+}
 /** Replay one line: "ok", or a text that names the difference. */
 function replayLine(status: number, out: Slots, p: Plan): string {
   let got: unknown;
@@ -196,7 +76,7 @@ function replayLine(status: number, out: Slots, p: Plan): string {
   const same = status === 0 && flat.length === want.length && flat.every(eq);
   return same ? "ok" : `value ${flat.join()} / ${want.join()}`;
 }
-await test("every R line of a bound function gives equal bits or the mapped error", async () => {
+await test("every representable f64 R line gives equal bits or the mapped error", async () => {
   const resultsPath = process.env.RICEMATH_SAMPLING_RESULTS;
   const wasmPath = process.env.RICEMATH_SAMPLING_WASM;
   assert.ok(resultsPath && wasmPath, "RICEMATH_SAMPLING_RESULTS and _WASM are required");
@@ -211,25 +91,26 @@ await test("every R line of a bound function gives equal bits or the mapped erro
       1,
       `missing or duplicate ID for ${member}`,
     );
-    assert.ok(planners.has(name), `missing replay planner for ${member}`);
+    assert.equal(rows.get(name)?.member, member, `missing replay descriptor for ${member}`);
   }
   const { lines, end } = readResults(resultsPath);
   assert.equal(lines.length, end, "R line count differs from END");
-  const unbound = new Map<string, number>();
+  let excluded = 0;
   const differences: string[] = [];
   let replayed = 0;
   for (const line of lines.filter((l) => l.type === "f64")) {
-    const planner = planners.get(line.name);
-    if (!planner) unbound.set(line.name, (unbound.get(line.name) ?? 0) + 1);
-    const p = planner?.(line.args);
-    // A word above 2^53 cannot pass through a double cell: such a line is not replayed.
-    if (!p?.slots.every((s) => BigInt(n(s)) === s)) continue;
+    const p = fixturePlan(line.name, line.args, line.out.length);
+    // Excel doubles cannot carry every u64 word exactly.
+    if (!p?.slots.every((s) => BigInt(n(s)) === s)) {
+      excluded += 1;
+      continue;
+    }
     const verdict = replayLine(line.status, line.out, p);
     if (verdict === "ok") replayed += 1;
     else differences.push(`${line.name} ${line.variant}: ${verdict}`);
   }
   console.log(`excel replay: ${String(replayed)} lines with equal bits`);
-  assert.deepEqual(Object.fromEntries(unbound), {}, "fixture members without replay planners");
+  console.log(`excel replay: ${String(excluded)} rows outside the numeric-cell ABI`);
   assert.deepEqual(differences.slice(0, 20), []);
   assert.ok(replayed > 0, "no line was replayed");
 });
