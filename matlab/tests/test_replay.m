@@ -172,7 +172,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
         end
         used = used + any(strcmp(name, {'multivariate_normal', 'multinomial'}));
         if ~random
-            inputs{3} = inputs{2} ^ 2;
+            inputs{3} = inputs{2} * inputs{2};
             if numel(args) > used
                 inputs{3} = args(used + 1);
             end
