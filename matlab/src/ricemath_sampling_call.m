@@ -38,12 +38,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
     [values{:}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
     err = values{end};
     if ~isempty(err)
-        prefixes = {'invalid input', 'no value', 'no convergence'};
-        kind = mod(err.status, 256);
         prefix = strrep(err.kind_name, '_', ' ');
-        if kind >= 1 && kind <= 3
-            prefix = prefixes{kind};
-        end
         if ~isempty(err.field)
             prefix = [prefix, ' ', err.field];
         end
