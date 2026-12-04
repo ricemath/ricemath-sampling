@@ -1,6 +1,21 @@
-function test_pkg()
-    % TEST_PKG  Build and install in temporary package state, then restore it.
+function test_pkg(folder, archive)
+    % TEST_PKG  Install in a fresh Octave process with only temporary package state.
+    %   No caller package settings or installed packages are changed.
     %   Copyright (c) 2026 Kevin J. Rice
+    if nargin > 0
+        pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
+        pkg('local_list', fullfile(folder, 'packages'));
+        pkg('install', '-local', archive);
+        uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-sampling'));
+        pkg('load', 'ricemath-sampling');
+        assert(strncmp(which('ricemath_sampling_mex'), folder, numel(folder)));
+        assert(strncmp(which('ricemath.sampling.uniform_open'), folder, numel(folder)));
+        assert(isa(ricemath.sampling.uniform_open(uint64(0)), 'double'));
+        assert(ricemath.sampling.version(), '0.1.0');
+        pkg('unload', 'ricemath-sampling');
+        clear ricemath_sampling_mex ricemath_sampling_call;
+        return
+    end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
@@ -9,30 +24,13 @@ function test_pkg()
     mkdir(folder);
     clean_folder = onCleanup(@() rmdir(folder, 's'));
     archive = build_pkg(folder, which('ricemath_sampling_mex'));
-    [prefix, archprefix] = pkg('prefix');
-    local_list = pkg('local_list');
-    restore_pkg = onCleanup(@() restore_state(prefix, archprefix, local_list));
-    pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
-    pkg('local_list', fullfile(folder, 'packages'));
-    pkg('install', '-local', archive);
-    rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-           fileparts(which('ricemath_sampling_mex')));
-    clear ricemath_sampling_mex ricemath_sampling_call;
-    pkg('load', 'ricemath-sampling');
-    assert(strncmp(which('ricemath_sampling_mex'), folder, numel(folder)));
-    assert(strncmp(which('ricemath.sampling.uniform_open'), folder, numel(folder)));
-    assert(isa(ricemath.sampling.uniform_open(uint64(0)), 'double'));
-    assert(ricemath.sampling.version(), '0.1.0');
-    pkg('unload', 'ricemath-sampling');
-    clear ricemath_sampling_mex ricemath_sampling_call;
-    pkg('uninstall', '-local', 'ricemath-sampling');
-end
-
-function restore_state(prefix, archprefix, local_list)
-    % RESTORE_STATE  Restore caller package paths before removing temporary files.
-    %   Copyright (c) 2026 Kevin J. Rice
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', local_list);
+    code = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
+                   strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''), ...
+                   strrep(folder, '''', ''''''), strrep(archive, '''', ''''''));
+    quoted = ['''', strrep(code, '''', '''"''"'''), ''''];
+    [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ', ...
+                               quoted]);
+    assert(status == 0, output);
 end
 
 %!test
