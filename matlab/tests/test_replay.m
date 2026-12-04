@@ -77,14 +77,14 @@ function [got, err] = replay_call(row)
         inputs{1} = single(bitshift(bitshift(raw(1), -40), 40));
     end
     if single_in
-        for k = 1:numel(inputs)
-            if isa(inputs{k}, 'double')
-                inputs{k} = single(inputs{k});
-            end
-        end
+        real_inputs = cellfun(@(x) isa(x, 'double'), inputs);
+        inputs(real_inputs) = cellfun(@single, inputs(real_inputs), 'UniformOutput', false);
     end
     if random
         inputs{end + 1} = raw(used + 1:end);
+        if single_in && isempty(args(1:used))
+            inputs{end + 1} = 'single';
+        end
     end
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
