@@ -1,4 +1,4 @@
-function out = hypergeometric(population, successes, draws, words)
+function [out, err] = hypergeometric(population, successes, draws, words)
 % HYPERGEOMETRIC  Sample or evaluate hypergeometric through the C library.
 %   OUT = ricemath.sampling.hypergeometric(population, successes, draws, words)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
@@ -10,5 +10,10 @@ function out = hypergeometric(population, successes, draws, words)
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_sampling_call('hypergeometric', words, population, successes, draws);
+  if nargout > 1
+    [out, err] = ricemath_sampling_call('hypergeometric', words, population, successes, draws);
+  else
+    out = ricemath_sampling_call('hypergeometric', words, population, successes, draws);
+    err = [];
+  end
 end

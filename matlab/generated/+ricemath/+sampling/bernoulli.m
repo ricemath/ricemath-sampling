@@ -1,4 +1,4 @@
-function out = bernoulli(p, words)
+function [out, err] = bernoulli(p, words)
 % BERNOULLI  Sample or evaluate bernoulli through the C library.
 %   OUT = ricemath.sampling.bernoulli(p, words)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
@@ -8,5 +8,10 @@ function out = bernoulli(p, words)
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_sampling_call('bernoulli', words, p);
+  if nargout > 1
+    [out, err] = ricemath_sampling_call('bernoulli', words, p);
+  else
+    out = ricemath_sampling_call('bernoulli', words, p);
+    err = [];
+  end
 end
