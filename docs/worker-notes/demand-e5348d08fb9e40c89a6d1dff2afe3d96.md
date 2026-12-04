@@ -6,3 +6,4 @@ Run focused generator checks and the configured gate, recording results and MATL
 Focused checks: generator --check and lint standard v1 pass locally; full gate started to reproduce retained failures.
 The retained Ruff codes no longer reproduce in the current source; targeted Ruff and lint-standard checks pass. Deliberate generated-wrapper drift produced a unified diff and exit 1; restoration passes --check.
 Full gate has passed lint-standard self-tests, C lint, JavaScript/Python/shell lint, and the Rust tests reached so far; no source correction is justified yet.
+Generated drift detection passes; full gate also passes no_std tests, docs, header checks and C smoke tests (416 checks). Go and language binding steps remain.
