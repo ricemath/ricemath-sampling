@@ -20,7 +20,8 @@ export async function example(path: string): Promise<string> {
   for (const [formula, calculate] of rows) {
     try {
       const value = calculate();
-      const display = typeof value === "boolean" ? (value ? "TRUE" : "FALSE") : value.toPrecision(12);
+      const display =
+        typeof value === "boolean" ? (value ? "TRUE" : "FALSE") : value.toPrecision(12);
       lines.push(`${formula} | ${display}`);
     } catch (error) {
       if (!(error instanceof Error) || !("code" in error) || typeof error.code !== "string") {
