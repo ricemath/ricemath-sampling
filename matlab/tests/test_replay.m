@@ -24,7 +24,8 @@ function count = test_replay()
             want = decode(row{6});
             % Native alias records also carry private scratch workspace.
             if isempty(err) && any(strcmp(name, {'alias_build', 'alias_build_float'}))
-                want = want(1:numel(got));
+                n = numel(decode(row{5}));
+                want = want(1:1 + n * (2 + strcmp(name, 'alias_build_float')));
             end
             assert(status, str2double(row{7}));
             assert(field, row{8});
