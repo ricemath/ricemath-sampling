@@ -310,8 +310,7 @@ function count(value: number, name: string): number {
  * @customfunction CHI_SQUARED
  * @param degrees_of_freedom Dimensionless, finite and > 0.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless sample >= 0.
- */
+ * @returns Dimensionless sample >= 0. */
 export function chi_squared(degrees_of_freedom: number, rng: Rows): number {
   return call(() => engine().f64.chiSquared(degrees_of_freedom, random(rng)));
 }
@@ -319,8 +318,7 @@ export function chi_squared(degrees_of_freedom: number, rng: Rows): number {
  * @customfunction STUDENT_T
  * @param degrees_of_freedom Dimensionless, finite and > 0.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless sample.
- */
+ * @returns Dimensionless sample. */
 export function student_t(degrees_of_freedom: number, rng: Rows): number {
   return call(() => engine().f64.studentT(degrees_of_freedom, random(rng)));
 }
@@ -328,8 +326,7 @@ export function student_t(degrees_of_freedom: number, rng: Rows): number {
  * @customfunction DIRICHLET
  * @param alpha Dimensionless finite positive shapes, nonempty, read row by row.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of dimensionless proportions in [0, 1], summing to 1 up to rounding.
- */
+ * @returns Column of dimensionless proportions in [0, 1], summing to 1 up to rounding. */
 export function dirichlet(alpha: Rows, rng: Rows): Rows {
   return call(() => column(engine().f64.dirichlet(nums(alpha), random(rng))));
 }
@@ -338,8 +335,7 @@ export function dirichlet(alpha: Rows, rng: Rows): Rows {
  * @param d1 Dimensionless numerator degrees of freedom, finite and > 0.
  * @param d2 Dimensionless denominator degrees of freedom, finite and > 0.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless sample >= 0.
- */
+ * @returns Dimensionless sample >= 0. */
 export function fisher_f(d1: number, d2: number, rng: Rows): number {
   return call(() => engine().f64.fisherF(d1, d2, random(rng)));
 }
@@ -347,8 +343,7 @@ export function fisher_f(d1: number, d2: number, rng: Rows): number {
  * @customfunction POISSON
  * @param mean Dimensionless expected count, finite in [0, 2^53).
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless whole-number count; large integers are digit text.
- */
+ * @returns Dimensionless whole-number count; large integers are digit text. */
 export function poisson(mean: number, rng: Rows): Cell {
   return call(() => integerResult(engine().f64.poisson(mean, random(rng))));
 }
@@ -357,8 +352,7 @@ export function poisson(mean: number, rng: Rows): Cell {
  * @param n Dimensionless whole-number trial count in [0, 2^53).
  * @param p Dimensionless finite probability in [0, 1].
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless count in [0, n].
- */
+ * @returns Dimensionless count in [0, n]. */
 export function binomial(n: number, p: number, rng: Rows): Cell {
   return call(() => integerResult(engine().f64.binomial(uint64(n, "n"), p, random(rng))));
 }
@@ -366,8 +360,7 @@ export function binomial(n: number, p: number, rng: Rows): Cell {
  * @customfunction BERNOULLI
  * @param p Dimensionless finite probability in [0, 1].
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless TRUE with probability p, otherwise FALSE.
- */
+ * @returns Dimensionless TRUE with probability p, otherwise FALSE. */
 export function bernoulli(p: number, rng: Rows): boolean {
   return call(() => Boolean(engine().f64.bernoulli(p, random(rng))));
 }
@@ -376,8 +369,7 @@ export function bernoulli(p: number, rng: Rows): boolean {
  * @param numerator Dimensionless whole number in [0, denominator].
  * @param denominator Dimensionless whole number in [1, 2^64).
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless TRUE with probability numerator/denominator, otherwise FALSE.
- */
+ * @returns Dimensionless TRUE with probability numerator/denominator, otherwise FALSE. */
 export function bernoulli_ratio(numerator: number, denominator: number, rng: Rows): boolean {
   return call(() => {
     const a = uint64(numerator, "numerator"),
@@ -389,8 +381,7 @@ export function bernoulli_ratio(numerator: number, denominator: number, rng: Row
  * @customfunction GEOMETRIC
  * @param p Dimensionless finite probability in (0, 1].
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless whole-number count >= 0; large integers are digit text.
- */
+ * @returns Dimensionless whole-number count >= 0; large integers are digit text. */
 export function geometric(p: number, rng: Rows): Cell {
   return call(() => integerResult(engine().f64.geometric(p, random(rng))));
 }
@@ -400,8 +391,7 @@ export function geometric(p: number, rng: Rows): Cell {
  * @param successes Dimensionless whole number in [0, population].
  * @param draws Dimensionless whole number in [0, population].
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless whole-number marked count.
- */
+ * @returns Dimensionless whole-number marked count. */
 export function hypergeometric(
   population: number,
   successes: number,
@@ -420,8 +410,7 @@ export function hypergeometric(
  * @param weights Dimensionless finite nonnegative weights, nonempty with finite positive sum, read row by row.
  * @param out Dimensionless whole-number output length, equal to the weight count.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of dimensionless whole-number counts summing to n.
- */
+ * @returns Column of dimensionless whole-number counts summing to n. */
 export function multinomial(n: number, weights: Rows, out: number, rng: Rows): Cell[][] {
   return call(() =>
     integers(
@@ -433,8 +422,7 @@ export function multinomial(n: number, weights: Rows, out: number, rng: Rows): C
  * @customfunction STRATIFIED
  * @param out Dimensionless whole-number output length in [1, 2^32).
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of dimensionless samples in their respective strata of [0, 1).
- */
+ * @returns Column of dimensionless samples in their respective strata of [0, 1). */
 export function stratified(out: number, rng: Rows): Rows {
   return call(() => column(engine().f64.stratified(count(out, "out"), random(rng))));
 }
@@ -443,8 +431,7 @@ export function stratified(out: number, rng: Rows): Rows {
  * @param n Dimensionless whole-number point count in [1, 2^32).
  * @param out Dimensionless whole-number output length, at least n and divisible by n.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of dimensionless coordinates in [0, 1), in point-major order.
- */
+ * @returns Column of dimensionless coordinates in [0, 1), in point-major order. */
 export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
   return call(() =>
     column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), random(rng))),
@@ -455,8 +442,7 @@ export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
  * @param n Dimensionless whole-number point count in [1, 2^32).
  * @param out Dimensionless whole-number output length, at least n and divisible by n.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of dimensionless stratum midpoints in [0, 1), in point-major order.
- */
+ * @returns Column of dimensionless stratum midpoints in [0, 1), in point-major order. */
 export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows {
   return call(() =>
     column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), random(rng))),
@@ -467,8 +453,7 @@ export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows
  * @param k Dimensionless whole-number cells per axis in [1, 2^32).
  * @param d Dimensionless whole-number dimension in [1, 2^32); k^d times d must fit the wrapper.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of k^d times d dimensionless coordinates in lexicographic cell order.
- */
+ * @returns Column of k^d times d dimensionless coordinates in lexicographic cell order. */
 export function jittered_grid(k: number, d: number, rng: Rows): Rows {
   return call(() => column(engine().f64.jitteredGrid(count(k, "k"), count(d, "d"), random(rng))));
 }
@@ -477,8 +462,7 @@ export function jittered_grid(k: number, d: number, rng: Rows): Rows {
  * @param n Dimensionless whole-number population size in [0, 2^64).
  * @param out Dimensionless whole-number subset size in [0, n].
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Column of distinct dimensionless indices in [0, n); large integers are digit text.
- */
+ * @returns Column of distinct dimensionless indices in [0, n); large integers are digit text. */
 export function choose_sorted(n: number, out: number, rng: Rows): Cell[][] {
   return call(() =>
     integers(engine().f64.chooseSorted(uint64(n, "n"), count(out, "out"), random(rng))),
@@ -490,8 +474,7 @@ export function choose_sorted(n: number, out: number, rng: Rows): Cell[][] {
  * @param seen Dimensionless whole-number prior offer count in [0, 2^64 - 1).
  * @param item Caller-unit whole-number identifier in [0, 2^64).
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns One row: updated items (caller units), then seen (dimensionless); large integers are digit text.
- */
+ * @returns One row: updated items (caller units), then seen (dimensionless); large integers are digit text. */
 export function reservoir_offer(items: Rows, seen: number, item: number, rng: Rows): Cell[][] {
   return call(() => {
     const r = engine().f64.reservoirOffer(
@@ -507,8 +490,7 @@ export function reservoir_offer(items: Rows, seen: number, item: number, rng: Ro
  * @customfunction RESERVOIR_SKIP_START
  * @param k Dimensionless whole-number reservoir size in [1, 2^64).
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns Dimensionless starting weight exp(ln(U)/k).
- */
+ * @returns Dimensionless starting weight exp(ln(U)/k). */
 export function reservoir_skip_start(k: number, rng: Rows): number {
   return call(() => engine().f64.reservoirSkipStart(uint64(k, "k"), random(rng)));
 }
@@ -517,8 +499,7 @@ export function reservoir_skip_start(k: number, rng: Rows): number {
  * @param k Dimensionless whole-number reservoir size in [1, 2^64).
  * @param w Dimensionless finite weight in (0, 1), preserved between calls.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns One row: w, skip, slot, all dimensionless; large integers are digit text.
- */
+ * @returns One row: w, skip, slot, all dimensionless; large integers are digit text. */
 export function reservoir_skip_next(k: number, w: number, rng: Rows): Cell[][] {
   return call(() => {
     const r = engine().f64.reservoirSkipNext(uint64(k, "k"), w, random(rng));
@@ -533,8 +514,7 @@ export function reservoir_skip_next(k: number, w: number, rng: Rows): Cell[][] {
  * @param item Caller-unit whole-number identifier in [0, 2^64).
  * @param weight Finite nonnegative relative weight, common units across offers.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
- * @returns One row: items (caller units), keys, len (dimensionless); large integers are digit text.
- */
+ * @returns One row: items (caller units), keys, len (dimensionless); large integers are digit text. */
 export function weighted_reservoir_offer(
   items: Rows,
   keys: Rows,
