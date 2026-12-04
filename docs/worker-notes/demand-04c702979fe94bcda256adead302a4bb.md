@@ -4,6 +4,9 @@ Review failed because tools/gate.sh exits 1: prettier --check warns on excel/tes
 I will reformat that file with the project's prettier, then re-run the Excel gate steps and tools/gate.sh.
 No other files should need a logic change if the functions and replay tests already exist.
 Scope stays inside excel/ plus this notes file required by the session.
+Prettier 3.10.2 wanted the alias plan() calls broken; applied that format.
+split() treated length prefixes as integer bits; they are f64::from(len). Fixed with bitsToNumber.
+Node replay: 6 tests pass, 84 bound lines equal bits; eslint and tsc clean. Next: tools/gate.sh.
 - 2026-12-04T14:15:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
 - 2026-12-04T14:16:30Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
 - 2026-12-04T14:17:31Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
