@@ -39,7 +39,9 @@ export function uniform_below(n: number, rng: number[][]): number | string {
  * @returns Column with the input units; large integers are digit text.
  */
 export function shuffle(items: number[][], rng: number[][]): (number | string)[][] {
-  return call(() => engine().f64.shuffle(words(items, "items"), words(rng, "rng")).map(
-    (value: bigint): (number | string)[] => [integerResult(value)],
-  ));
+  return call(() =>
+    engine()
+      .f64.shuffle(words(items, "items"), words(rng, "rng"))
+      .map((value: bigint): (number | string)[] => [integerResult(value)]),
+  );
 }
