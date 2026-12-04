@@ -4,3 +4,4 @@ Extend fixture replay and wrapper coverage, then run focused checks and tools/ga
 Read wrapper ABI and Rust docs; wrote twenty adapter equivalence cases before implementation. Preparing wasm for the failing test.
 Added twenty documented adapters with boolean, column and struct result mapping; extending complete member coverage next.
 Twenty adapter tests pass in 0.26 seconds; expanded replay currently covers 372 exactly representable fixture lines. Checking lint and the 400-line budget.
+All 28 Excel tests pass, including 372 fixture lines; found a lint issue and excess added lines, reducing both before gate completion.
