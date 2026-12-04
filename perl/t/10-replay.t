@@ -19,7 +19,7 @@ BEGIN {
 require Replay;    ## no critic (Modules::RequireBarewordIncludes) -- loaded at run time: a syntax check needs no FFI::Platypus
 
 # Given RICEMATH_SAMPLING_RESULTS unset, when the rows load, then it fails and names the variable.
-my $unset = dies { local delete $ENV{RICEMATH_SAMPLING_RESULTS}; Replay::load_rows() };
+my $unset = dies { local $ENV{RICEMATH_SAMPLING_RESULTS}; Replay::load_rows() };
 like( $unset, qr/RICEMATH_SAMPLING_RESULTS/msx, 'an unset results variable is named' );
 
 # The stream comes from one run of the Rust core; no expected value is typed here.
