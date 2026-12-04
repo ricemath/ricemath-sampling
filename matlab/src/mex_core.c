@@ -237,7 +237,10 @@ static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
             !(v >= 0 && v < (cls == mxUINT32_CLASS ? 4294967296.0 : RMX_TWO_POW_64) && floor(v) == v)) {
             rmx_fail("invalid_input", "integer input is outside its range");
         }
-        if (cls == mxUINT64_CLASS) { ((uint64_t *)mxGetData(out))[i] = (uint64_t)v; }
+        if (cls == mxUINT64_CLASS) {
+            ((uint64_t *)mxGetData(out))[i] = mxIsInt64(arg) ?
+                (uint64_t)((const int64_t *)mxGetData(arg))[i] : (uint64_t)v;
+        }
         else if (cls == mxUINT32_CLASS) { ((uint32_t *)mxGetData(out))[i] = (uint32_t)v; }
         else if (cls == mxSINGLE_CLASS) { ((float *)mxGetData(out))[i] = (float)v; }
         else { ((double *)mxGetData(out))[i] = v; }
