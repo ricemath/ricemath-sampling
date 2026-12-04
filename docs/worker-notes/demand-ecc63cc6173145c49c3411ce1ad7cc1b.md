@@ -15,3 +15,6 @@ New linker regression failed before the fix and now all 54 Node tests pass. Adde
 Wine cannot create its server directory under the sandbox read-only /run/user/1001/wine, even with XDG_RUNTIME_DIR=/tmp. Rebuilding the actual XLL and checking imports before rerunning the gate.
 Rebuilt XLL and harness successfully; PE imports confirm libgcc_s_seh-1.dll is gone. Wine remains blocked solely by the sandbox server-directory write. Running final full gate on the fixed code.
 Final gate is still running with output filtered directly in memory; no test output is written to a logfile. The static runtime regression and rebuilt PE import checks pass.
+Final result: both Windows binaries build without the external GCC runtime DLL; all 54 prerequisite/linker regressions pass and diff whitespace checks pass.
+Preserved repository-file guards: C lint and JavaScript lint file discovery; Excel functions.json/add-in build guard excel/tools/addin.mjs; Excel manifest guard excel/manifest.xml. No workflow was added.
+Stopped after the final full gate passed all steps before Wine. The Wine harness cannot start because /run/user/1001/wine is read-only in this sandbox; a permitted environment must rerun tools/gate.sh to confirm GATE GREEN.
