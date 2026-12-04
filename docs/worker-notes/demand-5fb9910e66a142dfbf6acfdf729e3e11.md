@@ -8,3 +8,4 @@ Added malformed-hash and missing-tag edge cases; retained file guards for C/Java
 51 regression cases now pass, including malformed action hashes and no-final-newline input; Prettier and whitespace checks pass. Waiting for complete gate across all language bindings.
 Reviewed command preservation: Go race testing stays mandatory; only cross-build CGO_ENABLED=0 settings remain. No workflow or dependency files added.
 Full gate reached mandatory Go race tests after staticcheck and golangci-lint passed. No implementation changes remain; awaiting cross-language validation.
+Go race tests and benchmarks passed. Gate is compiling all five cross targets before WebAssembly and remaining bindings.
