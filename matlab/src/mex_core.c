@@ -11,6 +11,7 @@
 #include "ricemath_sampling.h"
 
 #define RMX_MAX_ARGS 8
+#define RMX_SIZE_CLASS (sizeof(size_t) == sizeof(uint64_t) ? mxUINT64_CLASS : mxUINT32_CLASS)
 #define RMX_TWO_POW_64 18446744073709551616.0
 
 typedef int32_t (*rmx_call)(const double *a, rm_sampling_next_u64 nx, void *ctx, void *out,
@@ -185,9 +186,10 @@ static size_t rmx_product(size_t a, size_t b)
 static size_t rmx_grid(uint32_t k, size_t d)
 {
     size_t cells = 1;
-    if (k == 0 || d == 0 || d >= 32) {
+    if (k == 0 || d == 0 || (k > 1 && d >= 32)) {
         rmx_fail("invalid_input", "grid dimensions must be positive and k^d below 2^32");
     }
+    if (k == 1) { return d; }
     for (size_t j = 0; j < d; j++) {
         cells = rmx_product(cells, k);
         if (cells >= UINT64_C(4294967296)) {
@@ -216,7 +218,9 @@ static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
     }
     if (mxGetClassID(arg) == cls) {
         mxArray *out = rmx_buffer(count, cls);
-        (void)memcpy(mxGetData(out), mxGetData(arg), count * mxGetElementSize(arg));
+        if (count != 0) {
+            (void)memcpy(mxGetData(out), mxGetData(arg), count * mxGetElementSize(arg));
+        }
         return out;
     }
     mxArray *converted = NULL;

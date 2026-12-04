@@ -11,7 +11,7 @@ static int32_t rmx_slice_choose_sorted(const mxArray **a, mxArray **b, rmx_words
     (void)src;
     mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
     const uint64_t n = *(uint64_t *)mxGetData(v_n);
-    mxArray *v_count = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxUINT64_CLASS);
     const int32_t status = rm_sampling_choose_sorted(n, (uint64_t *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -38,7 +38,7 @@ static int32_t rmx_slice_weighted_reservoir_offer(const mxArray **a, mxArray **b
     (void)src;
     mxArray *v_items = rmx_copy(a[0], mxUINT64_CLASS, 0);
     mxArray *v_keys = rmx_copy(a[1], mxDOUBLE_CLASS, 0);
-    mxArray *v_len = rmx_copy(a[2], mxUINT64_CLASS, 1);
+    mxArray *v_len = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
     mxArray *v_item = rmx_copy(a[3], mxUINT64_CLASS, 1);
     const uint64_t item = *(uint64_t *)mxGetData(v_item);
     mxArray *v_weight = rmx_copy(a[4], mxDOUBLE_CLASS, 1);
@@ -56,7 +56,7 @@ static int32_t rmx_slice_weighted_reservoir_offer_f32(const mxArray **a, mxArray
     (void)src;
     mxArray *v_items = rmx_copy(a[0], mxUINT64_CLASS, 0);
     mxArray *v_keys = rmx_copy(a[1], mxSINGLE_CLASS, 0);
-    mxArray *v_len = rmx_copy(a[2], mxUINT64_CLASS, 1);
+    mxArray *v_len = rmx_copy(a[2], RMX_SIZE_CLASS, 1);
     mxArray *v_item = rmx_copy(a[3], mxUINT64_CLASS, 1);
     const uint64_t item = *(uint64_t *)mxGetData(v_item);
     mxArray *v_weight = rmx_copy(a[4], mxSINGLE_CLASS, 1);
@@ -92,7 +92,7 @@ static int32_t rmx_slice_alias_sample(const mxArray **a, mxArray **b, rmx_words 
     mxArray *v_alias = rmx_copy(a[1], mxUINT32_CLASS, 0);
     mxArray *v_total = rmx_copy(a[2], mxUINT64_CLASS, 1);
     const uint64_t total = *(uint64_t *)mxGetData(v_total);
-    mxArray *v_out = rmx_buffer(1, mxUINT64_CLASS);
+    mxArray *v_out = rmx_buffer(1, RMX_SIZE_CLASS);
     const int32_t status = rm_sampling_alias_sample((uint64_t *)mxGetData(v_threshold), mxGetNumberOfElements(v_threshold), (uint32_t *)mxGetData(v_alias), mxGetNumberOfElements(v_alias), total, rmx_next, src, (size_t *)mxGetData(v_out), dt);
     b[0] = v_out;
     mxDestroyArray(v_threshold);
@@ -103,7 +103,7 @@ static int32_t rmx_slice_alias_sample(const mxArray **a, mxArray **b, rmx_words 
 static int32_t rmx_slice_stratified(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_stratified((double *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -114,9 +114,9 @@ static int32_t rmx_slice_stratified(const mxArray **a, mxArray **b, rmx_words *s
 static int32_t rmx_slice_latin_hypercube(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxDOUBLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
@@ -130,7 +130,7 @@ static int32_t rmx_slice_latin_hypercube(const mxArray **a, mxArray **b, rmx_wor
 static int32_t rmx_slice_stratified_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxSINGLE_CLASS);
     const int32_t status = rm_sampling_stratified_f32((float *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -141,9 +141,9 @@ static int32_t rmx_slice_stratified_f32(const mxArray **a, mxArray **b, rmx_word
 static int32_t rmx_slice_latin_hypercube_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxSINGLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
@@ -188,7 +188,7 @@ static int32_t rmx_slice_cholesky_lower(const mxArray **a, mxArray **b, rmx_word
 {
     (void)src;
     mxArray *v_covariance = rmx_copy(a[0], mxDOUBLE_CLASS, 0);
-    mxArray *v_n = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
     mxArray *v_lower = rmx_buffer(mxGetNumberOfElements(v_covariance), mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_cholesky_lower((double *)mxGetData(v_covariance), mxGetNumberOfElements(v_covariance), n, (double *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), dt);
@@ -212,7 +212,7 @@ static int32_t rmx_slice_multivariate_normal(const mxArray **a, mxArray **b, rmx
 static int32_t rmx_slice_unit_sphere(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_unit_sphere((double *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -223,7 +223,7 @@ static int32_t rmx_slice_unit_sphere(const mxArray **a, mxArray **b, rmx_words *
 static int32_t rmx_slice_unit_ball(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_unit_ball((double *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -265,7 +265,7 @@ static int32_t rmx_slice_cholesky_lower_f32(const mxArray **a, mxArray **b, rmx_
 {
     (void)src;
     mxArray *v_covariance = rmx_copy(a[0], mxSINGLE_CLASS, 0);
-    mxArray *v_n = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
     mxArray *v_lower = rmx_buffer(mxGetNumberOfElements(v_covariance), mxSINGLE_CLASS);
     const int32_t status = rm_sampling_cholesky_lower_f32((float *)mxGetData(v_covariance), mxGetNumberOfElements(v_covariance), n, (float *)mxGetData(v_lower), mxGetNumberOfElements(v_lower), dt);
@@ -289,7 +289,7 @@ static int32_t rmx_slice_multivariate_normal_f32(const mxArray **a, mxArray **b,
 static int32_t rmx_slice_unit_sphere_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxSINGLE_CLASS);
     const int32_t status = rm_sampling_unit_sphere_f32((float *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -300,7 +300,7 @@ static int32_t rmx_slice_unit_sphere_f32(const mxArray **a, mxArray **b, rmx_wor
 static int32_t rmx_slice_unit_ball_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_count = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_count = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t count = *(size_t *)mxGetData(v_count);
     mxArray *v_out = rmx_buffer(count, mxSINGLE_CLASS);
     const int32_t status = rm_sampling_unit_ball_f32((float *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -334,9 +334,9 @@ static int32_t rmx_slice_multinomial(const mxArray **a, mxArray **b, rmx_words *
 static int32_t rmx_slice_latin_hypercube_centred(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxDOUBLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
@@ -352,7 +352,7 @@ static int32_t rmx_slice_jittered_grid(const mxArray **a, mxArray **b, rmx_words
     (void)src;
     mxArray *v_k = rmx_copy(a[0], mxUINT32_CLASS, 1);
     const uint32_t k = *(uint32_t *)mxGetData(v_k);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_grid(k, d), mxDOUBLE_CLASS);
     const int32_t status = rm_sampling_jittered_grid(k, d, (double *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);
@@ -402,9 +402,9 @@ static int32_t rmx_slice_multinomial_f32(const mxArray **a, mxArray **b, rmx_wor
 static int32_t rmx_slice_latin_hypercube_centred_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
-    mxArray *v_n = rmx_copy(a[0], mxUINT64_CLASS, 1);
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
     const size_t n = *(size_t *)mxGetData(v_n);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxSINGLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
@@ -420,7 +420,7 @@ static int32_t rmx_slice_jittered_grid_f32(const mxArray **a, mxArray **b, rmx_w
     (void)src;
     mxArray *v_k = rmx_copy(a[0], mxUINT32_CLASS, 1);
     const uint32_t k = *(uint32_t *)mxGetData(v_k);
-    mxArray *v_d = rmx_copy(a[1], mxUINT64_CLASS, 1);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_grid(k, d), mxSINGLE_CLASS);
     const int32_t status = rm_sampling_jittered_grid_f32(k, d, (float *)mxGetData(v_out), mxGetNumberOfElements(v_out), rmx_next, src, dt);

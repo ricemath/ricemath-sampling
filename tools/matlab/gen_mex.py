@@ -61,7 +61,7 @@ TYPES = {
     "float": "mxSINGLE_CLASS",
     "uint64_t": "mxUINT64_CLASS",
     "uint32_t": "mxUINT32_CLASS",
-    "size_t": "mxUINT64_CLASS",
+    "size_t": "RMX_SIZE_CLASS",
 }
 
 
@@ -106,8 +106,10 @@ def slice_files() -> dict[Path, str]:
         pointers = {m[2] for p, m in zip(params, parsed, strict=True) if m and "*" in p}
         fn = "rmx_slice_" + cname
         lines += [
-            f"static int32_t {fn}(const mxArray **a, mxArray **b, "
-            "rmx_words *src, rm_sampling_error_detail *dt)",
+            (
+                f"static int32_t {fn}(const mxArray **a, mxArray **b, "
+                "rmx_words *src, rm_sampling_error_detail *dt)"
+            ),
             "{",
             "    (void)src;",
         ]
