@@ -6,3 +6,4 @@ Focused wasm tests exposed rejection of the prior large-bound replay words. Repl
 All five focused wasm tests pass (0.315 s total). Local offline ESLint/Prettier are available under a supplied prefix. In-memory gate probes passed missing-tool skips and malformed eslint-disable diagnostics; full gate is progressing.
 Confirmed unset RICEMATH_SAMPLING_WASM fails rather than skips. Confirmed strict lint and formatting still pass after repairs; no named wrapper signature or behavior has changed from the task base.
 Full gate has passed provenance, specs, Rust/C/JavaScript lint, all default-feature Rust tests and doctests; it is now testing no_std. Only scoped Excel fixes and the required work record were added.
+The full gate passed no_std host tests, documentation, microcontroller builds, and C smoke checks; it is running the remaining language bindings. No Excel files were changed by checks so far.
