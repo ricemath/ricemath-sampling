@@ -9,3 +9,4 @@ Added malformed-hash and missing-tag edge cases; retained file guards for C/Java
 Reviewed command preservation: Go race testing stays mandatory; only cross-build CGO_ENABLED=0 settings remain. No workflow or dependency files added.
 Full gate reached mandatory Go race tests after staticcheck and golangci-lint passed. No implementation changes remain; awaiting cross-language validation.
 Go race tests and benchmarks passed. Gate is compiling all five cross targets before WebAssembly and remaining bindings.
+All Go cross builds passed; WebAssembly replay matched 7293 fixture rows bit for bit. Python and remaining bindings are running.
