@@ -4,3 +4,4 @@ Apply narrowly scoped lint or formatting corrections without changing product be
 Run focused generator checks and the configured gate, recording results and MATLAB timings.
 
 Focused checks: generator --check and lint standard v1 pass locally; full gate started to reproduce retained failures.
+The retained Ruff codes no longer reproduce in the current source; targeted Ruff and lint-standard checks pass. Deliberate generated-wrapper drift produced a unified diff and exit 1; restoration passes --check.
