@@ -311,8 +311,8 @@ for path in Path("excel").rglob("*"):
     if path.suffix not in {".ts", ".js", ".mjs"}:
         continue
     for number, line in enumerate(path.read_text().splitlines(), 1):
-        if "eslint-disable" in line and not re.search(
-            r"// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$", line
+        if "eslint-disable" in line and not re.fullmatch(
+            r"\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*$", line
         ):
             raise SystemExit(f"{path}:{number}: eslint-disable needs a named rule and -- <reason>")
 CHECK
