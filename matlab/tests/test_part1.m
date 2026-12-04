@@ -19,25 +19,20 @@ function test_part1()
         end
         name = row{3};
         key = [row{2} name];
-        if ~any(strcmp(name, {'uniform_open', 'exponential', 'standard_normal'})) || ...
+        if ~any(strcmp(name, {'exponential', 'normal', 'gamma'})) || ...
                 any(strcmp(key, seen))
             continue
         end
         bits = hex_words(row{5});
-        if strcmp(name, 'uniform_open')
-            actual = ricemath_sampling_call(name, uint64([]), bits);
-        elseif strcmp(name, 'exponential')
-            rate = typecast(bits(1), 'double');
-            if strcmp(row{2}, 'f32')
-                rate = single(rate);
-            end
-            actual = ricemath.sampling.exponential(rate, bits(2:end));
-        else
-            actual = ricemath.sampling.standard_normal(bits);
+        nparams = 2 - strcmp(name, 'exponential');
+        params = num2cell(typecast(bits(1:nparams), 'double'));
+        if strcmp(row{2}, 'f32')
+            params = cellfun(@single, params, 'UniformOutput', false);
         end
+        actual = feval(['ricemath.sampling.' name], params{:}, bits(nparams + 1:end));
         % Expected bits come from one native Rust run, never handwritten values.
         expected = typecast(hex_words(row{6}), 'double');
-        if strcmp(row{2}, 'f32') && strcmp(name, 'exponential')
+        if strcmp(row{2}, 'f32')
             assert(isa(actual, 'single'));
         end
         assert(isequal(typecast(double(actual), 'uint64'), typecast(expected, 'uint64')));
