@@ -15,15 +15,18 @@ function varargout = ricemath_sampling_call(name, words, varargin)
               'latin_hypercube_centred', 'jittered_grid', 'choose_sorted', 'reservoir_offer', ...
               'weighted_reservoir_offer', 'reservoir_skip_next'};
     slice = any(strcmp(name, slices));
-    args = cell(1, numel(varargin));
     single_in = false;
+    if any(strcmp(name, {'uniform_fine', 'standard_normal'})) && ~isempty(varargin)
+        single_in = strcmp(varargin{1}, 'single');
+        varargin = {};
+    end
+    args = varargin;
     for k = 1:numel(varargin)
         x = varargin{k};
         if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
             error('ricemath:sampling:invalid_input', 'argument %d must be a real numeric array', k);
         end
         single_in = single_in || isa(x, 'single');
-        args{k} = x;
     end
     command = 'call';
     if slice

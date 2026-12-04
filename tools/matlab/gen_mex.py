@@ -279,6 +279,10 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
         [f"'{name}'", "words" if e["words"] else "zeros(0, 1, 'uint64')"]
         + [p for _, p in e["params"]]
     )
+    if not e["params"]:
+        names.append("varargin")
+        call += ", varargin{:}"
+        help_lines.append("%   Optional precision: 'single' or 'double' (default).")
     return "\n".join(
         [
             "function [out, err] = {}({})".format(name, ", ".join(names)),
