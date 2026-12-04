@@ -11,3 +11,5 @@ All nine wasm tests pass, including f32/f64 C-position regressions. Zero grid di
 Gate lint and generator checks pass. Verified the widened file scope, preserved existing output positions, and kept all fixture files unchanged.
 Gate has passed Rust workspace tests and is running no_std coverage; no failures so far.
 Gate passed Rust, no_std, C smoke (416 checks), and documentation checks; language-binding checks are still running.
+Go lint and race tests pass. Running final timed Octave suite to record the required line count and elapsed time; gate continues through cross-builds.
+Final timed Octave run passed all 14 test blocks: 7293 replay rows, zero differences, replay 25.003 seconds, full Octave step 36.600 seconds.
