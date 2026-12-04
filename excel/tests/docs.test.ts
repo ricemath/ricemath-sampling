@@ -24,7 +24,11 @@ await test("Given the wasm module, when the example runs, then its output equals
   assert.ok(path, "RICEMATH_SAMPLING_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, path],
+    [
+      "--experimental-strip-types",
+      new URL("../examples/example.ts", import.meta.url).pathname,
+      path,
+    ],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(result.status, 0, result.stderr);
@@ -47,7 +51,15 @@ await test("Given the document, when checked, then the source and every function
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(text.includes(`SAMPLING.${id}`), id);
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(text.includes(`## ${section}\n`), section);
   }
   assert.match(text, /owner steps/i);
