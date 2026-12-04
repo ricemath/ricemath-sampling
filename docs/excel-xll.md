@@ -197,3 +197,8 @@ The harness prints three modules and one error; numeric formatting uses
 
 <!-- expected output of the XLL harness example -->
 ```text
+=SAMPLING.UNIFORM_OPEN(2^52) | 0.000244140625
+=SAMPLING.EXPONENTIAL(2,A1:D1) | 6.10537848241e-05
+=SAMPLING.BERNOULLI(0.75,A1:D1) | 1
+=SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
+```
