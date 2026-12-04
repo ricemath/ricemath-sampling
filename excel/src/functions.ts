@@ -375,7 +375,15 @@ export function bernoulli(p: number, rng: Rows): boolean {
  * @returns Dimensionless TRUE with probability numerator/denominator, otherwise FALSE.
  */
 export function bernoulli_ratio(numerator: number, denominator: number, rng: Rows): boolean {
-  return call(() => Boolean(engine().f64.bernoulliRatio(uint64(numerator, "numerator"), uint64(denominator, "denominator"), words(rng, "rng"))));
+  return call(() =>
+    Boolean(
+      engine().f64.bernoulliRatio(
+        uint64(numerator, "numerator"),
+        uint64(denominator, "denominator"),
+        words(rng, "rng"),
+      ),
+    ),
+  );
 }
 /** Return failures before the first success.
  * @customfunction GEOMETRIC
@@ -394,8 +402,22 @@ export function geometric(p: number, rng: Rows): Cell {
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns Dimensionless whole-number marked count.
  */
-export function hypergeometric(population: number, successes: number, draws: number, rng: Rows): Cell {
-  return call(() => integerResult(engine().f64.hypergeometric(uint64(population, "population"), uint64(successes, "successes"), uint64(draws, "draws"), words(rng, "rng"))));
+export function hypergeometric(
+  population: number,
+  successes: number,
+  draws: number,
+  rng: Rows,
+): Cell {
+  return call(() =>
+    integerResult(
+      engine().f64.hypergeometric(
+        uint64(population, "population"),
+        uint64(successes, "successes"),
+        uint64(draws, "draws"),
+        words(rng, "rng"),
+      ),
+    ),
+  );
 }
 /** Return multinomial category counts.
  * @customfunction MULTINOMIAL
@@ -406,7 +428,11 @@ export function hypergeometric(population: number, successes: number, draws: num
  * @returns Column of dimensionless whole-number counts summing to n.
  */
 export function multinomial(n: number, weights: Rows, out: number, rng: Rows): Cell[][] {
-  return call(() => engine().f64.multinomial(uint64(n, "n"), nums(weights), count(out, "out"), words(rng, "rng")).map((v): Cell[] => [integerResult(v)]));
+  return call(() =>
+    engine()
+      .f64.multinomial(uint64(n, "n"), nums(weights), count(out, "out"), words(rng, "rng"))
+      .map((v): Cell[] => [integerResult(v)]),
+  );
 }
 /** Return ordered stratified samples of the unit interval.
  * @customfunction STRATIFIED
@@ -425,7 +451,9 @@ export function stratified(out: number, rng: Rows): Rows {
  * @returns Column of dimensionless coordinates in [0, 1), in point-major order.
  */
 export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
-  return call(() => column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), words(rng, "rng"))));
+  return call(() =>
+    column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), words(rng, "rng"))),
+  );
 }
 /** Return a centred Latin hypercube.
  * @customfunction LATIN_HYPERCUBE_CENTRED
@@ -435,7 +463,9 @@ export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
  * @returns Column of dimensionless stratum midpoints in [0, 1), in point-major order.
  */
 export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows {
-  return call(() => column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), words(rng, "rng"))));
+  return call(() =>
+    column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), words(rng, "rng"))),
+  );
 }
 /** Return a jittered grid of the unit cube.
  * @customfunction JITTERED_GRID
@@ -445,7 +475,9 @@ export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows
  * @returns Column of k^d times d dimensionless coordinates in lexicographic cell order.
  */
 export function jittered_grid(k: number, d: number, rng: Rows): Rows {
-  return call(() => column(engine().f64.jitteredGrid(count(k, "k"), count(d, "d"), words(rng, "rng"))));
+  return call(() =>
+    column(engine().f64.jitteredGrid(count(k, "k"), count(d, "d"), words(rng, "rng"))),
+  );
 }
 /** Return a sorted uniform subset.
  * @customfunction CHOOSE_SORTED
@@ -455,7 +487,11 @@ export function jittered_grid(k: number, d: number, rng: Rows): Rows {
  * @returns Column of distinct dimensionless indices in [0, n); large integers are digit text.
  */
 export function choose_sorted(n: number, out: number, rng: Rows): Cell[][] {
-  return call(() => engine().f64.chooseSorted(uint64(n, "n"), count(out, "out"), words(rng, "rng")).map((v): Cell[] => [integerResult(v)]));
+  return call(() =>
+    engine()
+      .f64.chooseSorted(uint64(n, "n"), count(out, "out"), words(rng, "rng"))
+      .map((v): Cell[] => [integerResult(v)]),
+  );
 }
 /** Offer an item to a uniform reservoir.
  * @customfunction RESERVOIR_OFFER
@@ -467,7 +503,12 @@ export function choose_sorted(n: number, out: number, rng: Rows): Cell[][] {
  */
 export function reservoir_offer(items: Rows, seen: number, item: number, rng: Rows): Cell[][] {
   return call(() => {
-    const r = engine().f64.reservoirOffer(words(items, "items"), uint64(seen, "seen"), uint64(item, "item"), words(rng, "rng"));
+    const r = engine().f64.reservoirOffer(
+      words(items, "items"),
+      uint64(seen, "seen"),
+      uint64(item, "item"),
+      words(rng, "rng"),
+    );
     return [[...r.items.map(integerResult), integerResult(r.seen)]];
   });
 }
@@ -503,9 +544,23 @@ export function reservoir_skip_next(k: number, w: number, rng: Rows): Cell[][] {
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns One row: items (caller units), keys, len (dimensionless); large integers are digit text.
  */
-export function weighted_reservoir_offer(items: Rows, keys: Rows, len: number, item: number, weight: number, rng: Rows): Cell[][] {
+export function weighted_reservoir_offer(
+  items: Rows,
+  keys: Rows,
+  len: number,
+  item: number,
+  weight: number,
+  rng: Rows,
+): Cell[][] {
   return call(() => {
-    const r = engine().f64.weightedReservoirOffer(words(items, "items"), nums(keys), count(len, "len"), uint64(item, "item"), weight, words(rng, "rng"));
+    const r = engine().f64.weightedReservoirOffer(
+      words(items, "items"),
+      nums(keys),
+      count(len, "len"),
+      uint64(item, "item"),
+      weight,
+      words(rng, "rng"),
+    );
     return [[...r.items.map(integerResult), ...r.keys, r.len]];
   });
 }

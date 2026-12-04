@@ -11,11 +11,22 @@ setEngine(sampling);
 const custom = fn as unknown as Record<string, (...args: unknown[]) => unknown>;
 const wrapper = sampling.f64 as unknown as Record<string, (...args: unknown[]) => unknown>;
 const column = (a: readonly unknown[]): unknown[][] => a.map((x) => [x]);
-const cell = (x: unknown): unknown => typeof x === "bigint" ? integerResult(x) : x;
+const cell = (x: unknown): unknown => (typeof x === "bigint" ? integerResult(x) : x);
 const cases: [string, string, unknown[], unknown[], string][] = [
   ["chi_squared", "chiSquared", [4], [4], "scalar"],
   ["student_t", "studentT", [5], [5], "scalar"],
-  ["dirichlet", "dirichlet", [[[2, 3], [4, 5]]], [[2, 3, 4, 5]], "list"],
+  [
+    "dirichlet",
+    "dirichlet",
+    [
+      [
+        [2, 3],
+        [4, 5],
+      ],
+    ],
+    [[2, 3, 4, 5]],
+    "list",
+  ],
   ["fisher_f", "fisherF", [4, 6], [4, 6], "scalar"],
   ["poisson", "poisson", [3], [3], "scalar"],
   ["binomial", "binomial", [10, 0.3], [10n, 0.3], "scalar"],
@@ -23,7 +34,20 @@ const cases: [string, string, unknown[], unknown[], string][] = [
   ["bernoulli_ratio", "bernoulliRatio", [2, 5], [2n, 5n], "boolean"],
   ["geometric", "geometric", [0.2], [0.2], "scalar"],
   ["hypergeometric", "hypergeometric", [20, 8, 5], [20n, 8n, 5n], "scalar"],
-  ["multinomial", "multinomial", [10, [[1, 0], [2, 3]], 4], [10n, [1, 0, 2, 3], 4], "list"],
+  [
+    "multinomial",
+    "multinomial",
+    [
+      10,
+      [
+        [1, 0],
+        [2, 3],
+      ],
+      4,
+    ],
+    [10n, [1, 0, 2, 3], 4],
+    "list",
+  ],
   ["stratified", "stratified", [4], [4], "list"],
   ["latin_hypercube", "latinHypercube", [2, 4], [2, 4], "list"],
   ["latin_hypercube_centred", "latinHypercubeCentred", [2, 4], [2, 4], "list"],
@@ -32,7 +56,13 @@ const cases: [string, string, unknown[], unknown[], string][] = [
   ["reservoir_offer", "reservoirOffer", [[[1, 2]], 2, 9], [[1n, 2n], 2n, 9n], "struct"],
   ["reservoir_skip_start", "reservoirSkipStart", [3], [3n], "scalar"],
   ["reservoir_skip_next", "reservoirSkipNext", [3, 0.5], [3n, 0.5], "struct"],
-  ["weighted_reservoir_offer", "weightedReservoirOffer", [[[1, 2]], [[-2, -1]], 2, 9, 2], [[1n, 2n], [-2, -1], 2, 9n, 2], "struct"],
+  [
+    "weighted_reservoir_offer",
+    "weightedReservoirOffer",
+    [[[1, 2]], [[-2, -1]], 2, 9, 2],
+    [[1n, 2n], [-2, -1], 2, 9n, 2],
+    "struct",
+  ],
 ];
 for (const [name, member, args, raw, shape] of cases) {
   await test(`${name}: two inputs match wrapper bits and Excel shape`, () => {
@@ -41,15 +71,25 @@ for (const [name, member, args, raw, shape] of cases) {
       const rng = Array.from({ length: 256 }, () => [word, 2 ** 61]);
       const want = wrapper[member]?.(...raw, rng.flat().map(BigInt));
       const values = shape === "struct" ? Object.values(want as object).flat() : want;
-      const expected = shape === "boolean" ? Boolean(want) : Array.isArray(values)
-        ? (shape === "struct" ? [values.map(cell)] : column(values.map(cell))) : cell(values);
+      const expected =
+        shape === "boolean"
+          ? Boolean(want)
+          : Array.isArray(values)
+            ? shape === "struct"
+              ? [values.map(cell)]
+              : column(values.map(cell))
+            : cell(values);
       assert.deepEqual(custom[name]?.(...args, rng), expected);
     }
   });
 }
 await test("invalid inputs from all five modules map to NUM", () => {
   for (const [name, args] of [
-    ["chi_squared", [0, []]], ["bernoulli", [-1, []]], ["stratified", [0, []]],
-    ["choose_sorted", [1, 2, []]], ["weighted_reservoir_offer", [[], [], 0, 1, 1, []]],
-  ] as [string, unknown[]][]) assert.throws(() => custom[name]?.(...args), { code: "#NUM!" });
+    ["chi_squared", [0, []]],
+    ["bernoulli", [-1, []]],
+    ["stratified", [0, []]],
+    ["choose_sorted", [1, 2, []]],
+    ["weighted_reservoir_offer", [[], [], 0, 1, 1, []]],
+  ] as [string, unknown[]][])
+    assert.throws(() => custom[name]?.(...args), { code: "#NUM!" });
 });
