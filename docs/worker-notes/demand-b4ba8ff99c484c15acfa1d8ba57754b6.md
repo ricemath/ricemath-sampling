@@ -4,3 +4,4 @@ Run focused checks and the full gate; leave git writes to the launcher.
 Session instructions prohibit reading ~/.codex, so local skills there will not be opened.
 README already contained both merged links and no markers; made their formatting consistent. Full gate is running to reproduce the reported failure.
 Focused documentation suite passed all 14 Rust tests. README marker/link checks and git diff --check passed; full gate continues.
+Rust, no_std, C and Go checks passed; WebAssembly replay matched 7293 rows. Gate now checks language bindings; no failure reproduced yet.
