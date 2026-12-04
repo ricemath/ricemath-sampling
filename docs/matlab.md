@@ -109,21 +109,20 @@ C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments 
 | `weibull` | `weibull / _f32` | `shape, scale, words` | out (real) |
 | `weighted_reservoir_offer` | `weighted_reservoir_offer / _f32` | `items, keys, len, item, weight, words` | items (uint64), keys (real), len (uint64) |
 
-For `cholesky_lower`, optional `count` defaults to `n*n`; covariance and lower use flattened row-major C matrix order, not MATLAB matrix storage order. For
-`multivariate_normal`, it defaults to `numel(mean)`; for `multinomial`, to `numel(weights)`. `latin_hypercube` and `latin_hypercube_centred` return `n*d` values
-with an internal permutation buffer. `jittered_grid` returns `k^d*d` values. `stratified`, `unit_sphere`, `unit_ball` and `choose_sorted` allocate `count`
-output elements. All parameter ranges and buffer preconditions are those of [the C API](c-api.md); the wrapper allocates the C work buffers internally.
+Optional `count` defaults: `cholesky_lower` uses `n*n`, `multivariate_normal` uses `numel(mean)`, `multinomial` uses `numel(weights)`.
+Matrices use flattened C row-major order. Latin hypercubes return `n*d` values; `jittered_grid` returns `k^d*d`.
+`stratified`, `unit_sphere`, `unit_ball` and `choose_sorted` return `count` elements. Work buffers are allocated internally;
+see [the C API](c-api.md) for parameter ranges and buffer preconditions.
 
 ### Error forms
 
-`out = ricemath.sampling.exponential(rate, words)` throws on C failure. `[out, err] = ricemath.sampling.exponential(rate, words)` returns `out=[]` and an error
-struct instead. Success returns `err=[]`. For multiple normal outputs, request `err` after **all** results: `[threshold, alias, total, err] =
-ricemath.sampling.alias_build(weights)`. All result arrays are empty on C error. `version()` returns only its text and has no error output.
+`out = ricemath.sampling.exponential(rate, words)` throws on C failure; `[out, err] = ricemath.sampling.exponential(rate, words)`
+returns `out=[]` and an error struct. Success gives `err=[]`. Request `err` after all normal results, for example:
+`[threshold, alias, total, err] = ricemath.sampling.alias_build(weights)`. C errors empty all results; `version()` has no error output.
 
-Thrown C identifiers are `ricemath:sampling:invalid_input`, `ricemath:sampling:no_value`, `ricemath:sampling:no_convergence`, `ricemath:sampling:null_pointer`,
-`ricemath:sampling:panic`, and `ricemath:sampling:unknown_error`. Gateway argument and shape checks throw `ricemath:sampling:invalid_input`; invalid or
-insufficient words throw `ricemath:sampling:words`. Gateway failures still throw with `err` requested. The internal dispatcher also uses
-`ricemath:sampling:unknown_function`.
+C error identifiers share `ricemath:sampling:`: `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`, `unknown_error`.
+Gateway checks always throw, even with `err` requested: `ricemath:sampling:invalid_input` for arguments/shapes,
+`ricemath:sampling:words` for invalid/exhausted words, `ricemath:sampling:unknown_function` for unknown dispatch names.
 
 | Error field | Meaning |
 |---|---|
