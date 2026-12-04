@@ -91,6 +91,8 @@ function [got, err] = replay_call(row)
         if single_in
             inputs{end} = 'single';
         end
+    elseif strcmp(name, 'multivariate_normal') || strcmp(name, 'multinomial')
+        inputs{end + 1} = args(used);
     end
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
@@ -130,7 +132,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     % Layout letters: r real, u uint64, v real list, w uint64 list, x uint32 list.
     layouts = struct('shuffle', 'w', 'dirichlet', 'v', 'alias_sample', 'wxu', ...
                      'reservoir_offer', 'wuu', 'weighted_reservoir_offer', 'wvrur', ...
-                     'multivariate_normal', 'vvr', 'multinomial', 'uvr', 'cholesky_lower', 'vr');
+                     'multivariate_normal', 'vv', 'multinomial', 'uv', 'cholesky_lower', 'vr');
     counts = struct('alias_build', 3, 'alias_build_float', 4, 'alias_weights_from_float', 2, ...
                     'reservoir_offer', 2, 'weighted_reservoir_offer', 3, 'reservoir_skip_next', 3);
     outputs = 1;
@@ -168,6 +170,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
             end
             inputs{end + 1} = select(t, args, raw, idx);
         end
+        used = used + any(strcmp(name, {'multivariate_normal', 'multinomial'}));
         if ~random
             inputs{3} = inputs{2} ^ 2;
             if numel(args) > used
