@@ -297,6 +297,8 @@ export function unit_ball(out: number, rng: number[][]): number[][] {
   return call(() => column(engine().f64.unitBall(out, words(rng, "rng"))));
 }
 
+const random = (rng: Rows): bigint[] => words(rng, "rng");
+const integers = (a: readonly bigint[]): Cell[][] => a.map((v): Cell[] => [integerResult(v)]);
 /** Validate a dimension or output count before the wrapper call. */
 function count(value: number, name: string): number {
   if (!Number.isInteger(value) || value < 0 || value >= 2 ** 32) {
@@ -311,7 +313,7 @@ function count(value: number, name: string): number {
  * @returns Dimensionless sample >= 0.
  */
 export function chi_squared(degrees_of_freedom: number, rng: Rows): number {
-  return call(() => engine().f64.chiSquared(degrees_of_freedom, words(rng, "rng")));
+  return call(() => engine().f64.chiSquared(degrees_of_freedom, random(rng)));
 }
 /** Return a Student t sample.
  * @customfunction STUDENT_T
@@ -320,7 +322,7 @@ export function chi_squared(degrees_of_freedom: number, rng: Rows): number {
  * @returns Dimensionless sample.
  */
 export function student_t(degrees_of_freedom: number, rng: Rows): number {
-  return call(() => engine().f64.studentT(degrees_of_freedom, words(rng, "rng")));
+  return call(() => engine().f64.studentT(degrees_of_freedom, random(rng)));
 }
 /** Return a Dirichlet split into proportions.
  * @customfunction DIRICHLET
@@ -329,7 +331,7 @@ export function student_t(degrees_of_freedom: number, rng: Rows): number {
  * @returns Column of dimensionless proportions in [0, 1], summing to 1 up to rounding.
  */
 export function dirichlet(alpha: Rows, rng: Rows): Rows {
-  return call(() => column(engine().f64.dirichlet(nums(alpha), words(rng, "rng"))));
+  return call(() => column(engine().f64.dirichlet(nums(alpha), random(rng))));
 }
 /** Return a Fisher F sample.
  * @customfunction FISHER_F
@@ -339,7 +341,7 @@ export function dirichlet(alpha: Rows, rng: Rows): Rows {
  * @returns Dimensionless sample >= 0.
  */
 export function fisher_f(d1: number, d2: number, rng: Rows): number {
-  return call(() => engine().f64.fisherF(d1, d2, words(rng, "rng")));
+  return call(() => engine().f64.fisherF(d1, d2, random(rng)));
 }
 /** Return a Poisson event count.
  * @customfunction POISSON
@@ -348,7 +350,7 @@ export function fisher_f(d1: number, d2: number, rng: Rows): number {
  * @returns Dimensionless whole-number count; large integers are digit text.
  */
 export function poisson(mean: number, rng: Rows): Cell {
-  return call(() => integerResult(engine().f64.poisson(mean, words(rng, "rng"))));
+  return call(() => integerResult(engine().f64.poisson(mean, random(rng))));
 }
 /** Return a binomial success count.
  * @customfunction BINOMIAL
@@ -358,7 +360,7 @@ export function poisson(mean: number, rng: Rows): Cell {
  * @returns Dimensionless count in [0, n].
  */
 export function binomial(n: number, p: number, rng: Rows): Cell {
-  return call(() => integerResult(engine().f64.binomial(uint64(n, "n"), p, words(rng, "rng"))));
+  return call(() => integerResult(engine().f64.binomial(uint64(n, "n"), p, random(rng))));
 }
 /** Return an exact Bernoulli trial.
  * @customfunction BERNOULLI
@@ -367,7 +369,7 @@ export function binomial(n: number, p: number, rng: Rows): Cell {
  * @returns Dimensionless TRUE with probability p, otherwise FALSE.
  */
 export function bernoulli(p: number, rng: Rows): boolean {
-  return call(() => Boolean(engine().f64.bernoulli(p, words(rng, "rng"))));
+  return call(() => Boolean(engine().f64.bernoulli(p, random(rng))));
 }
 /** Return an exact trial of an integer ratio.
  * @customfunction BERNOULLI_RATIO
@@ -377,15 +379,11 @@ export function bernoulli(p: number, rng: Rows): boolean {
  * @returns Dimensionless TRUE with probability numerator/denominator, otherwise FALSE.
  */
 export function bernoulli_ratio(numerator: number, denominator: number, rng: Rows): boolean {
-  return call(() =>
-    Boolean(
-      engine().f64.bernoulliRatio(
-        uint64(numerator, "numerator"),
-        uint64(denominator, "denominator"),
-        words(rng, "rng"),
-      ),
-    ),
-  );
+  return call(() => {
+    const a = uint64(numerator, "numerator"),
+      b = uint64(denominator, "denominator");
+    return Boolean(engine().f64.bernoulliRatio(a, b, random(rng)));
+  });
 }
 /** Return failures before the first success.
  * @customfunction GEOMETRIC
@@ -394,7 +392,7 @@ export function bernoulli_ratio(numerator: number, denominator: number, rng: Row
  * @returns Dimensionless whole-number count >= 0; large integers are digit text.
  */
 export function geometric(p: number, rng: Rows): Cell {
-  return call(() => integerResult(engine().f64.geometric(p, words(rng, "rng"))));
+  return call(() => integerResult(engine().f64.geometric(p, random(rng))));
 }
 /** Return a marked count sampled without replacement.
  * @customfunction HYPERGEOMETRIC
@@ -410,16 +408,11 @@ export function hypergeometric(
   draws: number,
   rng: Rows,
 ): Cell {
-  return call(() =>
-    integerResult(
-      engine().f64.hypergeometric(
-        uint64(population, "population"),
-        uint64(successes, "successes"),
-        uint64(draws, "draws"),
-        words(rng, "rng"),
-      ),
-    ),
-  );
+  return call(() => {
+    const a = uint64(population, "population"),
+      b = uint64(successes, "successes");
+    return integerResult(engine().f64.hypergeometric(a, b, uint64(draws, "draws"), random(rng)));
+  });
 }
 /** Return multinomial category counts.
  * @customfunction MULTINOMIAL
@@ -431,9 +424,9 @@ export function hypergeometric(
  */
 export function multinomial(n: number, weights: Rows, out: number, rng: Rows): Cell[][] {
   return call(() =>
-    engine()
-      .f64.multinomial(uint64(n, "n"), nums(weights), count(out, "out"), words(rng, "rng"))
-      .map((v): Cell[] => [integerResult(v)]),
+    integers(
+      engine().f64.multinomial(uint64(n, "n"), nums(weights), count(out, "out"), random(rng)),
+    ),
   );
 }
 /** Return ordered stratified samples of the unit interval.
@@ -443,7 +436,7 @@ export function multinomial(n: number, weights: Rows, out: number, rng: Rows): C
  * @returns Column of dimensionless samples in their respective strata of [0, 1).
  */
 export function stratified(out: number, rng: Rows): Rows {
-  return call(() => column(engine().f64.stratified(count(out, "out"), words(rng, "rng"))));
+  return call(() => column(engine().f64.stratified(count(out, "out"), random(rng))));
 }
 /** Return a jittered Latin hypercube.
  * @customfunction LATIN_HYPERCUBE
@@ -454,7 +447,7 @@ export function stratified(out: number, rng: Rows): Rows {
  */
 export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
   return call(() =>
-    column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), words(rng, "rng"))),
+    column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), random(rng))),
   );
 }
 /** Return a centred Latin hypercube.
@@ -466,7 +459,7 @@ export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
  */
 export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows {
   return call(() =>
-    column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), words(rng, "rng"))),
+    column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), random(rng))),
   );
 }
 /** Return a jittered grid of the unit cube.
@@ -477,9 +470,7 @@ export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows
  * @returns Column of k^d times d dimensionless coordinates in lexicographic cell order.
  */
 export function jittered_grid(k: number, d: number, rng: Rows): Rows {
-  return call(() =>
-    column(engine().f64.jitteredGrid(count(k, "k"), count(d, "d"), words(rng, "rng"))),
-  );
+  return call(() => column(engine().f64.jitteredGrid(count(k, "k"), count(d, "d"), random(rng))));
 }
 /** Return a sorted uniform subset.
  * @customfunction CHOOSE_SORTED
@@ -490,9 +481,7 @@ export function jittered_grid(k: number, d: number, rng: Rows): Rows {
  */
 export function choose_sorted(n: number, out: number, rng: Rows): Cell[][] {
   return call(() =>
-    engine()
-      .f64.chooseSorted(uint64(n, "n"), count(out, "out"), words(rng, "rng"))
-      .map((v): Cell[] => [integerResult(v)]),
+    integers(engine().f64.chooseSorted(uint64(n, "n"), count(out, "out"), random(rng))),
   );
 }
 /** Offer an item to a uniform reservoir.
@@ -509,7 +498,7 @@ export function reservoir_offer(items: Rows, seen: number, item: number, rng: Ro
       words(items, "items"),
       uint64(seen, "seen"),
       uint64(item, "item"),
-      words(rng, "rng"),
+      random(rng),
     );
     return [[...r.items.map(integerResult), integerResult(r.seen)]];
   });
@@ -521,7 +510,7 @@ export function reservoir_offer(items: Rows, seen: number, item: number, rng: Ro
  * @returns Dimensionless starting weight exp(ln(U)/k).
  */
 export function reservoir_skip_start(k: number, rng: Rows): number {
-  return call(() => engine().f64.reservoirSkipStart(uint64(k, "k"), words(rng, "rng")));
+  return call(() => engine().f64.reservoirSkipStart(uint64(k, "k"), random(rng)));
 }
 /** Advance a reservoir skip state.
  * @customfunction RESERVOIR_SKIP_NEXT
@@ -532,7 +521,7 @@ export function reservoir_skip_start(k: number, rng: Rows): number {
  */
 export function reservoir_skip_next(k: number, w: number, rng: Rows): Cell[][] {
   return call(() => {
-    const r = engine().f64.reservoirSkipNext(uint64(k, "k"), w, words(rng, "rng"));
+    const r = engine().f64.reservoirSkipNext(uint64(k, "k"), w, random(rng));
     return [[r.w, integerResult(r.skip), integerResult(r.slot)]];
   });
 }
@@ -561,7 +550,7 @@ export function weighted_reservoir_offer(
       count(len, "len"),
       uint64(item, "item"),
       weight,
-      words(rng, "rng"),
+      random(rng),
     );
     return [[...r.items.map(integerResult), ...r.keys, r.len]];
   });
