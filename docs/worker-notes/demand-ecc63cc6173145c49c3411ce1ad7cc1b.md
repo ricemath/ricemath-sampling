@@ -11,3 +11,4 @@ Rust default/no_std suites, docs, C smoke tests, microcontroller builds, and Go 
 Go cross builds and WebAssembly replay (7293 rows) pass. Python and remaining language bindings are running.
 All language-binding checks pass so far, including 222 Python tests and Excel replay. XLL is now building.
 XLL imports libgcc_s_seh-1.dll but its harness does not. Added a failing regression for static GCC runtime linkage; local Wine additionally needs a writable XDG_RUNTIME_DIR.
+New linker regression failed before the fix and now all 54 Node tests pass. Added -static-libgcc to both Windows link commands; verifying the actual Wine run next.
