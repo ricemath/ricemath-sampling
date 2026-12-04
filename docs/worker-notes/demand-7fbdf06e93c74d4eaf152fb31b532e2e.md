@@ -1,0 +1,4 @@
+I will inspect the plan and current Excel implementation, then complete the package, engine, dispatch tests, and gate steps.
+I will keep changes within the named task paths and this required work record, preserve fixture provenance, and use only local sources.
+I will run focused Node checks and the declared project gate, recording failures and results here.
+Inspection: the prior attempt already supplied all six Excel files and gate steps; validating and repairing that implementation rather than duplicating it.
