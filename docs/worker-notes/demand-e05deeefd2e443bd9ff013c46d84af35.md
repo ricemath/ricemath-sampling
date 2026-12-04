@@ -12,3 +12,4 @@ Focused Excel part3 tests passed: 22/22 in 219 ms, covering all 20 functions and
 Focused replay passed: 372 equal-bit rows, 3582 rows outside the Excel numeric-cell ABI; missing-member guard passed.
 Gate Excel TypeScript, ESLint and Prettier checks passed; the full Excel Node step is running.
 All 29 Excel tests passed; gate stopped on XLL include-cleaner size_t findings. Moved existing stddef.h includes first under the owner R5 lint-only exception.
+Wine initially could not create its server in read-only /run/user/1001. Retrying with a writable runtime directory inside target/.
