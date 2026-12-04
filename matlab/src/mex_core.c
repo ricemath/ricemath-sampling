@@ -61,7 +61,7 @@ static const rmx_entry *rmx_find(const char *name)
         }
     }
     rmx_fail("unknown_function", "no such function in the gateway");
-    return NULL;
+    return &rmx_table[0]; /* not reached: rmx_fail does not return */
 }
 
 static int rmx_same_dims(const mxArray *a, const mxArray *b)
