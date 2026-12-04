@@ -5,3 +5,4 @@ The retained branch already contains the 20 adapters and replay coverage; the fu
 CodeGraph reports zero indexed files, so direct file reads were required; no index was created.
 Rust checks and replay tests pass so far; the gate is still building its cross-language targets.
 Rust std tests passed; no_std tests are passing. Waiting for Excel checks and XLL reproduction.
+Rust std/no_std tests, docs, C smoke tests and microcontroller builds passed; Go checks are running.
