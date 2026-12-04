@@ -10,3 +10,4 @@ Next: read udf_list.h, xll.c, harness.c, replay.c and the C header.
 - 2026-12-04T17:33:20Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
 - 2026-12-04T17:34:22Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
 - 2026-12-04T17:35:22Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
+- 2026-12-04T17:36:23Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
