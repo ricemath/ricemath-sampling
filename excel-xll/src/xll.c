@@ -163,7 +163,7 @@ int WINAPI xlAutoOpen(void) {
     int success = 1;
     for (size_t i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
         const struct registration *r = &registrations[i];
-        char signature[16]; type_signature(signature, r->type);
+        char signature[16] = {0}; type_signature(signature, r->type);
         const char *strings[] = {"", r->procedure, signature, r->name, r->args, "", "ricemath sampling", "", "", r->help, r->args};
         XLOPER12 values[11] = {0}; XLOPER12 registered = {0}; XLOPER12 *args[11]; XCHAR buffers[11][256];
         for (size_t j = 0; j < 11; ++j) { text(&values[j], buffers[j], strings[j]); }
