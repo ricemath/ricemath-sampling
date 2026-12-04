@@ -7,6 +7,8 @@ Scope stays inside excel/ plus this notes file required by the session.
 Prettier 3.10.2 wanted the alias plan() calls broken; applied that format.
 split() treated length prefixes as integer bits; they are f64::from(len). Fixed with bitsToNumber.
 Node replay: 6 tests pass, 84 bound lines equal bits; eslint and tsc clean. Next: tools/gate.sh.
+tools/gate.sh reached MATLAB mh_style and died with PermissionError on SemLock (this sandbox). Excel tsc, eslint, prettier --check, and node tests passed on their own. MATLAB style/lint/metric pass with --single. Octave tests passed.
+Done: prettier format of replay.test.ts and length-prefix decode in split(). Unset results env fails the replay test.
 - 2026-12-04T14:15:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
 - 2026-12-04T14:16:30Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
 - 2026-12-04T14:17:31Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
