@@ -40,16 +40,29 @@ function split(a: Slots, parts: number): Slots[] {
   return [...out, a.slice(at)];
 }
 const table: Record<string, Planner> = {
-  alias_build: (a) => plan(() => fn.alias_build(col(a)), a, (i, len) => i <= (len - 1) / 3),
+  alias_build: (a) =>
+    plan(
+      () => fn.alias_build(col(a)),
+      a,
+      (i, len) => i <= (len - 1) / 3,
+    ),
   alias_sample: (a) => {
     const [thr, alias, [total = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
     const run = (): unknown => fn.alias_sample(col(thr), doubles(alias), n(total), col(rest));
     return plan(run, [...thr, total, ...rest]);
   },
   alias_weights_from_float: (a) =>
-    plan(() => fn.alias_weights_from_float(doubles(a)), [], (i) => i > 0),
+    plan(
+      () => fn.alias_weights_from_float(doubles(a)),
+      [],
+      (i) => i > 0,
+    ),
   alias_build_float: (a) =>
-    plan(() => fn.alias_build_float(doubles(a)), [], (i, len) => i <= (len - 1) / 2),
+    plan(
+      () => fn.alias_build_float(doubles(a)),
+      [],
+      (i, len) => i <= (len - 1) / 2,
+    ),
   cholesky_lower: (a) => {
     const [cov, [k = 0n, ...extra]] = split(a, 1) as [Slots, Slots];
     return extra.length === 0 ? plan(() => fn.cholesky_lower(doubles(cov), f(k))) : undefined;
