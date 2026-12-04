@@ -22,3 +22,4 @@ Final gate rerun has passed all 53 regression tests, workflow pin checks, fixtur
 Retained file guards unchanged: C lint v1, JavaScript lint v1, Excel functions.json/tsc/manifest/add-in checks; missing tools and targets still fail explicitly.
 Final gate rerun passed Rust, C, Go, WebAssembly, Python and Perl lint checks; waiting for MATLAB, Excel and XLL completion.
 Final gate passed MATLAB, Excel (6 tests), Windows cross-build, clang-tidy and cppcheck; only the live Wine harness remains.
+Finished: corrected the Windows DLL argument and Clang header search order; all 53 regressions pass. Full gate passed every step through XLL analyzers, then exited 1 because Wine cannot create /run/user/1001/wine on this read-only runtime; live harness and GATE GREEN require a writable Wine runtime.
