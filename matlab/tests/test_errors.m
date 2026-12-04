@@ -22,7 +22,7 @@ end
 %! end
 
 %!test
-%! [x, err] = ricemath.sampling.normal(2, 0, uint64([]));
+%! [x, err] = ricemath.sampling.normal(2, 0, ones(1, 8, 'uint64'));
 %! assert(x, 2);
 %! assert(isempty(err));
 %! [scaled, lost, err] = ricemath.sampling.alias_weights_from_float([1, 3]);
