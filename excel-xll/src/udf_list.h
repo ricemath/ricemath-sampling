@@ -1,7 +1,3 @@
-#ifdef XLL_REPLAY
-#undef XLL_REPLAY
-#include "../tests/replay.c"
-#else
 /* Function, Excel id, argument shape, names, and help with units. */
 UDF(uniform_open, UNIFORM_OPEN, U, "bits", "Dimensionless inputs and output; rng contains u64 words in worksheet row order.")
 UDF(uniform_fine, UNIFORM_FINE, R, "rng", "Dimensionless inputs and output; rng contains u64 words in worksheet row order.")
@@ -47,4 +43,3 @@ UDF(reservoir_offer, RESERVOIR_OFFER, IUUR, "items,seen,item,rng", "Dimensionles
 UDF(reservoir_skip_start, RESERVOIR_SKIP_START, UR, "k,rng", "Dimensionless inputs and output; rng contains u64 words in worksheet row order.")
 UDF(reservoir_skip_next, RESERVOIR_SKIP_NEXT, UDR, "k,w,rng", "Dimensionless capacity, weight and words; row: updated weight, skip count, slot.")
 UDF(weighted_reservoir_offer, WEIGHTED_RESERVOIR_OFFER, IFZUDR, "items,keys,len,item,weight,rng", "Items, len and words are dimensionless; key and weight use reciprocal units; row: items, keys, len.")
-#endif
