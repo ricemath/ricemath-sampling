@@ -46,13 +46,8 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
     args.push(list ? (integer ? col(part) : values.map((v) => [v])) : values[0]);
   }
   // The optional malformed Cholesky output length has no Excel argument.
-  if (at !== a.length) {
-    assert.ok(
-      name === "cholesky_lower" && at + 1 === a.length,
-      `unexpected fixture slots for ${name}`,
-    );
-    return undefined;
-  }
+  if (at !== a.length && name === "cholesky_lower" && at + 1 === a.length) return undefined;
+  assert.equal(at, a.length, `unexpected fixture slots for ${name}`);
   const fields = row.result.split(" ").map((t) => t.split(":").at(-1) ?? "");
   const stars = fields.filter((t) => t.endsWith("*")).length;
   const share = stars ? (length - fields.length + stars) / stars : 1;
@@ -66,10 +61,7 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
   );
 }
 await test("unexpected fixture slots fail instead of silently skipping replay", () => {
-  assert.throws(
-    () => fixturePlan("uniform_open", [0n, 0n], 1),
-    /unexpected fixture slots for uniform_open/,
-  );
+  assert.throws(() => fixturePlan("uniform_open", [0n, 0n], 1), /unexpected fixture slots/);
 });
 /** Replay one line: "ok", or a text that names the difference. */
 function replayLine(status: number, out: Slots, p: Plan): string {
