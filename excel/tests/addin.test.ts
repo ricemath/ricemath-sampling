@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { SamplingError, STATUS } from "../../wasm/js/sampling.js";
+import { call } from "../src/engine.ts";
 
 const root = new URL("../", import.meta.url);
+let ready: (() => Promise<void>) | undefined;
 const text = async (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
 const run = (dir: string, ...args: string[]): ReturnType<typeof spawnSync> =>
   spawnSync(process.execPath, [join(dir, "tools/addin.mjs"), ...args], { encoding: "utf8" });
@@ -56,11 +59,89 @@ await test("Given edited inputs, when checked, then stale metadata and bad manif
 });
 
 await test("Given metadata, when registered, then the map has exactly its function ids", async () => {
-  Object.assign(globalThis, { Office: { onReady: (): void => {} } });
+  Object.assign(globalThis, {
+    Office: {
+      onReady: (callback: () => Promise<void>): void => {
+        ready = callback;
+      },
+    },
+  });
   const { functions } = await import("../src/register.ts");
   const metadata = JSON.parse(await text("generated/functions.json")) as {
     functions: { id: string }[];
   };
   assert.deepEqual(Object.keys(functions).sort(), metadata.functions.map((f) => f.id).sort());
   assert.ok(Object.values(functions).every((fn) => typeof fn === "function"));
+});
+
+await test(
+  "Given wasm, when Office is ready, then all functions associate and errors map",
+  {
+    skip: !process.env.RICEMATH_SAMPLING_WASM,
+  },
+  async () => {
+    const bytes = await readFile(String(process.env.RICEMATH_SAMPLING_WASM));
+    const fetch = globalThis.fetch;
+    const ids: string[] = [];
+    class ExcelError extends Error {
+      constructor(
+        readonly code: string,
+        message: string,
+      ) {
+        super(message);
+      }
+    }
+    Object.assign(globalThis, {
+      CustomFunctions: {
+        associate: (id: string): void => {
+          ids.push(id);
+        },
+        Error: ExcelError,
+        ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
+      },
+    });
+    globalThis.fetch = async (url): Promise<Response> => {
+      assert.match(String(url), /\/src\/sampling\.wasm$/);
+      return new Response(bytes);
+    };
+    try {
+      assert.ok(ready);
+      await ready();
+      assert.equal(ids.length, 45);
+      for (const [status, code] of [
+        [STATUS.INVALID_INPUT, "NUM"],
+        [STATUS.BAD_CALL, "VALUE"],
+      ] as const)
+        assert.throws(
+          () =>
+            call(() => {
+              throw new SamplingError(status, "p", "bad input");
+            }),
+          { code },
+        );
+    } finally {
+      globalThis.fetch = fetch;
+    }
+  },
+);
+
+await test("Given tsc, when built, then every required resource exists", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "sampling-build-"));
+  try {
+    const result = run(root.pathname, "build", dir);
+    assert.equal(result.status, 0, String(result.stderr));
+    for (const path of [
+      "excel/src/register.js",
+      "excel/src/engine.js",
+      "excel/src/functions.js",
+      "wasm/js/sampling.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+      "excel/manifest.xml",
+    ])
+      await access(join(dir, path));
+    if (process.env.RICEMATH_SAMPLING_WASM) await access(join(dir, "excel/src/sampling.wasm"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
