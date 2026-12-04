@@ -144,7 +144,7 @@ def slice_files() -> dict[Path, str]:
         call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [
-                f"function [{', '.join(outs)}] = {public}({', '.join(args)})",
+                f"function [{', '.join(outs + ['err'])}] = {public}({', '.join(args)})",
                 f"% {public.upper()}  C slice operation; vectors use zero-based C order.",
                 f"%   Inputs: {inputs}; T real single/double, u uint64, j uint32, z size.",
                 "%   words: uint64 random words in draw order; units: pure numbers.",
@@ -152,7 +152,12 @@ def slice_files() -> dict[Path, str]:
                 "%   Buffer lengths: " + str(lengths),
                 "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
                 "%   " + COPYRIGHT,
-                f"  [{', '.join(outs)}] = ricemath_sampling_call({call_args});",
+                f"  if nargout > {len(outs)}",
+                f"    [{', '.join(outs + ['err'])}] = ricemath_sampling_call({call_args});",
+                "  else",
+                f"    [{', '.join(outs)}] = ricemath_sampling_call({call_args});",
+                "    err = [];",
+                "  end",
                 "end",
                 "",
             ]
@@ -195,7 +200,7 @@ def parse() -> tuple[dict[str, dict[str, Entry]], list[str]]:
                 entry["out"] = (typ, OUT_KIND[typ])
                 entry["order"].append(f"({typ} *)out")
             elif not star and typ in SCALAR and not pname.endswith("_len"):
-                entry["order"].append(CAST[typ] + f"a[{len(entry['params'])}]")
+                entry["order"].append(CAST[typ] + f"a[{len(entry['params'])}].{'r' if typ in ('float', 'double') else 'u'}")
                 entry["params"].append((typ, pname))
             else:
                 ok = False
@@ -224,7 +229,7 @@ def table(bound: dict[str, dict[str, Entry]]) -> str:
             fn = "rmx_" + entry["c"]
             names[prec] = fn
             lines += [
-                f"static int32_t {fn}(const double *a, rm_sampling_next_u64 nx, void *ctx,",
+                f"static int32_t {fn}(const rmx_arg *a, rm_sampling_next_u64 nx, void *ctx,",
                 "    void *out, rm_sampling_error_detail *dt)",
                 "{",
                 "    (void)a;",
@@ -275,9 +280,14 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     )
     return "\n".join(
         [
-            "function out = {}({})".format(name, ", ".join(names)),
+            "function [out, err] = {}({})".format(name, ", ".join(names)),
             *help_lines,
-            f"  out = ricemath_sampling_call({call});",
+            "  if nargout > 1",
+            f"    [out, err] = ricemath_sampling_call({call});",
+            "  else",
+            f"    out = ricemath_sampling_call({call});",
+            "    err = [];",
+            "  end",
             "end",
             "",
         ]

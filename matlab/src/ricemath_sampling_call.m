@@ -26,12 +26,36 @@ function varargout = ricemath_sampling_call(name, words, varargin)
         if slice
             args{k} = x;
         else
-            args{k} = double(x);
+            args{k} = x;
         end
     end
     command = 'call';
     if slice
         command = 'slice';
     end
-    [varargout{1:nargout}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
+    counts = [1, 3, 1, 2, 4, ones(1, 11), 2, 3, 3];
+    outputs = 1;
+    if slice
+        outputs = counts(find(strcmp(name, slices), 1));
+    end
+    values = cell(1, outputs + 1);
+    [values{:}] = ricemath_sampling_mex(command, name, single_in, words(:), args{:});
+    err = values{end};
+    if ~isempty(err)
+        prefixes = {'invalid input', 'no value', 'no convergence'};
+        kind = mod(err.status, 256);
+        prefix = strrep(err.kind_name, '_', ' ');
+        if kind >= 1 && kind <= 3
+            prefix = prefixes{kind};
+        end
+        if ~isempty(err.field)
+            prefix = [prefix, ' ', err.field];
+        end
+        err.message = [prefix, ': ', err.reason];
+        values{end} = err;
+        if nargout <= outputs
+            error(['ricemath:sampling:', err.kind_name], '%s', err.message);
+        end
+    end
+    varargout = values(1:max(1, nargout));
 end

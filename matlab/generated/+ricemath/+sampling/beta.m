@@ -1,4 +1,4 @@
-function out = beta(a, b, words)
+function [out, err] = beta(a, b, words)
 % BETA  Sample or evaluate beta through the C library.
 %   OUT = ricemath.sampling.beta(a, b, words)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
@@ -9,5 +9,10 @@ function out = beta(a, b, words)
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_sampling_call('beta', words, a, b);
+  if nargout > 1
+    [out, err] = ricemath_sampling_call('beta', words, a, b);
+  else
+    out = ricemath_sampling_call('beta', words, a, b);
+    err = [];
+  end
 end

@@ -1,4 +1,4 @@
-function out = fisher_f(d1, d2, words)
+function [out, err] = fisher_f(d1, d2, words)
 % FISHER_F  Sample or evaluate fisher_f through the C library.
 %   OUT = ricemath.sampling.fisher_f(d1, d2, words)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
@@ -9,5 +9,10 @@ function out = fisher_f(d1, d2, words)
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_sampling_call('fisher_f', words, d1, d2);
+  if nargout > 1
+    [out, err] = ricemath_sampling_call('fisher_f', words, d1, d2);
+  else
+    out = ricemath_sampling_call('fisher_f', words, d1, d2);
+    err = [];
+  end
 end

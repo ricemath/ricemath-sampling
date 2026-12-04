@@ -1,4 +1,4 @@
-function out = bernoulli_ratio(numerator, denominator, words)
+function [out, err] = bernoulli_ratio(numerator, denominator, words)
 % BERNOULLI_RATIO  Sample or evaluate bernoulli_ratio through the C library.
 %   OUT = ricemath.sampling.bernoulli_ratio(numerator, denominator, words)
 %%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):
@@ -9,5 +9,10 @@ function out = bernoulli_ratio(numerator, denominator, words)
 %   Errors: ricemath:sampling:<kind name> with the detail text of the C library;
 %     ricemath:sampling:words when the words end before the call is done.
 %   Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_sampling_call('bernoulli_ratio', words, numerator, denominator);
+  if nargout > 1
+    [out, err] = ricemath_sampling_call('bernoulli_ratio', words, numerator, denominator);
+  else
+    out = ricemath_sampling_call('bernoulli_ratio', words, numerator, denominator);
+    err = [];
+  end
 end
