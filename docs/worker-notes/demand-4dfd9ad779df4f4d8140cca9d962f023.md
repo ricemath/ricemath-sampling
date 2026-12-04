@@ -5,3 +5,4 @@ Validate with available cross tools and the complete project gate; record unavai
 - 2026-12-04T14:14:23Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-4dfd9ad779df4f4d8140cca9d962f023.md.
 Wrote the harness first; its initial cross compile fails because xll_abi.h does not exist. Windows Rust target is absent, while mingw, wine and analyzers are installed; proceed with C compile/lint and gate skip verification.
 Added the ABI assertions, four X-macro dispatch/registration entries, checked range coercion, thread-local output and all four gate steps. Harness compiles with strict mingw flags; fixed mingw isfinite conversion warning in adapter, then starting analyzer checks.
+Full gate is running. First analyzer pass identified direct includes, complex helpers, and pointer-conversion style issues; split conversion and harness helpers and replaced float memcmp with explicit bit copies, without weakening checks.
