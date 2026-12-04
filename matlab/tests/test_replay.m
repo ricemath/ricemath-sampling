@@ -10,6 +10,7 @@ function count = test_replay()
     seen = {};
     for line = 1:numel(lines) - 1
         row = strsplit(strtrim(lines{line}));
+        assert(numel(row) == 8 && strcmp(row{1}, 'R'), 'invalid R record');
         name = row{3};
         seen{end + 1} = name;
         try
@@ -21,7 +22,7 @@ function count = test_replay()
                 assert(err.argument_position, floor(status / 256) - 1);
                 assert(err.set, uint32(0));
                 assert(~any(isfield(err, {'expected', 'found', 'index', ...
-                                         'expected_value', 'found_value'})));
+                                          'expected_value', 'found_value'})));
                 if ~isempty(err.field)
                     field = err.field;
                 end

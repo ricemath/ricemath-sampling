@@ -8,3 +8,4 @@ Rust wasm tests pass. Reduced replay checks and split result encoding to meet MA
 Added explicit precision selection for scalar calls with no real inputs; this fixes f32 replay without rounding uint64 arguments. MATLAB style and complexity checks pass.
 Replay now has only two differences: zero grid dimensions throw before the C call. The full Octave suite takes 29.454 seconds; next fix lets C report those statuses.
 All nine wasm tests pass, including f32/f64 C-position regressions. Zero grid dimensions now reach the C validator. Full project gate is running.
+Gate lint and generator checks pass. Verified the widened file scope, preserved existing output positions, and kept all fixture files unchanged.
