@@ -13,3 +13,4 @@ All language-binding checks pass so far, including 222 Python tests and Excel re
 XLL imports libgcc_s_seh-1.dll but its harness does not. Added a failing regression for static GCC runtime linkage; local Wine additionally needs a writable XDG_RUNTIME_DIR.
 New linker regression failed before the fix and now all 54 Node tests pass. Added -static-libgcc to both Windows link commands; verifying the actual Wine run next.
 Wine cannot create its server directory under the sandbox read-only /run/user/1001/wine, even with XDG_RUNTIME_DIR=/tmp. Rebuilding the actual XLL and checking imports before rerunning the gate.
+Rebuilt XLL and harness successfully; PE imports confirm libgcc_s_seh-1.dll is gone. Wine remains blocked solely by the sandbox server-directory write. Running final full gate on the fixed code.
