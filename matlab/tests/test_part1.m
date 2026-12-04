@@ -58,7 +58,7 @@ end
 %!test
 %! test_part1();
 %!test
-%! out = ricemath.sampling.normal(reshape(1:6, 2, 3), 0, uint64([]));
+%! out = ricemath.sampling.normal(reshape(1:6, 2, 3), 0, ones(1, 6, 'uint64'));
 %! assert(isequal(size(out), [2 3]));
 %! assert(isequal(out, reshape(1:6, 2, 3)));
 %!test
