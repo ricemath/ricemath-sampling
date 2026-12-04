@@ -19,7 +19,7 @@ static XLOPER12 *finish(int32_t code, double number) {
     return &result;
 }
 static int integer(double x, uint64_t *out) {
-    if (!isfinite(x) || x < 0 || x >= 0x1p64 || floor(x) != x) { return 0; }
+    if (!(x >= 0 && x < 0x1p64) || floor(x) != x) { return 0; }
     *out = (uint64_t)x; return 1;
 }
 static int read_range(XLOPER12 *input, void **data, size_t *length, int narrow) {
