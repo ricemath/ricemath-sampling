@@ -58,9 +58,13 @@ function bits = decode(text)
     if strcmp(text, '-')
         return
     end
-    parts = strsplit(text, ',');
-    bits = bitor(bitshift(uint64(hex2dec(char(parts)(:, 1:8))), 32), ...
-                 uint64(hex2dec(char(parts)(:, 9:16))));
+    chars = reshape([text, ','], 17, []);
+    digits = double(chars(1:16, :));
+    digits = digits - double('0') - 39 * (digits >= double('a'));
+    bits = zeros(size(digits, 2), 1, 'uint64');
+    for k = 1:16
+        bits = bitor(bitshift(bits, 4), uint64(digits(k, :)'));
+    end
 end
 
 function [got, err] = replay_call(row)
@@ -100,7 +104,8 @@ function [got, err] = replay_call(row)
     end
     for k = order
         v = values{k};
-        if isa(v, 'uint64') && ~strcmp(name, 'alias_sample')
+        if isa(v, 'uint64') && ~strcmp(name, 'alias_sample') && ...
+                ~(strcmp(name, 'weighted_reservoir_offer') && k == 3)
             bits = v;
         else
             bits = typecast(double(v(:)), 'uint64');
@@ -116,7 +121,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     used = 0;
     [inputs, used, random] = scalar_arguments(name, args, raw);
     if used >= 0
-        return;
+        return
     end
     kinds = '';
     switch name
