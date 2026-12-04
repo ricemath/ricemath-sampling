@@ -1,7 +1,8 @@
 /* Own interoperability declarations; 64-bit Windows only. No SDK header used.
  * Public Excel C API reference facts, recalled without reading source text.
- * The union's largest ABI variant occupies 24 bytes (reference/big-data storage).
- * xltype follows at byte 24; eight-byte union alignment rounds 28 up to 32. */
+ * A single reference has a two-byte count, padding and four 32-bit bounds: 20
+ * bytes. Eight-byte union alignment rounds this to 24. xltype follows at byte
+ * 24; alignment rounds the complete 28-byte payload up to 32 bytes. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 #include <windows.h> // IWYU pragma: export
