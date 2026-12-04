@@ -48,12 +48,21 @@ static void load(void *out, size_t size, HMODULE dll, const char *symbol) {
     if (proc == NULL || size != sizeof proc) { exit(2); }
     memcpy(out, (const void *)&proc, size);
 }
-    typedef int (WINAPI *lifecycle)(void);
-    typedef XLOPER12 * (WINAPI *scalar)(double);
-    typedef XLOPER12 * (WINAPI *range)(XLOPER12 *);
-    typedef XLOPER12 * (WINAPI *bound)(double, XLOPER12 *);
-    typedef XLOPER12 * (WINAPI *table)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+typedef int (WINAPI *lifecycle)(void);
+typedef XLOPER12 * (WINAPI *scalar)(double);
+typedef XLOPER12 * (WINAPI *range)(XLOPER12 *);
+typedef XLOPER12 * (WINAPI *bound)(double, XLOPER12 *);
+typedef XLOPER12 * (WINAPI *table)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
 static void test_alias(table build);
+static void test_edges(scalar open, range fine, bound below, table build) {
+    XLOPER12 cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+    XLOPER12 rng = {.val.array = {cells, 2, 1}, .xltype = xltypeMulti};
+    check_error(open(0x1p64), xlerrNum); check_error(open(0.5), xlerrNum);
+    check_error(below(-1, &rng), xlerrNum); check_error(fine(&rng), xlerrValue);
+    check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
+    rng.val.array.rows = 0; check_error(fine(&rng), xlerrNum);
+    rng.val.array.rows = 2; cells[1].xltype = xltypeErr; check_error(fine(&rng), xlerrNum);
+}
 static void test_udfs(HMODULE dll) {
     /* Windows FARPROC conversions preserve the exported function pointer representation. */
 #define LOAD(type, variable, symbol) type variable; load((void *)&(variable), sizeof(variable), dll, (symbol))
@@ -72,13 +81,13 @@ static void test_udfs(HMODULE dll) {
     if (rm_sampling_uniform_below(7, next_word, NULL, &integer, NULL) != 0) { ++failures; }
     check_num(below(7, &rng), (double)integer); check_error(below(0, &rng), xlerrNum);
     cells[0].val.num = -1; check_error(fine(&rng), xlerrNum);
-    test_alias(build);
+    test_alias(build); test_edges(uniform_open, fine, below, build);
     if (close() != 1) { ++failures; }
 }
 static void test_alias(table build) {
     XLOPER12 cells[2] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}};
     XLOPER12 rng = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
-    const uint64_t weights[] = {1, 3}; uint64_t threshold[2] = {0}; uint64_t total = 0; uint32_t alias[2] = {0}; uint32_t work[2] = {0};
+    const uint64_t weights[] = {1, 3}; uint64_t threshold[2] = {1, 3}; uint64_t total = 0; uint32_t alias[2] = {1, 3}; uint32_t work[2] = {1, 3};
     if (rm_sampling_alias_build(weights, 2, threshold, 2, alias, 2, work, 2, &total, NULL) != 0) { ++failures; }
     XLOPER12 *result = build(&rng, &rng, &rng, &rng);
     if (result == NULL || result->xltype != xltypeMulti || result->val.array.rows != 1 || result->val.array.columns != 7) { ++failures; }
