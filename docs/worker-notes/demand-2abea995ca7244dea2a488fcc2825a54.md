@@ -1,3 +1,4 @@
 Implement XLL part 2 in the four named C files, preserving the existing ABI and gate.
 Read the plan, provenance, C API and fixture replay format first.
 Add replay and coverage checks before expanding the UDF shapes, then run focused checks and the gate.
+- 2026-12-04T15:38:03Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2abea995ca7244dea2a488fcc2825a54.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
