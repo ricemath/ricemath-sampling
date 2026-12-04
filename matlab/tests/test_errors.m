@@ -35,7 +35,8 @@ end
 %! names = {'pareto', 'unit_sphere'};
 %! kinds = {'no_value', 'no_convergence'};
 %! for k = 1:2
-%!   line = regexp(text, ['(?m)^R f64 ', names{k}, ' [^\n]+ ', num2str(k + 1), ' -$'], 'match', 'once');
+%!   pattern = ['(?m)^R f64 ', names{k}, ' [^\n]+ ', num2str(k + 1), ' -$'];
+%!   line = regexp(text, pattern, 'match', 'once');
 %!   assert(~isempty(line));
 %!   row = strsplit(line);
 %!   bits = test_shapes(strrep(row{5}, ',', ' '));

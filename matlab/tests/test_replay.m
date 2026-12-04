@@ -20,7 +20,8 @@ function count = test_replay()
             if ~isempty(err)
                 status = err.status;
                 assert(err.argument_position, floor(status / 256) - 1);
-                field = [err.field, '-'](1:max(1, numel(err.field)));
+                field = strcat(err.field, '-');
+                field = field(1:max(1, numel(err.field)));
             end
             want = decode(row{6});
             if status == 0 && any(strcmp(name, {'alias_build', 'alias_build_float'}))
