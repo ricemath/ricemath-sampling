@@ -7,3 +7,4 @@ Implemented the shared adapter and all 44 rows. Cross-link requires the Rust-rep
 - 2026-12-04T15:40:34Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-2abea995ca7244dea2a488fcc2825a54.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
 Focused strict C builds and clang-tidy started; all exports also have independent C comparison cases in the harness.
 Wine is blocked by a read-only /run/user runtime directory. Strict compilation found and fixed MinGW format and pointer-generation issues; analyzer refactoring follows.
+Refactored conversion and rendering into small helpers. Using a temporary native Windows-API shim to exercise identical C paths despite the Wine sandbox restriction.
