@@ -23,7 +23,8 @@ function run({ missingTool, missingTarget, rustupFails, missingModule, component
       if (name === missingTool) continue;
       let body = "exit 0";
       if (name === "cargo") body = `case "$*" in
-"fmt --version"|"clippy --version") ${component ? `exit ${component === "rustfmt" ? '$(test "$1" = fmt && echo 1 || echo 0)' : '$(test "$1" = clippy && echo 1 || echo 0)'}` : "exit 0"} ;;
+"fmt --version") exit ${component === "rustfmt" ? 1 : 0} ;;
+"clippy --version") exit ${component === "clippy" ? 1 : 0} ;;
 *) echo 'unexpected cargo invocation' >&2; exit 73 ;;
 esac`;
       if (name === "rustup") body = rustupFails ? "exit 9" : `printf '%s\\n' ${targets.filter((t) => t !== missingTarget).join(" ")}`;
@@ -84,4 +85,9 @@ test("only repository-file guards retain skip paths", () => {
     assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready|CGO_ENABLED=0 go test/);
+});
+
+test("gate shell syntax is valid", () => {
+  const result = spawnSync("/bin/bash", ["-n"], { input: gate, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
 });
