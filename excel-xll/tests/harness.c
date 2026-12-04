@@ -30,15 +30,13 @@ static const char *const shapes[] = {
 };
 #undef UDF
 static unsigned registered[sizeof names / sizeof names[0]];
-static int type_is(const XLOPER12 *x, const char *shape) {
-    char type[16] = "Q"; size_t n = strlen(shape);
+static int type_is(const XLOPER12 *x, const char *shape) { char type[16] = "Q"; size_t n = strlen(shape);
     for (size_t i = 0; i < n; ++i) { type[i + 1] = strchr("DUZK", shape[i]) != NULL ? 'B' : 'Q'; }
     type[n + 1] = '$'; type[n + 2] = '\0';
     if (x->xltype != xltypeStr || x->val.str[0] != n + 2) { return 0; }
     for (size_t i = 0; i < n + 2; ++i) { if (x->val.str[i + 1] != (unsigned char)type[i]) { return 0; } } return 1;
 }
-static int text_is(const XLOPER12 *x, const char *s) {
-    size_t n = strlen(s);
+static int text_is(const XLOPER12 *x, const char *s) { size_t n = strlen(s);
     if (x->xltype != xltypeStr || x->val.str == NULL || x->val.str[0] != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (x->val.str[i + 1] != (unsigned char)s[i]) { return 0; } }
     return 1;
@@ -60,17 +58,14 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     ++failures; return 1;
 }
 static uint64_t next_word(void *ctx) { (void)ctx; return UINT64_C(1) << 52; }
-static void check_num(const XLOPER12 *x, double expected) {
-    if (x == NULL || x->xltype != xltypeNum) { ++failures; return; }
+static void check_num(const XLOPER12 *x, double expected) { if (x == NULL || x->xltype != xltypeNum) { ++failures; return; }
     uint64_t actual = 0; uint64_t wanted = 0;
     memcpy(&actual, &x->val.num, sizeof actual); memcpy(&wanted, &expected, sizeof wanted);
     if (actual != wanted) { ++failures; }
 }
-static void check_error(const XLOPER12 *x, int error) {
-    if (x == NULL || x->xltype != xltypeErr || x->val.err != error) { ++failures; }
+static void check_error(const XLOPER12 *x, int error) { if (x == NULL || x->xltype != xltypeErr || x->val.err != error) { ++failures; }
 }
-static void load(void *out, size_t size, HMODULE dll, const char *symbol) {
-    FARPROC proc = GetProcAddress(dll, symbol);
+static void load(void *out, size_t size, HMODULE dll, const char *symbol) { FARPROC proc = GetProcAddress(dll, symbol);
     if (proc == NULL || size != sizeof proc) { exit(2); }
     memcpy(out, (const void *)&proc, size);
 }
@@ -80,8 +75,7 @@ typedef XLOPER12 * (WINAPI *range)(XLOPER12 *);
 typedef XLOPER12 * (WINAPI *bound)(double, XLOPER12 *);
 typedef XLOPER12 * (WINAPI *table)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
 static void test_alias(table build);
-static void test_edges(scalar open, range fine, bound below, table build) {
-    XLOPER12 cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
+static void test_edges(scalar open, range fine, bound below, table build) { XLOPER12 cells[2] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}};
     XLOPER12 rng = {.val.array = {cells, 2, 1}, .xltype = xltypeMulti};
     check_error(open(0x1p53 + 2), xlerrNum); check_error(open(0x1p64), xlerrNum); check_error(open(0.5), xlerrNum);
     check_error(below(-1, &rng), xlerrNum); check_error(fine(&rng), xlerrValue);
@@ -111,8 +105,7 @@ static void test_udfs(HMODULE dll) {
     test_alias(build); test_edges(uniform_open, fine, below, build);
     if (close() != 1) { ++failures; }
 }
-static void test_alias(table build) {
-    XLOPER12 cells[2] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}};
+static void test_alias(table build) { XLOPER12 cells[2] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}};
     XLOPER12 rng = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     const uint64_t weights[] = {1, 3}; uint64_t threshold[2] = {1, 3}; uint64_t total = 0; uint32_t alias[2] = {1, 3}; uint32_t work[2] = {1, 3};
     if (rm_sampling_alias_build(weights, 2, threshold, 2, alias, 2, work, 2, &total, NULL) != 0) { ++failures; }
@@ -130,11 +123,9 @@ static void test_alias(table build) {
 }
 #define XLL_REPLAY_SOURCE "replay.c"
 #include XLL_REPLAY_SOURCE
-static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) {
-    if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
+static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) { if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
-static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) {
-    static XLOPER12 cells[7][4096];
+static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) { static XLOPER12 cells[7][4096];
       for (size_t i = 0; i < strlen(shape); ++i) {
           n[i] = shape[i] == 'R' ? 4096 : 1; d[i] = 1; u[i] = 1; fd[i][0] = 1; fj[i][0] = 0;
           for (size_t j = 0; j < n[i]; ++j) { fi[i][j] = shape[i] == 'R' ? UINT64_C(1) << 52 : 1; cells[i][j].xltype = xltypeNum; cells[i][j].val.num = (double)fi[i][j]; }
@@ -142,8 +133,7 @@ static void prepare_valid(const char *shape, struct replay_arg *a, void **p, siz
           a[i].number = 1; a[i].range = (XLOPER12){.val.array = {cells[i], 1, (int32_t)n[i]}, .xltype = xltypeMulti};
       }
 }
-static void compare_valid(XLOPER12 *got, const char *layout, const char *shape, const double *d, const uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1], double value, uint64_t slot) {
-    size_t count = 0;
+static void compare_valid(XLOPER12 *got, const char *layout, const char *shape, const double *d, const uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1], double value, uint64_t slot) { size_t count = 0;
         for (size_t j = 0; layout[j] != '\0'; ++j) {
             char c = layout[j]; double v = value;
             if (c == 't') { v = (double)slot; } else if (c == 'w') { v = d[(size_t)(layout[++j] - '0')]; }
@@ -152,13 +142,12 @@ static void compare_valid(XLOPER12 *got, const char *layout, const char *shape, 
         }
         if (got != NULL && got->xltype == xltypeMulti && (size_t)got->val.array.columns != count) { ++failures; }
 }
-static void test_new_udfs(HMODULE dll) {
-    struct replay_arg a[7] = {0};
+static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
     void *p[7]; size_t n[7]; double d[7]; uint64_t u[7];
     double fd[7][1]; uint64_t fi[7][4096]; uint32_t fj[7][1];
     double out = 0; uint64_t ui = 0; uint64_t slot = 0; uint32_t ki = 0; int32_t bi = 0; size_t zi = 0;
-    for (size_t fn = 0; fn < sizeof replay_names / sizeof replay_names[0]; ++fn) {
-        const char *shape = replay_shapes[fn];
+    for (size_t fn = 0; fn < sizeof procedures / sizeof procedures[0]; ++fn) {
+        const char *shape = shapes[fn];
         prepare_valid(shape, a, p, n, d, u, fd, fi, fj);
         int32_t code = 0; double value = 0; const char *layout = "v";
         switch (fn) {
@@ -186,20 +175,19 @@ static void test_new_udfs(HMODULE dll) {
         case 42: d[1] = 0.5; u[1] = 0; a[1].number = 0.5; code = rm_sampling_reservoir_skip_next(u[0],&d[1],&ui,&slot,next_word,NULL,NULL); value = (double)ui; layout = "w1vt"; break; case 43: d[2] = 0; u[2] = 0; a[2].number = 0; code = rm_sampling_weighted_reservoir_offer(p[0],n[0],p[1],n[1],&u[2],u[3],d[4],next_word,NULL,NULL); value = out; layout = "012"; break;
         default: ++failures; break;
         }
-        char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", replay_names[fn]); FARPROC proc = GetProcAddress(dll, symbol);
-        if (proc == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s\n", replay_names[fn]); ++failures; continue; }
-        if (code != 0) { (void)fprintf(stderr, "valid C case failed: %s\n", replay_names[fn]); ++failures; continue; }
+        char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", (procedures[fn] + 4)); FARPROC proc = GetProcAddress(dll, symbol);
+        if (proc == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s\n", (procedures[fn] + 4)); ++failures; continue; }
+        if (code != 0) { (void)fprintf(stderr, "valid C case failed: %s\n", (procedures[fn] + 4)); ++failures; continue; }
         compare_valid(replay_call(fn, proc, a), layout, shape, d, u, fd, fi, fj, value, slot);
     }
 }
 
-static int check_scope(HMODULE dll) {
-    static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
+static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
     int missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
-        size_t row = 0; while (row < sizeof replay_names / sizeof replay_names[0] && strcmp(required[i], replay_names[row]) != 0) { ++row; }
+        size_t row = 0; while (row < sizeof procedures / sizeof procedures[0] && strcmp(required[i], (procedures[row] + 4)) != 0) { ++row; }
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", required[i]);
-        if (row == sizeof replay_names / sizeof replay_names[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
+        if (row == sizeof procedures / sizeof procedures[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
     } return missing;
 }
 int main(int argc, char **argv) {
