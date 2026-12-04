@@ -5,3 +5,4 @@ I will reformat that file with the project's prettier, then re-run the Excel gat
 No other files should need a logic change if the functions and replay tests already exist.
 Scope stays inside excel/ plus this notes file required by the session.
 - 2026-12-04T14:15:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
+- 2026-12-04T14:16:30Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-04c702979fe94bcda256adead302a4bb.md.
