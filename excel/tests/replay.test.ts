@@ -56,8 +56,8 @@ const table: Record<string, Planner> = {
   },
   multivariate_normal: (a) => {
     const [mean, lower, [out = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
-    const run = (): unknown => fn.multivariate_normal(doubles(mean), doubles(lower), f(out), col(rest));
-    return plan(run, rest);
+    const [m, l, o] = [doubles(mean), doubles(lower), f(out)];
+    return plan(() => fn.multivariate_normal(m, l, o, col(rest)), rest);
   },
 };
 const planners = new Map<string, Planner>([
@@ -80,12 +80,14 @@ function replayLine(status: number, out: Slots, p: Plan): string {
   }
   const flat: unknown[] = Array.isArray(got) ? (got as unknown[][]).flat() : [got];
   const want = out.map((b, i): unknown => (p.isInt(i, out.length) ? integerResult(b) : f(b)));
-  const same = status === 0 && flat.length === want.length && flat.every((v, i) => Object.is(v, want[i]));
+  const eq = (v: unknown, i: number): boolean => Object.is(v, want[i]);
+  const same = status === 0 && flat.length === want.length && flat.every(eq);
   return same ? "ok" : `value ${flat.join()} / ${want.join()}`;
 }
 await test("every R line of a bound function gives equal bits or the mapped error", async () => {
-  const [resultsPath, wasmPath] = [process.env.RICEMATH_SAMPLING_RESULTS, process.env.RICEMATH_SAMPLING_WASM];
-  assert.ok(resultsPath && wasmPath, "RICEMATH_SAMPLING_RESULTS and RICEMATH_SAMPLING_WASM are required");
+  const resultsPath = process.env.RICEMATH_SAMPLING_RESULTS;
+  const wasmPath = process.env.RICEMATH_SAMPLING_WASM;
+  assert.ok(resultsPath && wasmPath, "RICEMATH_SAMPLING_RESULTS and _WASM are required");
   setEngine(await load(await readFile(wasmPath)));
   const { lines, end } = readResults(resultsPath);
   assert.equal(lines.length, end, "R line count differs from END");
