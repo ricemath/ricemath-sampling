@@ -17,15 +17,22 @@ end
 %! [x] = ricemath.sampling.shuffle(uint64([1, 2]), words);
 %! assert(x, test_shapes('0000000000000001 0000000000000002'));
 %! [t, a, total] = ricemath.sampling.alias_build(uint64([1, 3]));
-%! assert([t; uint64(a); total], test_shapes('0000000000000002 0000000000000004 0000000000000001 0000000000000001 0000000000000004'));
+%! assert([t; uint64(a); total], test_shapes( ...
+%!     ['0000000000000002 0000000000000004 0000000000000001 ' ...
+%!      '0000000000000001 0000000000000004']));
 %! [x] = ricemath.sampling.alias_sample(uint64([2, 4]), uint32([1, 1]), uint64(4), words);
 %! assert(x, test_shapes('0000000000000001'));
 %! [s, lost] = ricemath.sampling.alias_weights_from_float([1, 3]);
 %! assert([s; uint64(lost)], test_shapes('2000000000000000 6000000000000000 0000000000000000'));
 %! [s, t, a, total] = ricemath.sampling.alias_build_float([1, 3]);
-%! assert([s; t; uint64(a); total], test_shapes('2000000000000000 6000000000000000 4000000000000000 8000000000000000 0000000000000001 0000000000000001 8000000000000000'));
+%! assert([s; t; uint64(a); total], test_shapes( ...
+%!     ['2000000000000000 6000000000000000 4000000000000000 ' ...
+%!      '8000000000000000 0000000000000001 0000000000000001 ' ...
+%!      '8000000000000000']));
 %! [x] = ricemath.sampling.cholesky_lower([4, 0, 0, 9], 2);
-%! assert(typecast(x, 'uint64'), test_shapes('4000000000000000 0000000000000000 0000000000000000 4008000000000000'));
+%! assert(typecast(x, 'uint64'), test_shapes( ...
+%!     ['4000000000000000 0000000000000000 0000000000000000 ' ...
+%!      '4008000000000000']));
 %! [x] = ricemath.sampling.multivariate_normal([1, 2], [2, 0, 0, 3], words);
 %! assert(typecast(x, 'uint64'), test_shapes('3fd63e5b0330fcfe 3ff0576221325edf'));
 %! [x] = ricemath.sampling.unit_sphere(2, words);
