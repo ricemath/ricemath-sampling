@@ -8,3 +8,4 @@ Full gate passes prerequisite, fixture, formatting, lint, and initial Rust tests
 Examining MinGW runtime library locations while the full gate runs; no production checks have been weakened.
 Both normal and no_std Rust suites are progressing successfully. Retaining the original prerequisite and workflow-pin regression coverage.
 Rust default/no_std suites, docs, C smoke tests, microcontroller builds, and Go lint/race checks pass. Full gate continues toward XLL runtime tests.
+Go cross builds and WebAssembly replay (7293 rows) pass. Python and remaining language bindings are running.
