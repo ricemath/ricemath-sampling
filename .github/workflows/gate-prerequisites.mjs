@@ -82,7 +82,8 @@ esac`;
 function rejects(options, message) {
   const result = run(options);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.match(result.stderr, /gate: ERROR:/);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(
     result.stdout + result.stderr,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,

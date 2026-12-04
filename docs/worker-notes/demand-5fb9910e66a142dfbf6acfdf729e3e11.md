@@ -5,3 +5,4 @@ Regression tests written first; checking that the original gate fails the new pr
 Added fail-fast checks and 45 regression cases; focused tests pass. Reviewing shell structure before running the complete gate.
 46 focused Node tests pass in under one second, including shell syntax. Complete gate is running with installed prerequisites.
 Added malformed-hash and missing-tag edge cases; retained file guards for C/JavaScript sources, excel/manifest.xml, and excel/tools/addin.mjs. Full gate has passed initial Rust/C/lint checks.
+51 regression cases now pass, including malformed action hashes and no-final-newline input; Prettier and whitespace checks pass. Waiting for complete gate across all language bindings.
