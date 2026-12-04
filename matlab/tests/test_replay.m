@@ -118,13 +118,12 @@ function got = result_bits(name, values)
         if isa(v, 'uint32') && any(strcmp(name, {'alias_build', 'alias_build_float'}))
             v = double(v);
         end
-        if isa(v, 'uint64') && ~strcmp(name, 'alias_sample') && ...
-                ~(strcmp(name, 'weighted_reservoir_offer') && k == 3)
-            bits = v;
-        else
-            bits = typecast(double(v(:)), 'uint64');
+        raw_words = isa(v, 'uint64') && ~strcmp(name, 'alias_sample') && ...
+                    ~(strcmp(name, 'weighted_reservoir_offer') && k == 3);
+        if ~raw_words
+            v = typecast(double(v(:)), 'uint64');
         end
-        got = [got; bits(:)];
+        got = [got; v(:)];
     end
 end
 
@@ -215,9 +214,10 @@ end
 
 %!test
 %! saved = getenv('RICEMATH_SAMPLING_RESULTS');
-%! unwind_protect
-%!   setenv('RICEMATH_SAMPLING_RESULTS', '');
-%!   fail('test_replay()', 'RICEMATH_SAMPLING_RESULTS');
-%! unwind_protect_cleanup
-%!   setenv('RICEMATH_SAMPLING_RESULTS', saved);
-%! end_unwind_protect
+%! setenv('RICEMATH_SAMPLING_RESULTS', '');
+%! try
+%!   test_replay();
+%! catch message
+%! end
+%! setenv('RICEMATH_SAMPLING_RESULTS', saved);
+%! assert(~isempty(strfind(message.message, 'RICEMATH_SAMPLING_RESULTS')));
