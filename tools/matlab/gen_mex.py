@@ -106,7 +106,8 @@ def slice_files() -> dict[Path, str]:
         pointers = {m[2] for p, m in zip(params, parsed, strict=True) if m and "*" in p}
         fn = "rmx_slice_" + cname
         lines += [
-            f"static int32_t {fn}(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)",
+            f"static int32_t {fn}(const mxArray **a, mxArray **b, "
+            "rmx_words *src, rm_sampling_error_detail *dt)",
             "{",
             "    (void)src;",
         ]
@@ -141,7 +142,7 @@ def slice_files() -> dict[Path, str]:
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [
                 f"function [{', '.join(outs)}] = {public}({', '.join(args)})",
-                f"% {public.upper()}  C slice operation; vectors are in C index order (zero based).",
+                f"% {public.upper()}  C slice operation; vectors use zero-based C order.",
                 f"%   Inputs: {inputs}; T real single/double, u uint64, j uint32, z size.",
                 "%   words: uint64 random words in draw order; units: pure numbers.",
                 f"%   Outputs: {outputs}; buffers are column vectors; T follows input precision.",
