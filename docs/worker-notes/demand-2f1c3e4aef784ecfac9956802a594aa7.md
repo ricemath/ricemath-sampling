@@ -1,0 +1,7 @@
+# SAMPLING-XLL-2 worker notes
+
+Intent: add the part-2 XLL UDFs (alias, inversion, normal, gamma, bernoulli, stratified, subset, weighted_reservoir) plus harness replay of fixture rows, keeping the gate green.
+
+Plan: read the existing excel-xll sources and the C API, see what commit 20583ec already landed, then finish any missing UDF rows, replay, and harness checks. Owner R6(j) skips fixture integers above 2^53; R6(h) allows one NOLINT plus one tools/lint/baseline.txt line.
+
+Next: read udf_list.h, xll.c, harness.c, replay.c and the C header.
