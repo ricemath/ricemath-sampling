@@ -3,6 +3,7 @@ function count = test_replay()
     %   Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_SAMPLING_RESULTS');
     assert(~isempty(path), 'RICEMATH_SAMPLING_RESULTS must name the native results');
+    started = tic;
     lines = strsplit(strtrim(fileread(path)), '\n');
     count = 0;
     differences = 0;
@@ -22,9 +23,14 @@ function count = test_replay()
                 end
             end
             want = decode(row{6});
+            if status == 0 && any(strcmp(name, {'alias_build', 'alias_build_float'}))
+                % The native ABI also returns private scratch workspace.
+                n = numel(decode(row{5}));
+                want = want(1:end - n);
+            end
             assert(status, str2double(row{7}));
             assert(field, row{8});
-            assert(got(:), want(:));
+            assert(isequal(got(:), want(:)), 'result bits differ');
         catch caught
             differences = differences + 1;
             if differences <= 10
@@ -44,7 +50,8 @@ function count = test_replay()
             assert(any(strcmp(name, seen)), name);
         end
     end
-    fprintf('MATLAB replay: %d rows, %d differences\n', count, differences);
+    fprintf('MATLAB replay: %d rows, %d differences, %.3f seconds\n', ...
+            count, differences, toc(started));
     assert(differences, 0);
 end
 
@@ -78,6 +85,15 @@ function [got, err] = replay_call(row)
     if random
         inputs{end + 1} = raw(used + 1:end);
     end
+    if strcmp(name, 'uniform_open')
+        inputs{2} = row{2}(2:end);
+        inputs{2} = 'double';
+        if single_in
+            inputs{2} = 'single';
+        end
+    elseif strcmp(name, 'multivariate_normal') || strcmp(name, 'multinomial')
+        inputs{end + 1} = args(used);
+    end
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
     [values{:}] = fn(inputs{:});
@@ -99,6 +115,9 @@ function [got, err] = replay_call(row)
     end
     for k = order
         v = values{k};
+        if isa(v, 'uint32') && any(strcmp(name, {'alias_build', 'alias_build_float'}))
+            v = double(v);
+        end
         if isa(v, 'uint64') && ~strcmp(name, 'alias_sample') && ...
                 ~(strcmp(name, 'weighted_reservoir_offer') && k == 3)
             bits = v;
@@ -135,7 +154,11 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
             case {'unit_sphere', 'unit_ball', 'stratified'}
                 kinds = 'r';
             case {'latin_hypercube', 'latin_hypercube_centred'}
-                inputs = {args(1), args(2) / args(1)};
+                d = 0;
+                if args(1) ~= 0
+                    d = args(2) / args(1);
+                end
+                inputs = {args(1), d};
                 used = 2;
                 return
             case 'jittered_grid'
@@ -197,6 +220,10 @@ function [inputs, used, outputs, random] = vectors_for(name, args, raw)
             inputs = {raw(1), args(first)};
         case 'cholesky_lower'
             inputs{2} = args(used + 1);
+            inputs{3} = inputs{2} * inputs{2};
+            if numel(args) > used + 1
+                inputs{3} = args(used + 2);
+            end
             random = false;
             used = numel(args);
         case {'alias_sample', 'weighted_reservoir_offer', 'multivariate_normal'}

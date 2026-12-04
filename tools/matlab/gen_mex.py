@@ -41,12 +41,12 @@ SLICES = {
         "scaled threshold alias out",
         {"scaled": "weights", "threshold": "weights", "alias": "weights", "work": "weights"},
     ),
-    "cholesky_lower": ("covariance:T n:z", "lower", {"lower": "covariance"}),
-    "multivariate_normal": ("mean:T lower:T", "out", {"out": "mean"}),
+    "cholesky_lower": ("covariance:T n:z count:z", "lower", {"lower": "count"}),
+    "multivariate_normal": ("mean:T lower:T count:z", "out", {"out": "count"}),
     "unit_sphere": ("count:z", "out", {"out": "count"}),
     "unit_ball": ("count:z", "out", {"out": "count"}),
     "dirichlet": ("alpha:T", "out", {"out": "alpha"}),
-    "multinomial": ("n:u weights:T", "out", {"out": "weights"}),
+    "multinomial": ("n:u weights:T count:z", "out", {"out": "count"}),
     "stratified": ("count:z", "out", {"out": "count"}),
     "latin_hypercube": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
     "latin_hypercube_centred": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
@@ -55,6 +55,11 @@ SLICES = {
     "reservoir_offer": ("items:u seen:u item:u", "items seen", {}),
     "weighted_reservoir_offer": ("items:u keys:T len:z item:u weight:T", "items keys len", {}),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
+}
+BUFFER_COUNTS = {
+    "cholesky_lower": "n * n",
+    "multivariate_normal": "numel(mean)",
+    "multinomial": "numel(weights)",
 }
 TYPES = {
     "double": "mxDOUBLE_CLASS",
@@ -140,7 +145,16 @@ def slice_files() -> dict[Path, str]:
             continue
         public = "shuffle" if base == "shuffle_u64" else base
         words = "next_u64" in types
-        args = ins + (["words"] if words else [])
+        args = [v for v in ins if v != "count" or base not in BUFFER_COUNTS]
+        args += (["words"] if words else [])
+        defaults = []
+        if base in BUFFER_COUNTS:
+            args.append("count")
+            defaults = [
+                f"  if nargin < {len(args)}",
+                f"    count = {BUFFER_COUNTS[base]};",
+                "  end",
+            ]
         call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [
@@ -152,6 +166,7 @@ def slice_files() -> dict[Path, str]:
                 "%   Buffer lengths: " + str(lengths),
                 "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
                 "%   " + COPYRIGHT,
+                *defaults,
                 f"  if nargout > {len(outs)}",
                 f"    [{', '.join([*outs, 'err'])}] = ricemath_sampling_call({call_args});",
                 "  else",
@@ -259,6 +274,9 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     """Render one namespace wrapper and its help."""
     e = slot["f64"]
     names = [p for _, p in e["params"]] + (["words"] if e["words"] else [])
+    precision = name == "uniform_open"
+    if precision:
+        names.append("precision")
     help_lines = [
         f"% {name.upper()}  Sample or evaluate {name} through the C library.",
         "%   OUT = ricemath.sampling.{}({})".format(name, ", ".join(names)),
@@ -279,10 +297,20 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
         [f"'{name}'", "words" if e["words"] else "zeros(0, 1, 'uint64')"]
         + [p for _, p in e["params"]]
     )
+    defaults = []
+    if precision:
+        defaults = [
+            "  if nargin < 2",
+            "    precision = 'double';",
+            "  end",
+        ]
+        help_lines.append("%   precision: optional 'single' or 'double' (default).")
+        call += ", precision"
     return "\n".join(
         [
             "function [out, err] = {}({})".format(name, ", ".join(names)),
             *help_lines,
+            *defaults,
             "  if nargout > 1",
             f"    [out, err] = ricemath_sampling_call({call});",
             "  else",

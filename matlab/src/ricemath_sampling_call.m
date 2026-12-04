@@ -15,8 +15,14 @@ function varargout = ricemath_sampling_call(name, words, varargin)
               'latin_hypercube_centred', 'jittered_grid', 'choose_sorted', 'reservoir_offer', ...
               'weighted_reservoir_offer', 'reservoir_skip_next'};
     slice = any(strcmp(name, slices));
-    args = varargin;
     single_in = false;
+    if strcmp(name, 'uniform_open') && numel(varargin) == 2
+        precision = varargin{end};
+        assert(any(strcmp(precision, {'single', 'double'})), 'invalid precision');
+        single_in = strcmp(precision, 'single');
+        varargin = varargin(1:end - 1);
+    end
+    args = varargin;
     for k = 1:numel(varargin)
         x = varargin{k};
         if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
