@@ -9,3 +9,5 @@ Rust std/no_std tests, docs, C smoke tests and microcontroller builds passed; Go
 Excel source TypeScript check passed. Standalone prettier was unavailable on PATH; gate supplies its tool directory.
 Go checks are still running; preparing the wasm artifact for focused Excel tests.
 Focused Excel part3 tests passed: 22/22 in 219 ms, covering all 20 functions and validation edges.
+Focused replay passed: 372 equal-bit rows, 3582 rows outside the Excel numeric-cell ABI; missing-member guard passed.
+Gate Excel TypeScript, ESLint and Prettier checks passed; the full Excel Node step is running.
