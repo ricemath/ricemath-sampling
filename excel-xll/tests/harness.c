@@ -109,6 +109,7 @@ static void test_alias(table build) {
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
@@ -116,6 +117,7 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 2; }
     test_udfs(dll);
+    failures += replay(dll, argc > 2 ? argv[2] : NULL);
     if (FreeLibrary(dll) == 0) { ++failures; }
     (void)printf("XLL: four registrations and UDF valid/invalid checks: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
