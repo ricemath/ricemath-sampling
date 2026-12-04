@@ -129,7 +129,8 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
                 random = false;
                 return
             case {'shuffle', 'dirichlet', 'alias_sample', 'reservoir_offer', ...
-                  'weighted_reservoir_offer', 'cholesky_lower', 'multivariate_normal', 'multinomial'}
+                  'weighted_reservoir_offer', 'cholesky_lower', ...
+                  'multivariate_normal', 'multinomial'}
                 [inputs, used, outputs, random] = vectors_for(name, args, raw);
                 return
             case {'unit_sphere', 'unit_ball', 'stratified'}
