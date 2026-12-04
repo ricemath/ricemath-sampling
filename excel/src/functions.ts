@@ -166,7 +166,13 @@ export function normal_truncated(lower: number, upper: number, rng: number[][]):
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns Value in the unit of mean, in [lower, upper].
  */
-export function normal_between(mean: number, std_dev: number, lower: number, upper: number, rng: number[][]): number {
+export function normal_between(
+  mean: number,
+  std_dev: number,
+  lower: number,
+  upper: number,
+  rng: number[][],
+): number {
   return call(() => engine().f64.normalBetween(mean, std_dev, lower, upper, words(rng, "rng")));
 }
 /**
