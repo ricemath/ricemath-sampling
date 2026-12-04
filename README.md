@@ -185,6 +185,8 @@ MATLAB/Octave functions are in `matlab/`; see [docs/matlab.md](docs/matlab.md).
 
 The Excel add-in is in `excel/`; see [docs/excel.md](docs/excel.md).
 
+The Excel XLL is in `excel-xll/`; see [docs/excel-xll.md](docs/excel-xll.md).
+
 ## Licence
 
 MIT OR Apache-2.0.
