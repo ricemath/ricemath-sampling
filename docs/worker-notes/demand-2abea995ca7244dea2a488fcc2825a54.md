@@ -3,3 +3,4 @@ Read the plan, provenance, C API and fixture replay format first.
 Add replay and coverage checks before expanding the UDF shapes, then run focused checks and the gate.
 - 2026-12-04T15:38:03Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2abea995ca7244dea2a488fcc2825a54.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
 Added the failing missing-export replay check; building the base harness before replacing adapters.
+Implemented the shared adapter and all 44 rows. Cross-link requires the Rust-reported native Windows libraries; focused compiler checks are underway.
