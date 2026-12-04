@@ -34,8 +34,12 @@ function split(a: Slots, parts: number): Slots[] {
   const out: Slots[] = [];
   let at = 0;
   for (let p = 0; p < parts; p += 1) {
-    out.push(a.slice(at + 1, at + 1 + n(a[at])));
-    at += 1 + n(a[at]);
+    // The count slot is an f64 (`f64::from(len)`), not an integer bit pattern.
+    const head = a[at];
+    const count = head === undefined ? Number.NaN : f(head);
+    const width = Number.isInteger(count) && count >= 0 ? count : 0;
+    out.push(a.slice(at + 1, at + 1 + width));
+    at += 1 + width;
   }
   return [...out, a.slice(at)];
 }
