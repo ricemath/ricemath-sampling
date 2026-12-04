@@ -181,6 +181,7 @@ the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions are in `matlab/`; see [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
 
 ## Licence
 
