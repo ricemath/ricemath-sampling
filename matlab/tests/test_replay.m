@@ -135,7 +135,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
         switch name
             case {'alias_build', 'alias_build_float', 'alias_weights_from_float'}
                 inputs = {args};
-                outputs = 2 + strcmp(name, 'alias_build_float') + strcmp(name, 'alias_build');
+                outputs = 2 + 2 * strcmp(name, 'alias_build_float') + strcmp(name, 'alias_build');
                 if strcmp(name, 'alias_build')
                     inputs = {raw};
                 end
