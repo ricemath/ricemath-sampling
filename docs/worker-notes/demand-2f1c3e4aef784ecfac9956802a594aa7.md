@@ -7,3 +7,4 @@ Plan: read the existing excel-xll sources and the C API, see what commit 20583ec
 Next: read udf_list.h, xll.c, harness.c, replay.c and the C header.
 - 2026-12-04T17:31:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
 - 2026-12-04T17:32:19Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
+- 2026-12-04T17:33:20Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
