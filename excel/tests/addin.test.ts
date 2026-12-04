@@ -84,11 +84,10 @@ await test(
     const fetch = globalThis.fetch;
     const ids: string[] = [];
     class ExcelError extends Error {
-      constructor(
-        readonly code: string,
-        message: string,
-      ) {
+      readonly code: string;
+      constructor(code: string, message: string) {
         super(message);
+        this.code = code;
       }
     }
     Object.assign(globalThis, {
