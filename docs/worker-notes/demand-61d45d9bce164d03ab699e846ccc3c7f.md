@@ -10,3 +10,4 @@ Replay now has only two differences: zero grid dimensions throw before the C cal
 All nine wasm tests pass, including f32/f64 C-position regressions. Zero grid dimensions now reach the C validator. Full project gate is running.
 Gate lint and generator checks pass. Verified the widened file scope, preserved existing output positions, and kept all fixture files unchanged.
 Gate has passed Rust workspace tests and is running no_std coverage; no failures so far.
+Gate passed Rust, no_std, C smoke (416 checks), and documentation checks; language-binding checks are still running.
