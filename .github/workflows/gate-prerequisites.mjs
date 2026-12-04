@@ -205,3 +205,40 @@ exit ${status}
     }
   });
 }
+
+test("XLL links the GCC runtime statically for Wine and Excel", () => {
+  const root = mkdtempSync(join(tmpdir(), "sampling-xll-link-"));
+  try {
+    const commands = gate
+      .split("\n")
+      .filter((line) => line.startsWith('"$XLL_CC" '));
+    assert.equal(commands.length, 2, "build both the XLL and its harness");
+    writeFileSync(
+      join(root, "linker"),
+      `#!/bin/bash
+for arg in "$@"; do
+  if [[ "$arg" == -static-libgcc ]]; then exit 0; fi
+done
+echo 'GCC runtime would require an external DLL' >&2
+exit 72
+`,
+      { mode: 0o755 },
+    );
+    for (const command of commands) {
+      const result = spawnSync("/bin/bash", ["-ec", command], {
+        cwd: root,
+        env: {
+          XLL_CC: join(root, "linker"),
+          XLL_FLAGS: "",
+          XLL_TARGET: targets[2],
+          NATIVE: "-lkernel32",
+        },
+        encoding: "utf8",
+        timeout: 1000,
+      });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
