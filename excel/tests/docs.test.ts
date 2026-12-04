@@ -7,8 +7,7 @@ import { example } from "../examples/example.ts";
 const document = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 const outputBlock = (text: string): string => {
-  const block = text.slice(text.indexOf(marker) + marker.length).match(/```text\n([\s\S]*?)```/);
-  assert.ok(text.includes(marker) && block, "example output marker and text block must exist");
+  const block = exec(exec(exec(/```text).exec(exec(exec(exec(text.sli).exec(exec(exec(arker) +)t.ok(text.includes(marker) && block, "example output marker and text block must exist");
   return block[1] ?? "";
 };
 const compareLines = (actual: string, expected: string): void => {
@@ -40,13 +39,12 @@ await test("Given a changed output line, when compared, then the failure names t
   const expected = outputBlock(await readFile(document, "utf8"));
   const changed = expected.split("\n");
   changed[2] = "changed output";
-  assert.throws((): void => compareLines(expected, changed.join("\n")), /example output line 3/);
+  assert.throws((): void =>          {          compareLines(expected, changed.jo; }i; }n; }(; }"; }\; }n; }"; }); }); }, /example output line 3/);
 });
 
 await test("Given the document, when checked, then the source and every function id are present", async (): Promise<void> => {
   const text = await readFile(document, "utf8");
-  const source = await readFile(new URL("../examples/example.ts", import.meta.url), "utf8");
-  assert.equal(text.match(/```ts\n([\s\S]*?)```/)?.[1], source);
+  const source = await readFile(new URL("../examples/example.ts", import(xec(.exec(.exec(.exec(.exec(.met)).ur))), ))utf))");))  a))ser)).eq))al())ext))?.[1], source);
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
