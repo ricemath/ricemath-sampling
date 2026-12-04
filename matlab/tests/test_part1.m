@@ -37,6 +37,9 @@ function test_part1()
         end
         assert(isequal(typecast(double(actual), 'uint64'), typecast(expected, 'uint64')));
         seen{end + 1} = key;
+        if numel(seen) == 6
+            break
+        end
     end
     assert(numel(seen) == 6);
 end

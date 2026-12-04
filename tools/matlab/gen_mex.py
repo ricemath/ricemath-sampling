@@ -100,8 +100,8 @@ def table(bound: dict[str, dict[str, Entry]]) -> str:
         f64 = slot["f64"]
         kinds = "".join(SCALAR[t] for t, _ in f64["params"])
         rows.append(
-            f'    {{"{name}", {len(kinds)}, "{kinds}", \'{f64["out"][1]}\', '
-            f"{names['f64']}, {names.get('f32', 'NULL')}}}"
+            f'    {{"{name}", "{kinds}", {names["f64"]}, {names.get("f32", "NULL")}, '
+            f"{len(kinds)}, '{f64['out'][1]}'}}"
         )
     lines += [
         "static const rmx_entry rmx_table[] = {",
