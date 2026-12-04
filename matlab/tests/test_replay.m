@@ -163,8 +163,6 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
                   'multivariate_normal', 'multinomial'}
                 [inputs, used, outputs, random] = vectors_for(name, args, raw);
                 return
-            case {'unit_sphere', 'unit_ball', 'stratified'}
-                kinds = 'r';
             case {'latin_hypercube', 'latin_hypercube_centred'}
                 d = 0;
                 if args(1) ~= 0
@@ -173,17 +171,11 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
                 inputs = {args(1), d};
                 used = 2;
                 return
-            case 'jittered_grid'
-                kinds = 'rr';
-            case 'choose_sorted'
-                kinds = 'ur';
-            case 'reservoir_skip_next'
-                kinds = 'ur';
-                outputs = 3;
             otherwise
                 error('test:unknown', 'unknown function %s', name);
         end
     end
+    outputs = 1 + 2 * strcmp(name, 'reservoir_skip_next');
     used = numel(kinds);
     inputs = num2cell(args(1:used));
     integers = find(kinds == 'u');
@@ -192,27 +184,21 @@ end
 
 function [kinds, random] = scalar_arguments(name)
     random = ~strcmp(name, 'uniform_open');
-    switch name
-        case {'bernoulli', 'chi_squared', 'exponential', 'geometric', ...
-              'normal_tail', 'poisson', 'student_t'}
-            kinds = 'r';
-        case {'beta', 'cauchy', 'fisher_f', 'gamma', 'gumbel', 'logistic', ...
-              'normal', 'normal_truncated', 'pareto', 'weibull'}
-            kinds = 'rr';
-        case {'reservoir_skip_start', 'uniform_below', 'uniform_open'}
-            kinds = 'u';
-        case 'bernoulli_ratio'
-            kinds = 'uu';
-        case 'binomial'
-            kinds = 'ur';
-        case 'hypergeometric'
-            kinds = 'uuu';
-        case 'normal_between'
-            kinds = 'rrrr';
-        case {'standard_normal', 'uniform_fine'}
-            kinds = '';
-        otherwise
-            kinds = [];
+    table = {'r', {'bernoulli', 'chi_squared', 'exponential', 'geometric', 'normal_tail', ...
+                   'poisson', 'student_t', 'unit_sphere', 'unit_ball', 'stratified'}
+             'rr', {'beta', 'cauchy', 'fisher_f', 'gamma', 'gumbel', 'logistic', 'normal', ...
+                    'normal_truncated', 'pareto', 'weibull', 'jittered_grid'}
+             'u', {'reservoir_skip_start', 'uniform_below', 'uniform_open'}
+             'uu', {'bernoulli_ratio'}
+             'ur', {'binomial', 'choose_sorted', 'reservoir_skip_next'}
+             'uuu', {'hypergeometric'}
+             'rrrr', {'normal_between'}
+             '', {'standard_normal', 'uniform_fine'}};
+    kinds = [];
+    for k = 1:rows(table)
+        if any(strcmp(name, table{k, 2}))
+            kinds = table{k, 1};
+        end
     end
 end
 
