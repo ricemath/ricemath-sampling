@@ -15,7 +15,7 @@ export const functions = Object.fromEntries(
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("sampling.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load sampling.wasm: ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load sampling.wasm: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   setErrorFactory((code, message): Error => {
     const codes = {
