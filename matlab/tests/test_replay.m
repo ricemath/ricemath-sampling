@@ -91,8 +91,6 @@ function [got, err] = replay_call(row)
         if single_in
             inputs{end} = 'single';
         end
-    elseif strcmp(name, 'multivariate_normal') || strcmp(name, 'multinomial')
-        inputs{end + 1} = args(used);
     end
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
@@ -129,41 +127,64 @@ function got = result_bits(name, values)
 end
 
 function [inputs, used, outputs, random] = arguments_for(name, args, raw)
+    % Layout letters: r real, u uint64, v real list, w uint64 list, x uint32 list.
+    layouts = struct('shuffle', 'w', 'dirichlet', 'v', 'alias_sample', 'wxu', ...
+                     'reservoir_offer', 'wuu', 'weighted_reservoir_offer', 'wvrur', ...
+                     'multivariate_normal', 'vvr', 'multinomial', 'uvr', 'cholesky_lower', 'vr');
+    counts = struct('alias_build', 3, 'alias_build_float', 4, 'alias_weights_from_float', 2, ...
+                    'reservoir_offer', 2, 'weighted_reservoir_offer', 3, 'reservoir_skip_next', 3);
     outputs = 1;
+    if isfield(counts, name)
+        outputs = counts.(name);
+    end
     [kinds, random] = scalar_arguments(name);
-    if ~ischar(kinds)
-        switch name
-            case {'alias_build', 'alias_build_float', 'alias_weights_from_float'}
-                inputs = {args};
-                outputs = 2 + 2 * strcmp(name, 'alias_build_float') + strcmp(name, 'alias_build');
-                if strcmp(name, 'alias_build')
-                    inputs = {raw};
-                end
-                used = numel(args);
-                random = false;
-                return
-            case {'shuffle', 'dirichlet', 'alias_sample', 'reservoir_offer', ...
-                  'weighted_reservoir_offer', 'cholesky_lower', ...
-                  'multivariate_normal', 'multinomial'}
-                [inputs, used, outputs, random] = vectors_for(name, args, raw);
-                return
-            case {'latin_hypercube', 'latin_hypercube_centred'}
-                d = 0;
-                if args(1) ~= 0
-                    d = args(2) / args(1);
-                end
-                inputs = {args(1), d};
-                used = 2;
-                return
-            otherwise
-                error('test:unknown', 'unknown function %s', name);
+    if ischar(kinds)
+        used = numel(kinds);
+        inputs = num2cell(args(1:used));
+        integers = find(kinds == 'u');
+        inputs(integers) = num2cell(raw(integers));
+        return
+    end
+    used = numel(args);
+    random = false;
+    inputs = {args};
+    if strcmp(name, 'alias_build')
+        inputs = {raw};
+    elseif any(strcmp(name, {'latin_hypercube', 'latin_hypercube_centred'}))
+        inputs = {args(1), args(2) / max(args(1), 1)};
+        used = 2;
+        random = true;
+    elseif isfield(layouts, name)
+        random = ~strcmp(name, 'cholesky_lower');
+        inputs = {};
+        used = 0;
+        for t = layouts.(name)
+            if any(t == 'ru')
+                idx = used + 1;
+                used = idx;
+            else
+                idx = used + 2:used + 1 + args(used + 1);
+                used = idx(end) + (isempty(idx) * (used + 1 - idx(end)));
+            end
+            inputs{end + 1} = select(t, args, raw, idx);
+        end
+        if ~random
+            inputs{3} = inputs{2} ^ 2;
+            if numel(args) > used
+                inputs{3} = args(used + 1);
+            end
+            used = numel(args);
         end
     end
-    outputs = 1 + 2 * strcmp(name, 'reservoir_skip_next');
-    used = numel(kinds);
-    inputs = num2cell(args(1:used));
-    integers = find(kinds == 'u');
-    inputs(integers) = num2cell(raw(integers));
+end
+
+function value = select(kind, args, raw, idx)
+    value = args(idx);
+    if any(kind == 'uw')
+        value = raw(idx);
+    elseif kind == 'x'
+        value = uint32(value);
+    end
 end
 
 function [kinds, random] = scalar_arguments(name)
@@ -183,52 +204,6 @@ function [kinds, random] = scalar_arguments(name)
         if any(strcmp(name, table{k, 2}))
             kinds = table{k, 1};
         end
-    end
-end
-
-function [inputs, used, outputs, random] = vectors_for(name, args, raw)
-    outputs = 1;
-    random = true;
-    first = 2:1 + args(1);
-    used = 1 + args(1);
-    inputs = {args(first)};
-    switch name
-        case 'shuffle'
-            inputs = {raw(first)};
-        case 'dirichlet'
-        case 'multinomial'
-            first = 3:2 + args(2);
-            used = 3 + args(2);
-            inputs = {raw(1), args(first)};
-        case 'cholesky_lower'
-            inputs{2} = args(used + 1);
-            inputs{3} = inputs{2} * inputs{2};
-            if numel(args) > used + 1
-                inputs{3} = args(used + 2);
-            end
-            random = false;
-            used = numel(args);
-        case {'alias_sample', 'weighted_reservoir_offer', 'multivariate_normal'}
-            second = used + 2:used + 1 + args(used + 1);
-            used = used + 1 + args(used + 1);
-            inputs{2} = args(second);
-            if strcmp(name, 'alias_sample')
-                inputs{1} = raw(first);
-                inputs{2} = uint32(inputs{2});
-                inputs{3} = raw(used + 1);
-                used = used + 1;
-            elseif strcmp(name, 'weighted_reservoir_offer')
-                inputs{1} = raw(first);
-                inputs(3:5) = {args(used + 1), raw(used + 2), args(used + 3)};
-                used = used + 3;
-                outputs = 3;
-            else
-                used = used + 1;
-            end
-        case 'reservoir_offer'
-            inputs = {raw(first), raw(used + 1), raw(used + 2)};
-            used = used + 2;
-            outputs = 2;
     end
 end
 
