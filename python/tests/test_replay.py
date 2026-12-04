@@ -76,6 +76,7 @@ FUNCTIONS = {
     "reservoir_skip_next": (sampling.reservoir_skip_next, "k:b w:f rng:r", "w:f result:b"),
 }
 
+
 @dataclass(frozen=True)
 class Row:
     """One independently generated call, with expected status and result bit patterns."""
@@ -241,9 +242,7 @@ def test_replay_rejects_changed_bits_and_error_details() -> None:
         success = next(
             row for row in rows if row.precision == precision and not row.status and row.results
         )
-        error = next(
-            row for row in rows if row.precision == precision and row.status and row.field
-        )
+        error = next(row for row in rows if row.precision == precision and row.status and row.field)
         assert compare_row(success) is None
         assert compare_row(error) is None
         assert (
