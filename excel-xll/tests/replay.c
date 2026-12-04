@@ -14,29 +14,29 @@ static const char *const replay_shapes[] = {
 static int unavailable(uint64_t word) { return word > UINT64_C(9007199254740992); }
 static double decoded(uint64_t word) { double value = 0; memcpy(&value, &word, sizeof value); return value; }
 static XLOPER12 *replay_call(size_t fn, FARPROC proc, struct replay_arg *a) {
-#define CALL_DDDDR { typedef XLOPER12 * (WINAPI *entry)(double,double,double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,a[2].number,a[3].number,&a[4].range); }
-#define CALL_DDR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
-#define CALL_DR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,&a[1].range); }
-#define CALL_FFFR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range); }
-#define CALL_FFR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range); }
-#define CALL_FI { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range); }
-#define CALL_FIIJJ { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range,&a[4].range); }
-#define CALL_FR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range); }
-#define CALL_FZF { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,a[1].number,&a[2].range); }
-#define CALL_IFZUDR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,double,double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,a[2].number,a[3].number,a[4].number,&a[5].range); }
-#define CALL_IIJJ { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range); }
-#define CALL_IJUR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,&a[1].range,a[2].number,&a[3].range); }
-#define CALL_IUUR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range,a[1].number,a[2].number,&a[3].range); }
-#define CALL_KZFR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range,&a[3].range); }
-#define CALL_R { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(&a[0].range); }
-#define CALL_U { typedef XLOPER12 * (WINAPI *entry)(double); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number); }
-#define CALL_UDR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
-#define CALL_UFIR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range,&a[3].range); }
-#define CALL_UIR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range); }
-#define CALL_UR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,&a[1].range); }
-#define CALL_UUR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
-#define CALL_UUUR { typedef XLOPER12 * (WINAPI *entry)(double,double,double,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,a[1].number,a[2].number,&a[3].range); }
-#define CALL_ZFJR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy(&f, &proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range,&a[3].range); }
+#define CALL_DDDDR { typedef XLOPER12 * (WINAPI *entry)(double,double,double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,a[2].number,a[3].number,&a[4].range); }
+#define CALL_DDR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
+#define CALL_DR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,&a[1].range); }
+#define CALL_FFFR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range); }
+#define CALL_FFR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range); }
+#define CALL_FI { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range); }
+#define CALL_FIIJJ { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range,&a[4].range); }
+#define CALL_FR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range); }
+#define CALL_FZF { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,a[1].number,&a[2].range); }
+#define CALL_IFZUDR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,double,double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,a[2].number,a[3].number,a[4].number,&a[5].range); }
+#define CALL_IIJJ { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,&a[2].range,&a[3].range); }
+#define CALL_IJUR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,XLOPER12 *,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,&a[1].range,a[2].number,&a[3].range); }
+#define CALL_IUUR { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *,double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range,a[1].number,a[2].number,&a[3].range); }
+#define CALL_KZFR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range,&a[3].range); }
+#define CALL_R { typedef XLOPER12 * (WINAPI *entry)(XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(&a[0].range); }
+#define CALL_U { typedef XLOPER12 * (WINAPI *entry)(double); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number); }
+#define CALL_UDR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
+#define CALL_UFIR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range,&a[3].range); }
+#define CALL_UIR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range); }
+#define CALL_UR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,&a[1].range); }
+#define CALL_UUR { typedef XLOPER12 * (WINAPI *entry)(double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,&a[2].range); }
+#define CALL_UUUR { typedef XLOPER12 * (WINAPI *entry)(double,double,double,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,a[1].number,a[2].number,&a[3].range); }
+#define CALL_ZFJR { typedef XLOPER12 * (WINAPI *entry)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *); entry f; memcpy((void *)&f, (const void *)&proc, sizeof f); return f(a[0].number,&a[1].range,&a[2].range,&a[3].range); }
     switch (fn) {
 #define UDF(name, id, shape, args, help) case __COUNTER__: CALL_##shape
 #include "udf_list.h"
