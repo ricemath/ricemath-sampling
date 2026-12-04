@@ -22,6 +22,10 @@ function count = test_replay()
                 end
             end
             want = decode(row{6});
+            % Native alias records also carry private scratch workspace.
+            if isempty(err) && any(strcmp(name, {'alias_build', 'alias_build_float'}))
+                want = want(1:numel(got));
+            end
             assert(status, str2double(row{7}));
             assert(field, row{8});
             assert(got(:), want(:));
@@ -68,6 +72,9 @@ function [got, err] = replay_call(row)
     args = typecast(raw, 'double');
     single_in = strcmp(row{2}, 'f32');
     [inputs, used, outputs, random] = arguments_for(name, args, raw);
+    if single_in && strcmp(name, 'uniform_open')
+        inputs{1} = single(bitshift(bitshift(raw(1), -40), 40));
+    end
     if single_in
         for k = 1:numel(inputs)
             if isa(inputs{k}, 'double')
@@ -107,7 +114,6 @@ function [got, err] = replay_call(row)
         end
         got = [got; bits(:)];
     end
-
 end
 
 function [inputs, used, outputs, random] = arguments_for(name, args, raw)
@@ -136,7 +142,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
             case {'unit_sphere', 'unit_ball', 'stratified'}
                 kinds = 'r';
             case {'latin_hypercube', 'latin_hypercube_centred'}
-                inputs = {args(1), args(2) / args(1)};
+                inputs = {args(1), args(2) / max(1, args(1))};
                 used = 2;
                 return
             case 'jittered_grid'
