@@ -22,6 +22,7 @@ static void docs_example(HMODULE dll, char lines[4][160]) {
     for (size_t i = 0; i < 4; ++i) { (void)puts(lines[i]); }
 }
 static int docs_line(FILE *file, char *line, size_t capacity) {
+    line[0] = '\0';
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t end = strcspn(line, "\r\n");
     if (end >= capacity) { return 0; }
