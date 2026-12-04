@@ -7,3 +7,4 @@ Gate prerequisites, fixture checks, lint checks, workspace tests, README link te
 no_std tests, microcontroller builds, C smoke tests, and C documentation examples passed; gate is checking Go bindings next.
 Go race tests and benchmarks passed; offline cross builds are still running. README resolution remains complete.
 Go cross builds, WebAssembly replay (7293 rows), and Python binding tests (222) passed; Perl and remaining binding checks continue.
+MATLAB/Octave package tests and 7293-row replay passed; Excel documentation tests passed. Waiting for the remaining gate checks.
