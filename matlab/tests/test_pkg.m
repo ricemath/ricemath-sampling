@@ -24,6 +24,18 @@ function test_pkg(folder, archive)
     mkdir(folder);
     clean_folder = onCleanup(@() rmdir(folder, 's'));
     archive = build_pkg(folder, which('ricemath_sampling_mex'));
+    entries = dir(folder);
+    assert(numel(entries) == 3, 'staging directory was not removed');
+    inspect = fullfile(folder, 'inspect');
+    untar(archive, inspect);
+    package = fullfile(inspect, 'ricemath-sampling-0.1.0');
+    for name = {'DESCRIPTION', 'LICENSE-MIT', 'LICENSE-APACHE', 'COPYING', 'INDEX'}
+        assert(isfile(fullfile(package, name{1})), ['missing ', name{1}]);
+    end
+    index = fileread(fullfile(package, 'INDEX'));
+    assert(~isempty(strfind(index, 'ricemath.sampling.uniform_open')));
+    assert(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT'));
+    assert(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE'));
     code = sprintf('addpath(''%s''); test_pkg(''%s'', ''%s'');', ...
                    strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''), ...
                    strrep(folder, '''', ''''''), strrep(archive, '''', ''''''));
@@ -35,3 +47,18 @@ end
 
 %!test
 %! test_pkg();
+
+%!test
+%! % Given a checkout output path, building must reject it before creating files.
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! saved_path = path();
+%! restore_path = onCleanup(@() path(saved_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! destination = fullfile(root, 'matlab', 'pkg', 'must_not_exist');
+%! try
+%!   build_pkg(destination, which('ricemath_sampling_mex'));
+%!   error('test:missing', 'checkout output path was accepted');
+%! catch err
+%!   assert(err.identifier, 'build_pkg:directory');
+%! end
+%! assert(~isfolder(destination));
