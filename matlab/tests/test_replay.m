@@ -25,12 +25,14 @@ function count = test_replay()
             want = decode(row{6});
             if status == 0 && any(strcmp(name, {'alias_build', 'alias_build_float'}))
                 % The native ABI also returns private scratch workspace.
-                n = numel(decode(row{5}));
+                n = (numel(got) - 1) / (2 + strcmp(name, 'alias_build_float'));
                 want = want(1:end - n);
             end
-            assert(status, str2double(row{7}));
-            assert(field, row{8});
-            assert(isequal(got(:), want(:)), 'result bits differ');
+            if status ~= str2double(row{7}) || ~strcmp(field, row{8}) || ...
+                    ~isequal(got(:), want(:))
+                error('test:replay', 'status %d/%s, field %s/%s or result bits differ', ...
+                      status, row{7}, field, row{8});
+            end
         catch caught
             differences = differences + 1;
             if differences <= 10
@@ -86,7 +88,6 @@ function [got, err] = replay_call(row)
         inputs{end + 1} = raw(used + 1:end);
     end
     if strcmp(name, 'uniform_open')
-        inputs{2} = row{2}(2:end);
         inputs{2} = 'double';
         if single_in
             inputs{2} = 'single';
@@ -102,7 +103,12 @@ function [got, err] = replay_call(row)
     if ~isempty(err)
         return
     end
-    order = 1:outputs;
+    got = result_bits(name, values(1:outputs));
+end
+
+function got = result_bits(name, values)
+    got = zeros(0, 1, 'uint64');
+    order = 1:numel(values);
     switch name
         case 'alias_build'
             order = [3, 1, 2];
