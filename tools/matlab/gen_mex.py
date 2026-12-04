@@ -39,7 +39,12 @@ SLICES = {
     "alias_build_float": (
         "weights:T",
         "scaled threshold alias out",
-        {"scaled": "weights", "threshold": "weights", "alias": "weights", "work": "weights"},
+        {
+            "scaled": "weights",
+            "threshold": "weights",
+            "alias": "weights",
+            "work": "weights",
+        },
     ),
     "cholesky_lower": ("covariance:T n:z count:z", "lower", {"lower": "count"}),
     "multivariate_normal": ("mean:T lower:T count:z", "out", {"out": "count"}),
@@ -49,11 +54,19 @@ SLICES = {
     "multinomial": ("n:u weights:T count:z", "out", {"out": "count"}),
     "stratified": ("count:z", "out", {"out": "count"}),
     "latin_hypercube": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
-    "latin_hypercube_centred": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
+    "latin_hypercube_centred": (
+        "n:z d:z",
+        "out",
+        {"out": "rmx_product(n, d)", "perm": "n"},
+    ),
     "jittered_grid": ("k:j d:z", "out", {"out": "rmx_grid(k, d)"}),
     "choose_sorted": ("n:u count:z", "out", {"out": "count"}),
     "reservoir_offer": ("items:u seen:u item:u", "items seen", {}),
-    "weighted_reservoir_offer": ("items:u keys:T len:z item:u weight:T", "items keys len", {}),
+    "weighted_reservoir_offer": (
+        "items:u keys:T len:z item:u weight:T",
+        "items keys len",
+        {},
+    ),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
 }
 BUFFER_COUNTS = {
@@ -135,10 +148,14 @@ def slice_files() -> dict[Path, str]:
             lines.append(f"    mxArray *v_{name} = rmx_buffer({size}, {TYPES[typ]});")
             buffers.append(name)
         call = slice_arguments(params, parsed, buffers, lines)
-        lines.append(f"    const int32_t status = rm_sampling_{cname}({', '.join(call)});")
+        lines.append(
+            f"    const int32_t status = rm_sampling_{cname}({', '.join(call)});"
+        )
         for i, name in enumerate(outs):
             lines.append(f"    b[{i}] = v_{name};")
-        lines += [f"    mxDestroyArray(v_{name});" for name in buffers if name not in outs]
+        lines += [
+            f"    mxDestroyArray(v_{name});" for name in buffers if name not in outs
+        ]
         lines += ["    return status;", "}"]
         rows.append(f'    {{"{cname}", {fn}, {len(ins)}, {len(outs)}}}')
         if cname != base:
@@ -146,7 +163,7 @@ def slice_files() -> dict[Path, str]:
         public = "shuffle" if base == "shuffle_u64" else base
         words = "next_u64" in types
         args = [v for v in ins if v != "count" or base not in BUFFER_COUNTS]
-        args += (["words"] if words else [])
+        args += ["words"] if words else []
         defaults = []
         if base in BUFFER_COUNTS:
             args.append("count")
@@ -155,7 +172,9 @@ def slice_files() -> dict[Path, str]:
                 f"    count = {BUFFER_COUNTS[base]};",
                 "  end",
             ]
-        call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
+        call_args = ", ".join(
+            [f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins]
+        )
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [
                 f"function [{', '.join([*outs, 'err'])}] = {public}({', '.join(args)})",
@@ -164,6 +183,16 @@ def slice_files() -> dict[Path, str]:
                 "%   words: uint64 random words in draw order; units: pure numbers.",
                 f"%   Outputs: {outputs}; buffers are column vectors; T follows input precision.",
                 "%   Buffer lengths: " + str(lengths),
+                "%   Request err after all outputs to return C errors without throwing.",
+                *(
+                    [
+                        "%   count: optional output length; default "
+                        + BUFFER_COUNTS[base]
+                        + "."
+                    ]
+                    if base in BUFFER_COUNTS
+                    else []
+                ),
                 "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
                 "%   " + COPYRIGHT,
                 *defaults,
@@ -177,7 +206,12 @@ def slice_files() -> dict[Path, str]:
                 "",
             ]
         )
-    lines += ["static const rmx_slice_entry rmx_slices[] = {", ",\n".join(rows), "};", ""]
+    lines += [
+        "static const rmx_slice_entry rmx_slices[] = {",
+        ",\n".join(rows),
+        "};",
+        "",
+    ]
     files[OUT / "ricemath_sampling_mex_slices.h"] = "\n".join(lines)
     return files
 
@@ -201,10 +235,18 @@ def parse() -> tuple[dict[str, dict[str, Entry]], list[str]]:
         if not m or m.group(1) == "error_kind":
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(",")]
-        entry: Entry = {"c": name, "params": [], "out": None, "words": False, "order": []}
+        entry: Entry = {
+            "c": name,
+            "params": [],
+            "out": None,
+            "words": False,
+            "order": [],
+        }
         ok = True
         for p in params:
-            pm = re.match(r"^(?:const )?([\w ]+?) ?(\*?) ?(\w+)$", p.replace("*", " * "))
+            pm = re.match(
+                r"^(?:const )?([\w ]+?) ?(\*?) ?(\w+)$", p.replace("*", " * ")
+            )
             typ, star, pname = pm.group(1).strip(), pm.group(2), pm.group(3)
             if p.startswith("rm_sampling_next_u64"):
                 entry["words"] = True
@@ -237,7 +279,9 @@ def c_call(entry: Entry) -> str:
 
 def table(bound: dict[str, dict[str, Entry]]) -> str:
     """Render the dispatch adapters and table."""
-    lines = ["/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */"]
+    lines = [
+        "/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */"
+    ]
     rows = []
     for name, slot in bound.items():
         names = {}
@@ -274,7 +318,12 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     """Render one namespace wrapper and its help."""
     e = slot["f64"]
     names = [p for _, p in e["params"]] + (["words"] if e["words"] else [])
-    precision = name in {"uniform_open", "uniform_fine", "standard_normal", "reservoir_skip_start"}
+    precision = name in {
+        "uniform_open",
+        "uniform_fine",
+        "standard_normal",
+        "reservoir_skip_start",
+    }
     if precision:
         names.append("precision")
     help_lines = [
@@ -283,12 +332,16 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
         "%%   Inputs (real arrays, scalar or one common size; units: none, pure numbers):",
     ]
     help_lines += [
-        f"%     {p}  numeric, double or single; the C argument of that name" for _, p in e["params"]
+        f"%     {p}  numeric, double or single; the C argument of that name"
+        for _, p in e["params"]
     ]
     if e["words"]:
-        help_lines.append("%     words  uint64 vector, the words of the random source, in order")
+        help_lines.append(
+            "%     words  uint64 vector, the words of the random source, in order"
+        )
     help_lines += [
         "%   Output: array of the input size; single when an input is single.",
+        "%   [out, err] returns C errors without throwing; err is empty on success.",
         "%   Errors: ricemath:sampling:<kind name> with the detail text of the C library;",
         "%     ricemath:sampling:words when the words end before the call is done.",
         "%   " + COPYRIGHT,
@@ -379,7 +432,12 @@ def main(argv: list[str]) -> int:
     bound, skipped = parse()
     if "--list" in argv:
         print(
-            "\n".join(sorted(set(bound) | {"shuffle" if n == "shuffle_u64" else n for n in SLICES}))
+            "\n".join(
+                sorted(
+                    set(bound)
+                    | {"shuffle" if n == "shuffle_u64" else n for n in SLICES}
+                )
+            )
         )
     elif "--list-skipped" in argv:
         sys.stdout.write("".join(n + "\n" for n in skipped if n not in SLICES))

@@ -4,6 +4,8 @@ function [lower, err] = cholesky_lower(covariance, n, count)
 %   words: uint64 random words in draw order; units: pure numbers.
 %   Outputs: lower; buffers are column vectors; T follows input precision.
 %   Buffer lengths: {'lower': 'count'}
+%   Request err after all outputs to return C errors without throwing.
+%   count: optional output length; default n * n.
 %   Errors: ricemath:sampling:<C kind>; words when the source ends.
 %   Copyright (c) 2026 Kevin J. Rice
   if nargin < 3

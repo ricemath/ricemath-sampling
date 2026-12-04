@@ -18,6 +18,10 @@ function count = test_replay()
             field = '-';
             if ~isempty(err)
                 status = err.status;
+                assert(err.argument_position, floor(status / 256) - 1);
+                assert(err.set, uint32(0));
+                assert(~any(isfield(err, {'expected', 'found', 'index', ...
+                                         'expected_value', 'found_value'})));
                 if ~isempty(err.field)
                     field = err.field;
                 end

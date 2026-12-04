@@ -221,7 +221,8 @@ static size_t rmx_product(size_t a, size_t b)
 static size_t rmx_grid(uint32_t k, size_t d)
 {
     size_t cells = 1;
-    if (k == 0 || d == 0 || (k > 1 && d >= 32)) {
+    if (k == 0 || d == 0) { return 0; }
+    if (k > 1 && d >= 32) {
         rmx_fail("invalid_input", "grid dimensions must be positive and k^d below 2^32");
     }
     if (k == 1) { return d; }

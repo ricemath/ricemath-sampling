@@ -4,6 +4,8 @@ function [out, err] = multivariate_normal(mean, lower, words, count)
 %   words: uint64 random words in draw order; units: pure numbers.
 %   Outputs: out; buffers are column vectors; T follows input precision.
 %   Buffer lengths: {'out': 'count'}
+%   Request err after all outputs to return C errors without throwing.
+%   count: optional output length; default numel(mean).
 %   Errors: ricemath:sampling:<C kind>; words when the source ends.
 %   Copyright (c) 2026 Kevin J. Rice
   if nargin < 4

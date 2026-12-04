@@ -4,6 +4,7 @@ function [scaled, threshold, alias, out, err] = alias_build_float(weights)
 %   words: uint64 random words in draw order; units: pure numbers.
 %   Outputs: scaled threshold alias out; buffers are column vectors; T follows input precision.
 %   Buffer lengths: {'scaled': 'weights', 'threshold': 'weights', 'alias': 'weights', 'work': 'weights'}
+%   Request err after all outputs to return C errors without throwing.
 %   Errors: ricemath:sampling:<C kind>; words when the source ends.
 %   Copyright (c) 2026 Kevin J. Rice
   if nargout > 4

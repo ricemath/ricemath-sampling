@@ -6,3 +6,5 @@ Focused replay exposes private workspace outputs, uint64 decoding and reference 
 Added optional output lengths for fixture buffer errors and explicit uniform_open precision; corrected wasm C argument maps while preserving existing output forms.
 Rust wasm tests pass. Reduced replay checks and split result encoding to meet MATLAB complexity metrics; focused Octave rerun is active.
 Added explicit precision selection for scalar calls with no real inputs; this fixes f32 replay without rounding uint64 arguments. MATLAB style and complexity checks pass.
+Replay now has only two differences: zero grid dimensions throw before the C call. The full Octave suite takes 29.454 seconds; next fix lets C report those statuses.
+All nine wasm tests pass, including f32/f64 C-position regressions. Zero grid dimensions now reach the C validator. Full project gate is running.
