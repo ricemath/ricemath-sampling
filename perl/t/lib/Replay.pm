@@ -12,53 +12,52 @@ our $VERSION = '0.1.0';
 # Output tag b keeps the raw integer bits; f and n are encoded as binary64 bits.
 # Each entry: the stream name => the input layout and the output layout.
 my %FUNCTIONS = (
-    standard_normal          => [ 'rng:r',                                         'result:f' ],
-    normal                   => [ 'mean:f standard_deviation:f rng:r',             'result:f' ],
-    normal_tail              => [ 'a:f rng:r',                                     'result:f' ],
-    exponential              => [ 'rate:f rng:r',                                  'result:f' ],
-    weibull                  => [ 'shape:f scale:f rng:r',                         'result:f' ],
-    gumbel                   => [ 'location:f scale:f rng:r',                      'result:f' ],
-    logistic                 => [ 'location:f scale:f rng:r',                      'result:f' ],
-    cauchy                   => [ 'location:f scale:f rng:r',                      'result:f' ],
-    pareto                   => [ 'shape:f scale:f rng:r',                         'result:f' ],
-    gamma                    => [ 'shape:f scale:f rng:r',                         'result:f' ],
-    beta                     => [ 'a:f b:f rng:r',                                 'result:f' ],
-    chi_squared              => [ 'degrees_of_freedom:f rng:r',                    'result:f' ],
-    student_t                => [ 'degrees_of_freedom:f rng:r',                    'result:f' ],
-    uniform_fine             => [ 'rng:r',                                         'result:f' ],
-    uniform_open             => [ 'bits:b',                                        'result:f' ],
-    bernoulli                => [ 'p:f rng:r',                                     'result:n' ],
-    geometric                => [ 'p:f rng:r',                                     'result:b' ],
-    bernoulli_ratio          => [ 'numerator:b denominator:b rng:r',               'result:n' ],
-    uniform_below            => [ 'n:b rng:r',                                     'result:b' ],
-    shuffle                  => [ 'items:B rng:r',                                 'items:b' ],
-    choose_sorted            => [ 'n:b out:O rng:r',                               'out:b' ],
-    reservoir_offer          => [ 'items:B seen:b item:b rng:r',                   'items:b seen:b' ],
-    weighted_reservoir_offer => [
-        'items:B keys:F len:n item:b weight:f rng:r', 'items:b keys:f len:n'
-    ],
-    alias_build              => [ q{},                                             'result:b threshold:b alias:n work:n' ],
-    alias_sample             => [ 'threshold:B alias:N total:b rng:r',             'result:n' ],
-    stratified               => [ 'out:O rng:r',                                   'out:f' ],
-    latin_hypercube          => [ 'n:n out:O rng:r',                               'out:f' ],
-    alias_weights_from_float => [ q{},                                             'result:n scaled:b' ],
-    alias_build_float        => [ q{}, 'result:b scaled:b threshold:b alias:n work:n' ],
-    poisson                  => [ 'mean:f rng:r',                                  'result:b' ],
-    binomial                 => [ 'n:b p:f rng:r',                                 'result:b' ],
-    hypergeometric           => [ 'population:b successes:b draws:b rng:r',        'result:b' ],
-    multinomial              => [ 'n:b weights:F out:O rng:r',                     'out:b' ],
-    dirichlet                => [ 'alpha:F rng:r',                                 'out:f' ],
-    fisher_f                 => [ 'd1:f d2:f rng:r',                               'result:f' ],
-    normal_truncated         => [ 'lower:f upper:f rng:r',                         'result:f' ],
-    normal_between           => [ 'mean:f std_dev:f lower:f upper:f rng:r',        'result:f' ],
-    cholesky_lower           => [ 'covariance:F n:n',                              'lower:f' ],
-    multivariate_normal      => [ 'mean:F lower:F out:O rng:r',                    'out:f' ],
-    unit_sphere              => [ 'out:O rng:r',                                   'out:f' ],
-    unit_ball                => [ 'out:O rng:r',                                   'out:f' ],
-    latin_hypercube_centred  => [ 'n:n out:O rng:r',                               'out:f' ],
-    jittered_grid            => [ 'k:n d:n rng:r',                                 'out:f' ],
-    reservoir_skip_start     => [ 'k:b rng:r',                                     'result:f' ],
-    reservoir_skip_next      => [ 'k:b w:f rng:r',                                 'w:f result:b' ],
+    standard_normal          => [ 'rng:r',                             'result:f' ],
+    normal                   => [ 'mean:f standard_deviation:f rng:r', 'result:f' ],
+    normal_tail              => [ 'a:f rng:r',                         'result:f' ],
+    exponential              => [ 'rate:f rng:r',                      'result:f' ],
+    weibull                  => [ 'shape:f scale:f rng:r',             'result:f' ],
+    gumbel                   => [ 'location:f scale:f rng:r',          'result:f' ],
+    logistic                 => [ 'location:f scale:f rng:r',          'result:f' ],
+    cauchy                   => [ 'location:f scale:f rng:r',          'result:f' ],
+    pareto                   => [ 'shape:f scale:f rng:r',             'result:f' ],
+    gamma                    => [ 'shape:f scale:f rng:r',             'result:f' ],
+    beta                     => [ 'a:f b:f rng:r',                     'result:f' ],
+    chi_squared              => [ 'degrees_of_freedom:f rng:r',        'result:f' ],
+    student_t                => [ 'degrees_of_freedom:f rng:r',        'result:f' ],
+    uniform_fine             => [ 'rng:r',                             'result:f' ],
+    uniform_open             => [ 'bits:b',                            'result:f' ],
+    bernoulli                => [ 'p:f rng:r',                         'result:n' ],
+    geometric                => [ 'p:f rng:r',                         'result:b' ],
+    bernoulli_ratio          => [ 'numerator:b denominator:b rng:r',   'result:n' ],
+    uniform_below            => [ 'n:b rng:r',                         'result:b' ],
+    shuffle                  => [ 'items:B rng:r',                     'items:b' ],
+    choose_sorted            => [ 'n:b out:O rng:r',                   'out:b' ],
+    reservoir_offer          => [ 'items:B seen:b item:b rng:r',       'items:b seen:b' ],
+    weighted_reservoir_offer =>
+        [ 'items:B keys:F len:n item:b weight:f rng:r', 'items:b keys:f len:n' ],
+    alias_build  => [ q{},                                 'result:b threshold:b alias:n work:n' ],
+    alias_sample => [ 'threshold:B alias:N total:b rng:r', 'result:n' ],
+    stratified   => [ 'out:O rng:r',                       'out:f' ],
+    latin_hypercube          => [ 'n:n out:O rng:r', 'out:f' ],
+    alias_weights_from_float => [ q{},               'result:n scaled:b' ],
+    alias_build_float        => [ q{},             'result:b scaled:b threshold:b alias:n work:n' ],
+    poisson                  => [ 'mean:f rng:r',  'result:b' ],
+    binomial                 => [ 'n:b p:f rng:r', 'result:b' ],
+    hypergeometric           => [ 'population:b successes:b draws:b rng:r', 'result:b' ],
+    multinomial              => [ 'n:b weights:F out:O rng:r',              'out:b' ],
+    dirichlet                => [ 'alpha:F rng:r',                          'out:f' ],
+    fisher_f                 => [ 'd1:f d2:f rng:r',                        'result:f' ],
+    normal_truncated         => [ 'lower:f upper:f rng:r',                  'result:f' ],
+    normal_between           => [ 'mean:f std_dev:f lower:f upper:f rng:r', 'result:f' ],
+    cholesky_lower           => [ 'covariance:F n:n',                       'lower:f' ],
+    multivariate_normal      => [ 'mean:F lower:F out:O rng:r',             'out:f' ],
+    unit_sphere              => [ 'out:O rng:r',                            'out:f' ],
+    unit_ball                => [ 'out:O rng:r',                            'out:f' ],
+    latin_hypercube_centred  => [ 'n:n out:O rng:r',                        'out:f' ],
+    jittered_grid            => [ 'k:n d:n rng:r',                          'out:f' ],
+    reservoir_skip_start     => [ 'k:b rng:r',                              'result:f' ],
+    reservoir_skip_next      => [ 'k:b w:f rng:r',                          'w:f result:b' ],
 );
 
 # The stream lists the logical buffers without lengths; the C header puts one length after each
@@ -70,22 +69,25 @@ my %C_POSITIONS = (
     multivariate_normal      => [ 0, 2, 4 ],
 );
 
-sub function_names { return sort keys %FUNCTIONS }
+sub function_names { my @names = sort keys %FUNCTIONS; return @names }
 
 # Bit helpers: a 16 digit hex word, a binary64 value and a binary32 value.
-sub word_of  { return unpack 'Q>', pack 'H16', $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- decode full-width words without hex portability warnings
-sub number   { return unpack 'd<', pack 'Q<',  $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value decoding helper
-sub bits_of  { return unpack 'Q<', pack 'd<',  $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value encoding helper
-sub single_bits { return unpack 'L<', pack 'f<', $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value encoding helper
+sub word_of     { return unpack 'Q>', pack 'H16', $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- decode full-width words without hex portability warnings
+sub number      { return unpack 'd<', pack 'Q<',  $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value decoding helper
+sub bits_of     { return unpack 'Q<', pack 'd<',  $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value encoding helper
+sub single_bits { return unpack 'L<', pack 'f<',  $_[0] }    ## no critic (Subroutines::RequireArgUnpacking) -- single-value encoding helper
 
-sub _list { my ($text) = @_; return $text eq q{-} ? () : map { word_of($_) } split /,/msx, $text }
+sub _list {
+    my ($text) = @_;
+    return $text eq q{-} ? () : map { word_of($_) } split /,/msx, $text;
+}
 
 # One R line: R <type> <function> <case> <arguments> <results> <status> <field>.
 sub decode_line {
     my ($line) = @_;
     my ( $tag, $precision, $name, $case, $args, $results, $status, $field ) = split q{ }, $line;
-    die "not an R line: $line\n"           if ( $tag // q{} ) ne 'R' || !defined $field;
-    die "unknown precision: $precision\n"  if $precision !~ /\Af(?:32|64)\z/msx;
+    die "not an R line: $line\n"          if ( $tag // q{} ) ne 'R' || !defined $field;
+    die "unknown precision: $precision\n" if $precision !~ /\Af(?:32|64)\z/msx;
     return {
         precision => $precision,
         name      => $name,
@@ -107,8 +109,8 @@ sub load_rows {
     close $source;
     chomp @lines;
     die "empty fixture stream\n" if !@lines;
-    die "missing END count\n"    if $lines[-1] !~ /\AEND\s+(\d+)\z/msx;
-    my $count = $1;
+    my ($count) = $lines[-1] =~ /\AEND\s+(\d+)\z/msx;
+    die "missing END count\n" if !defined $count;
     pop @lines;
     return [ map { decode_line($_) } @lines ], $count;
 }
@@ -116,7 +118,7 @@ sub load_rows {
 # Fresh Perl arguments and buffers for one row.
 sub parameters {
     my ($row) = @_;
-    my @raw   = @{ $row->{arguments} };
+    my @raw = @{ $row->{arguments} };
     my ( $cursor, %p ) = (0);
     for my $token ( split q{ }, $FUNCTIONS{ $row->{name} }[0] ) {
         my ( $key, $kind ) = split /:/msx, $token;
@@ -133,7 +135,7 @@ sub parameters {
             next;
         }
         my $value = $raw[ $cursor++ ];
-        $value = $kind eq 'n' ? int number($value) : $kind eq 'f' ? number($value) : $value;
+        $value   = $kind eq 'n' ? int number($value) : $kind eq 'f' ? number($value) : $value;
         $p{$key} = $key =~ /\A(?:seen|len|w)\z/msx ? \$value : $value;
     }
     _buffers( $row, \%p, $cursor );
@@ -154,9 +156,9 @@ sub _buffers {
         my $size = $cursor < @raw ? int number( $raw[$cursor] ) : $p->{n}**2;
         $p->{lower} = [ (0) x $size ];
     }
-    $p->{out} = [ (0) x @{ $p->{alpha} } ] if $name eq 'dirichlet';
-    $p->{out} = [ (0) x int( $p->{k}**$p->{d} * $p->{d} ) ] if $name eq 'jittered_grid';
-    $p->{perm} = [ (0) x $p->{n} ] if $name =~ /\Alatin_hypercube/msx;
+    $p->{out}  = [ (0) x @{ $p->{alpha} } ]                  if $name eq 'dirichlet';
+    $p->{out}  = [ (0) x int( $p->{k}**$p->{d} * $p->{d} ) ] if $name eq 'jittered_grid';
+    $p->{perm} = [ (0) x $p->{n} ]                           if $name =~ /\Alatin_hypercube/msx;
     return;
 }
 
@@ -167,7 +169,9 @@ sub result_bits {
     for my $token ( split q{ }, $FUNCTIONS{ $row->{name} }[1] ) {
         my ( $key, $kind ) = split /:/msx, $token;
         my $value = $key eq 'result' ? $result : $p->{$key};
-        for my $item ( ref $value eq 'ARRAY' ? @{$value} : ref $value eq 'SCALAR' ? ${$value} : $value ) {
+        for my $item (
+            ref $value eq 'ARRAY' ? @{$value} : ref $value eq 'SCALAR' ? ${$value} : $value )
+        {
             push @bits, $kind eq 'b' ? $item : bits_of($item);
         }
     }
@@ -193,6 +197,7 @@ sub compare {
     my @args = map { $p->{$_} } split q{ }, $Math::RiceMath::Sampling::ARGUMENTS{ $row->{name} };
     my @result;
     my @actual;
+
     if ( eval { @result = $sub->(@args); 1 } ) {
         @actual = ( 0, join( q{,}, result_bits( $row, $p, \@result ) ), q{} );
     }

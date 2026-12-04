@@ -19,7 +19,7 @@ BEGIN {
 require Replay;    ## no critic (Modules::RequireBarewordIncludes) -- loaded at run time: a syntax check needs no FFI::Platypus
 
 # Given RICEMATH_SAMPLING_RESULTS unset, when the rows load, then it fails and names the variable.
-my $unset = dies { local $ENV{RICEMATH_SAMPLING_RESULTS}; Replay::load_rows() };
+my $unset = dies { local $ENV{RICEMATH_SAMPLING_RESULTS} = undef; Replay::load_rows() };
 like( $unset, qr/RICEMATH_SAMPLING_RESULTS/msx, 'an unset results variable is named' );
 
 # The stream comes from one run of the Rust core; no expected value is typed here.
@@ -39,12 +39,18 @@ is( scalar @differences, 0, 'every R line replays with equal status, bits and fi
 
 # Given altered expectations, when replayed, then the changed bits and field are found.
 my ($success) = grep { !$_->{status} && @{ $_->{results} } } @{$rows};
-my ($error)   = grep { $_->{status} && length $_->{field} } @{$rows};
+my ($error)   = grep { $_->{status}  && length $_->{field} } @{$rows};
 is( Replay::compare($success), undef, 'a success row replays' );
 is( Replay::compare($error),   undef, 'an error row replays' );
-my %bits  = ( %{$success}, results => [ $success->{results}[0] ^ 1, @{ $success->{results} }[ 1 .. $#{ $success->{results} } ] ] );
+my %bits = (
+    %{$success},
+    results =>
+        [ $success->{results}[0] ^ 1, @{ $success->{results} }[ 1 .. $#{ $success->{results} } ] ]
+);
 my %field = ( %{$error}, field => $error->{field} . '_changed' );
 ok( defined Replay::compare( \%bits ),  'changed result bits are found' );
 ok( defined Replay::compare( \%field ), 'a changed detail field is found' );
 
 done_testing;
+
+1;
