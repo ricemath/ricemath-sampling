@@ -12,9 +12,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+_Static_assert(xlFree == 0x4000 && xlCoerce == 0x4002 && xlGetName == 0x4009, "special callback numbers");
 static int failures;
 static unsigned registered[4];
 static const char *const names[] = {"SAMPLING.UNIFORM_OPEN", "SAMPLING.UNIFORM_FINE", "SAMPLING.UNIFORM_BELOW", "SAMPLING.ALIAS_BUILD"};
+static const char *const procedures[] = {"xll_uniform_open", "xll_uniform_fine", "xll_uniform_below", "xll_alias_build"};
 static const char *const types[] = {"QB$", "QQ$", "QBQ$", "QQQQQ$"};
 static int text_is(const XLOPER12 *x, const char *s) {
     size_t n = strlen(s);
@@ -32,7 +34,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
     for (size_t i = 0; i < 4; ++i) {
         if (text_is(args[3], names[i])) {
             ++registered[i];
-            if (!text_is(args[2], types[i]) || !text_is(args[6], "ricemath sampling")) { ++failures; }
+            if (!text_is(args[1], procedures[i]) || !text_is(args[2], types[i]) || !text_is(args[6], "ricemath sampling")) { ++failures; }
             out->xltype = xltypeNum; out->val.num = (double)(i + 1); return xlretSuccess;
         }
     }
