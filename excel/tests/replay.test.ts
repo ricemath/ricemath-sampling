@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/sampling.js";
 import { integerResult, setEngine } from "../src/engine.ts";
 import * as fn from "../src/functions.ts";
 import { bitsToNumber as f, readResults } from "./lib/fixtures.ts";
-
 type Slots = readonly bigint[];
 /** `run` calls the custom function; `isInt` marks result cells that are integers (digit text). */
 interface Plan {
@@ -38,7 +37,6 @@ function split(a: Slots, parts: number): Slots[] {
   }
   return [...out, a.slice(at)];
 }
-
 const planners = new Map<string, Planner>([
   sampler("standard_normal", 0),
   ...["normal", "normal_truncated", "weibull", "gumbel", "logistic"].map((s) => sampler(s, 2)),
@@ -73,7 +71,6 @@ const planners = new Map<string, Planner>([
     },
   ],
 ]);
-
 /** Replay one line: "ok", or a text that names the difference. */
 function replayLine(status: number, out: Slots, p: Plan): string {
   let got: unknown;
@@ -89,7 +86,6 @@ function replayLine(status: number, out: Slots, p: Plan): string {
   const same = status === 0 && flat.length === want.length && flat.every((v, i) => Object.is(v, want[i]));
   return same ? "ok" : `value ${flat.join()} / ${want.join()}`;
 }
-
 await test("every R line of a bound function gives equal bits or the mapped error", async () => {
   const [resultsPath, wasmPath] = [process.env.RICEMATH_SAMPLING_RESULTS, process.env.RICEMATH_SAMPLING_WASM];
   assert.ok(resultsPath && wasmPath, "RICEMATH_SAMPLING_RESULTS and RICEMATH_SAMPLING_WASM are required");
