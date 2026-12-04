@@ -196,7 +196,10 @@ static int check_scope(HMODULE dll) { static const char *const required[] = {"un
         if (row == sizeof procedures / sizeof procedures[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
     } return missing;
 }
-#include "docs.c"
+/* The document test shares this translation unit, its callback and loader. */
+#define XLL_DOC_TEST "docs.c"
+#include XLL_DOC_TEST
+#undef XLL_DOC_TEST
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
