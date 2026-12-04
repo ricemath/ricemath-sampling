@@ -1,7 +1,11 @@
 /* Given the registered XLL, compare UDF outputs to the linked C API. */
 #include "xll_abi.h"
 #include "ricemath_sampling.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 static int failures;
 static unsigned registered[4];
@@ -31,24 +35,28 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
 }
 static uint64_t next_word(void *ctx) { (void)ctx; return UINT64_C(1) << 63; }
 static void check_num(const XLOPER12 *x, double expected) {
-    if (x == NULL || x->xltype != xltypeNum || memcmp(&x->val.num, &expected, sizeof expected) != 0) { ++failures; }
+    if (x == NULL || x->xltype != xltypeNum) { ++failures; return; }
+    uint64_t actual = 0; uint64_t wanted = 0;
+    memcpy(&actual, &x->val.num, sizeof actual); memcpy(&wanted, &expected, sizeof wanted);
+    if (actual != wanted) { ++failures; }
 }
 static void check_error(const XLOPER12 *x, int error) {
     if (x == NULL || x->xltype != xltypeErr || x->val.err != error) { ++failures; }
 }
-int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
-    WCHAR path[32768];
-    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
-    HMODULE dll = LoadLibraryW(path);
-    if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 2; }
+static void load(void *out, size_t size, HMODULE dll, const char *symbol) {
+    FARPROC proc = GetProcAddress(dll, symbol);
+    if (proc == NULL || size != sizeof proc) { exit(2); }
+    memcpy(out, (const void *)&proc, size);
+}
     typedef int (WINAPI *lifecycle)(void);
     typedef XLOPER12 * (WINAPI *scalar)(double);
     typedef XLOPER12 * (WINAPI *range)(XLOPER12 *);
     typedef XLOPER12 * (WINAPI *bound)(double, XLOPER12 *);
     typedef XLOPER12 * (WINAPI *table)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *);
+static void test_alias(table build);
+static void test_udfs(HMODULE dll) {
     /* Windows FARPROC conversions preserve the exported function pointer representation. */
-#define LOAD(type, variable, symbol) type variable; do { FARPROC proc = GetProcAddress(dll, symbol); _Static_assert(sizeof variable == sizeof proc, "function pointer size"); memcpy(&variable, &proc, sizeof variable); if (variable == NULL) { return 2; } } while (0)
+#define LOAD(type, variable, symbol) type variable; load((void *)&(variable), sizeof(variable), dll, (symbol))
     LOAD(lifecycle, open, "xlAutoOpen"); LOAD(lifecycle, close, "xlAutoClose");
     LOAD(scalar, uniform_open, "xll_uniform_open"); LOAD(range, fine, "xll_uniform_fine");
     LOAD(bound, below, "xll_uniform_below"); LOAD(table, build, "xll_alias_build");
@@ -63,9 +71,14 @@ int main(int argc, char **argv) {
     check_num(fine(&rng), expected);
     if (rm_sampling_uniform_below(7, next_word, NULL, &integer, NULL) != 0) { ++failures; }
     check_num(below(7, &rng), (double)integer); check_error(below(0, &rng), xlerrNum);
-    cells[0].val.num = -1; check_error(fine(&rng), xlerrNum); cells[0].val.num = 1;
-    cells[1].val.num = 3;
-    uint64_t weights[] = {1, 3}, threshold[2] = {0}, total = 0; uint32_t alias[2] = {0}, work[2] = {0};
+    cells[0].val.num = -1; check_error(fine(&rng), xlerrNum);
+    test_alias(build);
+    if (close() != 1) { ++failures; }
+}
+static void test_alias(table build) {
+    XLOPER12 cells[2] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}};
+    XLOPER12 rng = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
+    const uint64_t weights[] = {1, 3}; uint64_t threshold[2] = {0}; uint64_t total = 0; uint32_t alias[2] = {0}; uint32_t work[2] = {0};
     if (rm_sampling_alias_build(weights, 2, threshold, 2, alias, 2, work, 2, &total, NULL) != 0) { ++failures; }
     XLOPER12 *result = build(&rng, &rng, &rng, &rng);
     if (result == NULL || result->xltype != xltypeMulti || result->val.array.rows != 1 || result->val.array.columns != 7) { ++failures; }
@@ -78,7 +91,15 @@ int main(int argc, char **argv) {
         }
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
-    if (close() != 1 || FreeLibrary(dll) == 0) { ++failures; }
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 2; }
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
+    HMODULE dll = LoadLibraryW(path);
+    if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 2; }
+    test_udfs(dll);
+    if (FreeLibrary(dll) == 0) { ++failures; }
     (void)printf("XLL: four registrations and UDF valid/invalid checks: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

@@ -1,6 +1,9 @@
 /* Native Excel adapter: conversion and C API dispatch only. */
 #include "xll_abi.h"
 #include "ricemath_sampling.h"
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,26 +25,27 @@ static int integer(double x, uint64_t *out) {
     if (!(x >= 0 && x < 0x1p64) || floor(x) != x) { return 0; }
     *out = (uint64_t)x; return 1;
 }
+static int copy_range(const XLOPER12 *value, void **data, size_t *length, int narrow) {
+    if ((value->xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) != xltypeMulti || value->val.array.rows <= 0 || value->val.array.columns <= 0 || value->val.array.lparray == NULL) { return RM_SAMPLING_INVALID_INPUT; }
+    size_t n = (size_t)value->val.array.rows * (size_t)value->val.array.columns;
+    size_t width = narrow != 0 ? sizeof(uint32_t) : sizeof(uint64_t);
+    if (n > SIZE_MAX / width) { return RM_SAMPLING_INVALID_INPUT; }
+    *data = malloc(n * width); *length = n;
+    if (*data == NULL) { return RM_SAMPLING_UNKNOWN_ERROR; }
+    for (size_t i = 0; i < n; ++i) {
+        const XLOPER12 *cell = &value->val.array.lparray[i]; uint64_t word = 0;
+        if (cell->xltype != xltypeNum || !integer(cell->val.num, &word) || (narrow != 0 && word > UINT32_MAX)) { return RM_SAMPLING_INVALID_INPUT; }
+        if (narrow != 0) { ((uint32_t *)*data)[i] = (uint32_t)word; }
+        else { ((uint64_t *)*data)[i] = word; }
+    }
+    return 0;
+}
 static int read_range(XLOPER12 *input, void **data, size_t *length, int narrow) {
-    XLOPER12 value = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 value = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_SAMPLING_UNKNOWN_ERROR; }
-    int code = RM_SAMPLING_INVALID_INPUT;
-    if ((value.xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) == xltypeMulti && value.val.array.rows > 0 && value.val.array.columns > 0 && value.val.array.lparray != NULL) {
-        size_t n = (size_t)value.val.array.rows * (size_t)value.val.array.columns;
-        size_t width = narrow != 0 ? sizeof(uint32_t) : sizeof(uint64_t);
-        if (n <= SIZE_MAX / width) {
-            *data = malloc(n * width); *length = n; code = *data == NULL ? RM_SAMPLING_UNKNOWN_ERROR : 0;
-            for (size_t i = 0; i < n && code == 0; ++i) {
-                const XLOPER12 *cell = &value.val.array.lparray[i]; uint64_t word = 0;
-                if (cell->xltype != xltypeNum || !integer(cell->val.num, &word) || (narrow != 0 && word > UINT32_MAX)) { code = RM_SAMPLING_INVALID_INPUT; }
-                else if (narrow != 0) { ((uint32_t *)*data)[i] = (uint32_t)word; }
-                else { ((uint64_t *)*data)[i] = word; }
-            }
-        }
-    }
-    XLOPER12 *owned[] = {&value}; (void)excel12v(xlFree, NULL, 1, owned);
-    return code;
+    int code = copy_range(&value, data, length, narrow);
+    XLOPER12 *owned[] = {&value}; (void)excel12v(xlFree, NULL, 1, owned); return code;
 }
 struct source { const uint64_t *words; size_t length; size_t position; int exhausted; };
 static uint64_t next_word(void *context) {
@@ -113,7 +117,7 @@ static void text(XLOPER12 *out, XCHAR *buffer, const char *input) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC proc = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    _Static_assert(sizeof proc == sizeof callback, "Windows function pointer size"); memcpy(&callback, &proc, sizeof callback);
+    _Static_assert(sizeof proc == sizeof callback, "Windows function pointer size"); memcpy((void *)&callback, (const void *)&proc, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
@@ -121,17 +125,18 @@ int WINAPI xlAutoOpen(void) {
     for (size_t i = 0; i < sizeof registrations / sizeof registrations[0]; ++i) {
         const struct registration *r = &registrations[i];
         const char *strings[] = {"", r->procedure, r->type, r->name, r->args, "", "ricemath sampling", "", "", r->help, r->args};
-        XLOPER12 values[11] = {0}, registered = {0}; XLOPER12 *args[11]; XCHAR buffers[11][256];
-        for (size_t j = 0; j < 11; ++j) { text(&values[j], buffers[j], strings[j]); args[j] = &values[j]; }
+        XLOPER12 values[11] = {0}; XLOPER12 registered = {0}; XLOPER12 *args[11]; XCHAR buffers[11][256];
+        for (size_t j = 0; j < 11; ++j) { text(&values[j], buffers[j], strings[j]); }
         values[0] = module; values[5].xltype = xltypeInt; values[5].val.w = 1;
+        for (size_t j = 0; j < 11; ++j) { args[j] = &values[j]; }
         if (excel12v(xlfRegister, &registered, 11, args) != xlretSuccess || registered.xltype != xltypeNum) { success = 0; }
     }
     XLOPER12 *owned[] = {&module}; (void)excel12v(xlFree, NULL, 1, owned); return success;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 * WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 * WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 * WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || !((action->xltype == xltypeInt && action->val.w == 1) || (action->xltype == xltypeNum && action->val.num == 1))) { return finish(RM_SAMPLING_UNKNOWN_ERROR, 0); }
     text(&result, name, "ricemath sampling"); return &result;
