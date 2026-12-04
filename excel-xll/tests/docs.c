@@ -27,14 +27,14 @@ static int docs_line(FILE *file, char *line, size_t capacity) {
     if (end >= capacity) { return 0; }
     line[end] = '\0'; return 1;
 }
-static int docs_output(FILE *file, char lines[4][160]) {
+static int docs_output(FILE *file, const char *lines) {
     char line[2048] = {0};
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```text") != 0) {
         (void)fprintf(stderr, "XLL docs: expected text fence, found: %s\n", line); return 1;
     }
     for (size_t i = 0; i < 4; ++i) {
-        if (docs_line(file, line, sizeof line) == 0 || strcmp(line, lines[i]) != 0) {
-            (void)fprintf(stderr, "XLL docs example line %llu: expected [%s], found [%s]\n", (unsigned long long)(i + 1), lines[i], line); return 1;
+        if (docs_line(file, line, sizeof line) == 0 || strcmp(line, lines + i * 160) != 0) {
+            (void)fprintf(stderr, "XLL docs example line %llu: expected [%s], found [%s]\n", (unsigned long long)(i + 1), lines + i * 160, line); return 1;
         }
     }
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```") != 0) {
@@ -53,7 +53,7 @@ static int test_docs(HMODULE dll) {
             if (strstr(line, entry) != NULL && registered[i] == 1) { found[i] = 1; }
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            ++checked; errors += docs_output(file, lines);
+            ++checked; errors += docs_output(file, lines[0]);
         }
     }
     if (checked != 1) { (void)fputs("XLL docs: expected one example marker\n", stderr); ++errors; }
