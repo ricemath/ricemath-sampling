@@ -45,7 +45,7 @@ static int32_t rmx_binomial_f32(const double *a, rm_sampling_next_u64 nx, void *
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_binomial_f32((uint64_t)a[0], (float)a[1], nx, ctx, (uint64_t *)out, dt);
+    return rm_sampling_binomial_f32((uint64_t)a[0], (float)a[1], (uint64_t *)out, nx, ctx, dt);
 }
 static int32_t rmx_binomial(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -53,7 +53,7 @@ static int32_t rmx_binomial(const double *a, rm_sampling_next_u64 nx, void *ctx,
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_binomial((uint64_t)a[0], a[1], nx, ctx, (uint64_t *)out, dt);
+    return rm_sampling_binomial((uint64_t)a[0], a[1], (uint64_t *)out, nx, ctx, dt);
 }
 static int32_t rmx_cauchy_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -109,7 +109,7 @@ static int32_t rmx_fisher_f_f32(const double *a, rm_sampling_next_u64 nx, void *
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_fisher_f_f32((float)a[0], (float)a[1], nx, ctx, (float *)out, dt);
+    return rm_sampling_fisher_f_f32((float)a[0], (float)a[1], (float *)out, nx, ctx, dt);
 }
 static int32_t rmx_fisher_f(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -117,7 +117,7 @@ static int32_t rmx_fisher_f(const double *a, rm_sampling_next_u64 nx, void *ctx,
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_fisher_f(a[0], a[1], nx, ctx, (double *)out, dt);
+    return rm_sampling_fisher_f(a[0], a[1], (double *)out, nx, ctx, dt);
 }
 static int32_t rmx_gamma_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -173,7 +173,7 @@ static int32_t rmx_hypergeometric(const double *a, rm_sampling_next_u64 nx, void
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_hypergeometric((uint64_t)a[0], (uint64_t)a[1], (uint64_t)a[2], nx, ctx, (uint64_t *)out, dt);
+    return rm_sampling_hypergeometric((uint64_t)a[0], (uint64_t)a[1], (uint64_t)a[2], (uint64_t *)out, nx, ctx, dt);
 }
 static int32_t rmx_logistic_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -277,7 +277,7 @@ static int32_t rmx_poisson_f32(const double *a, rm_sampling_next_u64 nx, void *c
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_poisson_f32((float)a[0], nx, ctx, (uint64_t *)out, dt);
+    return rm_sampling_poisson_f32((float)a[0], (uint64_t *)out, nx, ctx, dt);
 }
 static int32_t rmx_poisson(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -285,7 +285,7 @@ static int32_t rmx_poisson(const double *a, rm_sampling_next_u64 nx, void *ctx,
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_poisson(a[0], nx, ctx, (uint64_t *)out, dt);
+    return rm_sampling_poisson(a[0], (uint64_t *)out, nx, ctx, dt);
 }
 static int32_t rmx_reservoir_skip_start_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -293,7 +293,7 @@ static int32_t rmx_reservoir_skip_start_f32(const double *a, rm_sampling_next_u6
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_reservoir_skip_start_f32((uint64_t)a[0], nx, ctx, (float *)out, dt);
+    return rm_sampling_reservoir_skip_start_f32((uint64_t)a[0], (float *)out, nx, ctx, dt);
 }
 static int32_t rmx_reservoir_skip_start(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
@@ -301,7 +301,7 @@ static int32_t rmx_reservoir_skip_start(const double *a, rm_sampling_next_u64 nx
     (void)a;
     (void)nx;
     (void)ctx;
-    return rm_sampling_reservoir_skip_start((uint64_t)a[0], nx, ctx, (double *)out, dt);
+    return rm_sampling_reservoir_skip_start((uint64_t)a[0], (double *)out, nx, ctx, dt);
 }
 static int32_t rmx_standard_normal_f32(const double *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)

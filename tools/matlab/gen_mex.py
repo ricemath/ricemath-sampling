@@ -57,11 +57,7 @@ def parse():
 
 
 def c_call(entry):
-    args = [CAST[t] + "a[%d]" % i for i, (t, _) in enumerate(entry["params"])]
-    if entry["words"]:
-        args += ["nx", "ctx"]
-    args += ["(%s *)out" % entry["out"][0], "dt"]
-    return "rm_sampling_%s(%s)" % (entry["c"], ", ".join(args))
+    return "rm_sampling_%s(%s)" % (entry["c"], ", ".join(entry["order"] + ["dt"]))
 
 
 def table(bound):
