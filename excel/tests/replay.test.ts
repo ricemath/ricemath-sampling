@@ -85,7 +85,10 @@ await test("every representable f64 R line gives equal bits or the mapped error"
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(sampling.f64).filter((m) => m !== "call")) {
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-    assert.equal(typeof funcs[name], "function", `missing custom function for ${member}`);
+    const check = (bindings: typeof funcs): void =>
+      assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);
+    check(funcs);
+    assert.throws(() => check({ ...funcs, [name]: undefined } as typeof funcs), new RegExp(member));
     assert.equal(
       (source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g")) ?? []).length,
       1,
