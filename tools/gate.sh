@@ -60,6 +60,42 @@ for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
 done
 shopt -u nullglob
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'CHECK'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+citation = Path("CITATION.cff").read_text()
+fields = {}
+for line in citation.splitlines():
+    match = re.fullmatch(r"([a-z-]+):\s*(.*?)\s*", line)
+    if match:
+        fields[match[1]] = match[2]
+for key in ("orcid", "doi", "date-released"):
+    for match in re.finditer(rf"^\s*(?:-\s+)?{key}:\s*(.*?)\s*$", citation, re.M):
+        require(match[1] in ('', '""'), f"CITATION.cff: {key} must be empty")
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff: cff-version must be 1.2.0")
+title = fields.get("title", "").strip('"')
+require(bool(title), "CITATION.cff: title is required")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff: license must be MIT OR Apache-2.0")
+zenodo = json.loads(Path(".zenodo.json").read_text())
+require(zenodo.get("title") == title, ".zenodo.json: title must match CITATION.cff")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json: license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f".zenodo.json: {key} must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json: creators are required")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json: creator orcid must be empty")
+CHECK
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
