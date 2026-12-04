@@ -5,6 +5,7 @@ Intent: add the part-2 XLL UDFs (alias, inversion, normal, gamma, bernoulli, str
 Plan: read the existing excel-xll sources and the C API, see what commit 20583ec already landed, then finish any missing UDF rows, replay, and harness checks. Owner R6(j) skips fixture integers above 2^53; R6(h) allows one NOLINT plus one tools/lint/baseline.txt line.
 
 Next: read udf_list.h, xll.c, harness.c, replay.c and the C header.
+Clang-tidy reported only the replay.c include. Random words now travel as IEEE bits; integer arguments above 2^53 still return #NUM! and those rows are skipped. Building the windows-gnu capi with a private sysroot because the host toolchain directory is not writable.
 - 2026-12-04T17:31:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
 - 2026-12-04T17:32:19Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.
 - 2026-12-04T17:33:20Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-2f1c3e4aef784ecfac9956802a594aa7.md.

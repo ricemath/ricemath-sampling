@@ -33,6 +33,8 @@ static int copy_cells(const XLOPER12 *cells, void *data, size_t n, char kind) { 
         const XLOPER12 *cell = &cells[i]; uint64_t word = 0;
         if (cell->xltype != xltypeNum) { return RM_SAMPLING_INVALID_INPUT; }
         if (kind == 'F') { ((double *)data)[i] = cell->val.num; continue; }
+        /* A random word is the cell's IEEE bits; only integer arguments use the numeric value. */
+        if (kind == 'R') { memcpy(&((uint64_t *)data)[i], &cell->val.num, sizeof(uint64_t)); continue; }
         if (!integer(cell->val.num, &word) || (kind == 'J' && word > UINT32_MAX)) { return RM_SAMPLING_INVALID_INPUT; }
         if (kind == 'J') { ((uint32_t *)data)[i] = (uint32_t)word; } else { ((uint64_t *)data)[i] = word; }
     } return 0;

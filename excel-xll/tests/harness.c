@@ -92,7 +92,8 @@ static void test_udfs(HMODULE dll) {
     LOAD(bound, below, "xll_uniform_below"); LOAD(table, build, "xll_alias_build");
     if (open() != 1) { ++failures; }
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) { if (registered[i] != 1) { ++failures; } }
-    XLOPER12 cells[2] = {{.val.num = 0x1p52, .xltype = xltypeNum}, {.val.num = 0x1p52, .xltype = xltypeNum}};
+    uint64_t word = UINT64_C(1) << 52; XLOPER12 cells[2] = {{.xltype = xltypeNum}, {.xltype = xltypeNum}};
+    memcpy(&cells[0].val.num, &word, sizeof word); memcpy(&cells[1].val.num, &word, sizeof word);
     XLOPER12 rng = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     double expected = 0; uint64_t integer = 0;
     if (rm_sampling_uniform_open(UINT64_C(1) << 52, &expected, NULL) != 0) { ++failures; }
@@ -101,7 +102,7 @@ static void test_udfs(HMODULE dll) {
     check_num(fine(&rng), expected);
     if (rm_sampling_uniform_below(7, next_word, NULL, &integer, NULL) != 0) { ++failures; }
     check_num(below(7, &rng), (double)integer); check_error(below(0, &rng), xlerrNum);
-    cells[0].val.num = -1; check_error(fine(&rng), xlerrNum);
+    cells[0].xltype = xltypeMissing; check_error(fine(&rng), xlerrNum);
     test_alias(build); test_edges(uniform_open, fine, below, build);
     if (close() != 1) { ++failures; }
 }
@@ -121,13 +122,17 @@ static void test_alias(table build) { XLOPER12 cells[2] = {{.val.num = 1, .xltyp
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): replay.c is the harness translation unit, not a second program
 static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) { if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
 static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) { static XLOPER12 cells[7][4096];
       for (size_t i = 0; i < strlen(shape); ++i) {
           n[i] = shape[i] == 'R' ? 4096 : 1; d[i] = 1; u[i] = 1; fd[i][0] = 1; fj[i][0] = 0;
-          for (size_t j = 0; j < n[i]; ++j) { fi[i][j] = shape[i] == 'R' ? UINT64_C(1) << 52 : 1; cells[i][j].xltype = xltypeNum; cells[i][j].val.num = (double)fi[i][j]; }
+          for (size_t j = 0; j < n[i]; ++j) {
+              fi[i][j] = shape[i] == 'R' ? UINT64_C(1) << 52 : 1; cells[i][j].xltype = xltypeNum;
+              if (shape[i] == 'R') { memcpy(&cells[i][j].val.num, &fi[i][j], sizeof cells[i][j].val.num); }
+              else { cells[i][j].val.num = (double)fi[i][j]; }
+          }
           p[i] = fi[i]; if (shape[i] == 'F') { p[i] = fd[i]; } if (shape[i] == 'J') { p[i] = fj[i]; cells[i][0].val.num = 0; }
           a[i].number = 1; a[i].range = (XLOPER12){.val.array = {cells[i], 1, (int32_t)n[i]}, .xltype = xltypeMulti};
       }
