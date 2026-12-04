@@ -46,7 +46,13 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
     args.push(list ? (integer ? col(part) : values.map((v) => [v])) : values[0]);
   }
   // The optional malformed Cholesky output length has no Excel argument.
-  if (at !== a.length) return undefined;
+  if (at !== a.length) {
+    assert.ok(
+      name === "cholesky_lower" && at + 1 === a.length,
+      `unexpected fixture slots for ${name}`,
+    );
+    return undefined;
+  }
   const fields = row.result.split(" ").map((t) => t.split(":").at(-1) ?? "");
   const stars = fields.filter((t) => t.endsWith("*")).length;
   const share = stars ? (length - fields.length + stars) / stars : 1;
