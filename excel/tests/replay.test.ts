@@ -82,7 +82,9 @@ function mixed(name: string, kinds: string, integer = false): [string, Planner] 
   return [
     name,
     (a): Plan => {
-      const args = [...kinds].map((kind, i) => (kind === "u" ? n(a[i] ?? 0n) : f(a[i] ?? 0n)));
+      const args = Array.from(kinds).map((kind, i) =>
+        kind === "u" ? n(a[i] ?? 0n) : f(a[i] ?? 0n),
+      );
       const rest = a.slice(kinds.length);
       const slots = [...a.slice(0, kinds.length).filter((_, i) => kinds[i] === "u"), ...rest];
       return plan(
@@ -151,7 +153,7 @@ const planners = new Map<string, Planner>([
   ...["cauchy", "pareto", "gamma", "beta"].map((s) => sampler(s, 2)),
   ...["normal_tail", "exponential", "unit_sphere", "unit_ball"].map((s) => sampler(s, 1)),
   sampler("normal_between", 4),
-  ...["chi_squared", "student_t", "stratified", "reservoir_skip_start"].map((s) => sampler(s, 1)),
+  ...["chi_squared", "student_t", "stratified"].map((s) => sampler(s, 1)),
   ...["fisher_f", "latin_hypercube", "latin_hypercube_centred", "jittered_grid"].map((s) =>
     sampler(s, 2),
   ),

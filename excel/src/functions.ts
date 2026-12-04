@@ -1,3 +1,4 @@
+import { SamplingError, STATUS } from "../../wasm/js/sampling.js";
 import { call, engine, integerResult, uint64, words } from "./engine.ts";
 
 type Cell = number | string;
@@ -298,9 +299,10 @@ export function unit_ball(out: number, rng: number[][]): number[][] {
 
 /** Validate a dimension or output count before the wrapper call. */
 function count(value: number, name: string): number {
-  const v = uint64(value, name);
-  if (v >= 2n ** 32n) uint64(-1, name);
-  return Number(v);
+  if (!Number.isInteger(value) || value < 0 || value >= 2 ** 32) {
+    throw new SamplingError(STATUS.INVALID_INPUT, name, "must be a whole number in [0, 2^32)");
+  }
+  return value;
 }
 /** Return a chi-squared sample.
  * @customfunction CHI_SQUARED
