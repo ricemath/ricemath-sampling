@@ -28,15 +28,13 @@ export function readResults(path: string): { lines: ResultLine[]; end: number } 
   return { lines, end };
 }
 
-/** Read the data rows of a fixture file: `#` lines and the header are skipped, fields split at tabs. */
-export function readFixture(path: string): string[][] {
-  const url = new URL(`../../../${path}`, import.meta.url);
-  const rows = readFileSync(url, "utf8").split("\n");
-  return rows
+/** Data rows of a fixture file: `#` lines and the header are skipped, fields split at tabs. */
+export const readFixture = (path: string): string[][] =>
+  readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8")
+    .split("\n")
     .filter((l): boolean => l !== "" && !l.startsWith("#"))
     .map((l): string[] => l.split("\t"))
     .slice(1);
-}
 
 /** The f64 that has the given bit pattern. */
 export function bitsToNumber(bits: bigint): number {
