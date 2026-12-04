@@ -9,3 +9,4 @@ Full gate has passed lint-standard self-tests, C lint, JavaScript/Python/shell l
 Generated drift detection passes; full gate also passes no_std tests, docs, header checks and C smoke tests (416 checks). Go and language binding steps remain.
 Go build and vet passed; Go formatter checks passed. Waiting for remaining binding checks; no code changes made.
 Go static analysis reports 0 issues; gate is running Go race tests and benchmarks before the binding and MATLAB checks.
+Gate remains active in Go cross builds; no new failures or source changes. Retained Ruff findings are already resolved at this checkout.
