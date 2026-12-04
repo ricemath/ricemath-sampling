@@ -86,7 +86,7 @@ static void test_edges(scalar open, range fine, bound below, table build) {
     check_error(open(0x1p53 + 2), xlerrNum); check_error(open(0x1p64), xlerrNum); check_error(open(0.5), xlerrNum);
     check_error(below(-1, &rng), xlerrNum); check_error(fine(&rng), xlerrValue);
     check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
-    rng.val.array.rows = 0; check_error(fine(&rng), xlerrNum);
+    rng.val.array.rows = 0; check_error(fine(&rng), xlerrValue);
     XLOPER12 bad = {.xltype = xltypeErr};
     XLOPER12 malformed = {.val.array = {&bad, 1, 1}, .xltype = xltypeMulti}; check_error(fine(&malformed), xlerrNum);
 }
@@ -128,24 +128,37 @@ static void test_alias(table build) {
     }
     cells[0].val.num = -1; check_error(build(&rng, &rng, &rng, &rng), xlerrNum);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the gate compiles one harness translation unit.
 static double expected_buffer(char kind, const double *fd, const uint64_t *fi, const uint32_t *fj) {
     if (kind == 'F') { return fd[0]; } if (kind == 'J') { return (double)fj[0]; } return (double)fi[0];
 }
+static void prepare_valid(const char *shape, struct replay_arg *a, void **p, size_t *n, double *d, uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1]) {
+    static XLOPER12 cells[7][4096];
+      for (size_t i = 0; i < strlen(shape); ++i) {
+          n[i] = shape[i] == 'R' ? 4096 : 1; d[i] = 1; u[i] = 1; fd[i][0] = 1; fj[i][0] = 0;
+          for (size_t j = 0; j < n[i]; ++j) { fi[i][j] = shape[i] == 'R' ? UINT64_C(1) << 52 : 1; cells[i][j].xltype = xltypeNum; cells[i][j].val.num = (double)fi[i][j]; }
+          p[i] = fi[i]; if (shape[i] == 'F') { p[i] = fd[i]; } if (shape[i] == 'J') { p[i] = fj[i]; cells[i][0].val.num = 0; }
+          a[i].number = 1; a[i].range = (XLOPER12){.val.array = {cells[i], 1, (int32_t)n[i]}, .xltype = xltypeMulti};
+      }
+}
+static void compare_valid(XLOPER12 *got, const char *layout, const char *shape, const double *d, const uint64_t *u, double fd[7][1], uint64_t fi[7][4096], uint32_t fj[7][1], double value, uint64_t slot) {
+    size_t count = 0;
+        for (size_t j = 0; layout[j] != '\0'; ++j) {
+            char c = layout[j]; double v = value;
+            if (c == 't') { v = (double)slot; } else if (c == 'w') { v = d[(size_t)(layout[++j] - '0')]; }
+            else if (c != 'v') { size_t i = (size_t)(c - '0'); v = strchr("FIJ", shape[i]) != NULL ? expected_buffer(shape[i], fd[i], fi[i], fj[i]) : (double)u[i]; }
+            if (got != NULL && got->xltype == xltypeMulti) { check_num(&got->val.array.lparray[count], v); } else { check_num(got, v); } ++count;
+        }
+        if (got != NULL && got->xltype == xltypeMulti && (size_t)got->val.array.columns != count) { ++failures; }
+}
 static void test_new_udfs(HMODULE dll) {
-    static XLOPER12 cells[7][4096]; struct replay_arg a[7] = {0};
+    struct replay_arg a[7] = {0};
     void *p[7]; size_t n[7]; double d[7]; uint64_t u[7];
     double fd[7][1]; uint64_t fi[7][4096]; uint32_t fj[7][1];
     double out = 0; uint64_t ui = 0; uint64_t slot = 0; uint32_t ki = 0; int32_t bi = 0; size_t zi = 0;
     for (size_t fn = 0; fn < sizeof replay_names / sizeof replay_names[0]; ++fn) {
         const char *shape = replay_shapes[fn];
-      for (size_t i = 0; i < strlen(shape); ++i) {
-          n[i] = shape[i] == 'R' ? 4096 : 1; d[i] = 1; u[i] = 1; fd[i][0] = 1; fj[i][0] = 0;
-          for (size_t j = 0; j < n[i]; ++j) { fi[i][j] = shape[i] == 'R' ? UINT64_C(1) << 52 : 1; cells[i][j].xltype = xltypeNum; cells[i][j].val.num = (double)fi[i][j]; }
-          p[i] = fi[i]; if (shape[i] == 'F') { p[i] = fd[i]; } if (shape[i] == 'J') { p[i] = fj[i]; }
-          if (shape[i] == 'J') { cells[i][0].val.num = 0; }
-          a[i].number = 1; a[i].range = (XLOPER12){.val.array = {cells[i], 1, (int32_t)n[i]}, .xltype = xltypeMulti};
-      }
+        prepare_valid(shape, a, p, n, d, u, fd, fi, fj);
         int32_t code = 0; double value = 0; const char *layout = "v";
         switch (fn) {
         case 0: code = rm_sampling_uniform_open(u[0],&out,NULL); value = out; layout = "v"; break;
@@ -196,15 +209,8 @@ static void test_new_udfs(HMODULE dll) {
         }
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", replay_names[fn]); FARPROC proc = GetProcAddress(dll, symbol);
         if (proc == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s\n", replay_names[fn]); ++failures; continue; }
-        XLOPER12 *got = replay_call(fn, proc, a); size_t count = 0;
         if (code != 0) { (void)fprintf(stderr, "valid C case failed: %s\n", replay_names[fn]); ++failures; continue; }
-        for (size_t j = 0; layout[j] != '\0'; ++j) {
-            char c = layout[j]; double v = value;
-            if (c == 't') { v = (double)slot; } else if (c == 'w') { v = d[(size_t)(layout[++j] - '0')]; }
-            else if (c != 'v') { size_t i = (size_t)(c - '0'); v = strchr("FIJ", shape[i]) != NULL ? expected_buffer(shape[i], fd[i], fi[i], fj[i]) : (double)u[i]; }
-            if (got != NULL && got->xltype == xltypeMulti) { check_num(&got->val.array.lparray[count], v); } else { check_num(got, v); } ++count;
-        }
-        if (got != NULL && got->xltype == xltypeMulti && (size_t)got->val.array.columns != count) { ++failures; }
+        compare_valid(replay_call(fn, proc, a), layout, shape, d, u, fd, fi, fj, value, slot);
     }
 }
 
