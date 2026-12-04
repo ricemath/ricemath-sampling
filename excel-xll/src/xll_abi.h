@@ -1,0 +1,33 @@
+/* Own interoperability declarations; 64-bit Windows only. No SDK header used.
+ * Public Excel C API reference facts, recalled without reading source text.
+ * The union's largest ABI variant occupies 24 bytes (reference/big-data storage).
+ * xltype follows at byte 24; eight-byte union alignment rounds 28 up to 32. */
+#ifndef RICEMATH_XLL_ABI_H
+#define RICEMATH_XLL_ABI_H
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
+#if !defined(_WIN64)
+#error This XLL requires 64-bit Windows
+#endif
+typedef uint16_t XCHAR;
+typedef struct XLOPER12 XLOPER12;
+struct XLOPER12 {
+    union {
+        double num;
+        XCHAR *str;
+        int32_t err;
+        int32_t w;
+        struct { XLOPER12 *lparray; int32_t rows; int32_t columns; } array;
+        unsigned char padding[24];
+    } val;
+    uint32_t xltype;
+};
+_Static_assert(sizeof(XLOPER12) == 32, "64-bit XLOPER12 size");
+_Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 discriminator offset");
+enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64, xltypeInt = 2048,
+       xlbitXLFree = 0x1000, xlbitDLLFree = 0x4000, xlerrValue = 15, xlerrNum = 36,
+       xlretSuccess = 0, xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
+       xlGetName = xlSpecial | 9, xlfRegister = 149 };
+typedef int (WINAPI *xll_callback)(int, int, XLOPER12 **, XLOPER12 *);
+#endif
