@@ -318,8 +318,9 @@ SECONDS=0
 NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-sampling-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
 NATIVE=$(printf '%s\n' "$NATIVE" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "target/$XLL_TARGET/release/libricemath_sampling_capi.a" $NATIVE -o target/xll/ricemath_sampling.xll
-"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "target/$XLL_TARGET/release/libricemath_sampling_capi.a" $NATIVE -o target/xll/harness.exe
+# Keep the GCC runtime in each binary so loading the XLL needs no MinGW DLL.
+"$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "target/$XLL_TARGET/release/libricemath_sampling_capi.a" $NATIVE -o target/xll/ricemath_sampling.xll
+"$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "target/$XLL_TARGET/release/libricemath_sampling_capi.a" $NATIVE -o target/xll/harness.exe
 printf 'XLL cross build: %s seconds\n' "$SECONDS"
 step "XLL: clang-tidy and cppcheck"
 SECONDS=0
