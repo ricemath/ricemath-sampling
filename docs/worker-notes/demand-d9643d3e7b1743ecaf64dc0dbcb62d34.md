@@ -21,3 +21,4 @@ All 53 prerequisite/path/exit-status tests now pass. Running the complete gate a
 Final gate rerun has passed all 53 regression tests, workflow pin checks, fixture checks, formatting, clippy, and initial lints; continuing through test suites.
 Retained file guards unchanged: C lint v1, JavaScript lint v1, Excel functions.json/tsc/manifest/add-in checks; missing tools and targets still fail explicitly.
 Final gate rerun passed Rust, C, Go, WebAssembly, Python and Perl lint checks; waiting for MATLAB, Excel and XLL completion.
+Final gate passed MATLAB, Excel (6 tests), Windows cross-build, clang-tidy and cppcheck; only the live Wine harness remains.
