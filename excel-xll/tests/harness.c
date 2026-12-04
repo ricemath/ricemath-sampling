@@ -1,5 +1,11 @@
 /* Given the registered XLL, compare UDF outputs to the linked C API. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
+#include <winnls.h>
 #include "ricemath_sampling.h"
 #include <stddef.h>
 #include <stdint.h>
