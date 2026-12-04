@@ -309,7 +309,6 @@ static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
         compare_valid(replay_call(fn, proc, a), layout, shape, d, u, fd, fi, fj, value, slot);
     }
 }
-
 static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
     int missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
