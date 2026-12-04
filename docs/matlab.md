@@ -87,7 +87,7 @@ all normal outputs in order, before the optional final `err`.
 | `alias_build` | `alias_build` | `weights` | threshold (uint64), alias (uint32), out (uint64 total) |
 | `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint32), out (uint64 total) |
 | `alias_sample` | `alias_sample` | `threshold, alias, total, words` | out (uint64) |
-| `alias_weights_from_float` | `alias_weights_from_float / _f32` | `weights` | scaled (uint64), out (int32 lost flag) |
+| `alias_weights_from_float` | `alias_weights_from_float / _f32` | `weights` | scaled (uint64), out (uint32 lost flag) |
 | `bernoulli` | `bernoulli / _f32` | `p, words` | out (int32, 0 or 1) |
 | `bernoulli_ratio` | `bernoulli_ratio` | `numerator, denominator, words` | out (int32, 0 or 1) |
 | `beta` | `beta / _f32` | `a, b, words` | out (real) |
@@ -195,7 +195,7 @@ Run `nice -n 10 tools/gate.sh` from the repository root. The MATLAB steps check:
 - `test_docs.m`: exact script and printed output, a changed-line rejection and
   every public name from `--list` in this document.
 - `test_pkg.m`: build, local install, load, a call and uninstall in a temporary
-  prefix and package list, with path restoration and directory cleanup.
+  prefix and package list in a fresh Octave process, with directory cleanup.
 
 MATLAB lint exceptions use only
 `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or

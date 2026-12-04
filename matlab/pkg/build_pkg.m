@@ -16,7 +16,9 @@ function archive = build_pkg(out_dir, mex_file)
     cargo = fileread(fullfile(root, 'Cargo.toml'));
     crate_version = regexp(cargo, '(?m)^version = "([^"]+)"', 'tokens', 'once');
     assert(strcmp(version{1}, crate_version{1}), 'package version differs from Cargo.toml');
-    [status, names] = system(['python3 -I "', root, '/tools/matlab/gen_mex.py" --list']);
+    generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+    quoted = ['''', strrep(generator, '''', '''"''"'''), ''''];
+    [status, names] = system(['python3 -I ', quoted, ' --list']);
     assert(status == 0, 'cannot list public functions');
     if ~isfolder(destination)
         [ok, message] = mkdir(destination);
