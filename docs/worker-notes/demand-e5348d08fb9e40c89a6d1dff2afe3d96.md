@@ -13,3 +13,4 @@ Gate remains active in Go cross builds; no new failures or source changes. Retai
 Go cross builds and 222 Python binding tests passed; Perl syntax and critic passed. Awaiting Perl formatting/replay and MATLAB steps.
 Gate reproduced the retained Perl formatting finding in perl/t/21-dist.t; applied only the exact perltidy layout. Focused formatter and distribution test run; rerun full gate next.
 Focused perltidy comparison is clean and perl/t/21-dist.t passes all 10 tests. Second full gate passes lint checks and is completing Rust tests.
+Second gate passes the previously failing Perl formatting step and is running Perl tests; Rust, C, Go and Python checks remain green.
