@@ -93,3 +93,22 @@ await test("invalid inputs from all five modules map to NUM", () => {
   ] as [string, unknown[]][])
     assert.throws(() => custom[name]?.(...args), { code: "#NUM!" });
 });
+await test("integer validation, empty slices, boolean endpoints and large result text", () => {
+  for (const bad of [-1, 0.5, NaN, Infinity, 2 ** 32]) {
+    assert.throws(() => custom.stratified?.(bad, []), { code: "#NUM!", message: /out/ });
+    assert.throws(() => custom.latin_hypercube?.(bad, 4, []), { code: "#NUM!", message: /n/ });
+  }
+  assert.deepEqual(custom.choose_sorted?.(0, 0, []), []);
+  assert.equal(custom.bernoulli?.(0, []), false);
+  assert.equal(custom.bernoulli?.(1, []), true);
+  const rng = [[2 ** 63, 2 ** 62]];
+  assert.equal(
+    custom.geometric?.(1e-18, rng),
+    integerResult(sampling.f64.geometric(1e-18, rng.flat().map(BigInt))),
+  );
+  assert.throws(() => custom.stratified?.(2, []), { code: "#VALUE!" });
+  assert.throws(() => custom.reservoir_offer?.([[1]], 0.5, 2, []), {
+    code: "#NUM!",
+    message: /seen/,
+  });
+});
