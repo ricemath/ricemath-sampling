@@ -87,10 +87,11 @@ function [got, err] = replay_call(row)
     if random
         inputs{end + 1} = raw(used + 1:end);
     end
-    if strcmp(name, 'uniform_open')
-        inputs{2} = 'double';
+    if any(strcmp(name, {'uniform_open', 'uniform_fine', ...
+                         'standard_normal', 'reservoir_skip_start'}))
+        inputs{end + 1} = 'double';
         if single_in
-            inputs{2} = 'single';
+            inputs{end} = 'single';
         end
     elseif strcmp(name, 'multivariate_normal') || strcmp(name, 'multinomial')
         inputs{end + 1} = args(used);
