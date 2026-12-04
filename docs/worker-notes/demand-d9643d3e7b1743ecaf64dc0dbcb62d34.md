@@ -19,3 +19,5 @@ Wine cannot initialize here: wineserver writes /run/user/1001/wine, which is rea
 New Wine invocation regressions failed on the original POSIX DLL argument (status 72); changed to Windows separators. Clang -idirafter passed both XLL sources without weakening lint.
 All 53 prerequisite/path/exit-status tests now pass. Running the complete gate again with the final changes; Wine runtime remains a sandbox limitation.
 Final gate rerun has passed all 53 regression tests, workflow pin checks, fixture checks, formatting, clippy, and initial lints; continuing through test suites.
+Retained file guards unchanged: C lint v1, JavaScript lint v1, Excel functions.json/tsc/manifest/add-in checks; missing tools and targets still fail explicitly.
+Final gate rerun passed Rust, C, Go, WebAssembly, Python and Perl lint checks; waiting for MATLAB, Excel and XLL completion.
