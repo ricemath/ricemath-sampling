@@ -8,9 +8,9 @@ static void docs_value(char *line, size_t capacity, const char *formula, const X
 }
 static void docs_example(HMODULE dll, char lines[4][160]) {
     scalar open; bound exponential; bound bernoulli;
-    load(&open, sizeof open, dll, "xll_uniform_open");
-    load(&exponential, sizeof exponential, dll, "xll_exponential");
-    load(&bernoulli, sizeof bernoulli, dll, "xll_bernoulli");
+    load((void *)&open, sizeof open, dll, "xll_uniform_open");
+    load((void *)&exponential, sizeof exponential, dll, "xll_exponential");
+    load((void *)&bernoulli, sizeof bernoulli, dll, "xll_bernoulli");
     uint64_t word = UINT64_C(1) << 52;
     XLOPER12 cells[4] = {{.xltype = xltypeNum}, {.xltype = xltypeNum}, {.xltype = xltypeNum}, {.xltype = xltypeNum}};
     for (size_t i = 0; i < 4; ++i) { memcpy(&cells[i].val.num, &word, sizeof word); }
@@ -23,7 +23,9 @@ static void docs_example(HMODULE dll, char lines[4][160]) {
 }
 static int docs_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0'; return 1;
+    size_t end = strcspn(line, "\r\n");
+    if (end >= capacity) { return 0; }
+    line[end] = '\0'; return 1;
 }
 static int docs_output(FILE *file, char lines[4][160]) {
     char line[2048] = {0};
@@ -32,7 +34,7 @@ static int docs_output(FILE *file, char lines[4][160]) {
     }
     for (size_t i = 0; i < 4; ++i) {
         if (docs_line(file, line, sizeof line) == 0 || strcmp(line, lines[i]) != 0) {
-            (void)fprintf(stderr, "XLL docs example line %zu: expected [%s], found [%s]\n", i + 1, lines[i], line); return 1;
+            (void)fprintf(stderr, "XLL docs example line %llu: expected [%s], found [%s]\n", (unsigned long long)(i + 1), lines[i], line); return 1;
         }
     }
     if (docs_line(file, line, sizeof line) == 0 || strcmp(line, "```") != 0) {
