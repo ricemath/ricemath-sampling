@@ -5,3 +5,4 @@ Session instructions prohibit reading ~/.codex, so local skills there will not b
 README already contained both merged links and no markers; made their formatting consistent. Full gate is running to reproduce the reported failure.
 Focused documentation suite passed all 14 Rust tests. README marker/link checks and git diff --check passed; full gate continues.
 Rust, no_std, C and Go checks passed; WebAssembly replay matched 7293 rows. Gate now checks language bindings; no failure reproduced yet.
+Python passed 222 tests; Perl and MATLAB gate stages passed. Octave package tests passed 2/2 and replay matched 7293 rows; continuing Excel and XLL checks.
