@@ -8,3 +8,4 @@ Confirmed unset RICEMATH_SAMPLING_WASM fails rather than skips. Confirmed strict
 Full gate has passed provenance, specs, Rust/C/JavaScript lint, all default-feature Rust tests and doctests; it is now testing no_std. Only scoped Excel fixes and the required work record were added.
 The full gate passed no_std host tests, documentation, microcontroller builds, and C smoke checks; it is running the remaining language bindings. No Excel files were changed by checks so far.
 - 2026-12-04T13:32:56Z launcher: no commit for 60 s; 305 s elapsed. Files changed so far: docs/worker-notes/demand-7fbdf06e93c74d4eaf152fb31b532e2e.md, excel/src/engine.ts, excel/tests/dispatch.test.ts.
+Gate validation continues through language bindings; focused Excel replay, lint, and edge probes remain green.
