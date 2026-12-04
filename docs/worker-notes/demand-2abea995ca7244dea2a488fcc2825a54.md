@@ -13,3 +13,4 @@ Native harness passes: 44 UDFs, 356 replayed f64 rows, 3580 exact-rule integer s
 Negative missing-results test fails as required. Gate found the repository disallows new lint exceptions; changed replay inclusion to a macro include without an exception.
 Kept the required worker note as the only non-XLL change; the checkout already contained unrelated merged Excel work, which remains untouched.
 The base XLL fails the new harness and names all 40 missing C exports. Removed generated registration-type duplication to stay below the 400-line row limit.
+Strict Windows compilation and cppcheck pass. Native missing-file and missing-export checks fail as intended; resolving source inclusion under clang-tidy without adding a lint exception.
