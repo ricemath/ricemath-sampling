@@ -12,29 +12,24 @@ static xll_callback callback;
 static _Thread_local XLOPER12 result;
 /* An Excel worksheet has at most 16384 columns; returned arrays are one row. */
 static _Thread_local XLOPER12 output[16384];
-static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
-    return callback == NULL ? 1 : callback(fn, count, args, out);
+static int excel12v(int fn, XLOPER12 *out, int count, XLOPER12 **args) { return callback == NULL ? 1 : callback(fn, count, args, out);
 }
-static XLOPER12 *finish(int32_t code, double number) {
-    int32_t kind = rm_sampling_error_kind(code);
+static XLOPER12 *finish(int32_t code, double number) { int32_t kind = rm_sampling_error_kind(code);
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
     if (code == 0) { result.val.num = number; }
     else { result.val.err = kind == RM_SAMPLING_INVALID_INPUT || kind == RM_SAMPLING_NO_VALUE ? xlerrNum : xlerrValue; }
     return &result;
 }
-static int integer(double x, uint64_t *out) {
-    if (!(x >= 0 && x <= 0x1p53) || floor(x) != x) { return 0; }
+static int integer(double x, uint64_t *out) { if (!(x >= 0 && x <= 0x1p53) || floor(x) != x) { return 0; }
     *out = (uint64_t)x; return 1;
 }
 struct source { const uint64_t *words; size_t length; size_t position; int exhausted; };
-static uint64_t next_word(void *context) {
-    struct source *s = context;
+static uint64_t next_word(void *context) { struct source *s = context;
     if (s->position >= s->length) { s->exhausted = 1; return 0; }
     return s->words[s->position++];
 }
 struct argument { double number; XLOPER12 *range; };
-static int copy_cells(const XLOPER12 *cells, void *data, size_t n, char kind) {
-    for (size_t i = 0; i < n; ++i) {
+static int copy_cells(const XLOPER12 *cells, void *data, size_t n, char kind) { for (size_t i = 0; i < n; ++i) {
         const XLOPER12 *cell = &cells[i]; uint64_t word = 0;
         if (cell->xltype != xltypeNum) { return RM_SAMPLING_INVALID_INPUT; }
         if (kind == 'F') { ((double *)data)[i] = cell->val.num; continue; }
@@ -42,30 +37,24 @@ static int copy_cells(const XLOPER12 *cells, void *data, size_t n, char kind) {
         if (kind == 'J') { ((uint32_t *)data)[i] = (uint32_t)word; } else { ((uint64_t *)data)[i] = word; }
     } return 0;
 }
-static int copy_range(const XLOPER12 *value, void **data, size_t *length, char kind) {
-    if ((value->xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) != xltypeMulti || value->val.array.rows < 0 || value->val.array.columns < 0) { return RM_SAMPLING_INVALID_INPUT; }
+static int copy_range(const XLOPER12 *value, void **data, size_t *length, char kind) { if ((value->xltype & ~(uint32_t)(xlbitXLFree | xlbitDLLFree)) != xltypeMulti || value->val.array.rows < 0 || value->val.array.columns < 0) { return RM_SAMPLING_INVALID_INPUT; }
     size_t n = (size_t)value->val.array.rows * (size_t)value->val.array.columns;
     if (n > 16384 || (n != 0 && value->val.array.lparray == NULL)) { return RM_SAMPLING_INVALID_INPUT; }
     *data = calloc(n + 1, sizeof(uint64_t)); *length = n;
     if (*data == NULL) { return RM_SAMPLING_UNKNOWN_ERROR; } return copy_cells(value->val.array.lparray, *data, n, kind);
 }
-static int read_range(XLOPER12 *input, void **data, size_t *length, char kind) {
-    XLOPER12 value = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
+static int read_range(XLOPER12 *input, void **data, size_t *length, char kind) { XLOPER12 value = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &type};
     if (excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return RM_SAMPLING_UNKNOWN_ERROR; }
     int code = copy_range(&value, data, length, kind);
     XLOPER12 *owned[] = {&value}; (void)excel12v(xlFree, NULL, 1, owned); return code;
 }
-static double buffer_number(const void *p, size_t i, char kind) {
-    if (kind == 'F') { return ((const double *)p)[i]; } if (kind == 'J') { return (double)((const uint32_t *)p)[i]; } return (double)((const uint64_t *)p)[i];
+static double buffer_number(const void *p, size_t i, char kind) { if (kind == 'F') { return ((const double *)p)[i]; } if (kind == 'J') { return (double)((const uint32_t *)p)[i]; } return (double)((const uint64_t *)p)[i];
 }
-static void emit(double value, size_t *count) {
-    if (*count < 16384) { output[*count].xltype = xltypeNum; output[(*count)++].val.num = value; }
+static void emit(double value, size_t *count) { if (*count < 16384) { output[*count].xltype = xltypeNum; output[(*count)++].val.num = value; }
 }
-static void emit_buffer(const void *p, size_t n, char kind, size_t *count) {
-    for (size_t i = 0; i < n; ++i) { emit(buffer_number(p, i, kind), count); }
+static void emit_buffer(const void *p, size_t n, char kind, size_t *count) { for (size_t i = 0; i < n; ++i) { emit(buffer_number(p, i, kind), count); }
 }
-static int prepare(const char *kinds, const struct argument *args, void **p, size_t *n, double *d, uint64_t *u, struct source *source) {
-    size_t capacity = 3;
+static int prepare(const char *kinds, const struct argument *args, void **p, size_t *n, double *d, uint64_t *u, struct source *source) { size_t capacity = 3;
     for (size_t i = 0; kinds[i] != '\0'; ++i) {
         d[i] = args[i].number; if (kinds[i] == 'D') { continue; }
         if (strchr("UZK", kinds[i]) != NULL) {
@@ -75,8 +64,7 @@ static int prepare(const char *kinds, const struct argument *args, void **p, siz
         if (kinds[i] == 'R') { source->words = p[i]; source->length = n[i]; } else { capacity += n[i]; }
     } return capacity > 16384 ? RM_SAMPLING_INVALID_INPUT : 0;
 }
-static void render(const char *layout, void *const *p, const size_t *n, const double *d, const uint64_t *u, double value, uint64_t slot, const char *kinds) {
-    if (strcmp(layout, "v") == 0) { return; } size_t count = 0;
+static void render(const char *layout, void *const *p, const size_t *n, const double *d, const uint64_t *u, double value, uint64_t slot, const char *kinds) { if (strcmp(layout, "v") == 0) { return; } size_t count = 0;
     for (size_t j = 0; layout[j] != '\0'; ++j) {
         char c = layout[j];
         if (c == 'v') { emit(value, &count); continue; } if (c == 't') { emit((double)slot, &count); continue; }
@@ -90,8 +78,7 @@ enum function {
 #include "udf_list.h"
 };
 #undef UDF
-static XLOPER12 *invoke(enum function fn, const char *kinds, const struct argument *args) {
-    void *p[7] = {NULL}; size_t n[7] = {0}; double d[7] = {0}; uint64_t u[7] = {0}; struct source s = {0}; int32_t code = 0;
+static XLOPER12 *invoke(enum function fn, const char *kinds, const struct argument *args) { void *p[7] = {NULL}; size_t n[7] = {0}; double d[7] = {0}; uint64_t u[7] = {0}; struct source s = {0}; int32_t code = 0;
     double out = 0; uint64_t ui = 0; uint64_t slot = 0; uint32_t ki = 0; int32_t bi = 0; size_t zi = 0; const char *layout = "v"; double value = 0;
     size_t argc = strlen(kinds); code = prepare(kinds, args, p, n, d, u, &s);
     if (code == 0) { switch (fn) {
@@ -178,8 +165,7 @@ static const struct registration registrations[] = {
 #include "udf_list.h"
 };
 #undef UDF
-static void text(XLOPER12 *out, XCHAR *buffer, const char *input) {
-    size_t n = strlen(input); if (n > 255) { n = 255; }
+static void text(XLOPER12 *out, XCHAR *buffer, const char *input) { size_t n = strlen(input); if (n > 255) { n = 255; }
     buffer[0] = (XCHAR)n;
     for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)input[i]; }
     out->xltype = xltypeStr; out->val.str = buffer;

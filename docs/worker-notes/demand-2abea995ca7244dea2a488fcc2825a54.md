@@ -11,3 +11,4 @@ Refactored conversion and rendering into small helpers. Using a temporary native
 Native replay reached 356 representable fixture rows; corrected empty-result handling and retained exact 2^53 skips. Splitting test helpers to meet analyzer complexity limits.
 Native harness passes: 44 UDFs, 356 replayed f64 rows, 3580 exact-rule integer skips, zero differences. Added an independent required-export list so deleting a registration names its C export.
 Negative missing-results test fails as required. Gate found the repository disallows new lint exceptions; changed replay inclusion to a macro include without an exception.
+Kept the required worker note as the only non-XLL change; the checkout already contained unrelated merged Excel work, which remains untouched.
