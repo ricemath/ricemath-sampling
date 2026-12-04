@@ -11,3 +11,4 @@ Both Rust test modes and rustdoc passed; gate is building embedded and binding t
 C smoke test passed (416 checks), embedded static library and documented C examples passed; Go checks running.
 Go lint, race tests, and benchmarks passed. Cross builds continue; retained XLL failure not yet reached.
 Building the Windows C API target directly to inspect imports while Go cross-compilation completes.
+Windows C API imports bcryptprimitives.dll; checking Wine support to confirm error 126 root cause.
