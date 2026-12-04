@@ -125,14 +125,14 @@ fn dispatch<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> R
         37 => {
             let covariance = floats::<T>(a.list()?); let n = count(a.slot()?)?;
             let size = if a.0.is_empty() { n.checked_mul(n).filter(|&v| v <= LIMIT).ok_or_else(bad)? } else { count(a.slot()?)? }; a.end()?; let mut lower = vec![T::ZERO; size];
-            core(normal::cholesky_lower(&covariance, n, &mut lower), &["covariance", "n", "lower"])?; emit(out, &lower);
+            core(normal::cholesky_lower(&covariance, n, &mut lower), &["covariance", "covariance_len", "n", "lower", "lower_len"])?; emit(out, &lower);
         }
         38..=40 => {
             let mean = if function == 38 { floats::<T>(a.list()?) } else { Vec::new() };
             let lower = if function == 38 { floats::<T>(a.list()?) } else { Vec::new() };
             let n = count(a.slot()?)?; let mut values = vec![T::ZERO; n]; let mut rng = Words { words: a.0.iter(), exhausted: false };
             let r = match function { 38 => normal::multivariate_normal(&mean, &lower, &mut values, &mut rng), 39 => normal::unit_sphere(&mut values, &mut rng), _ => normal::unit_ball(&mut values, &mut rng) };
-            core(r, if function == 38 { &["mean", "lower", "out"] } else { &["out"] })?;
+            core(r, if function == 38 { &["mean", "mean_len", "lower", "lower_len", "out", "out_len"] } else { &["out"] })?;
             if rng.exhausted { return Err(bad()); } emit(out, &values);
         }
         _ => return more::<T>(function, a, out),
@@ -254,10 +254,10 @@ fn build<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
     let weights = if function == 23 { integers(args) } else { Vec::new() }; let float_weights = if function == 23 { Vec::new() } else { floats::<T>(args) };
     let (mut scaled, mut threshold, mut aliases, mut work) = (vec![0; n], vec![0; n], vec![0; n], vec![0; n]);
     if function == 27 {
-        out.push(f64::from(core(alias::alias_weights_from_float(&float_weights, &mut scaled), &["weights", "scaled"])?)); emit_int(out, &scaled);
+        out.push(f64::from(core(alias::alias_weights_from_float(&float_weights, &mut scaled), &["weights", "weights_len", "scaled", "scaled_len", "out"])?)); emit_int(out, &scaled);
     } else {
         let total = if function == 23 { core(alias::alias_build(&weights, &mut threshold, &mut aliases, &mut work), &["weights", "weights_len", "threshold", "threshold_len", "alias", "alias_len", "work", "work_len", "out"])? }
-            else { core(alias::alias_build_float(&float_weights, &mut scaled, &mut threshold, &mut aliases, &mut work), &["weights", "scaled", "threshold", "alias", "work"])? };
+            else { core(alias::alias_build_float(&float_weights, &mut scaled, &mut threshold, &mut aliases, &mut work), &["weights", "weights_len", "scaled", "scaled_len", "threshold", "threshold_len", "alias", "alias_len", "work", "work_len", "out"])? };
         out.push(f64::from_bits(total)); if function == 28 { emit_int(out, &scaled); } emit_int(out, &threshold);
         out.extend(aliases.into_iter().map(f64::from)); out.extend(work.into_iter().map(f64::from));
     }
