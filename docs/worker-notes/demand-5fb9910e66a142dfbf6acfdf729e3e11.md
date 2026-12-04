@@ -11,3 +11,5 @@ Full gate reached mandatory Go race tests after staticcheck and golangci-lint pa
 Go race tests and benchmarks passed. Gate is compiling all five cross targets before WebAssembly and remaining bindings.
 All Go cross builds passed; WebAssembly replay matched 7293 fixture rows bit for bit. Python and remaining bindings are running.
 Python: 222 tests; Perl: 664 tests; MATLAB/Octave and Excel checks passed. Only absent Excel file guards printed SKIPPED. Final XLL checks running.
+Final: implementation complete; 51 Node regression tests pass, shell syntax and Prettier pass. Full gate exits 1 at unchanged XLL clang-tidy commands: misc-include-cleaner requires a direct size_t header in excel-xll/src/xll.c:29 and excel-xll/tests/harness.c:22. These source paths are outside this task; no lint settings weakened. GATE GREEN was not reached.
+Retained repository-file guards: no C files, no JavaScript files, excel/manifest.xml, and excel/tools/addin.mjs. No workflow added; launcher must include retained guards in its commit message.
