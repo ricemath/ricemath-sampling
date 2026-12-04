@@ -281,5 +281,92 @@ def wrapper(name: str, slot: dict[str, Entry]) -> str:
     )
     return "\n".join(
         [
-            "function [out, err] = {}({})".format(n
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2714 bytes)
+            "function [out, err] = {}({})".format(name, ", ".join(names)),
+            *help_lines,
+            "  if nargout > 1",
+            f"    [out, err] = ricemath_sampling_call({call});",
+            "  else",
+            f"    out = ricemath_sampling_call({call});",
+            "    err = [];",
+            "  end",
+            "end",
+            "",
+        ]
+    )
+
+
+VERSION = "\n".join(
+    [
+        "function text = version()",
+        "% VERSION  Version text of the C library.",
+        "%   TEXT = ricemath.sampling.version()",
+        "%   Output: char row vector.",
+        "%   Errors: none.",
+        "%   " + COPYRIGHT,
+        "  text = ricemath_sampling_mex('version');",
+        "end",
+        "",
+    ]
+)
+
+
+def render() -> dict[Path, str]:
+    """Return the complete generated file contents."""
+    bound, _ = parse()
+    files = {
+        OUT / "ricemath_sampling_mex_table.h": table(bound),
+        OUT / "miss_hit.cfg": "enable: false\n",
+        OUT / "+ricemath" / "+sampling" / "version.m": VERSION,
+    }
+    for name, slot in bound.items():
+        files[OUT / "+ricemath" / "+sampling" / (name + ".m")] = wrapper(name, slot)
+    files.update(slice_files())
+    return files
+
+
+def check(files: dict[Path, str]) -> int:
+    """Compare expected files and report changed or stale output."""
+    bad = False
+    for path, text in files.items():
+        have = path.read_text() if path.exists() else ""
+        if have != text:
+            bad = True
+            sys.stdout.writelines(
+                difflib.unified_diff(
+                    have.splitlines(keepends=True),
+                    text.splitlines(keepends=True),
+                    str(path),
+                    "generated",
+                )
+            )
+    for path in OUT.rglob("*"):
+        if path.is_file() and path not in files:
+            bad = True
+            print(f"stale file: {path}")
+    return 1 if bad else 0
+
+
+def main(argv: list[str]) -> int:
+    """List, validate or generate the bindings."""
+    bound, skipped = parse()
+    if "--list" in argv:
+        print(
+            "\n".join(sorted(set(bound) | {"shuffle" if n == "shuffle_u64" else n for n in SLICES}))
+        )
+    elif "--list-skipped" in argv:
+        sys.stdout.write("".join(n + "\n" for n in skipped if n not in SLICES))
+    elif "--check" in argv:
+        return check(render())
+    else:
+        files = render()
+        for path, text in files.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        for path in OUT.rglob("*.m"):  # a wrapper of a function that is no longer bound
+            if path not in files:
+                path.unlink()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
