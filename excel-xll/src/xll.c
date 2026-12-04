@@ -1,7 +1,6 @@
 /* Native Excel adapter: conversion and C API dispatch only. */
 #include "xll_abi.h"
 #include "ricemath_sampling.h"
-#include <windows.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <math.h>
