@@ -14,9 +14,9 @@ interface Plan {
   isInt: (i: number, len: number) => boolean;
 }
 type Planner = (a: Slots) => Plan | undefined;
-
 const n = Number;
 const col = (v: readonly (number | bigint)[]): number[][] => v.map((x): number[] => [n(x)]);
+const doubles = (a: Slots): number[][] => col(a.map(f));
 const plan = (run: () => unknown, slots: Slots = [], isInt = (): boolean => false): Plan => ({
   run,
   slots,
@@ -28,7 +28,16 @@ const sampler = (name: string, k: number): [string, Planner] => [
   name,
   (a) => plan(() => funcs[name]?.(...a.slice(0, k).map(f), col(a.slice(k))), a.slice(k)),
 ];
-const doubles = (a: Slots): number[][] => col(a.map(f));
+/** Split `parts` count-prefixed segments off the front; the last item holds the rest. */
+function split(a: Slots, parts: number): Slots[] {
+  const out: Slots[] = [];
+  let at = 0;
+  for (let p = 0; p < parts; p += 1) {
+    out.push(a.slice(at + 1, at + 1 + n(a[at])));
+    at += 1 + n(a[at]);
+  }
+  return [...out, a.slice(at)];
+}
 
 const planners = new Map<string, Planner>([
   sampler("standard_normal", 0),
@@ -40,11 +49,8 @@ const planners = new Map<string, Planner>([
   [
     "alias_sample",
     (a) => {
-      const [nt, na] = [n(a[0]), n(a[1 + n(a[0])])];
-      const total = a[2 + nt + na] ?? 0n;
-      const [thr, rest] = [a.slice(1, 1 + nt), a.slice(3 + nt + na)];
-      const alias = doubles(a.slice(2 + nt, 2 + nt + na));
-      return plan(() => fn.alias_sample(col(thr), alias, n(total), col(rest)), [...thr, total, ...rest]);
+      const [thr = [], alias = [], [total = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
+      return plan(() => fn.alias_sample(col(thr), doubles(alias), n(total), col(rest)), [...thr, total, ...rest]);
     },
   ],
   ["alias_weights_from_float", (a) => plan(() => fn.alias_weights_from_float(doubles(a)), [], (i) => i > 0)],
@@ -55,18 +61,15 @@ const planners = new Map<string, Planner>([
   [
     "cholesky_lower",
     (a) => {
-      const k = n(a[0]);
-      const cov = doubles(a.slice(1, 1 + k));
-      return a.length === k + 2 ? plan(() => fn.cholesky_lower(cov, f(a[1 + k] ?? 0n))) : undefined;
+      const [cov = [], [k = 0n, ...extra]] = split(a, 1) as [Slots, Slots];
+      return extra.length === 0 ? plan(() => fn.cholesky_lower(doubles(cov), f(k))) : undefined;
     },
   ],
   [
     "multivariate_normal",
     (a) => {
-      const [nm, nl] = [n(a[0]), n(a[1 + n(a[0])])];
-      const rest = a.slice(3 + nm + nl);
-      const [mean, lower] = [doubles(a.slice(1, 1 + nm)), doubles(a.slice(2 + nm, 2 + nm + nl))];
-      return plan(() => fn.multivariate_normal(mean, lower, f(a[2 + nm + nl] ?? 0n), col(rest)), rest);
+      const [mean = [], lower = [], [out = 0n, ...rest]] = split(a, 2) as [Slots, Slots, Slots];
+      return plan(() => fn.multivariate_normal(doubles(mean), doubles(lower), f(out), col(rest)), rest);
     },
   ],
 ]);
