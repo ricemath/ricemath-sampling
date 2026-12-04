@@ -6,3 +6,4 @@ README already contained both merged links and no markers; made their formatting
 Focused documentation suite passed all 14 Rust tests. README marker/link checks and git diff --check passed; full gate continues.
 Rust, no_std, C and Go checks passed; WebAssembly replay matched 7293 rows. Gate now checks language bindings; no failure reproduced yet.
 Python passed 222 tests; Perl and MATLAB gate stages passed. Octave package tests passed 2/2 and replay matched 7293 rows; continuing Excel and XLL checks.
+Gate reproduced Clang uninitialized-read error in XLL registration signature buffer. Initialized that local buffer; no lint or test weakened. Next: analyzer and full gate.
