@@ -258,7 +258,7 @@ static void rmx_slice_run(int nlhs, mxArray **plhs, int nrhs, const mxArray **pr
     }
     if (mxGetScalar(prhs[2]) != 0.0 && strlen(name) + 4 < sizeof name) {
         char candidate[64];
-        (void)snprintf(candidate, sizeof candidate, "%s_f32", name);
+        (void)snprintf(candidate, sizeof candidate, "%.59s_f32", name);
         for (size_t j = 0; j < sizeof rmx_slices / sizeof rmx_slices[0]; j++) {
             if (strcmp(candidate, rmx_slices[j].name) == 0) {
                 (void)memcpy(name, candidate, strlen(candidate) + 1);

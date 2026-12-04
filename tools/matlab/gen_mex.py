@@ -62,11 +62,11 @@ def slice_files() -> dict[Path, str]:
         inputs, outputs, lengths = SLICES[base]
         ins, outs = [v.split(":")[0] for v in inputs.split()], outputs.split()
         params = [p.strip() for p in match[2].split(",")]
-        parsed = [re.fullmatch(r"(?:const )?(\w+)\s*\*?\s+(\w+)", p) for p in params]
+        parsed = [re.fullmatch(r"(?:const )?(\w+)\s+\*?\s*(\w+)", p) for p in params]
         types = {m[2]: m[1] for m in parsed if m}
         pointers = {m[2] for p, m in zip(params, parsed, strict=True) if m and "*" in p}
         fn = "rmx_slice_" + cname
-        lines += [f"static int32_t {fn}(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)", "{"]
+        lines += [f"static int32_t {fn}(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)", "{", "    (void)src;"]
         call, buffers = [], []
         for i, name in enumerate(ins):
             typ = types.get(name, "size_t")
