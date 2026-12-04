@@ -196,7 +196,7 @@ static int check_scope(HMODULE dll) { static const char *const required[] = {"un
         if (row == sizeof procedures / sizeof procedures[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
     } return missing;
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): docs.c shares the harness callback and export loader
+#include "docs.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
