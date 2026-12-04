@@ -16,7 +16,7 @@ function test_pkg()
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-            fileparts(which('ricemath_sampling_mex')));
+           fileparts(which('ricemath_sampling_mex')));
     clear ricemath_sampling_mex ricemath_sampling_call;
     pkg('load', 'ricemath-sampling');
     assert(strncmp(which('ricemath_sampling_mex'), folder, numel(folder)));

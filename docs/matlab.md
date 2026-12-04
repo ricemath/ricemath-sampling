@@ -21,7 +21,8 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 In Octave, still from the repository root:
 
 ```octave
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
 addpath('matlab/pkg');
 archive = build_pkg(tempname(), which('ricemath_sampling_mex'));
@@ -48,7 +49,8 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_sampling_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
     '-output', 'ricemath_sampling_mex');
-addpath('matlab/src', 'matlab/generated', 'target/matlab');
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
 ```
 
 Use the host's static-library name and system linker options on other platforms.
@@ -220,5 +222,8 @@ fprintf('error: %s (%s), empty=%d\n', err.kind_name, err.field, isempty(value));
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-OUTPUT_PENDING
+uniform: 0.5
+exponential: 0.490414626506
+normal: 4.91075795952
+beta single: 0.437467992306
 ```
