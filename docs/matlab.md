@@ -2,9 +2,8 @@
 
 ## Status
 
-The `ricemath.sampling` namespace calls the C library through one MEX gateway. It is not published; no Octave repository
-or MATLAB File Exchange upload is made. The Octave package includes a compiled MEX file for the host that built it.
-Rebuild for a different platform, architecture or Octave ABI.
+`ricemath.sampling` calls the C library through one MEX gateway. It is not published.
+The package contains a host-specific MEX; rebuild for another platform, architecture or Octave ABI.
 
 ## Build with Octave
 
@@ -29,12 +28,10 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-sampling');
 ```
 
-`build_pkg(out_dir, mex_file)` returns the absolute path to `ricemath-sampling-0.1.0.tar.gz`. Choose an output directory
-outside the checkout. The builder checks the version against `Cargo.toml`, stages the source helper, generated
-namespace, MEX, DESCRIPTION, an INDEX from the generator's `--list`, and both licences. Staging is removed on return or
-failure. The completed tarball stays in `out_dir`. Python 3 is needed to build the package, not to use it. `pkg load
-ricemath-sampling` makes the installed namespace available in a new session. Use `pkg uninstall ricemath-sampling` to
-remove it.
+`build_pkg(out_dir, mex_file)` returns `ricemath-sampling-0.1.0.tar.gz` as an absolute path outside the checkout.
+It checks the Cargo version and stages the helper, namespace, MEX, DESCRIPTION, INDEX from `--list`, and both licences.
+Staging is cleaned on return or failure; the archive remains in `out_dir`. Building requires Python 3; use does not.
+In later sessions, run `pkg load ricemath-sampling`; remove with `pkg uninstall ricemath-sampling`.
 
 ## Build with MATLAB
 
@@ -50,16 +47,15 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Use the host's static-library name and system linker options on other platforms. The gate runs Octave only: no MATLAB
-licence is available. MATLAB compilation and `checkcode` are owner steps (D54). The Octave package builder and `%!test`
-runner are Octave tools; MATLAB users add the source and generated directories directly.
+Adjust library names and linker options for other platforms. The gate runs Octave; no MATLAB licence is available.
+MATLAB compilation and `checkcode` are owner steps (D54). MATLAB users add the directories directly;
+the package builder and `%!test` runner require Octave.
 
 ## API
 
-All calls below use the prefix `ricemath.sampling.`. `words` is a caller-supplied `uint64` vector in draw order,
-consumed from its start on each call. No generator or persistent random state is supplied. A repeated fixed word is
-suitable only for demonstrations, not for random sampling. Supply enough words for rejection loops; exhausted words
-throw `ricemath:sampling:words` in either output form.
+Calls use the prefix `ricemath.sampling.`. Supply a `uint64` vector of random `words` in draw order.
+Each call starts at the vector's beginning; no generator or persistent state is supplied.
+Repeated fixed words are for demonstrations only. Exhaustion throws `ricemath:sampling:words` in either output form.
 
 Real numeric arguments use `double` by default. Any `single` argument selects the C `_f32` variant when one exists. The
 optional `precision` argument of `uniform_open`, `uniform_fine`, `standard_normal`, and `reservoir_skip_start` is
@@ -69,9 +65,8 @@ rounded double. Scalar operations broadcast scalar arguments to one common array
 Array evaluation consumes words in column order. Slice operations accept full real vectors and return column vectors.
 Indices, aliases and slots retain zero-based C indexing.
 
-In the C column below, `rm_sampling_` is implicit; `/ _f32` means the base export and the export with `_f32` appended.
-The arguments column lists the MATLAB arguments in order; bracketed arguments are optional. The results column lists all
-normal outputs in order, before the optional final `err`.
+C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments and results are listed in order;
+brackets mark optional arguments. Optional `err` follows all normal results.
 
 | Function | C export suffix | MATLAB arguments | Results |
 |---|---|---|---|
@@ -160,29 +155,24 @@ no error state is retained between calls.
 
 ## Bits
 
-The gateway calls the C/Rust methods and does not recompute samples. Equal input precision, argument bits, buffers and
-ordered random words give equal result bits. All transcendental calculations stay in the Rust core through `libm`.
-Matching seeds alone does not establish equality: the caller must also match the source algorithm and draw order. Single
-precision can change branches and the number of words consumed. See [the C API](c-api.md) for the common bit contract.
+Equal input precision, argument bits, buffers and ordered random words give equal result bits through C/Rust.
+Transcendentals use `libm`. Match source algorithm and draw order, not just seeds; single precision can change
+branches and word consumption. See [the C API](c-api.md) for the bit contract.
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh` from the repository root. The MATLAB steps check:
+Run `nice -n 10 tools/gate.sh` from the repository root. Its MATLAB checks cover:
 
-- `python3 -I tools/matlab/gen_mex.py --check` for generated wrappers and tables.
-- `mh_style`, `mh_lint`, and `mh_metric --ci` over `matlab/` (or `--brief` where
-  the installed tool has no `--ci` flag).
-- The gateway C with GCC warnings and analyzer, clang-tidy and cppcheck.
+- Generated wrappers: `python3 -I tools/matlab/gen_mex.py --check`.
+- `mh_style`, `mh_lint`, `mh_metric --ci` over `matlab/` (`--brief` if `--ci` is unavailable).
+- Gateway C: GCC warnings and analyzer, clang-tidy and cppcheck.
 - MEX compilation and every `matlab/tests/test_*.m` through `run_tests()`.
-- Native fixture replay with the same result bits, status and error details,
-  including both precisions, via `RICEMATH_SAMPLING_RESULTS`.
-- `test_docs.m`: exact script and printed output, a changed-line rejection and
-  every public name from `--list` in this document.
-- `test_pkg.m`: build, local install, load, a call and uninstall in a temporary
-  prefix and package list in a fresh Octave process, with directory cleanup.
+- Both precisions' fixture bits, status and details via `RICEMATH_SAMPLING_RESULTS`.
+- `test_docs.m`: script, output, changed-line rejection and every `--list` name.
+- `test_pkg.m`: temporary build/install/load/call/uninstall in a fresh process, with cleanup.
 
-MATLAB lint exceptions use only `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style --
-<reason>`. The test suite uses Octave `%!test` blocks; new documentation and package tests complete in under one minute.
+Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+Octave `%!test` documentation and package checks finish in under one minute.
 
 ## Example
 
