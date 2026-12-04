@@ -13,3 +13,5 @@ Focused replay passed: 372 equal-bit rows, 3582 rows outside the Excel numeric-c
 Gate Excel TypeScript, ESLint and Prettier checks passed; the full Excel Node step is running.
 All 29 Excel tests passed; gate stopped on XLL include-cleaner size_t findings. Moved existing stddef.h includes first under the owner R5 lint-only exception.
 Wine initially could not create its server in read-only /run/user/1001. Retrying with a writable runtime directory inside target/.
+Include reordering did not fix clang-tidy and was reverted. Excel checks remain green; a durable XLL build/gate repair exceeds the authorized scope.
+Stopped with NEEDS_OWNER.json: retained Excel implementation passes all 29 tests and 372 replay rows; protected XLL gate/build or factory environment repair requires owner direction. No implementation changes retained.
