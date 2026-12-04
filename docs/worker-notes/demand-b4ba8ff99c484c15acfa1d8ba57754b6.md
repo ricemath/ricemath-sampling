@@ -4,3 +4,4 @@ Validate the resolved document and run the required repository gate.
 Leave git metadata untouched; the launcher records the resolved tree.
 Resolved README by retaining both MATLAB/Octave and Excel links; focused Node assertions and git diff --check passed. Full gate is running.
 Gate prerequisites, fixture checks, lint checks, workspace tests, README link tests, and doctests passed; no_std and binding checks continue.
+no_std tests, microcontroller builds, C smoke tests, and C documentation examples passed; gate is checking Go bindings next.
