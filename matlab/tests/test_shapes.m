@@ -90,3 +90,11 @@ end
 %! assert(size(x), [2, 1]);
 %! assert(ricemath.sampling.cholesky_lower(single([4, 0, 0, 9]), 2), single([2; 0; 0; 3]));
 %! assert(ricemath.sampling.multinomial(10, single([0, 1]), words), uint64([0; 10]));
+%! [items, seen] = ricemath.sampling.reservoir_offer(uint64(0), 0, intmax('int64'), words);
+%! assert(items, uint64(intmax('int64')));
+%! try
+%!   ricemath.sampling.unit_sphere(2, uint64([]));
+%!   error('test:missing', 'expected exhausted words');
+%! catch err
+%!   assert(err.identifier, 'ricemath:sampling:words');
+%! end
