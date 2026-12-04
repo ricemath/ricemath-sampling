@@ -2,7 +2,6 @@ import { cp, mkdir, readFile, readdir, writeFile, access } from "node:fs/promise
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFile(resolve(root, path), "utf8");
 const fail = (message) => {
@@ -12,7 +11,6 @@ const shape = (type) => ({
   type: /boolean/.test(type) ? "boolean" : /string|Cell/.test(type) ? "any" : "number",
   dimensionality: /\[\]|Rows/.test(type) ? "matrix" : "scalar",
 });
-
 async function metadata(check) {
   const functions = [];
   for (const file of (await readdir(resolve(root, "src")))
@@ -65,7 +63,6 @@ async function metadata(check) {
     await writeFile(resolve(root, "generated/functions.json"), output);
   }
 }
-
 function xmlElements(xml) {
   const stack = [],
     elements = [];
@@ -97,7 +94,6 @@ function xmlElements(xml) {
   if (end !== xml.length || stack.length || roots !== 1) fail("Invalid XML document");
   return elements;
 }
-
 const assets = [
   "excel/src/functions.html",
   "excel/src/register.js",
@@ -136,7 +132,6 @@ async function manifest() {
     );
   }
 }
-
 async function build(out) {
   if (!out) fail("build requires an output directory");
   await manifest();
@@ -168,7 +163,6 @@ async function build(out) {
   }
   await cp(wasm, resolve(dest, "excel/src/sampling.wasm"));
 }
-
 try {
   const [command, argument] = process.argv.slice(2);
   if (command === "functions-json") await metadata(argument === "--check");
