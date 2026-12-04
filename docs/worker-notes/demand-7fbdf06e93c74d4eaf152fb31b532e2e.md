@@ -2,3 +2,4 @@ I will inspect the plan and current Excel implementation, then complete the pack
 I will keep changes within the named task paths and this required work record, preserve fixture provenance, and use only local sources.
 I will run focused Node checks and the declared project gate, recording failures and results here.
 Inspection: the prior attempt already supplied all six Excel files and gate steps; validating and repairing that implementation rather than duplicating it.
+Focused wasm tests exposed rejection of the prior large-bound replay words. Replaced that property-test input with an accepted word, added exhaustion/error-kind coverage, and used the named INVALID_INPUT status.

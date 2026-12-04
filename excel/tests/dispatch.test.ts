@@ -40,12 +40,21 @@ await test("four custom functions replay the f64 wrapper", (): void => {
       .map((v: bigint): [number | string] => [v > 2n ** 53n ? v.toString() : Number(v)]),
   );
   assert.equal(
-    uniform_below(2 ** 64 - 2048, rng),
-    sampling.f64.uniformBelow(BigInt(2 ** 64 - 2048), words).toString(),
+    uniform_below(2 ** 64 - 2048, [[2 ** 63 + 2048]]),
+    sampling.f64.uniformBelow(BigInt(2 ** 64 - 2048), [BigInt(2 ** 63 + 2048)]).toString(),
   );
   assert.deepEqual(shuffle([], []), []);
   assert.deepEqual(shuffle([[1]], []), [[1]]);
   assert.deepEqual(shuffle([[2 ** 53]], []), [[2 ** 53]]);
+});
+
+await test("exhausted random words report VALUE", (): void => {
+  assert.throws((): unknown => uniform_fine([]), { code: "#VALUE!" });
+  assert.throws((): unknown => uniform_below(10, []), { code: "#VALUE!" });
+  assert.throws((): unknown => uniform_below(2 ** 64 - 2048, rng), {
+    code: "#VALUE!",
+    message: /uniform_below/,
+  });
 });
 
 await test("invalid integers and core inputs name the input with NUM", (): void => {
@@ -62,6 +71,9 @@ await test("error kinds, factory and unrelated exceptions", (): void => {
     STATUS.INVALID_INPUT,
     STATUS.NO_VALUE,
     STATUS.NO_CONVERGENCE,
+    STATUS.NULL_POINTER,
+    STATUS.PANIC,
+    STATUS.UNKNOWN_ERROR,
     STATUS.BAD_CALL,
   ]) {
     const error = new SamplingError(status, "n", "reason");

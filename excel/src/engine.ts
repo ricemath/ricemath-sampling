@@ -1,4 +1,4 @@
-import { SamplingError } from "../../wasm/js/sampling.js";
+import { SamplingError, STATUS } from "../../wasm/js/sampling.js";
 import type { Sampling } from "../../wasm/js/sampling.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
@@ -30,7 +30,7 @@ export function call<T>(fn: () => T): T {
 /** Validate an Excel integer before converting it to a wrapper u64. */
 export function uint64(value: number, name: string): bigint {
   if (!Number.isFinite(value) || !Number.isInteger(value) || value < 0 || value >= 2 ** 64) {
-    throw new SamplingError(1, name, "must be a whole number in [0, 2^64)");
+    throw new SamplingError(STATUS.INVALID_INPUT, name, "must be a whole number in [0, 2^64)");
   }
   return BigInt(value);
 }
