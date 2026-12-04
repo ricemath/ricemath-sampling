@@ -214,12 +214,22 @@ static void test_new_udfs(HMODULE dll) {
     }
 }
 
+static int check_scope(HMODULE dll) {
+    static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
+    int missing = 0;
+    for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
+        size_t row = 0; while (row < sizeof replay_names / sizeof replay_names[0] && strcmp(required[i], replay_names[row]) != 0) { ++row; }
+        char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", required[i]);
+        if (row == sizeof replay_names / sizeof replay_names[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
+    } return missing;
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibrary: %lu\n", GetLastError()); return 2; }
+    if (check_scope(dll) != 0) { (void)FreeLibrary(dll); return 1; }
     test_udfs(dll);
     test_new_udfs(dll);
     failures += replay(dll, argc > 2 ? argv[2] : NULL);

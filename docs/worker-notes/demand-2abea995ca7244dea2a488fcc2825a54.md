@@ -8,3 +8,4 @@ Implemented the shared adapter and all 44 rows. Cross-link requires the Rust-rep
 Focused strict C builds and clang-tidy started; all exports also have independent C comparison cases in the harness.
 Wine is blocked by a read-only /run/user runtime directory. Strict compilation found and fixed MinGW format and pointer-generation issues; analyzer refactoring follows.
 Refactored conversion and rendering into small helpers. Using a temporary native Windows-API shim to exercise identical C paths despite the Wine sandbox restriction.
+Native replay reached 356 representable fixture rows; corrected empty-result handling and retained exact 2^53 skips. Splitting test helpers to meet analyzer complexity limits.
