@@ -115,7 +115,7 @@ static int replay(HMODULE dll, const char *path) {
     static char line[1048576]; static uint64_t raw[32768]; static uint64_t want[32768];
     if (unavailable(UINT64_C(9007199254740992)) || !unavailable(UINT64_C(9007199254740993)) || !unavailable(UINT64_MAX)) { ++differences; }
     while (fgets(line, sizeof line, file) != NULL) {
-        if (sscanf(line, "END %zu", &end) == 1) { break; }
+        if (strncmp(line, "END ", 4) == 0) { end = (size_t)strtoull(line + 4, NULL, 10); break; }
         char *fields[8]; char *next = line; for (size_t i = 0; i < 8; ++i) { fields[i] = strtok(i == 0 ? next : NULL, " \r\n"); }
         if (fields[7] == NULL || strcmp(fields[0], "R") != 0) { ++differences; continue; } ++rows;
         if (strcmp(fields[1], "f64") != 0) { ++other; continue; }
@@ -130,5 +130,5 @@ static int replay(HMODULE dll, const char *path) {
         if (bad && ++differences <= 10) { (void)fprintf(stderr, "XLL difference: %s %s (parse %d)\n", fields[2], fields[3], skip); }
     }
     if (rows != end || ferror(file)) { ++differences; } (void)fclose(file);
-    (void)printf("XLL replay: %zu replayed, %zu integers above 2^53 skipped, %zu other precision/unregistered, %d differences\n", replayed, skipped, other, differences); return differences;
+    (void)printf("XLL replay: %llu replayed, %llu integers above 2^53 skipped, %llu other precision/unregistered, %d differences\n", (unsigned long long)replayed, (unsigned long long)skipped, (unsigned long long)other, differences); return differences;
 }
