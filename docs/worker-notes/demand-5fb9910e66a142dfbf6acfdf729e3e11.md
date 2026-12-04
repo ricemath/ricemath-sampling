@@ -4,3 +4,4 @@ Will run focused tests and tools/gate.sh; keep changes within the authorized gat
 Regression tests written first; checking that the original gate fails the new prerequisite contract before implementation.
 Added fail-fast checks and 45 regression cases; focused tests pass. Reviewing shell structure before running the complete gate.
 46 focused Node tests pass in under one second, including shell syntax. Complete gate is running with installed prerequisites.
+Added malformed-hash and missing-tag edge cases; retained file guards for C/JavaScript sources, excel/manifest.xml, and excel/tools/addin.mjs. Full gate has passed initial Rust/C/lint checks.

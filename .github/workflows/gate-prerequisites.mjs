@@ -82,7 +82,7 @@ esac`;
 function rejects(options, message) {
   const result = run(options);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(message), result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
   assert.doesNotMatch(
     result.stdout + result.stderr,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
@@ -139,6 +139,7 @@ for (const action of [
 for (const workflow of [
   undefined,
   "steps:\n  - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567 # v4\n",
+  `steps:\n  - uses: owner/repo/sub/action@${"A".repeat(40)} # v1`,
 ]) {
   test(`workflow validation accepts ${workflow ? "a full commit hash" : "no workflows"}`, () => {
     const result = run({ workflow });
