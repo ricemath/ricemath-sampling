@@ -4,3 +4,5 @@ Fix only the gate and its regression tests; run focused tests and the full proje
 Existing prerequisite checks present; investigating Wine error 126 and DLL imports before changes.
 Baseline prerequisite regression suite: 51 tests pass. Full gate running to reproduce XLL load failure.
 Full gate has passed prerequisite, fixture, C/JS/Python lint checks; waiting for XLL artifacts to inspect imports.
+Wine 9 and Rust 1.100 installed; checking whether the XLL pulls standard-library DLL dependencies unavailable in Wine.
+Native Rust workspace and doc tests passed; full gate continues through no_std and binding checks.
