@@ -29,10 +29,18 @@ CAST = {
 # Inputs name:type (T is the selected float); outputs name:length expression.
 SLICES = {
     "shuffle_u64": ("items:u", "items", {}),
-    "alias_build": ("weights:u", "threshold alias out", {"threshold": "weights", "alias": "weights", "work": "weights"}),
+    "alias_build": (
+        "weights:u",
+        "threshold alias out",
+        {"threshold": "weights", "alias": "weights", "work": "weights"},
+    ),
     "alias_sample": ("threshold:u alias:j total:u", "out", {}),
     "alias_weights_from_float": ("weights:T", "scaled out", {"scaled": "weights"}),
-    "alias_build_float": ("weights:T", "scaled threshold alias out", {"scaled": "weights", "threshold": "weights", "alias": "weights", "work": "weights"}),
+    "alias_build_float": (
+        "weights:T",
+        "scaled threshold alias out",
+        {"scaled": "weights", "threshold": "weights", "alias": "weights", "work": "weights"},
+    ),
     "cholesky_lower": ("covariance:T n:z", "lower", {"lower": "covariance"}),
     "multivariate_normal": ("mean:T lower:T", "out", {"out": "mean"}),
     "unit_sphere": ("count:z", "out", {"out": "count"}),
@@ -48,7 +56,38 @@ SLICES = {
     "weighted_reservoir_offer": ("items:u keys:T len:z item:u weight:T", "items keys len", {}),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
 }
-TYPES = {"double": "mxDOUBLE_CLASS", "float": "mxSINGLE_CLASS", "uint64_t": "mxUINT64_CLASS", "uint32_t": "mxUINT32_CLASS", "size_t": "mxUINT64_CLASS"}
+TYPES = {
+    "double": "mxDOUBLE_CLASS",
+    "float": "mxSINGLE_CLASS",
+    "uint64_t": "mxUINT64_CLASS",
+    "uint32_t": "mxUINT32_CLASS",
+    "size_t": "mxUINT64_CLASS",
+}
+
+
+def slice_arguments(
+    params: list[str], parsed: list, buffers: list[str], lines: list[str]
+) -> list[str]:
+    """Render C arguments, allocating scalar pointer outputs as needed."""
+    call = []
+    for p, m in zip(params, parsed, strict=True):
+        typ, name = m[1], m[2]
+        if name == "next_u64":
+            call.append("rmx_next")
+        elif name == "ctx":
+            call.append("src")
+        elif name == "detail":
+            call.append("dt")
+        elif name.endswith("_len"):
+            call.append(f"mxGetNumberOfElements(v_{name[:-4]})")
+        elif "*" in p:
+            if name not in buffers:
+                lines.append(f"    mxArray *v_{name} = rmx_buffer(1, {TYPES[typ]});")
+                buffers.append(name)
+            call.append(f"({typ} *)mxGetData(v_{name})")
+        else:
+            call.append(name)
+    return call
 
 
 def slice_files() -> dict[Path, str]:
@@ -66,12 +105,18 @@ def slice_files() -> dict[Path, str]:
         types = {m[2]: m[1] for m in parsed if m}
         pointers = {m[2] for p, m in zip(params, parsed, strict=True) if m and "*" in p}
         fn = "rmx_slice_" + cname
-        lines += [f"static int32_t {fn}(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)", "{", "    (void)src;"]
+        lines += [
+            f"static int32_t {fn}(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)",
+            "{",
+            "    (void)src;",
+        ]
         call, buffers = [], []
         for i, name in enumerate(ins):
             typ = types.get(name, "size_t")
             vector = name + "_len" in types
-            lines.append(f"    mxArray *v_{name} = rmx_copy(a[{i}], {TYPES[typ]}, {0 if vector else 1});")
+            lines.append(
+                f"    mxArray *v_{name} = rmx_copy(a[{i}], {TYPES[typ]}, {0 if vector else 1});"
+            )
             buffers.append(name)
             if name not in pointers:
                 lines.append(f"    const {typ} {name} = *({typ} *)mxGetData(v_{name});")
@@ -80,23 +125,7 @@ def slice_files() -> dict[Path, str]:
             typ = types[name]
             lines.append(f"    mxArray *v_{name} = rmx_buffer({size}, {TYPES[typ]});")
             buffers.append(name)
-        for p, m in zip(params, parsed, strict=True):
-            typ, name = m[1], m[2]
-            if name == "next_u64":
-                call.append("rmx_next")
-            elif name == "ctx":
-                call.append("src")
-            elif name == "detail":
-                call.append("dt")
-            elif name.endswith("_len"):
-                call.append(f"mxGetNumberOfElements(v_{name[:-4]})")
-            elif "*" in p:
-                if name not in buffers:
-                    lines.append(f"    mxArray *v_{name} = rmx_buffer(1, {TYPES[typ]});")
-                    buffers.append(name)
-                call.append(f"({typ} *)mxGetData(v_{name})")
-            else:
-                call.append(name)
+        call = slice_arguments(params, parsed, buffers, lines)
         lines.append(f"    const int32_t status = rm_sampling_{cname}({', '.join(call)});")
         for i, name in enumerate(outs):
             lines.append(f"    b[{i}] = v_{name};")
@@ -108,17 +137,22 @@ def slice_files() -> dict[Path, str]:
         public = "shuffle" if base == "shuffle_u64" else base
         words = "next_u64" in types
         args = ins + (["words"] if words else [])
-        call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')"] + ins)
-        files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join([
-            f"function [{', '.join(outs)}] = {public}({', '.join(args)})",
-            f"% {public.upper()}  C slice operation; vectors are in C index order (zero based).",
-            f"%   Inputs: {inputs}; T real single/double, u uint64, j uint32, z size.",
-            "%   words: uint64 random words in draw order; units: pure numbers.",
-            f"%   Outputs: {outputs}; buffers are column vectors; T follows input precision.",
-            "%   Buffer lengths: " + str(lengths),
-            "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
-            "%   " + COPYRIGHT,
-            f"  [{', '.join(outs)}] = ricemath_sampling_call({call_args});", "end", ""])
+        call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
+        files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
+            [
+                f"function [{', '.join(outs)}] = {public}({', '.join(args)})",
+                f"% {public.upper()}  C slice operation; vectors are in C index order (zero based).",
+                f"%   Inputs: {inputs}; T real single/double, u uint64, j uint32, z size.",
+                "%   words: uint64 random words in draw order; units: pure numbers.",
+                f"%   Outputs: {outputs}; buffers are column vectors; T follows input precision.",
+                "%   Buffer lengths: " + str(lengths),
+                "%   Errors: ricemath:sampling:<C kind>; words when the source ends.",
+                "%   " + COPYRIGHT,
+                f"  [{', '.join(outs)}] = ricemath_sampling_call({call_args});",
+                "end",
+                "",
+            ]
+        )
     lines += ["static const rmx_slice_entry rmx_slices[] = {", ",\n".join(rows), "};", ""]
     files[OUT / "ricemath_sampling_mex_slices.h"] = "\n".join(lines)
     return files
@@ -301,7 +335,9 @@ def main(argv: list[str]) -> int:
     """List, validate or generate the bindings."""
     bound, skipped = parse()
     if "--list" in argv:
-        print("\n".join(sorted(set(bound) | {"shuffle" if n == "shuffle_u64" else n for n in SLICES})))
+        print(
+            "\n".join(sorted(set(bound) | {"shuffle" if n == "shuffle_u64" else n for n in SLICES}))
+        )
     elif "--list-skipped" in argv:
         sys.stdout.write("".join(n + "\n" for n in skipped if n not in SLICES))
     elif "--check" in argv:
