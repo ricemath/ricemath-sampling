@@ -83,7 +83,6 @@ static void render(const char *layout, void *const *p, const size_t *n, const do
         if (c == 'w') { ++j; emit(d[(size_t)(layout[j] - '0')], &count); continue; }
         size_t i = (size_t)(c - '0'); if (p[i] != NULL) { emit_buffer(p[i], n[i], kinds[i], &count); } else { emit((double)u[i], &count); }
     }
-    if (count == 0) { (void)finish(RM_SAMPLING_INVALID_INPUT, 0); return; }
     result.xltype = xltypeMulti; result.val.array.lparray = output; result.val.array.rows = 1; result.val.array.columns = (int32_t)count;
 }
 #define UDF(name, id, shape, args, help) FN_##name,
