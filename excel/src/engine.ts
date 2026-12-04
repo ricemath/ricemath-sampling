@@ -38,5 +38,5 @@ export function words(range: number[][], name: string): bigint[] {
   return range.flat().map((value: number): bigint => uint64(value, name));
 }
 export function integerResult(value: bigint): number | string {
-  return value > BigInt(Number.MAX_SAFE_INTEGER) ? value.toString() : Number(value);
+  return value > 2n ** 53n ? value.toString() : Number(value);
 }

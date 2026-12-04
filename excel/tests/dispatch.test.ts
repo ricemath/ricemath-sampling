@@ -37,9 +37,7 @@ await test("four custom functions replay the f64 wrapper", (): void => {
     shuffle(items, rng),
     sampling.f64
       .shuffle(items.flat().map(BigInt), words)
-      .map((v: bigint): [number | string] => [
-        v > BigInt(Number.MAX_SAFE_INTEGER) ? v.toString() : Number(v),
-      ]),
+      .map((v: bigint): [number | string] => [v > 2n ** 53n ? v.toString() : Number(v)]),
   );
   assert.equal(
     uniform_below(2 ** 64 - 2048, rng),
@@ -47,6 +45,7 @@ await test("four custom functions replay the f64 wrapper", (): void => {
   );
   assert.deepEqual(shuffle([], []), []);
   assert.deepEqual(shuffle([[1]], []), [[1]]);
+  assert.deepEqual(shuffle([[2 ** 53]], []), [[2 ** 53]]);
 });
 
 await test("invalid integers and core inputs name the input with NUM", (): void => {
