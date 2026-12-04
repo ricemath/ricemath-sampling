@@ -11,3 +11,4 @@ Go build and vet passed; Go formatter checks passed. Waiting for remaining bindi
 Go static analysis reports 0 issues; gate is running Go race tests and benchmarks before the binding and MATLAB checks.
 Gate remains active in Go cross builds; no new failures or source changes. Retained Ruff findings are already resolved at this checkout.
 Go cross builds and 222 Python binding tests passed; Perl syntax and critic passed. Awaiting Perl formatting/replay and MATLAB steps.
+Gate reproduced the retained Perl formatting finding in perl/t/21-dist.t; applied only the exact perltidy layout. Focused formatter and distribution test run; rerun full gate next.
