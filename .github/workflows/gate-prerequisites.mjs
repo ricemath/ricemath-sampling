@@ -26,6 +26,20 @@ const targets = [
   "x86_64-pc-windows-gnu",
 ];
 
+test("the declared Rust toolchain provisions every gate target", () => {
+  // Given a fresh checkout, when rustup loads the toolchain, then all gate targets are requested.
+  const toolchain = readFileSync(
+    new URL("../../rust-toolchain.toml", import.meta.url),
+    "utf8",
+  );
+  const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);
+  assert.ok(declared, "rust-toolchain.toml must declare the gate targets");
+  const names = [...declared[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  for (const target of targets) {
+    assert.ok(names.includes(target), `toolchain must provision ${target}`);
+  }
+});
+
 function run({
   missingTool,
   missingTarget,
