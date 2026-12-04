@@ -227,20 +227,9 @@ export function alias_build(weights: number[][]): Cell[][] {
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns Dimensionless index in [0, n).
  */
-export function alias_sample(
-  threshold: number[][],
-  alias: number[][],
-  total: number,
-  rng: number[][],
-): number {
-  return call(() =>
-    engine().f64.aliasSample(
-      words(threshold, "threshold"),
-      nums(alias),
-      uint64(total, "total"),
-      words(rng, "rng"),
-    ),
-  );
+export function alias_sample(threshold: Rows, alias: Rows, total: number, rng: Rows): number {
+  const t = uint64(total, "total");
+  return call(() => engine().f64.aliasSample(words(threshold, "t"), nums(alias), t, words(rng, "r")));
 }
 
 /**
