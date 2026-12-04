@@ -22,11 +22,6 @@ function count = test_replay()
                 end
             end
             want = decode(row{6});
-            % Native alias records also carry private scratch workspace.
-            if isempty(err) && any(strcmp(name, {'alias_build', 'alias_build_float'}))
-                n = numel(decode(row{5}));
-                want = want(1:1 + n * (2 + strcmp(name, 'alias_build_float')));
-            end
             assert(status, str2double(row{7}));
             assert(field, row{8});
             assert(got(:), want(:));
@@ -73,18 +68,15 @@ function [got, err] = replay_call(row)
     args = typecast(raw, 'double');
     single_in = strcmp(row{2}, 'f32');
     [inputs, used, outputs, random] = arguments_for(name, args, raw);
-    if single_in && strcmp(name, 'uniform_open')
-        inputs{1} = single(bitshift(bitshift(raw(1), -40), 40));
-    end
     if single_in
-        real_inputs = cellfun(@(x) isa(x, 'double'), inputs);
-        inputs(real_inputs) = cellfun(@single, inputs(real_inputs), 'UniformOutput', false);
+        for k = 1:numel(inputs)
+            if isa(inputs{k}, 'double')
+                inputs{k} = single(inputs{k});
+            end
+        end
     end
     if random
         inputs{end + 1} = raw(used + 1:end);
-        if single_in && isempty(args(1:used))
-            inputs{end + 1} = 'single';
-        end
     end
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
@@ -94,12 +86,7 @@ function [got, err] = replay_call(row)
     if ~isempty(err)
         return
     end
-    got = result_bits(values(1:outputs), name);
-end
-
-function got = result_bits(values, name)
-    got = zeros(0, 1, 'uint64');
-    order = 1:numel(values);
+    order = 1:outputs;
     switch name
         case 'alias_build'
             order = [3, 1, 2];
@@ -148,7 +135,7 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
             case {'unit_sphere', 'unit_ball', 'stratified'}
                 kinds = 'r';
             case {'latin_hypercube', 'latin_hypercube_centred'}
-                inputs = {args(1), args(2) / max(1, args(1))};
+                inputs = {args(1), args(2) / args(1)};
                 used = 2;
                 return
             case 'jittered_grid'
