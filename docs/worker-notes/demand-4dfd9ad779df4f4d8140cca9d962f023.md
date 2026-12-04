@@ -14,3 +14,4 @@ The native edge checks pass. Tidy completed later than the prior status check an
 Mingw still compiles the final harness cleanly. Added independent static checks for the special callback numbers and procedure-name registration checks. Full gate has entered no_std tests; awaiting final analyzer completion.
 Final scope audit shows only authorized paths plus required worker notes, 367 added lines. Native harness rerun covers final registration and edge checks; full gate passed no_std tests/docs and is building the microcontroller target.
 Final native harness reports zero failures; final strict mingw compiles and cppcheck checks completed cleanly. Full gate passed microcontroller and C library checks and is running the language bindings.
+All focused checks are green; the full gate is still checking Go tooling. A scope-audit helper selected the wrong snapshot base; use the parent of the first XLL creation snapshot for the final preservation comparison.
