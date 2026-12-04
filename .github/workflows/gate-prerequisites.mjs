@@ -172,3 +172,36 @@ test("gate shell syntax is valid", () => {
   });
   assert.equal(result.status, 0, result.stderr);
 });
+
+for (const status of [0, 17]) {
+  test(`Wine receives a Windows DLL path and preserves exit status ${status}`, () => {
+    const root = mkdtempSync(join(tmpdir(), "sampling-wine-"));
+    try {
+      const command = gate
+        .split("\n")
+        .find((line) => line.includes(" wine target/xll/harness.exe "));
+      assert.ok(command, "the Wine harness must run unconditionally");
+      writeFileSync(
+        join(root, "wine"),
+        `#!/bin/bash
+[[ "$1" == target/xll/harness.exe ]] || exit 71
+[[ "$2" == 'target\\xll\\ricemath_sampling.xll' ]] || exit 72
+[[ "$3" == target/xll/fixture_results.tsv && "$4" == tests/fixtures ]] || exit 74
+printf '%s\\n' "$2"
+exit ${status}
+`,
+        { mode: 0o755 },
+      );
+      const result = spawnSync("/bin/bash", ["-ec", command], {
+        cwd: root,
+        env: { PATH: root },
+        encoding: "utf8",
+        timeout: 1000,
+      });
+      assert.equal(result.status, status, result.stdout + result.stderr);
+      assert.equal(result.stdout.trim(), "target\\xll\\ricemath_sampling.xll");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}

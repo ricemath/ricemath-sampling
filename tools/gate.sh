@@ -323,13 +323,15 @@ NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 printf 'XLL cross build: %s seconds\n' "$SECONDS"
 step "XLL: clang-tidy and cppcheck"
 SECONDS=0
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem /usr/x86_64-w64-mingw32/include -std=c11 -Icapi/include -Iexcel-xll/src
+# Keep Clang's standard headers ahead of the MinGW fallback headers.
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -idirafter /usr/x86_64-w64-mingw32/include -std=c11 -Icapi/include -Iexcel-xll/src
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 printf 'XLL analyzers: %s seconds\n' "$SECONDS"
 step "XLL: UDF harness under wine"
 SECONDS=0
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sampling.xll target/xll/fixture_results.tsv tests/fixtures
+# The harness passes this argument to LoadLibraryW, which needs Windows separators.
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_sampling.xll' target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL wine harness: %s seconds\n' "$SECONDS"
 
 printf '\nGATE GREEN\n'

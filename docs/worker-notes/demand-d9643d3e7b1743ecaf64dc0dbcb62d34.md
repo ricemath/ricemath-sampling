@@ -16,3 +16,4 @@ WebAssembly replay (7293 rows), Python (222 tests), and Perl lint passed. Wine i
 Perl suite passed (664 tests), MATLAB lint passed. A shell extraction diagnostic failed before running; retrying with exact script slicing.
 Baseline full gate stopped on XLL include-cleaner false positives; Wine also needs a writable XDG runtime directory inside the checkout.
 Wine cannot initialize here: wineserver writes /run/user/1001/wine, which is read-only even with TMPDIR/XDG overrides. Identified LoadLibraryW argument uses POSIX separators; preparing a Windows-path regression.
+New Wine invocation regressions failed on the original POSIX DLL argument (status 72); changed to Windows separators. Clang -idirafter passed both XLL sources without weakening lint.
