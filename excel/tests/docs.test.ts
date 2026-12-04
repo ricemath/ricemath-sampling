@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { example } from "../examples/example.ts";
 
 const document = new URL("../../docs/excel.md", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -27,6 +28,7 @@ await test("Given the wasm module, when the example runs, then its output equals
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, await example(path));
   compareLines(result.stdout, outputBlock(await readFile(document, "utf8")));
 });
 

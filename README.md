@@ -181,6 +181,8 @@ the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
 
+- [Excel add-in](docs/excel.md)
+
 ## Licence
 
 MIT OR Apache-2.0.
