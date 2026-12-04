@@ -17,3 +17,4 @@ Final native harness reports zero failures; final strict mingw compiles and cppc
 All focused checks are green; the full gate is still checking Go tooling. A scope-audit helper selected the wrong snapshot base; use the parent of the first XLL creation snapshot for the final preservation comparison.
 No further implementation changes are needed. Waiting for the full gate; Windows-linked wine execution and fresh/kept-prefix timings cannot run without the installed Rust windows-gnu target.
 - 2026-12-04T14:25:50Z launcher: no commit for 60 s; 778 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-4dfd9ad779df4f4d8140cca9d962f023.md, excel-xll/.clang-tidy, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/src/xll_abi.h, excel-xll/tests/harness.c, tools/gate.sh.
+The complete gate continues through existing binding checks; focused XLL checks remain green, with no further source changes.
