@@ -32,3 +32,35 @@ end
 %! [scaled, lost, err] = ricemath.sampling.alias_weights_from_float([-1, 3]);
 %! assert(isempty(scaled) && isempty(lost));
 %! assert(err.kind_name, 'invalid_input');
+
+%!test
+%! text = fileread(getenv('RICEMATH_SAMPLING_RESULTS'));
+%! names = {'pareto', 'unit_sphere'};
+%! kinds = {'no_value', 'no_convergence'};
+%! prefixes = {'no value: ', 'no convergence: '};
+%! for k = 1:2
+%!   pattern = ['(?m)^R f64 ', names{k}, ' [^\n]+ ', num2str(k + 1), ' -$'];
+%!   line = regexp(text, pattern, 'match', 'once');
+%!   assert(~isempty(line));
+%!   row = strsplit(line);
+%!   bits = test_shapes(strrep(row{5}, ',', ' '));
+%!   n = 3 - k;
+%!   args = num2cell(typecast(bits(1:n), 'double'));
+%!   args{end + 1} = bits(n + 1:end);
+%!   fn = str2func(['ricemath.sampling.', names{k}]);
+%!   [x, err] = fn(args{:});
+%!   assert(isempty(x));
+%!   assert(err.status, k + 1);
+%!   assert(err.kind_name, kinds{k});
+%!   assert(err.field, '');
+%!   assert(err.argument_position, -1);
+%!   assert(err.set, uint32(0));
+%!   assert(err.message, [prefixes{k}, err.reason]);
+%!   try
+%!     fn(args{:});
+%!     error('test:missing', 'expected a C error');
+%!   catch caught
+%!     assert(caught.identifier, ['ricemath:sampling:', kinds{k}]);
+%!     assert(caught.message, err.message);
+%!   end
+%! end
