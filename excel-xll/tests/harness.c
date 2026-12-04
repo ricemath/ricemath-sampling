@@ -102,7 +102,7 @@ static void test_udfs(HMODULE dll) {
     check_num(fine(&rng), expected);
     if (rm_sampling_uniform_below(7, next_word, NULL, &integer, NULL) != 0) { ++failures; }
     check_num(below(7, &rng), (double)integer); check_error(below(0, &rng), xlerrNum);
-    cells[0].xltype = xltypeMissing; check_error(fine(&rng), xlerrNum);
+    cells[0].xltype = xltypeStr; check_error(fine(&rng), xlerrNum);
     test_alias(build); test_edges(uniform_open, fine, below, build);
     if (close() != 1) { ++failures; }
 }
