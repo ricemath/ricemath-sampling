@@ -4,7 +4,7 @@
  * xltype follows at byte 24; eight-byte union alignment rounds 28 up to 32. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64
