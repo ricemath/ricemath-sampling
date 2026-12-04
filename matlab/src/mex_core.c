@@ -182,7 +182,6 @@ static size_t rmx_product(size_t a, size_t b)
     }
     return a * b;
 }
-
 static size_t rmx_grid(uint32_t k, size_t d)
 {
     size_t cells = 1;
@@ -198,7 +197,6 @@ static size_t rmx_grid(uint32_t k, size_t d)
     }
     return rmx_product(cells, d);
 }
-
 static mxArray *rmx_buffer(size_t count, mxClassID cls)
 {
     /* Allocate one element even for an empty slice: C requires a non-null pointer. */
@@ -207,7 +205,6 @@ static mxArray *rmx_buffer(size_t count, mxClassID cls)
     mxSetM(out, (mwSize)count);
     return out;
 }
-
 static void rmx_convert(mxArray *out, const mxArray *arg, const double *data, size_t count, mxClassID cls)
 {
     for (size_t i = 0; i < count; i++) {
@@ -225,7 +222,6 @@ static void rmx_convert(mxArray *out, const mxArray *arg, const double *data, si
         else { ((double *)mxGetData(out))[i] = v; }
     }
 }
-
 static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
 {
     const size_t count = mxGetNumberOfElements(arg);
@@ -253,16 +249,13 @@ static mxArray *rmx_copy(const mxArray *arg, mxClassID cls, int scalar)
     mxDestroyArray(converted);
     return out;
 }
-
 typedef struct rmx_slice_entry {
     const char *name;
     int32_t (*call)(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt);
     int nargs;
     int nout;
 } rmx_slice_entry;
-
 #include "ricemath_sampling_mex_slices.h"
-
 static const rmx_slice_entry *rmx_slice_find(char *name, size_t capacity, int single)
 {
     if (single && strlen(name) + 4 < capacity) {
@@ -278,7 +271,6 @@ static const rmx_slice_entry *rmx_slice_find(char *name, size_t capacity, int si
     rmx_fail("unknown_function", "no such slice function");
     return &rmx_slices[0];
 }
-
 static void rmx_slice_run(int nlhs, mxArray **plhs, int nrhs, const mxArray **prhs)
 {
     char name[64];
@@ -301,7 +293,6 @@ static void rmx_slice_run(int nlhs, mxArray **plhs, int nrhs, const mxArray **pr
         else { mxDestroyArray(out[k]); }
     }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char command[16];
