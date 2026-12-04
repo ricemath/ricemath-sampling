@@ -23,11 +23,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
             error('ricemath:sampling:invalid_input', 'argument %d must be a real numeric array', k);
         end
         single_in = single_in || isa(x, 'single');
-        if slice
-            args{k} = x;
-        else
-            args{k} = x;
-        end
+        args{k} = x;
     end
     command = 'call';
     if slice

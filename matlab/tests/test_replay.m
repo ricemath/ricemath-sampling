@@ -112,46 +112,42 @@ end
 
 function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     outputs = 1;
-    random = true;
-    used = 0;
-    [inputs, used, random] = scalar_arguments(name, args, raw);
-    if used >= 0
-        return
-    end
-    kinds = '';
-    switch name
-        case {'alias_build', 'alias_build_float', 'alias_weights_from_float'}
-            inputs = {args};
-            if strcmp(name, 'alias_build')
-                inputs = {raw};
+    [kinds, random] = scalar_arguments(name);
+    if ~ischar(kinds)
+        switch name
+            case {'alias_build', 'alias_build_float', 'alias_weights_from_float'}
+                inputs = {args};
+                if strcmp(name, 'alias_build')
+                    inputs = {raw};
+                    outputs = 3;
+                elseif strcmp(name, 'alias_build_float')
+                    outputs = 4;
+                else
+                    outputs = 2;
+                end
+                used = numel(args);
+                random = false;
+                return
+            case {'shuffle', 'dirichlet', 'alias_sample', 'reservoir_offer', ...
+                  'weighted_reservoir_offer', 'cholesky_lower', 'multivariate_normal', 'multinomial'}
+                [inputs, used, outputs, random] = vectors_for(name, args, raw);
+                return
+            case {'unit_sphere', 'unit_ball', 'stratified'}
+                kinds = 'r';
+            case {'latin_hypercube', 'latin_hypercube_centred'}
+                inputs = {args(1), args(2) / args(1)};
+                used = 2;
+                return
+            case 'jittered_grid'
+                kinds = 'rr';
+            case 'choose_sorted'
+                kinds = 'ur';
+            case 'reservoir_skip_next'
+                kinds = 'ur';
                 outputs = 3;
-            elseif strcmp(name, 'alias_build_float')
-                outputs = 4;
-            else
-                outputs = 2;
-            end
-            used = numel(args);
-            random = false;
-            return
-        case {'shuffle', 'dirichlet', 'alias_sample', 'reservoir_offer', ...
-              'weighted_reservoir_offer', 'cholesky_lower', 'multivariate_normal', 'multinomial'}
-            [inputs, used, outputs, random] = vectors_for(name, args, raw);
-            return
-        case {'unit_sphere', 'unit_ball', 'stratified'}
-            kinds = 'r';
-        case {'latin_hypercube', 'latin_hypercube_centred'}
-            inputs = {args(1), args(2) / args(1)};
-            used = 2;
-            return
-        case 'jittered_grid'
-            kinds = 'rr';
-        case 'choose_sorted'
-            kinds = 'ur';
-        case 'reservoir_skip_next'
-            kinds = 'ur';
-            outputs = 3;
-        otherwise
-            error('test:unknown', 'unknown function %s', name);
+            otherwise
+                error('test:unknown', 'unknown function %s', name);
+        end
     end
     used = numel(kinds);
     inputs = cell(1, used);
@@ -164,53 +160,30 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     end
 end
 
-function [inputs, used, random] = scalar_arguments(name, args, raw)
-    metadata = { ...
-                'bernoulli', 'r', 1; ...
-                'bernoulli_ratio', 'uu', 1; ...
-                'beta', 'rr', 1; ...
-                'binomial', 'ur', 1; ...
-                'cauchy', 'rr', 1; ...
-                'chi_squared', 'r', 1; ...
-                'exponential', 'r', 1; ...
-                'fisher_f', 'rr', 1; ...
-                'gamma', 'rr', 1; ...
-                'geometric', 'r', 1; ...
-                'gumbel', 'rr', 1; ...
-                'hypergeometric', 'uuu', 1; ...
-                'logistic', 'rr', 1; ...
-                'normal', 'rr', 1; ...
-                'normal_between', 'rrrr', 1; ...
-                'normal_tail', 'r', 1; ...
-                'normal_truncated', 'rr', 1; ...
-                'pareto', 'rr', 1; ...
-                'poisson', 'r', 1; ...
-                'reservoir_skip_start', 'u', 1; ...
-                'standard_normal', '', 1; ...
-                'student_t', 'r', 1; ...
-                'uniform_below', 'u', 1; ...
-                'uniform_fine', '', 1; ...
-                'uniform_open', 'u', 0; ...
-                'weibull', 'rr', 1 ...
-               };
-    index = find(strcmp(name, metadata(:, 1)), 1);
-    if ~isempty(index)
-        kinds = metadata{index, 2};
-        random = metadata{index, 3};
-        inputs = cell(1, numel(kinds));
-        for k = 1:numel(kinds)
-            if kinds(k) == 'u'
-                inputs{k} = raw(k);
-            else
-                inputs{k} = args(k);
-            end
-        end
-        used = numel(kinds);
-        return
+function [kinds, random] = scalar_arguments(name)
+    random = ~strcmp(name, 'uniform_open');
+    switch name
+        case {'bernoulli', 'chi_squared', 'exponential', 'geometric', ...
+              'normal_tail', 'poisson', 'student_t'}
+            kinds = 'r';
+        case {'beta', 'cauchy', 'fisher_f', 'gamma', 'gumbel', 'logistic', ...
+              'normal', 'normal_truncated', 'pareto', 'weibull'}
+            kinds = 'rr';
+        case {'reservoir_skip_start', 'uniform_below', 'uniform_open'}
+            kinds = 'u';
+        case 'bernoulli_ratio'
+            kinds = 'uu';
+        case 'binomial'
+            kinds = 'ur';
+        case 'hypergeometric'
+            kinds = 'uuu';
+        case 'normal_between'
+            kinds = 'rrrr';
+        case {'standard_normal', 'uniform_fine'}
+            kinds = '';
+        otherwise
+            kinds = [];
     end
-    inputs = {};
-    used = -1;
-    random = true;
 end
 
 function [inputs, used, outputs, random] = vectors_for(name, args, raw)
