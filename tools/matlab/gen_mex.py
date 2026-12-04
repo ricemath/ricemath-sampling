@@ -39,7 +39,7 @@ def parse():
                 continue
             elif star and pname == "out" and typ in OUT_KIND and entry["out"] is None:
                 entry["out"] = (typ, OUT_KIND[typ])
-            elif not star and typ in SCALAR:
+            elif not star and typ in SCALAR and not pname.endswith("_len"):
                 entry["params"].append((typ, pname))
             else:
                 ok = False
@@ -147,9 +147,13 @@ def main(argv):
     elif "--check" in argv:
         return check(render())
     else:
-        for path, text in render().items():
+        files = render()
+        for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
+        for path in OUT.rglob("*.m"):  # a wrapper of a function that is no longer bound
+            if path not in files:
+                path.unlink()
     return 0
 
 
