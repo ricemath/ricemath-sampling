@@ -1,0 +1,1207 @@
+{
+  "functions": [
+    {
+      "id": "UNIFORM_OPEN",
+      "name": "UNIFORM_OPEN",
+      "description": "Return a uniform value on the open unit grid.",
+      "parameters": [
+        {
+          "name": "bits",
+          "description": "Dimensionless u64 word, whole number in [0, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIFORM_FINE",
+      "name": "UNIFORM_FINE",
+      "description": "Return a uniform value with full precision near zero.",
+      "parameters": [
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIFORM_BELOW",
+      "name": "UNIFORM_BELOW",
+      "description": "Return an unbiased integer below the exclusive bound.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number bound in [1, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHUFFLE",
+      "name": "SHUFFLE",
+      "description": "Return a uniform permutation as a column.",
+      "parameters": [
+        {
+          "name": "items",
+          "description": "Values with caller units, whole numbers in [0, 2^64), read row by row; may be empty.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPONENTIAL",
+      "name": "EXPONENTIAL",
+      "description": "Return an exponential sample.",
+      "parameters": [
+        {
+          "name": "rate",
+          "description": "Events per unit of time. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIBULL",
+      "name": "WEIBULL",
+      "description": "Return a Weibull sample.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Dimensionless. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GUMBEL",
+      "name": "GUMBEL",
+      "description": "Return a Gumbel sample.",
+      "parameters": [
+        {
+          "name": "location",
+          "description": "Unit of the result, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGISTIC",
+      "name": "LOGISTIC",
+      "description": "Return a logistic sample.",
+      "parameters": [
+        {
+          "name": "location",
+          "description": "Unit of the result, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CAUCHY",
+      "name": "CAUCHY",
+      "description": "Return a Cauchy sample.",
+      "parameters": [
+        {
+          "name": "location",
+          "description": "Unit of the result, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARETO",
+      "name": "PARETO",
+      "description": "Return a Pareto sample.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Dimensionless. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STANDARD_NORMAL",
+      "name": "STANDARD_NORMAL",
+      "description": "Return a standard normal sample.",
+      "parameters": [
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL",
+      "name": "NORMAL",
+      "description": "Return a normal sample.",
+      "parameters": [
+        {
+          "name": "mean",
+          "description": "Unit of the result, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "standard_deviation",
+          "description": "Unit of the result, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_TAIL",
+      "name": "NORMAL_TAIL",
+      "description": "Return a standard normal sample above a cut.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless cut, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_TRUNCATED",
+      "name": "NORMAL_TRUNCATED",
+      "description": "Return a standard normal sample between two bounds.",
+      "parameters": [
+        {
+          "name": "lower",
+          "description": "Dimensionless lower bound.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Dimensionless upper bound, above lower.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_BETWEEN",
+      "name": "NORMAL_BETWEEN",
+      "description": "Return a normal sample between two bounds.",
+      "parameters": [
+        {
+          "name": "mean",
+          "description": "Unit of the result, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_dev",
+          "description": "Unit of the result, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "Unit of the result.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Unit of the result, above lower.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GAMMA",
+      "name": "GAMMA",
+      "description": "Return a gamma sample.",
+      "parameters": [
+        {
+          "name": "shape",
+          "description": "Dimensionless. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scale",
+          "description": "Unit of the result. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BETA",
+      "name": "BETA",
+      "description": "Return a beta sample.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Dimensionless. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Dimensionless. Finite, > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALIAS_BUILD",
+      "name": "ALIAS_BUILD",
+      "description": "Build an alias table from integer weights.",
+      "parameters": [
+        {
+          "name": "weights",
+          "description": "Dimensionless whole numbers in [0, 2^64), read row by row; sum below 2^64.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALIAS_SAMPLE",
+      "name": "ALIAS_SAMPLE",
+      "description": "Draw an index from an alias table.",
+      "parameters": [
+        {
+          "name": "threshold",
+          "description": "Dimensionless whole numbers in [0, 2^64), one per weight, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alias",
+          "description": "Dimensionless indices in [0, n), one per weight, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "total",
+          "description": "Dimensionless whole number in [1, 2^64), the weight total.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALIAS_WEIGHTS_FROM_FLOAT",
+      "name": "ALIAS_WEIGHTS_FROM_FLOAT",
+      "description": "Scale float weights to integer weights.",
+      "parameters": [
+        {
+          "name": "weights",
+          "description": "Dimensionless finite weights >= 0, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALIAS_BUILD_FLOAT",
+      "name": "ALIAS_BUILD_FLOAT",
+      "description": "Build an alias table from float weights.",
+      "parameters": [
+        {
+          "name": "weights",
+          "description": "Dimensionless finite weights >= 0, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHOLESKY_LOWER",
+      "name": "CHOLESKY_LOWER",
+      "description": "Return the lower Cholesky factor of a covariance matrix.",
+      "parameters": [
+        {
+          "name": "covariance",
+          "description": "Caller units squared, symmetric positive definite n by n, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless whole number in [1, 2^32), the matrix order.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MULTIVARIATE_NORMAL",
+      "name": "MULTIVARIATE_NORMAL",
+      "description": "Return a multivariate normal sample.",
+      "parameters": [
+        {
+          "name": "mean",
+          "description": "Caller units, finite means, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lower",
+          "description": "Lower Cholesky factor, n by n, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole number, the output length, normally n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNIT_SPHERE",
+      "name": "UNIT_SPHERE",
+      "description": "Return a point on the unit sphere.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Dimensionless whole number, the dimension.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNIT_BALL",
+      "name": "UNIT_BALL",
+      "description": "Return a point in the unit ball.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Dimensionless whole number, the dimension.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHI_SQUARED",
+      "name": "CHI_SQUARED",
+      "description": "Validate a dimension or output count before the wrapper call. */ function count(value: number, name: string): number { if (!Number.isInteger(value) || value < 0 || value >= 2 ** 32) { throw new SamplingError(STATUS.INVALID_INPUT, name, \"must be a whole number in [0, 2^32)\"); } return value; } /** Return a chi-squared sample.",
+      "parameters": [
+        {
+          "name": "degrees_of_freedom",
+          "description": "Dimensionless, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T",
+      "name": "STUDENT_T",
+      "description": "Return a Student t sample.",
+      "parameters": [
+        {
+          "name": "degrees_of_freedom",
+          "description": "Dimensionless, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRICHLET",
+      "name": "DIRICHLET",
+      "description": "Return a Dirichlet split into proportions.",
+      "parameters": [
+        {
+          "name": "alpha",
+          "description": "Dimensionless finite positive shapes, nonempty, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FISHER_F",
+      "name": "FISHER_F",
+      "description": "Return a Fisher F sample.",
+      "parameters": [
+        {
+          "name": "d1",
+          "description": "Dimensionless numerator degrees of freedom, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Dimensionless denominator degrees of freedom, finite and > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POISSON",
+      "name": "POISSON",
+      "description": "Return a Poisson event count.",
+      "parameters": [
+        {
+          "name": "mean",
+          "description": "Dimensionless expected count, finite in [0, 2^53).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL",
+      "name": "BINOMIAL",
+      "description": "Return a binomial success count.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number trial count in [0, 2^53).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BERNOULLI",
+      "name": "BERNOULLI",
+      "description": "Return an exact Bernoulli trial.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BERNOULLI_RATIO",
+      "name": "BERNOULLI_RATIO",
+      "description": "Return an exact trial of an integer ratio.",
+      "parameters": [
+        {
+          "name": "numerator",
+          "description": "Dimensionless whole number in [0, denominator].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "denominator",
+          "description": "Dimensionless whole number in [1, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GEOMETRIC",
+      "name": "GEOMETRIC",
+      "description": "Return failures before the first success.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Dimensionless finite probability in (0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HYPERGEOMETRIC",
+      "name": "HYPERGEOMETRIC",
+      "description": "Return a marked count sampled without replacement.",
+      "parameters": [
+        {
+          "name": "population",
+          "description": "Dimensionless whole number in [0, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "successes",
+          "description": "Dimensionless whole number in [0, population].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "draws",
+          "description": "Dimensionless whole number in [0, population].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MULTINOMIAL",
+      "name": "MULTINOMIAL",
+      "description": "Return multinomial category counts.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number trial count in [0, 2^53).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weights",
+          "description": "Dimensionless finite nonnegative weights, nonempty with finite positive sum, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number output length, equal to the weight count.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STRATIFIED",
+      "name": "STRATIFIED",
+      "description": "Return ordered stratified samples of the unit interval.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number output length in [1, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LATIN_HYPERCUBE",
+      "name": "LATIN_HYPERCUBE",
+      "description": "Return a jittered Latin hypercube.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number point count in [1, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number output length, at least n and divisible by n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LATIN_HYPERCUBE_CENTRED",
+      "name": "LATIN_HYPERCUBE_CENTRED",
+      "description": "Return a centred Latin hypercube.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number point count in [1, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number output length, at least n and divisible by n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JITTERED_GRID",
+      "name": "JITTERED_GRID",
+      "description": "Return a jittered grid of the unit cube.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless whole-number cells per axis in [1, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Dimensionless whole-number dimension in [1, 2^32); k^d times d must fit the wrapper.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHOOSE_SORTED",
+      "name": "CHOOSE_SORTED",
+      "description": "Return a sorted uniform subset.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number population size in [0, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number subset size in [0, n].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESERVOIR_OFFER",
+      "name": "RESERVOIR_OFFER",
+      "description": "Offer an item to a uniform reservoir.",
+      "parameters": [
+        {
+          "name": "items",
+          "description": "Caller-unit whole numbers in [0, 2^64), nonempty, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "seen",
+          "description": "Dimensionless whole-number prior offer count in [0, 2^64 - 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "item",
+          "description": "Caller-unit whole-number identifier in [0, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESERVOIR_SKIP_START",
+      "name": "RESERVOIR_SKIP_START",
+      "description": "Initialize the reservoir skip weight.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless whole-number reservoir size in [1, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RESERVOIR_SKIP_NEXT",
+      "name": "RESERVOIR_SKIP_NEXT",
+      "description": "Advance a reservoir skip state.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless whole-number reservoir size in [1, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Dimensionless finite weight in (0, 1), preserved between calls.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIGHTED_RESERVOIR_OFFER",
+      "name": "WEIGHTED_RESERVOIR_OFFER",
+      "description": "Offer an item to a weighted reservoir.",
+      "parameters": [
+        {
+          "name": "items",
+          "description": "Caller-unit whole numbers in [0, 2^64), nonempty, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "keys",
+          "description": "Dimensionless keys, same length as items, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "len",
+          "description": "Dimensionless whole-number filled length in [0, items.length].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "item",
+          "description": "Caller-unit whole-number identifier in [0, 2^64).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weight",
+          "description": "Finite nonnegative relative weight, common units across offers.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
