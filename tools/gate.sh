@@ -79,8 +79,8 @@ for line in citation.splitlines():
     if match:
         fields[match[1]] = match[2]
 for key in ("orcid", "doi", "date-released"):
-    for match in re.finditer(rf"^\s*(?:-\s+)?{key}:\s*(.*?)\s*$", citation, re.M):
-        require(match[1] in ('', '""'), f"CITATION.cff: {key} must be empty")
+    for match in re.finditer(rf"^[ \t]*(?:-[ \t]+)?{key}:[ \t]*(.*?)[ \t]*$", citation, re.M):
+        require(match[1] == '""', f"CITATION.cff: {key} must be empty")
 require(fields.get("cff-version") == "1.2.0", "CITATION.cff: cff-version must be 1.2.0")
 title = fields.get("title", "").strip('"')
 require(bool(title), "CITATION.cff: title is required")
