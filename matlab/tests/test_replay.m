@@ -22,11 +22,6 @@ function count = test_replay()
                 end
             end
             want = decode(row{6});
-            if any(strcmp(name, {'alias_build', 'alias_build_float'})) && status == 0
-                % The final scratch workspace has no public wrapper output.
-                n = numel(decode(row{5}));
-                want = want(1:end - n);
-            end
             assert(status, str2double(row{7}));
             assert(field, row{8});
             assert(got(:), want(:));
