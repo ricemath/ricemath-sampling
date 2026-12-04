@@ -3,16 +3,16 @@ function test_errors()
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
-function check_throw(fn, args, kind, message)
-    try
-        fn(args{:});
-    catch caught
-        assert(caught.identifier, ['ricemath:sampling:', kind]);
-        assert(caught.message, message);
-        return
-    end
-    error('test:missing', 'expected a C error');
-end
+%!function check_throw(fn, args, kind, message)
+%!  try
+%!    fn(args{:});
+%!  catch caught
+%!    assert(caught.identifier, ['ricemath:sampling:', kind]);
+%!    assert(caught.message, message);
+%!    return
+%!  end
+%!  error('test:missing', 'expected a C error');
+%! end
 
 %!test
 %! [x, err] = ricemath.sampling.exponential(-1, uint64([]));
