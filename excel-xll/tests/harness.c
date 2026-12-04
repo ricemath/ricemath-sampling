@@ -187,7 +187,7 @@ static void test_new_udfs(HMODULE dll) {
         case 39: code = rm_sampling_choose_sorted(u[0],p[1],n[1],next_word,NULL,NULL); value = (double)out; layout = "1"; break;
         case 40: code = rm_sampling_reservoir_offer(p[0],n[0],&u[1],u[2],next_word,NULL,NULL); value = (double)out; layout = "01"; break;
         case 41: code = rm_sampling_reservoir_skip_start(u[0],&out,next_word,NULL,NULL); value = (double)out; layout = "v"; break;
-        case 42: d[1] = 0.5; u[1] = 0; a[1].number = 0.5; code = rm_sampling_reservoir_skip_next(u[0],&d[1],&ui,NULLlot,next_word,NULL,NULL); value = (double)ui; layout = "w1vt"; break;
+        case 42: d[1] = 0.5; u[1] = 0; a[1].number = 0.5; code = rm_sampling_reservoir_skip_next(u[0],&d[1],&ui,&slot,next_word,NULL,NULL); value = (double)ui; layout = "w1vt"; break;
         case 43: d[2] = 0; u[2] = 0; a[2].number = 0; code = rm_sampling_weighted_reservoir_offer(p[0],n[0],p[1],n[1],&u[2],u[3],d[4],next_word,NULL,NULL); value = (double)out; layout = "012"; break;
         default: ++failures; break;
         }
