@@ -19,8 +19,8 @@ function test_part1()
         end
         name = row{3};
         key = [row{2} name];
-        if ~any(strcmp(name, {'uniform_open', 'exponential', 'standard_normal'})) ...
-                || any(strcmp(key, seen))
+        if ~any(strcmp(name, {'uniform_open', 'exponential', 'standard_normal'})) || ...
+                any(strcmp(key, seen))
             continue
         end
         bits = hex_words(row{5});
