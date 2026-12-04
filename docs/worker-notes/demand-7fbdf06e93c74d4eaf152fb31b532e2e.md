@@ -3,3 +3,4 @@ I will keep changes within the named task paths and this required work record, p
 I will run focused Node checks and the declared project gate, recording failures and results here.
 Inspection: the prior attempt already supplied all six Excel files and gate steps; validating and repairing that implementation rather than duplicating it.
 Focused wasm tests exposed rejection of the prior large-bound replay words. Replaced that property-test input with an accepted word, added exhaustion/error-kind coverage, and used the named INVALID_INPUT status.
+All five focused wasm tests pass (0.315 s total). Local offline ESLint/Prettier are available under a supplied prefix. In-memory gate probes passed missing-tool skips and malformed eslint-disable diagnostics; full gate is progressing.
