@@ -19,6 +19,9 @@ function test_pkg(folder, archive)
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     saved_path = path();
     restore_path = onCleanup(@() path(saved_path));
+    absolute_paths = cellfun(@make_absolute_filename, strsplit(saved_path, pathsep()), ...
+                             'UniformOutput', false);
+    path(strjoin(absolute_paths, pathsep()));
     addpath(fullfile(root, 'matlab', 'pkg'));
     folder = tempname();
     mkdir(folder);

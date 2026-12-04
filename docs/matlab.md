@@ -85,7 +85,7 @@ all normal outputs in order, before the optional final `err`.
 | Function | C export suffix | MATLAB arguments | Results |
 |---|---|---|---|
 | `alias_build` | `alias_build` | `weights` | threshold (uint64), alias (uint32), out (uint64 total) |
-| `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint32), out (uint64 total) |
+| `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint64), out (uint64 total) |
 | `alias_sample` | `alias_sample` | `threshold, alias, total, words` | out (uint64) |
 | `alias_weights_from_float` | `alias_weights_from_float / _f32` | `weights` | scaled (uint64), out (uint32 lost flag) |
 | `bernoulli` | `bernoulli / _f32` | `p, words` | out (int32, 0 or 1) |
