@@ -42,9 +42,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
     err = values{end};
     if ~isempty(err)
         prefix = strrep(err.kind_name, '_', ' ');
-        if ~isempty(err.field)
-            prefix = [prefix, ' ', err.field];
-        end
+        prefix = strtrim([prefix, ' ', err.field]);
         err.message = [prefix, ': ', err.reason];
         values{end} = err;
         if nargout <= outputs

@@ -94,7 +94,12 @@ function [got, err] = replay_call(row)
     if ~isempty(err)
         return
     end
-    order = 1:outputs;
+    got = result_bits(values(1:outputs), name);
+end
+
+function got = result_bits(values, name)
+    got = zeros(0, 1, 'uint64');
+    order = 1:numel(values);
     switch name
         case 'alias_build'
             order = [3, 1, 2];
@@ -158,14 +163,9 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
         end
     end
     used = numel(kinds);
-    inputs = cell(1, used);
-    for k = 1:used
-        if kinds(k) == 'u'
-            inputs{k} = raw(k);
-        else
-            inputs{k} = args(k);
-        end
-    end
+    inputs = num2cell(args(1:used));
+    integers = find(kinds == 'u');
+    inputs(integers) = num2cell(raw(integers));
 end
 
 function [kinds, random] = scalar_arguments(name)
