@@ -78,14 +78,21 @@ const TABLE = [
   ['reservoirSkipNext', 'reservoir_skip_next', 'k:U w R', 'w:x skip:u slot:u'],
 ];
 
+/** @param {string} reason */
 const bad = (reason) => new SamplingError(STATUS.BAD_CALL, '', reason);
 
-/** Flatten positional arguments to slots (numbers or BigInts). */
+/**
+ * Flatten positional arguments to slots (numbers or BigInts).
+ * @param {string} spec
+ * @param {readonly unknown[]} args
+ */
 function slotsOf(spec, args) {
+  /** @type {(number | bigint)[]} */
   const out = [];
+  /** @param {unknown} v @param {boolean} big */
   const put = (v, big) => {
     if (typeof v !== (big ? 'bigint' : 'number')) throw bad(`expected ${big ? 'bigint' : 'number'}`);
-    out.push(v);
+    out.push(/** @type {number | bigint} */ (v));
   };
   const tokens = spec.split(' ');
   if (args.length !== tokens.length) throw bad('wrong number of arguments');
@@ -104,8 +111,18 @@ function slotsOf(spec, args) {
   return out;
 }
 
-/** Decode result slots by result spec. */
+/** @typedef {number | bigint | readonly (number | bigint)[]} ResultPart */
+/** @typedef {ResultPart | Readonly<Record<string, ResultPart>>} Decoded */
+
+/**
+ * Decode result slots by result spec.
+ * @param {string} spec
+ * @param {number} length
+ * @param {(index: number) => number} f
+ * @param {(index: number) => bigint} u
+ */
 function decode(spec, length, f, u) {
+  /** @param {string} kind @param {number} at @param {number} n */
   const read = (kind, at, n) => {
     const a = Array.from({ length: n }, (_, i) => (kind === 'u' ? u(at + i) : f(at + i)));
     return a;
@@ -116,6 +133,7 @@ function decode(spec, length, f, u) {
   const fields = spec.split(' ').map((t) => t.split(':'));
   const stars = fields.filter(([, k]) => k.endsWith('*')).length;
   const share = stars ? Math.floor((length - (fields.length - stars)) / stars) : 0;
+  /** @type {Record<string, ResultPart>} */
   const result = {};
   let at = 0;
   for (const [name, k] of fields) {
@@ -127,16 +145,34 @@ function decode(spec, length, f, u) {
   return Object.freeze(result);
 }
 
+/** @param {Uint8Array} bytes */
 const text = (bytes) => new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0) < 0 ? bytes.length : bytes.indexOf(0)));
+
+/**
+ * Exports of the sampling module used by this wrapper.
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_sampling_wasm_function_count: () => number,
+ *   rm_sampling_wasm_function_name: (index: number) => number,
+ *   rm_sampling_wasm_args: (length: number) => number,
+ *   rm_sampling_wasm_call: (index: number) => number,
+ *   rm_sampling_wasm_call_f32: (index: number) => number,
+ *   rm_sampling_wasm_error_ptr: () => number,
+ *   rm_sampling_wasm_result_ptr: () => number,
+ *   rm_sampling_wasm_result_len: () => number,
+ *   rm_sampling_wasm_version: () => number
+ * }} SamplingExports
+ */
 
 /**
  * Load the module.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
-  const e = instance.exports;
+  const e = /** @type {SamplingExports} */ (instance.exports);
+  /** @param {number} ptr */
   const cstr = (ptr) => {
     const bytes = new Uint8Array(e.memory.buffer);
     return text(bytes.subarray(ptr, bytes.indexOf(0, ptr)));
@@ -144,7 +180,9 @@ export async function load(source) {
   const functionNames = Object.freeze(Array.from({ length: e.rm_sampling_wasm_function_count() }, (_, i) => cstr(e.rm_sampling_wasm_function_name(i))));
   const rows = new Map(TABLE.map((r) => [r[1], r]));
 
+  /** @param {'rm_sampling_wasm_call' | 'rm_sampling_wasm_call_f32'} entry */
   const precision = (entry) => {
+    /** @param {string} name @param {readonly unknown[]} args */
     const call = (name, args) => {
       const row = rows.get(name);
       const number = functionNames.indexOf(name);
@@ -163,11 +201,13 @@ export async function load(source) {
       }
       const base = e.rm_sampling_wasm_result_ptr();
       const n = e.rm_sampling_wasm_result_len();
+      /** @param {number} i */
       const f = (i) => after.getFloat64(base + 8 * i, true);
       return decode(row[3], n, f, (i) => after.getBigUint64(base + 8 * i, true));
     };
+    /** @type {Record<string, ((...args: unknown[]) => Decoded) | typeof call>} */
     const api = { call };
-    for (const [member, name] of TABLE) api[member] = (...a) => call(name, a);
+    for (const [member, name] of TABLE) api[member] = /** @param {...unknown} a */ (...a) => call(name, a);
     return Object.freeze(api);
   };
 
