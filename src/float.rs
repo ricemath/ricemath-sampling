@@ -116,12 +116,41 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the conversion to f32 rounds to nearest on purpose"
-)]
+// Round an unsigned significand to nearest, with ties going to the even integer.
+// The caller supplies a shift in 29..=53, so the result fits in 25 bits.
+fn rounded_significand(sig: u64, shift: u32) -> u32 {
+    let retained = sig >> shift;
+    let discarded = sig & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    let increment = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+    u32::try_from(retained + u64::from(increment)).unwrap_or(0)
+}
+
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = u32::try_from(bits >> 32).unwrap_or(0) & (1_u32 << 31);
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = match exponent {
+        0x7ff => {
+            let payload = u32::try_from(fraction >> 29).unwrap_or(0);
+            // Conversion quiets NaNs and keeps the high payload bits and sign.
+            0x7f80_0000 | payload | if fraction == 0 { 0 } else { 1 << 22 }
+        }
+        1151.. => 0x7f80_0000,
+        897..=1150 => {
+            let field = u32::try_from(exponent - 897).unwrap_or(0) << 23;
+            // A rounding carry advances the exponent, including overflow to infinity.
+            field + rounded_significand(fraction | (1_u64 << 52), 29)
+        }
+        873..=896 => {
+            // Round directly to the subnormal grid to avoid double rounding.
+            let shift = u32::try_from(926 - exponent).unwrap_or(0);
+            rounded_significand(fraction | (1_u64 << 52), shift)
+        }
+        _ => 0,
+    };
+    f32::from_bits(sign | magnitude)
 }
 
 fn f32_to_f64(v: f32) -> f64 {
@@ -170,17 +199,19 @@ fn f32_decompose(v: f32) -> (u64, i32) {
     split(u64::from(v.to_bits() & !(1_u32 << 31)), 23, 150)
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the value is checked to be an integer in [0, 2^64) first"
-)]
 fn f64_floor_to_u64(v: f64) -> Option<u64> {
     // 2^64 (exact): the bits of the binary64 value.
     const TWO_POW_64: f64 = f64::from_bits(0x43F0_0000_0000_0000);
     let f = libm::floor(v);
     if (0.0..TWO_POW_64).contains(&f) {
-        Some(f as u64)
+        let (sig, exp) = f64_decompose(f);
+        // The range check bounds the integer to 64 bits. Decomposition is exact;
+        // negative exponents only remove zero fraction bits after floor.
+        if exp >= 0 {
+            sig.checked_shl(u32::try_from(exp).ok()?)
+        } else {
+            sig.checked_shr(exp.unsigned_abs())
+        }
     } else {
         None
     }
@@ -381,6 +412,88 @@ mod tests {
             Float::floor_to_u64(1.8e19_f64),
             Some(18_000_000_000_000_000_000)
         );
+    }
+
+    #[test]
+    fn conversion_rounds_at_normal_subnormal_and_overflow_boundaries() {
+        // Given both signs and each binary32 exponent, when converting exact values
+        // and halfway neighbors, then ties go to even and signed zero is preserved.
+        for exponent in 0_u32..255 {
+            for fraction in [0, 1, 2, (1 << 23) - 2, (1 << 23) - 1] {
+                let bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(bits));
+                let upper = if bits == 0x7f7f_ffff {
+                    Float::scale_pow2(1.0_f64, 128)
+                } else {
+                    f64::from(f32::from_bits(bits + 1))
+                };
+                let midpoint = lower + (upper - lower) * 0.5;
+                let tie = bits + (bits & 1);
+                for sign in [0, 1_u32 << 31] {
+                    let signed = |value: f64| if sign == 0 { value } else { -value };
+                    assert_eq!(
+                        <f32 as Float>::from_f64(signed(lower)).to_bits(),
+                        bits | sign
+                    );
+                    for (value, expected) in [
+                        (f64::from_bits(midpoint.to_bits() - 1), bits),
+                        (midpoint, tie),
+                        (f64::from_bits(midpoint.to_bits() + 1), bits + 1),
+                    ] {
+                        assert_eq!(
+                            <f32 as Float>::from_f64(signed(value)).to_bits(),
+                            expected | sign
+                        );
+                    }
+                }
+            }
+        }
+        for value in [f64::MIN_POSITIVE, f64::from_bits(1), 0.0] {
+            assert_eq!(<f32 as Float>::from_f64(value).to_bits(), 0);
+            assert_eq!(<f32 as Float>::from_f64(-value).to_bits(), 1 << 31);
+        }
+        for sign in [0, 1_u64 << 63] {
+            for payload in [0, 1, 1 << 51, (1 << 52) - 1] {
+                let value = f64::from_bits(sign | (0x7ff << 52) | payload);
+                let converted = <f32 as Float>::from_f64(value);
+                if payload == 0 {
+                    assert!(!converted.is_finite() && !converted.is_nan());
+                } else {
+                    assert!(converted.is_nan());
+                    assert_ne!(converted.to_bits() & (1 << 22), 0);
+                }
+                assert_eq!(u64::from(converted.to_bits() >> 31), sign >> 63);
+            }
+        }
+    }
+
+    #[test]
+    fn floor_conversion_preserves_range_and_exact_integers() {
+        // Given integer boundaries, when flooring, then the result is exact inside
+        // [0, 2^64), and invalid values are rejected.
+        for exponent in 0..64 {
+            let integer = 1_u64 << exponent;
+            let value = Float::scale_pow2(1.0_f64, exponent);
+            assert_eq!(Float::floor_to_u64(value), Some(integer));
+            let below = f64::from_bits(value.to_bits() - 1);
+            let gap = if exponent <= 53 {
+                1
+            } else {
+                1 << (exponent - 53)
+            };
+            assert_eq!(Float::floor_to_u64(below), Some(integer - gap));
+        }
+        assert_eq!(Float::floor_to_u64(-0.0_f64), Some(0));
+        for value in [
+            -f64::from_bits(1),
+            -1.0,
+            Float::scale_pow2(1.0_f64, 64),
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NAN,
+        ] {
+            assert_eq!(Float::floor_to_u64(value), None);
+        }
     }
 
     #[test]
