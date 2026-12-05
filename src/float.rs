@@ -415,6 +415,88 @@ mod tests {
     }
 
     #[test]
+    fn conversion_rounds_at_normal_subnormal_and_overflow_boundaries() {
+        // Given both signs and each binary32 exponent, when converting exact values
+        // and halfway neighbors, then ties go to even and signed zero is preserved.
+        for exponent in 0_u32..255 {
+            for fraction in [0, 1, 2, (1 << 23) - 2, (1 << 23) - 1] {
+                let bits = (exponent << 23) | fraction;
+                let lower = f64::from(f32::from_bits(bits));
+                let upper = if bits == 0x7f7f_ffff {
+                    Float::scale_pow2(1.0_f64, 128)
+                } else {
+                    f64::from(f32::from_bits(bits + 1))
+                };
+                let midpoint = lower + (upper - lower) * 0.5;
+                let tie = bits + (bits & 1);
+                for sign in [0, 1_u32 << 31] {
+                    let signed = |value: f64| if sign == 0 { value } else { -value };
+                    assert_eq!(
+                        <f32 as Float>::from_f64(signed(lower)).to_bits(),
+                        bits | sign
+                    );
+                    for (value, expected) in [
+                        (f64::from_bits(midpoint.to_bits() - 1), bits),
+                        (midpoint, tie),
+                        (f64::from_bits(midpoint.to_bits() + 1), bits + 1),
+                    ] {
+                        assert_eq!(
+                            <f32 as Float>::from_f64(signed(value)).to_bits(),
+                            expected | sign
+                        );
+                    }
+                }
+            }
+        }
+        for value in [f64::MIN_POSITIVE, f64::from_bits(1), 0.0] {
+            assert_eq!(<f32 as Float>::from_f64(value).to_bits(), 0);
+            assert_eq!(<f32 as Float>::from_f64(-value).to_bits(), 1 << 31);
+        }
+        for sign in [0, 1_u64 << 63] {
+            for payload in [0, 1, 1 << 51, (1 << 52) - 1] {
+                let value = f64::from_bits(sign | (0x7ff << 52) | payload);
+                let converted = <f32 as Float>::from_f64(value);
+                if payload == 0 {
+                    assert!(!converted.is_finite() && !converted.is_nan());
+                } else {
+                    assert!(converted.is_nan());
+                    assert_ne!(converted.to_bits() & (1 << 22), 0);
+                }
+                assert_eq!(u64::from(converted.to_bits() >> 31), sign >> 63);
+            }
+        }
+    }
+
+    #[test]
+    fn floor_conversion_preserves_range_and_exact_integers() {
+        // Given integer boundaries, when flooring, then the result is exact inside
+        // [0, 2^64), and invalid values are rejected.
+        for exponent in 0..64 {
+            let integer = 1_u64 << exponent;
+            let value = Float::scale_pow2(1.0_f64, exponent);
+            assert_eq!(Float::floor_to_u64(value), Some(integer));
+            let below = f64::from_bits(value.to_bits() - 1);
+            let gap = if exponent <= 53 {
+                1
+            } else {
+                1 << (exponent - 53)
+            };
+            assert_eq!(Float::floor_to_u64(below), Some(integer - gap));
+        }
+        assert_eq!(Float::floor_to_u64(-0.0_f64), Some(0));
+        for value in [
+            -f64::from_bits(1),
+            -1.0,
+            Float::scale_pow2(1.0_f64, 64),
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NAN,
+        ] {
+            assert_eq!(Float::floor_to_u64(value), None);
+        }
+    }
+
+    #[test]
     fn conversions_constants_and_flags() {
         assert!(same(<f32 as Float>::from_f64(0.5), 0.5));
         assert!(same(<f64 as Float>::from_u32(7), 7.0));
