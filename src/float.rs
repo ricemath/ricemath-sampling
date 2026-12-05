@@ -116,10 +116,6 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the conversion to f32 rounds to nearest on purpose"
-)]
 fn f32_from_f64(v: f64) -> f32 {
     v as f32
 }
@@ -170,11 +166,6 @@ fn f32_decompose(v: f32) -> (u64, i32) {
     split(u64::from(v.to_bits() & !(1_u32 << 31)), 23, 150)
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the value is checked to be an integer in [0, 2^64) first"
-)]
 fn f64_floor_to_u64(v: f64) -> Option<u64> {
     // 2^64 (exact): the bits of the binary64 value.
     const TWO_POW_64: f64 = f64::from_bits(0x43F0_0000_0000_0000);
