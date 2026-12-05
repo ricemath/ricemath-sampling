@@ -2,4 +2,3 @@
 # or NOLINT / cppcheck-suppress / //nolint: markers (tools/lint/check_lints.py rule R4).
 # This file only shrinks. A new exception adds its line in the same change.
 excel-xll/tests/harness.c 1
-src/float.rs 3
