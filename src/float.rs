@@ -116,8 +116,41 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+// Round an unsigned significand to nearest, with ties going to the even integer.
+// The caller supplies a shift in 29..=53, so the result fits in 25 bits.
+fn rounded_significand(sig: u64, shift: u32) -> u32 {
+    let retained = sig >> shift;
+    let discarded = sig & ((1_u64 << shift) - 1);
+    let halfway = 1_u64 << (shift - 1);
+    let increment = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+    u32::try_from(retained + u64::from(increment)).unwrap_or(0)
+}
+
 fn f32_from_f64(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = u32::try_from(bits >> 32).unwrap_or(0) & (1_u32 << 31);
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & ((1_u64 << 52) - 1);
+    let magnitude = match exponent {
+        0x7ff => {
+            let payload = u32::try_from(fraction >> 29).unwrap_or(0);
+            // Conversion quiets NaNs and keeps the high payload bits and sign.
+            0x7f80_0000 | payload | if fraction == 0 { 0 } else { 1 << 22 }
+        }
+        1151.. => 0x7f80_0000,
+        897..=1150 => {
+            let field = u32::try_from(exponent - 897).unwrap_or(0) << 23;
+            // A rounding carry advances the exponent, including overflow to infinity.
+            field + rounded_significand(fraction | (1_u64 << 52), 29)
+        }
+        873..=896 => {
+            // Round directly to the subnormal grid to avoid double rounding.
+            let shift = u32::try_from(926 - exponent).unwrap_or(0);
+            rounded_significand(fraction | (1_u64 << 52), shift)
+        }
+        _ => 0,
+    };
+    f32::from_bits(sign | magnitude)
 }
 
 fn f32_to_f64(v: f32) -> f64 {
@@ -171,7 +204,14 @@ fn f64_floor_to_u64(v: f64) -> Option<u64> {
     const TWO_POW_64: f64 = f64::from_bits(0x43F0_0000_0000_0000);
     let f = libm::floor(v);
     if (0.0..TWO_POW_64).contains(&f) {
-        Some(f as u64)
+        let (sig, exp) = f64_decompose(f);
+        // The range check bounds the integer to 64 bits. Decomposition is exact;
+        // negative exponents only remove zero fraction bits after floor.
+        if exp >= 0 {
+            sig.checked_shl(u32::try_from(exp).ok()?)
+        } else {
+            sig.checked_shr(exp.unsigned_abs())
+        }
     } else {
         None
     }
