@@ -317,8 +317,13 @@ func TestBufferAndIntegerAgreement(t *testing.T) {
 		{Shuffle, sampling.Shuffle[uint64], []any{[]uint64{0, 1, 2, 3}}},
 		{ChooseSorted, sampling.ChooseSorted, []any{uint64(12), make([]uint64, 3)}},
 		{ReservoirOffer, sampling.ReservoirOffer, []any{make([]uint64, 2), new(uint64), uint64(7)}},
+		{ReservoirOffer, sampling.ReservoirOffer, []any{[]uint64{}, new(uint64), uint64(7)}},
 		{WeightedReservoirOffer, sampling.WeightedReservoirOffer[float64], []any{make([]uint64, 2), make([]float64, 2), new(int), uint64(7), 1.0}},
 		{WeightedReservoirOfferF32, sampling.WeightedReservoirOffer[float32], []any{make([]uint64, 2), make([]float32, 2), new(int), uint64(7), float32(1)}},
+		{WeightedReservoirOffer, sampling.WeightedReservoirOffer[float64], []any{make([]uint64, 2), make([]float64, 1), new(int), uint64(7), 1.0}},
+		{WeightedReservoirOfferF32, sampling.WeightedReservoirOffer[float32], []any{make([]uint64, 2), make([]float32, 1), new(int), uint64(7), float32(1)}},
+		{WeightedReservoirOffer, sampling.WeightedReservoirOffer[float64], []any{make([]uint64, 2), make([]float64, 2), new(int), uint64(7), -1.0}},
+		{WeightedReservoirOfferF32, sampling.WeightedReservoirOffer[float32], []any{make([]uint64, 2), make([]float32, 2), new(int), uint64(7), float32(-1)}},
 		{AliasBuild, sampling.AliasBuild, []any{[]uint64{1, 2}, make([]uint64, 2), make([]uint32, 2), make([]uint32, 2)}},
 		{AliasSample, sampling.AliasSample, []any{[]uint64{3, 3}, []uint32{0, 1}, uint64(3)}},
 	} {
