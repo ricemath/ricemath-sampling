@@ -29,7 +29,7 @@ func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSou
 	return LatinHypercubeCentered(n, out, perm, rng)
 }
 
-func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centred bool) error {
+func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centered bool) error {
 	if n <= 0 || uint64(n) >= 1<<32 {
 		return &InvalidInputError{Name: "n", Reason: "must be in 1..2^32"}
 	}
@@ -48,7 +48,7 @@ func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, ce
 			return err
 		}
 		for i, stratum := range perm {
-			if centred {
+			if centered {
 				out[i*d+j] = (T(T(stratum)*2) + 1) / (T(n) * 2)
 			} else {
 				out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(n)

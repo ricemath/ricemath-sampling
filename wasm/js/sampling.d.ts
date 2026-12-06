@@ -62,6 +62,8 @@ export interface Functions {
   multivariateNormal(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[];
   unitSphere(count: number, words: Words): readonly number[];
   unitBall(count: number, words: Words): readonly number[];
+  latinHypercubeCentered(n: number, count: number, words: Words): readonly number[];
+  /** @deprecated Use latinHypercubeCentered. */
   latinHypercubeCentred(n: number, count: number, words: Words): readonly number[];
   jitteredGrid(k: number, d: number, words: Words): readonly number[];
   reservoirSkipStart(k: bigint, words: Words): number;

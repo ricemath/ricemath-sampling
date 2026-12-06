@@ -5,6 +5,8 @@ linters:
     gocyclo, funlen, errorlint, exhaustive, nilerr, prealloc, misspell,
     unparam, nolintlint]
   settings:
+    misspell:
+      locale: US
     gocyclo:
       min-complexity: 20
     funlen:
