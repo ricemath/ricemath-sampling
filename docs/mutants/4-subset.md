@@ -32,3 +32,8 @@ the `+=` to `*=` mutation fails in 0 seconds of test execution.
 The full run can time out in an earlier integration test before reaching the
 finite-script regression; that regression bounds its own draws only.
 All four regression tests pass in 0.00 seconds with the original code.
+
+The gate passes through the XLL cross build, but its Wine harness cannot start:
+`wineserver` cannot create its server directory under read-only `/run/user/1000`.
+Setting or unsetting `XDG_RUNTIME_DIR`, including a writable directory under
+`target/`, does not change that failure; the gate has not reached `GATE GREEN`.
