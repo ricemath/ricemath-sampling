@@ -137,6 +137,11 @@ have explicit length arguments. Input checks happen before draws, except checks
 that depend on a sampled index. Rejection limits can produce `NoConvergenceError`;
 nonfinite sampled values produce `NoValueError`.
 
+| Canonical Python function | Deprecated forwarding alias | Arguments |
+|---|---|---|
+| `latin_hypercube_centered` | `latin_hypercube_centred` | `n, out, perm, rng` |
+| `latin_hypercube_centered_f32` | `latin_hypercube_centred_f32` | `n, out, perm, rng` |
+
 ## Threads
 
 The C library stores no state between calls. Each Python call creates its own
