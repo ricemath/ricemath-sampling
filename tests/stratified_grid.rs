@@ -158,7 +158,7 @@ fn invalid_arguments() {
 
 // Given either legacy Rust name, compiling a consumer reports its canonical replacement.
 #[test]
-fn rust_aliases_report_replacements() {
+fn rust_names_preserve_fixture_bits_and_report_replacements() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let directory = root.join("target/latin-hypercube-consumer");
     std::fs::create_dir_all(&directory).unwrap();
@@ -178,31 +178,64 @@ fn rust_aliases_report_replacements() {
             }
         }
     }
-    let library = libraries.first().unwrap();
+    let library = libraries.iter().max_by_key(|path| path.metadata().unwrap().modified().unwrap()).unwrap();
     let consumer = directory.join("consumer.rs");
-    std::fs::write(&consumer, r#"
+    let source = r#"
 use ricemath_sampling::stratified;
-struct Bits;
-impl ricemath_sampling::RandomSource for Bits {
-    fn next_u64(&mut self) -> u64 { 0 }
+#[path = @RNG@] mod rng;
+macro_rules! replay {
+    ($function:ident, $t:ty, $fixture:expr) => {{
+        let mut count = 0;
+        for line in $fixture.lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[0] != "latin_hypercube_centered" { continue; }
+            let args: Vec<usize> = fields[2].split(',').map(|v| v.parse().unwrap()).collect();
+            let (mut rng, index) = rng::seeded(fields[1]);
+            let n = args[0];
+            let mut out = vec![0.0 as $t; n * args[1]];
+            let result = stratified::$function(n, &mut out, &mut vec![0; n], &mut rng);
+            if fields[3] == "-" {
+                result.unwrap();
+                let expected: $t = fields[4].parse().unwrap();
+                assert_eq!(out[index].to_bits(), expected.to_bits(), "{}", line);
+            } else {
+                assert!(matches!(result, Err(ricemath_sampling::Error::InvalidInput { name, .. }) if name == fields[3]));
+            }
+            count += 1;
+        }
+        assert_eq!(count, 41);
+    }};
 }
 fn main() {
-    stratified::latin_hypercube_centred(1, &mut [0.0_f64], &mut [0], &mut Bits).unwrap();
-    stratified::latin_hypercube_centred_f32(1, &mut [0.0_f32], &mut [0], &mut Bits).unwrap();
+    let f64_rows = include_str!(@F64@);
+    let f32_rows = include_str!(@F32@);
+    replay!(latin_hypercube_centered, f64, f64_rows);
+    replay!(latin_hypercube_centred, f64, f64_rows);
+    replay!(latin_hypercube_centered, f32, f32_rows);
+    replay!(latin_hypercube_centred, f32, f32_rows);
+    replay!(latin_hypercube_centered_f32, f32, f32_rows);
+    replay!(latin_hypercube_centred_f32, f32, f32_rows);
 }
-"#).unwrap();
+"#
+        .replace("@RNG@", &format!("{:?}", root.join("tests/common/rng.rs")))
+        .replace("@F64@", &format!("{:?}", root.join("tests/data/stratified_grid.tsv")))
+        .replace("@F32@", &format!("{:?}", root.join("tests/data/stratified_grid_f32.tsv")));
+    std::fs::write(&consumer, source).unwrap();
+    let executable = directory.join("consumer");
     let mut command = std::process::Command::new("rustc");
     command
-        .args(["--edition=2024", "--emit=metadata", "-Wdeprecated"])
+        .args(["--edition=2024", "-Wdeprecated"])
         .arg(&consumer)
         .arg("--extern").arg(format!("ricemath_sampling={}", library.display()))
-        .arg("--out-dir").arg(&directory);
+        .arg("-o").arg(&executable);
     for dependency in dependencies {
         command.arg("-L").arg(format!("dependency={}", dependency.display()));
     }
     let output = command.output().unwrap();
     let diagnostics = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{diagnostics}");
+    let replay = std::process::Command::new(&executable).output().unwrap();
+    assert!(replay.status.success(), "{}", String::from_utf8_lossy(&replay.stderr));
     for (old, replacement) in [
         ("latin_hypercube_centred", "latin_hypercube_centered"),
         ("latin_hypercube_centred_f32", "latin_hypercube_centered_f32"),
