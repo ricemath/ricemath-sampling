@@ -80,3 +80,13 @@ because that suite does not construct alias tables. They are outside the origina
 16 survivors and are not claimed equivalent; the final verification includes the
 existing alias and previous mutation suites and restricts the filter to the
 requested mutations.
+
+The completed targeted run reports: **23 tested, 11 MISSED, 5 caught, 7 TIMEOUT**
+(exit 3, as expected for surviving/equivalent mutants). Its 11 MISSED mutations
+are exactly the 11 entries in the equivalence table; its seven TIMEOUT mutations
+are exactly the seven entries in the timeout table. The five caught mutations
+are the five boundary comparisons above. The unmutated baseline passed.
+
+`cargo test --offline --locked -j 2` passed, including 47 doctests; the five new
+tests passed together in 0.10 seconds or less. Focused Clippy with warnings denied
+also passed. No `src/` line was edited.
