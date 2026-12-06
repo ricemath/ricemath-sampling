@@ -56,7 +56,7 @@ SLICES = {
     "multinomial": ("n:u weights:T count:z", "out", {"out": "count"}),
     "stratified": ("count:z", "out", {"out": "count"}),
     "latin_hypercube": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
-    "latin_hypercube_centred": (
+    "latin_hypercube_centered": (
         "n:z d:z",
         "out",
         {"out": "rmx_product(n, d)", "perm": "n"},
@@ -71,6 +71,7 @@ SLICES = {
     ),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
 }
+SLICES["latin_hypercube_centred"] = SLICES["latin_hypercube_centered"]
 BUFFER_COUNTS = {
     "cholesky_lower": "n * n",
     "multivariate_normal": "numel(mean)",
