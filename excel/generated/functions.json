@@ -983,9 +983,38 @@
       }
     },
     {
+      "id": "LATIN_HYPERCUBE_CENTERED",
+      "name": "LATIN_HYPERCUBE_CENTERED",
+      "description": "Return a centered Latin hypercube.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Dimensionless whole-number point count in [1, 2^32).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Dimensionless whole-number output length, at least n and divisible by n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "LATIN_HYPERCUBE_CENTRED",
       "name": "LATIN_HYPERCUBE_CENTRED",
-      "description": "Return a centred Latin hypercube.",
+      "description": "Deprecated: use SAMPLING.LATIN_HYPERCUBE_CENTERED.",
       "parameters": [
         {
           "name": "n",

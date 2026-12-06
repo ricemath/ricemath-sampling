@@ -66,3 +66,5 @@ if (differences > 0) {
   process.exit(1);
 }
 console.log(`wasm replay: ${rows.length} fixture rows with equal bits`);
+
+await import('./centered.mjs');

@@ -1,4 +1,4 @@
-//! Replay centred Latin hypercube and jittered grid fixtures and verify their strata.
+//! Replay centered Latin hypercube and jittered grid fixtures and verify their strata.
 #![cfg(test)]
 mod common;
 #[path = "common/rng.rs"]
@@ -120,7 +120,7 @@ fn fixtures_f64_and_f32() {
 }
 
 #[test]
-fn centred_and_grid_properties() {
+fn centered_and_grid_properties() {
     let mut out = [0.0_f64; 8];
     latin_hypercube_centered(4, &mut out, &mut [0; 4], &mut rng::SplitMix64::new(9)).unwrap();
     for j in 0..2 {

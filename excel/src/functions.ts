@@ -437,16 +437,26 @@ export function latin_hypercube(n: number, out: number, rng: Rows): Rows {
     column(engine().f64.latinHypercube(count(n, "n"), count(out, "out"), random(rng))),
   );
 }
-/** Return a centred Latin hypercube.
+/** Return a centered Latin hypercube.
+ * @customfunction LATIN_HYPERCUBE_CENTERED
+ * @param n Dimensionless whole-number point count in [1, 2^32).
+ * @param out Dimensionless whole-number output length, at least n and divisible by n.
+ * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
+ * @returns Column of dimensionless stratum midpoints in [0, 1), in point-major order. */
+export function latin_hypercube_centered(n: number, out: number, rng: Rows): Rows {
+  return call(() =>
+    column(engine().f64.latinHypercubeCentered(count(n, "n"), count(out, "out"), random(rng))),
+  );
+}
+/** Deprecated: use SAMPLING.LATIN_HYPERCUBE_CENTERED.
+ * @deprecated Use latin_hypercube_centered.
  * @customfunction LATIN_HYPERCUBE_CENTRED
  * @param n Dimensionless whole-number point count in [1, 2^32).
  * @param out Dimensionless whole-number output length, at least n and divisible by n.
  * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
  * @returns Column of dimensionless stratum midpoints in [0, 1), in point-major order. */
 export function latin_hypercube_centred(n: number, out: number, rng: Rows): Rows {
-  return call(() =>
-    column(engine().f64.latinHypercubeCentred(count(n, "n"), count(out, "out"), random(rng))),
-  );
+  return latin_hypercube_centered(n, out, rng);
 }
 /** Return a jittered grid of the unit cube.
  * @customfunction JITTERED_GRID

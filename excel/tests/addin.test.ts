@@ -11,11 +11,11 @@ let ready: (() => Promise<void>) | undefined;
 const text = async (path: string): Promise<string> => readFile(new URL(path, root), "utf8");
 const run = (dir: string, ...args: string[]): ReturnType<typeof spawnSync> =>
   spawnSync(process.execPath, [join(dir, "tools/addin.mjs"), ...args], { encoding: "utf8" });
-await test("Given JSDoc, when metadata is checked, then all 45 functions match", async () => {
+await test("Given JSDoc, when metadata is checked, then all 46 functions match", async () => {
   const result = run(root.pathname, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(await text("generated/functions.json")) as { functions: unknown[] };
-  assert.equal(metadata.functions.length, 45);
+  assert.equal(metadata.functions.length, 46);
 });
 await test("Given edited inputs, when checked, then stale metadata and bad manifests fail", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sampling-addin-"));
@@ -103,7 +103,7 @@ await test(
     try {
       assert.ok(ready);
       await ready();
-      assert.equal(ids.length, 45);
+      assert.equal(ids.length, 46);
       for (const [status, code] of [
         [STATUS.INVALID_INPUT, "NUM"],
         [STATUS.BAD_CALL, "VALUE"],

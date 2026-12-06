@@ -156,7 +156,7 @@ PROTOTYPES = (
 PROTOTYPES = tuple(
     (
         "rm_sampling_" + name,
-        tuple((key, KINDS[kind]) for item in args.split() for key, kind in [item.split(":")]),
+        tuple((key, KINDS[kind]) for item in args.split() for key, kind in (item.split(":"),)),
         KINDS[result],
     )
     for name, args, result in PROTOTYPES

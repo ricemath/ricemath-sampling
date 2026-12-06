@@ -26,6 +26,7 @@ const cases: [string, unknown[], string][] = [
   ["multinomial", [10n, [1, 0, 2, 3], 4], "list"],
   ["stratified", [4], "list"],
   ["latin_hypercube", [2, 4], "list"],
+  ["latin_hypercube_centered", [2, 4], "list"],
   ["latin_hypercube_centred", [2, 4], "list"],
   ["jittered_grid", [2, 2], "list"],
   ["choose_sorted", [10n, 3], "list"],

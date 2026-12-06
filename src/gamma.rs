@@ -235,7 +235,7 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 /// # Usage
 ///
 /// Use it for a standardized mean with an estimated spread, or for noise with heavier tails
-/// than the normal. `degrees_of_freedom` is finite and `> 0`. The result is centred at 0 with
+/// than the normal. `degrees_of_freedom` is finite and `> 0`. The result is centered at 0 with
 /// no unit: shift and scale it yourself. For a known spread use [`crate::normal()`]; for the
 /// heaviest form (1 degree of freedom) see [`crate::cauchy`]. Prefer `f64` for far tails.
 /// Common mistake: expecting a mean when `degrees_of_freedom <= 1`.
