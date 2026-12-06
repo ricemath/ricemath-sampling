@@ -49,7 +49,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 				err = Stratified(out, r)
 			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
-			case "latin_hypercube_centered", "latin_hypercube_centred":
+			case "latin_hypercube_centered", "latin_hypercube_centered_f32", "latin_hypercube_centred", "latin_hypercube_centred_f32":
 				err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
 			case "jittered_grid":
 				err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
