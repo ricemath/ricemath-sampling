@@ -138,3 +138,40 @@ fn gamma_acceptance_equality_rejects_the_proposal() {
     assert_eq!(value.to_bits(), (1.0_f32 - 1.0 / 3.0).to_bits());
     assert_eq!(source.used, 6);
 }
+
+#[test]
+fn fine_uniform_zero_run_stops_at_each_precision_cap() {
+    // Given only zero words, when the exponent cap is reached, then draw one significand.
+    let mut wide = Words {
+        words: &[0; 17],
+        used: 0,
+    };
+    assert_eq!(
+        uniform_fine::<f64, _>(&mut wide).to_bits(),
+        f64::MIN_POSITIVE.to_bits()
+    );
+    assert_eq!(wide.used, 17);
+    let mut narrow = Words {
+        words: &[0; 3],
+        used: 0,
+    };
+    assert_eq!(
+        uniform_fine::<f32, _>(&mut narrow).to_bits(),
+        f32::MIN_POSITIVE.to_bits()
+    );
+    assert_eq!(narrow.used, 3);
+}
+
+#[test]
+fn below_rejection_stops_at_the_word_limit() {
+    // Given rejected zero words, when the round limit is reached, then return without another draw.
+    let mut source = Words {
+        words: &[0; 64],
+        used: 0,
+    };
+    assert!(matches!(
+        ricemath_sampling::uniform_below(3, &mut source),
+        Err(ricemath_sampling::Error::NoConvergence { .. })
+    ));
+    assert_eq!(source.used, 64);
+}
