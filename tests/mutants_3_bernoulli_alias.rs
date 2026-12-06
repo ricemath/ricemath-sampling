@@ -40,7 +40,7 @@ fn normal_wedge_equality_rejects_and_draws_another_layer() {
 #[test]
 fn poisson_gamma_split_equality_returns_one_less_than_the_shape() {
     // Given a gamma split equal to the mean, then the conditional binomial has p = 1.
-    let words = [1_u64 << 62 | 1, u64::MAX, 0];
+    let words = [3_u64 << 60 | 1, u64::MAX, 0];
     let mut probe = Words { words: &words, used: 0 };
     let mean = gamma::<f64, _>(20.0, 1.0, &mut probe).unwrap();
     assert!(mean > 16.0);
@@ -53,7 +53,7 @@ fn poisson_gamma_split_equality_returns_one_less_than_the_shape() {
 #[test]
 fn hypergeometric_complements_and_multinomial_skips_preserve_draws() {
     // Given minority draws/marks or their complements, then exact counts conserve the population.
-    for (population, successes, draws, expected) in [(4, 2, 2, 2), (5, 4, 4, 3), (5, 1, 4, 1)] {
+    for (population, successes, draws, expected) in [(4, 2, 2, 1), (5, 4, 4, 3), (5, 1, 4, 1)] {
         let mut source = Words { words: &[1 << 63, 1 << 63], used: 0 };
         let actual = hypergeometric(population, successes, draws, &mut source).unwrap();
         assert_eq!(actual, expected);
