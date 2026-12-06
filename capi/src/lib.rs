@@ -672,14 +672,24 @@ pub unsafe extern "C" fn rm_sampling_binomial(n: u64, p: f64, out: *mut u64, nex
 pub unsafe extern "C" fn rm_sampling_multinomial(n: u64, weights: *const f64, weights_len: usize, out: *mut u64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
     boundary!(detail, [n, weights, weights_len, out, out_len, next_u64, ctx], [weights, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::bernoulli::multinomial(n, buffer!(const weights, weights_len), buffer!(out, out_len), &mut rng))
 }
-/// Call the core `latin_hypercube_centred` sampler.
+/// Call the core `latin_hypercube_centered` sampler.
 /// # Safety
 /// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
 /// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube_centered(n: usize, out: *mut f64, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centered(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+/// Deprecated spelling of `rm_sampling_latin_hypercube_centered`; forwards to the same sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[deprecated(note = "use rm_sampling_latin_hypercube_centered")]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_latin_hypercube_centred(n: usize, out: *mut f64, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centred(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centered(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
 }
 /// Call the core `jittered_grid` sampler.
 /// # Safety
@@ -753,14 +763,24 @@ pub unsafe extern "C" fn rm_sampling_binomial_f32(n: u64, p: f32, out: *mut u64,
 pub unsafe extern "C" fn rm_sampling_multinomial_f32(n: u64, weights: *const f32, weights_len: usize, out: *mut u64, out_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
     boundary!(detail, [n, weights, weights_len, out, out_len, next_u64, ctx], [weights, out], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::bernoulli::multinomial(n, buffer!(const weights, weights_len), buffer!(out, out_len), &mut rng))
 }
-/// Call the core `latin_hypercube_centred` sampler.
+/// Call the core `latin_hypercube_centered` sampler.
 /// # Safety
 /// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
 /// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
+pub unsafe extern "C" fn rm_sampling_latin_hypercube_centered_f32(n: usize, out: *mut f32, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centered_f32(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+}
+/// Deprecated spelling of `rm_sampling_latin_hypercube_centered_f32`; forwards to the same sampler.
+/// # Safety
+/// Buffers must be aligned, valid for their lengths, and disjoint, including scalar outputs.
+/// The callback must be callable with `ctx`; `detail` may be null or valid for one write.
+#[deprecated(note = "use rm_sampling_latin_hypercube_centered_f32")]
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub unsafe extern "C" fn rm_sampling_latin_hypercube_centred_f32(n: usize, out: *mut f32, out_len: usize, perm: *mut u32, perm_len: usize, next_u64: RmSamplingNextU64, ctx: *mut c_void, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centred(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
+    boundary!(detail, [n, out, out_len, perm, perm_len, next_u64, ctx], [out, perm], core::ptr::from_mut(&mut ()), [next_u64, ctx => rng], ricemath_sampling::stratified::latin_hypercube_centered_f32(n, buffer!(out, out_len), buffer!(perm, perm_len), &mut rng))
 }
 /// Call the core `jittered_grid` sampler.
 /// # Safety

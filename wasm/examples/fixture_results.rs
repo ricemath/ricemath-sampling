@@ -219,7 +219,7 @@ fn simple(name: &str, variant: &str, a: &str) -> Result<Option<(Vec<f64>, bool)>
                 true,
             ))
         }
-        "latin_hypercube" | "latin_hypercube_centred" => {
+        "latin_hypercube" | "latin_hypercube_centered" | "latin_hypercube_centred" => {
             let p = floats(a)?;
             let [n, d] = p.as_slice() else {
                 return Err("Latin hypercube args".to_string());

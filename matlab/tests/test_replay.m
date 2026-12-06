@@ -13,6 +13,9 @@ function count = test_replay()
         assert(numel(row) == 8 && strcmp(row{1}, 'R'), 'invalid R record');
         name = row{3};
         seen{end + 1} = name;
+        if strcmp(name, 'latin_hypercube_centered')
+            seen{end + 1} = 'latin_hypercube_centred';
+        end
         try
             [got, err] = replay_call(row);
             status = 0;
@@ -98,6 +101,11 @@ function [got, err] = replay_call(row)
     fn = str2func(['ricemath.sampling.', name]);
     values = cell(1, outputs + 1);
     [values{:}] = fn(inputs{:});
+    if strcmp(name, 'latin_hypercube_centered')
+        legacy = cell(size(values));
+        [legacy{:}] = ricemath.sampling.latin_hypercube_centred(inputs{:});
+        assert(isequal(values, legacy), 'legacy Latin hypercube results differ');
+    end
     err = values{end};
     got = zeros(0, 1, 'uint64');
     if ~isempty(err)
@@ -152,7 +160,8 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     inputs = {args};
     if strcmp(name, 'alias_build')
         inputs = {raw};
-    elseif any(strcmp(name, {'latin_hypercube', 'latin_hypercube_centred'}))
+    elseif any(strcmp(name, {'latin_hypercube', 'latin_hypercube_centered', ...
+                             'latin_hypercube_centred'}))
         inputs = {args(1), args(2) / max(args(1), 1)};
         used = 2;
         random = true;

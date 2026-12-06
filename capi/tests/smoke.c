@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 struct source { uint64_t state, calls; };
 static unsigned checks = 0;
@@ -63,7 +64,12 @@ static uint64_t splitmix64(void *ctx)
       CHECK(rm_sampling_multinomial##S(8, alpha, 2, items, 2, splitmix64, &s, NULL) == 0 && items[0] + items[1] == 8); } \
     CHECK(rm_sampling_poisson##S((T)2, &g, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_binomial##S(8, (T)0.5, &g, splitmix64, &s, NULL) == 0 && g <= 8); \
-    CHECK(rm_sampling_latin_hypercube_centred##S(4, points, 12, perm, 4, splitmix64, &s, NULL) == 0); \
+    { T old_pts[12]; struct source s2 = s; struct source s3 = s; \
+      CHECK(rm_sampling_latin_hypercube_centered##S(4, old_pts, 12, perm, 4, splitmix64, &s2, NULL) == 0); \
+      _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
+      CHECK(rm_sampling_latin_hypercube_centred##S(4, points, 12, perm, 4, splitmix64, &s3, NULL) == 0); \
+      _Pragma("GCC diagnostic pop") \
+      for (size_t q = 0; q < 12; ++q) { CHECK(old_pts[q] == points[q]); } } \
     CHECK(rm_sampling_jittered_grid##S(2, 2, points, 8, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_reservoir_skip_start##S(4, &x, splitmix64, &s, NULL) == 0 && x > (T)0 && x < (T)1); \
     CHECK(rm_sampling_reservoir_skip_next##S(4, &x, &g, &items[0], splitmix64, &s, NULL) == 0 && items[0] < 4); \
@@ -79,6 +85,42 @@ static uint64_t splitmix64(void *ctx)
 }
 CASES(double, )
 CASES(float, _f32)
+/* Given the existing oracle rows, both C spellings preserve every expected bit. */
+#define LHS_FIXTURES(T, S, PATH) static void lhs_fixtures##S(void) { \
+    FILE *file = fopen(PATH, "r"); \
+    char line[512]; unsigned rows = 0; \
+    CHECK(file != NULL); if (file == NULL) { return; } \
+    while (fgets(line, sizeof(line), file) != NULL) { \
+        char function[64]; char variant[64]; char error[16]; char args[64]; char value[64]; \
+        char *end = NULL; char *seed_text; char *index_text; \
+        size_t n; size_t d; size_t index; uint64_t seed; \
+        if (sscanf(line, "%63s %63s %63s %15s %63s", function, variant, args, error, value) != 5 || \
+            strcmp(function, "latin_hypercube_centered") != 0 || strcmp(error, "-") != 0) { continue; } \
+        n = (size_t)strtoul(args, &end, 10); \
+        CHECK(*end == ','); if (*end != ',') { continue; } \
+        d = (size_t)strtoul(end + 1, NULL, 10); \
+        seed_text = strstr(variant, "/s"); index_text = strstr(variant, "/i"); \
+        CHECK(seed_text != NULL && index_text != NULL); \
+        if (seed_text == NULL || index_text == NULL) { continue; } \
+        seed = (uint64_t)strtoull(seed_text + 2, NULL, 10); index = (size_t)strtoul(index_text + 2, NULL, 10); \
+        CHECK(n <= 1000 && n * d <= 2000 && index < n * d); \
+        if (n == 0 || n > 1000 || d == 0 || d > 3 || n * d > 2000 || index >= 2000 || index >= n * d) { continue; } \
+        { T canonical[2000] = {0}; T legacy[2000] = {0}; uint32_t perm[1000] = {0}; \
+          struct source first = {seed, 0}; struct source second = {seed, 0}; T expected = (T)strtod(value, NULL); \
+          uint64_t expected_bits = 0; uint64_t canonical_bits = 0; uint64_t legacy_bits = 0; \
+          CHECK(rm_sampling_latin_hypercube_centered##S(n, canonical, n * d, perm, n, splitmix64, &first, NULL) == 0); \
+          _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
+          CHECK(rm_sampling_latin_hypercube_centred##S(n, legacy, n * d, perm, n, splitmix64, &second, NULL) == 0); \
+          _Pragma("GCC diagnostic pop") \
+          memcpy(&canonical_bits, &canonical[index], sizeof(T)); \
+          memcpy(&legacy_bits, &legacy[index], sizeof(T)); memcpy(&expected_bits, &expected, sizeof(T)); \
+          CHECK(canonical_bits == expected_bits); CHECK(legacy_bits == expected_bits); \
+          CHECK(first.calls == second.calls); ++rows; } \
+    } \
+    CHECK(rows == 40); CHECK(fclose(file) == 0); \
+}
+LHS_FIXTURES(double, , "tests/data/stratified_grid.tsv")
+LHS_FIXTURES(float, _f32, "tests/data/stratified_grid_f32.tsv")
 static void error_details(void)
 {
     struct source s = {42, 0};
@@ -106,6 +148,7 @@ static void error_details(void)
 }
 int main(void)
 {
+    lhs_fixtures(); lhs_fixtures_f32();
     struct source s = {0, 0};
     double result = -99.0; float xf = 0.0f;
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;

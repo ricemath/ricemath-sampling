@@ -180,13 +180,13 @@ def latin_hypercube_f32(
     perm: MutableSequence[int],
     rng: Callable[[], int] | Iterator[int],
 ) -> None: ...
-def latin_hypercube_centred(
+def latin_hypercube_centered(
     n: int,
     out: MutableSequence[float],
     perm: MutableSequence[int],
     rng: Callable[[], int] | Iterator[int],
 ) -> None: ...
-def latin_hypercube_centred_f32(
+def latin_hypercube_centered_f32(
     n: int,
     out: MutableSequence[float],
     perm: MutableSequence[int],

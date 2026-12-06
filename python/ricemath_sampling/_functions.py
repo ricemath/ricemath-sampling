@@ -15,7 +15,7 @@ EXTRA_PROTOTYPES = (
     ("binomial", "n:q p:d out:Q next_u64:r ctx:v detail:e", "i"),
     ("multinomial", "n:q weights:D weights_len:z out:Q out_len:z next_u64:r ctx:v detail:e", "i"),
     (
-        "latin_hypercube_centred",
+        "latin_hypercube_centered",
         "n:z out:D out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e",
         "i",
     ),
@@ -32,7 +32,7 @@ EXTRA_PROTOTYPES = (
         "i",
     ),
     (
-        "latin_hypercube_centred_f32",
+        "latin_hypercube_centered_f32",
         "n:z out:F out_len:z perm:U perm_len:z next_u64:r ctx:v detail:e",
         "i",
     ),
@@ -70,7 +70,7 @@ PART2_FUNCTIONS = {
     "multinomial": "n weights out rng",
     "stratified": "out rng",
     "latin_hypercube": "n out perm rng",
-    "latin_hypercube_centred": "n out perm rng",
+    "latin_hypercube_centered": "n out perm rng",
     "jittered_grid": "k d out rng",
     "choose_sorted": "n out rng",
     "reservoir_offer": "items seen item rng",

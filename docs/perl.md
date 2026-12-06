@@ -100,7 +100,7 @@ Bernoulli results are integer 0 or 1.
 | `multinomial`, `multinomial_f32` | `n, weights, out, rng` | `undef`; updates out |
 | `stratified`, `stratified_f32` | `out, rng` | `undef`; updates out |
 | `latin_hypercube`, `latin_hypercube_f32` | `n, out, perm, rng` | `undef`; updates out, perm |
-| `latin_hypercube_centred`, `latin_hypercube_centred_f32` | `n, out, perm, rng` | `undef`; updates out, perm |
+| `latin_hypercube_centered`, `latin_hypercube_centered_f32` | `n, out, perm, rng` | `undef`; updates out, perm |
 | `jittered_grid`, `jittered_grid_f32` | `k, d, out, rng` | `undef`; updates out |
 | `choose_sorted`, `choose_sorted_f32` | `n, out, rng` | `undef`; updates out |
 | `reservoir_offer`, `reservoir_offer_f32` | `items, seen, item, rng` | `undef`; updates items, seen |
