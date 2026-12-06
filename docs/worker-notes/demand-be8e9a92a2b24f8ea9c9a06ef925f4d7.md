@@ -3,3 +3,4 @@ Will prove the reported reservoir comparison mutation is detected with exact int
 Will inspect the reported choose_sorted timeout and run the declared project gate.
 Only authorized test and task-note changes will be retained; production code stays unchanged.
 The reported line 154 comparison is equivalent: the extra j == len case reaches get_mut(len), which returns None. The timeout mutation changes j += 1 to j *= 1, leaving the loop without progress or an independent iteration limit. Mutation baseline is running with two workers under repository CPU rules; report-path scope clarification is pending.
+Added exact valid/equal/outside reservoir index checks, post-fill rejection state checks, a finite-script choose_sorted termination regression, and integer fixture replay. Focused Rust tests are now running; production source remains unchanged.
