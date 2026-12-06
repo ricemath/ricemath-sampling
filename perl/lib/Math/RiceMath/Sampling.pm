@@ -55,7 +55,7 @@ my @TABLE = (
     [ 'multinomial',         'multinomial',     'n weights out rng',               'u <T =u r' ],
     [ 'stratified',          'stratified',      'out rng',                         '=T r' ],
     [ 'latin_hypercube',     'latin_hypercube', 'n out perm rng',                  's =T =i r' ],
-    [ 'latin_hypercube_centred', 'latin_hypercube_centred', 'n out perm rng',      's =T =i r' ],
+    [ 'latin_hypercube_centered', 'latin_hypercube_centered', 'n out perm rng',      's =T =i r' ],
     [ 'jittered_grid',           'jittered_grid',           'k d out rng',         'i s =T r' ],
     [ 'choose_sorted',           'choose_sorted',           'n out rng',           'u =u r' ],
     [ 'reservoir_offer',         'reservoir_offer',         'items seen item rng', '=u &u u r' ],
@@ -285,7 +285,7 @@ that the C function fills is changed in place. The scalar result is the return v
 
 =item latin_hypercube, latin_hypercube_f32
 
-=item latin_hypercube_centred, latin_hypercube_centred_f32
+=item latin_hypercube_centered, latin_hypercube_centered_f32
 
 =item jittered_grid, jittered_grid_f32
 
