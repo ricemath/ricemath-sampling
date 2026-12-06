@@ -35,7 +35,7 @@ function varargout = ricemath_sampling_call(name, words, varargin)
     if slice
         command = 'slice';
     end
-    counts = [1, 3, 1, 2, 4, ones(1, 11), 2, 3, 3];
+    counts = [1, 3, 1, 2, 4, ones(1, 12), 2, 3, 3];
     outputs = 1;
     if slice
         outputs = counts(find(strcmp(name, slices), 1));
