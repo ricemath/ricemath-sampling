@@ -199,6 +199,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 }
 ```
 
+| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`; same arguments | `latin_hypercube_centered` | Same column of midpoints. |
+
 `SAMPLING.LATIN_HYPERCUBE_CENTRED` is a deprecated forwarding alias of
 `SAMPLING.LATIN_HYPERCUBE_CENTERED`. Existing worksheets retain the same arguments,
 column shape, errors, and sample bits. The old entry point carries `@deprecated`
