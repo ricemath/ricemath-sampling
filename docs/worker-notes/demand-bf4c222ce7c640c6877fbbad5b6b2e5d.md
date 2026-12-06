@@ -44,3 +44,4 @@ Final full-gate run is in progress; the known remaining execution blocker is Win
 No further source edits are pending. The final gate continues through the repeated Rust/no_std and downstream checks.
 Final run confirms Rust/no_std/C (1088 checks)/Go/WebAssembly replay; remaining binding stages are progressing.
 Final run confirms 222 Python tests, 664 Perl tests, and MATLAB generation/style/lint checks; runtime checks and Excel/XLL remain.
+Final MATLAB C lint, documentation, errors, part1 and package tests pass; full replay is running before Excel/XLL.
