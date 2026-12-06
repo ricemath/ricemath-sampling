@@ -68,7 +68,7 @@ static uint64_t splitmix64(void *ctx)
       _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
       CHECK(rm_sampling_latin_hypercube_centred##S(4, points, 12, perm, 4, splitmix64, &s3, NULL) == 0); \
       _Pragma("GCC diagnostic pop") \
-      CHECK(memcmp(old_pts, points, sizeof old_pts) == 0); } \
+      for (size_t q = 0; q < 12; ++q) { CHECK(old_pts[q] == points[q]); } } \
     CHECK(rm_sampling_jittered_grid##S(2, 2, points, 8, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_reservoir_skip_start##S(4, &x, splitmix64, &s, NULL) == 0 && x > (T)0 && x < (T)1); \
     CHECK(rm_sampling_reservoir_skip_next##S(4, &x, &g, &items[0], splitmix64, &s, NULL) == 0 && items[0] < 4); \

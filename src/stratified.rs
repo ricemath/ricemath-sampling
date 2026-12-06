@@ -219,6 +219,10 @@ pub fn latin_hypercube_centered_f32<R: RandomSource>(
 /// Call [`latin_hypercube_centered`] instead; this forwards to it.
 /// # Errors
 /// Same as [`latin_hypercube_centered`].
+/// # Examples
+/// ```text
+/// latin_hypercube_centred(2, &mut x, &mut [0; 2], &mut rng)  // same as latin_hypercube_centered
+/// ```
 /// # See also
 /// - [`latin_hypercube_centered`]: the canonical name.
 #[deprecated(note = "use `latin_hypercube_centered`")]
@@ -236,6 +240,10 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
 /// Call [`latin_hypercube_centered_f32`] instead; this forwards to it.
 /// # Errors
 /// Same as [`latin_hypercube_centered_f32`].
+/// # Examples
+/// ```text
+/// latin_hypercube_centred_f32(2, &mut x, &mut [0; 2], &mut rng)  // same as latin_hypercube_centered_f32
+/// ```
 /// # See also
 /// - [`latin_hypercube_centered_f32`]: the canonical name.
 #[deprecated(note = "use `latin_hypercube_centered_f32`")]
