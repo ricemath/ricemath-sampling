@@ -22,3 +22,4 @@ The final gate passed both Perl formatting checks and advanced to runtime bindin
 The gate reached MATLAB and found generated slice adapters still calling deprecated C names. Changed only their generated C call names to centered and regenerated the affected header.
 MATLAB generator check passes after regeneration; the full gate is rerunning with the deprecated-call fix.
 Full verification is still running; the regenerated MATLAB adapter now preserves public entry names while calling canonical centered C symbols.
+MATLAB generated-file verification and strict C lint now pass; all 664 Perl tests pass. The gate is running Octave and the final Excel/XLL stages.
