@@ -53,7 +53,11 @@ func stratifiedReplay[T Float](t *testing.T) {
 			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
 			case "latin_hypercube_centered", "latin_hypercube_centered_f32", "latin_hypercube_centred", "latin_hypercube_centred_f32":
-				err = LatinHypercubeCentered(n, out, make([]uint32, n), r)
+				if strings.Contains(row[0], "centred") {
+					err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
+				} else {
+					err = LatinHypercubeCentered(n, out, make([]uint32, n), r)
+				}
 			case "jittered_grid":
 				err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
 			}
@@ -67,6 +71,10 @@ func stratifiedReplay[T Float](t *testing.T) {
 					row = []string{row[0], row[1], row[2], row[3], row[4], "-", row[5], row[6], "-"}
 				}
 				requireSampling(t, checkFloat(out[i], row, &report), row, out[i])
+				if strings.HasPrefix(row[0], "latin_hypercube_c") {
+					want := fromF64[T](number(row[4]))
+					requireSampling(t, math.Float64bits(float64(out[i])) == math.Float64bits(float64(want)), row, out[i])
+				}
 			}
 		}
 		t.Logf("%s: %+v", tc.file, report)

@@ -197,7 +197,7 @@ for my $suffix ( q{}, '_f32' ) {
     my $name      = "latin_hypercube_centred$suffix";
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install the deprecated forwarding aliases
     *{ __PACKAGE__ . "::$name" } = sub { return $canonical->(@_) };
-    $ARGUMENTS{$name} = $ARGUMENTS{latin_hypercube_centered};
+    $ARGUMENTS{$name} = $ARGUMENTS{latin_hypercube_centered} if $suffix eq q{};
     push @EXPORT_OK, $name;
 }
 
