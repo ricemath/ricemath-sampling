@@ -52,7 +52,10 @@ fn reservoir_full_boundary_replaces_only_valid_slots() {
         };
         let mut items = [10, 20];
         let mut seen = 3;
-        assert_eq!(reservoir_offer(&mut items, &mut seen, 99, &mut source), Ok(()));
+        assert_eq!(
+            reservoir_offer(&mut items, &mut seen, 99, &mut source),
+            Ok(())
+        );
         assert_eq!(items, expected);
         assert_eq!(seen, 4);
         assert_eq!(source.draws, 1);
