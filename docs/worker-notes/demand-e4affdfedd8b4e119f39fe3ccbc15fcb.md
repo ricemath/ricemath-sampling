@@ -23,3 +23,4 @@ Validation continues: monitoring full mutation, focused mutation and gate result
 Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
 Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
 Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
+Full mutations: 44 caught, 3 unviable, 1 equivalent missed, 1 timeout; focused mutations: 4 caught including *= immediately, 1 equivalent missed. Gate reached Wine but failed creating a server directory in read-only /run/user/1000; checking a writable runtime-directory override before rerun.

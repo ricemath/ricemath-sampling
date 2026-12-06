@@ -20,3 +20,15 @@ The equivalent mutant must remain uncaught.
 immediately if the mutation prevents progress.
 `replay_subset_reference_rows` also uses finite scripts to bound fixture replay.
 Production code is unchanged; the unbounded loop is introduced by the mutation.
+
+## Validation
+
+With cargo-mutants 27.1.0, the full subset run tests 49 mutants: 44 caught,
+3 unviable, the equivalent comparison above missed, and the loop-progress
+mutation above timed out (107-second test limit).
+A focused run using `--re ':93:|:154:' --caught -- --test mutants_4_subset`
+tests five variants: four caught and only the equivalent comparison missed;
+the `+=` to `*=` mutation fails in 0 seconds of test execution.
+The full run can time out in an earlier integration test before reaching the
+finite-script regression; that regression bounds its own draws only.
+All four regression tests pass in 0.00 seconds with the original code.
