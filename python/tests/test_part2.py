@@ -100,7 +100,7 @@ def test_native_bits(precision: str, name: str, arguments: str, expected: str) -
         "multinomial": ("out",),
         "stratified": ("out",),
         "latin_hypercube": ("out",),
-        "latin_hypercube_centred": ("out",),
+        "latin_hypercube_centered": ("out",),
         "jittered_grid": ("out",),
         "choose_sorted": ("out",),
         "reservoir_offer": ("items", "seen"),
