@@ -5,3 +5,4 @@ Focused C null-pointer and wasm numbering tests pass at the retained head; check
 Compiler probe shows a deprecated pub-use alone emits no consumer warning; retaining deprecated forwarding functions preserves the required replacement diagnostics.
 Added a Rust compiler diagnostic regression test; initial run failed because this environment places Cargo artifacts outside target/debug/deps. Adapting the test to compile an isolated consumer module.
 Added direct Rust consumer fixture replay and diagnostic checks, plus C replay of all successful centered fixture cases through both symbols and precisions.
+Rust consumer replay passes all 246 cases and replacement diagnostics in under one second; checking C fixture replay and lints next.
