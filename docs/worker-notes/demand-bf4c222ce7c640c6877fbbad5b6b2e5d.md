@@ -3,3 +3,4 @@ I will preserve sampler behavior and deprecated compatibility names while checki
 I will run focused Rust/C consumer tests and the declared full gate, recording failures and fixes here.
 Focused C null-pointer and wasm numbering tests pass at the retained head; checking the full gate and strengthening alias coverage next.
 Compiler probe shows a deprecated pub-use alone emits no consumer warning; retaining deprecated forwarding functions preserves the required replacement diagnostics.
+Added a Rust compiler diagnostic regression test; initial run failed because this environment places Cargo artifacts outside target/debug/deps. Adapting the test to compile an isolated consumer module.
