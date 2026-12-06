@@ -80,6 +80,7 @@ replace github.com/ricemath/ricemath-sampling-rust/go => /absolute/path/to/clone
 | stratified | `stratified` | `Stratified` |
 | stratified | `latin_hypercube` | `LatinHypercube` |
 | stratified | `latin_hypercube_centered` | `LatinHypercubeCentered` |
+| stratified | `latin_hypercube_centred` (deprecated alias) | `LatinHypercubeCentred` |
 | stratified | `jittered_grid` | `JitteredGrid` |
 
 | Rust type, variant or constant | Go name |
