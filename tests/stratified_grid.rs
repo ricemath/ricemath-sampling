@@ -22,7 +22,7 @@ fn replay<T: Float>(text: &str, function: &str) {
         counts.0 += 1;
         let args: Vec<_> = fields[2].split(',').collect();
         let (mut source, index) = rng::seeded(fields[1]);
-        let result = if function == "latin_hypercube_centred" {
+        let result = if function.starts_with("latin_hypercube_cent") {
             let n = number(args[0]);
             let mut out = vec![T::ZERO; n * number(args[1])];
             let mut perm = vec![0; n];
@@ -80,15 +80,15 @@ fn fixtures_f64_and_f32() {
         ricemath_sampling::stratified::stratified(&mut out, &mut source).map(|()| out[index])
     });
     assert_eq!(base.rows, 16);
-    replay::<f64>(
-        include_str!("data/stratified_grid.tsv"),
-        "latin_hypercube_centred",
-    );
+    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centered");
+    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centered_f32");
+    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centred");
+    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centred_f32");
     replay::<f64>(include_str!("data/stratified_grid.tsv"), "jittered_grid");
-    replay::<f32>(
-        include_str!("data/stratified_grid_f32.tsv"),
-        "latin_hypercube_centred",
-    );
+    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centered");
+    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centered_f32");
+    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centred");
+    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centred_f32");
     replay::<f32>(
         include_str!("data/stratified_grid_f32.tsv"),
         "jittered_grid",
