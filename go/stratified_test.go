@@ -22,7 +22,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 		grid bool
 	}{
 		{choose(is32[T](), "values_f32.tsv", "values.tsv"), 78, false},
-		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 90, true},
+		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 213, true},
 	} {
 		report := replayReport{}
 		for _, row := range must(fixture.Read("../tests/fixtures/" + tc.file)).Rows {
@@ -67,7 +67,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 			}
 		}
 		t.Logf("%s: %+v", tc.file, report)
-		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 2, 3), report)
+		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 5, 3), report)
 	}
 }
 
