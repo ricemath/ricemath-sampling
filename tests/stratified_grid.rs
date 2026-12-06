@@ -80,15 +80,39 @@ fn fixtures_f64_and_f32() {
         ricemath_sampling::stratified::stratified(&mut out, &mut source).map(|()| out[index])
     });
     assert_eq!(base.rows, 16);
-    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centered");
-    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centered_f32");
-    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centred");
-    replay::<f64>(include_str!("data/stratified_grid.tsv"), "latin_hypercube_centred_f32");
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centered",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centered_f32",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centred",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centred_f32",
+    );
     replay::<f64>(include_str!("data/stratified_grid.tsv"), "jittered_grid");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centered");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centered_f32");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centred");
-    replay::<f32>(include_str!("data/stratified_grid_f32.tsv"), "latin_hypercube_centred_f32");
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centered",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centered_f32",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centred",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centred_f32",
+    );
     replay::<f32>(
         include_str!("data/stratified_grid_f32.tsv"),
         "jittered_grid",
