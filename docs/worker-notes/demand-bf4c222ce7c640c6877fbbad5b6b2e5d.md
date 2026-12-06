@@ -16,3 +16,4 @@ The final gate has passed spec coverage, fixture integrity, Rust lint, and C lin
 The final gate passed workspace tests, including the new consumer and header regressions; no_std and downstream binding validation continue.
 The final gate passed no_std, C smoke (1088 checks), Go tests and cross builds, and WebAssembly replay (7293 rows); continuing through the remaining bindings.
 The gate exposed a second rename-related perltidy mismatch in perl/t/lib/Replay.pm. Applied its one-line formatting correction and will rerun the full gate.
+The final gate rerun includes both Perl formatting corrections; sampler implementations, fixture files, and generated headers remain unchanged in this session.
