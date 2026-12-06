@@ -23,3 +23,5 @@ The gate reached MATLAB and found generated slice adapters still calling depreca
 MATLAB generator check passes after regeneration; the full gate is rerunning with the deprecated-call fix.
 Full verification is still running; the regenerated MATLAB adapter now preserves public entry names while calling canonical centered C symbols.
 MATLAB generated-file verification and strict C lint now pass; all 664 Perl tests pass. The gate is running Octave and the final Excel/XLL stages.
+Octave replay exposed the missing canonical MATLAB wrapper used by renamed fixture results. Added the canonical slice entry while retaining its old-name alias, then regenerated the wrappers and dispatch header.
+The canonical MATLAB wrapper also needs its name in the documented API list; updated that one entry while retaining the old name.

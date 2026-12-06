@@ -347,6 +347,22 @@ static int32_t rmx_slice_multinomial(const mxArray **a, mxArray **b, rmx_words *
     mxDestroyArray(v_count);
     return status;
 }
+static int32_t rmx_slice_latin_hypercube_centered(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
+{
+    (void)src;
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
+    const size_t n = *(size_t *)mxGetData(v_n);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
+    const size_t d = *(size_t *)mxGetData(v_d);
+    mxArray *v_out = rmx_buffer(rmx_product(n, d), mxDOUBLE_CLASS);
+    mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
+    const int32_t status = rm_sampling_latin_hypercube_centered(n, (double *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
+    b[0] = v_out;
+    mxDestroyArray(v_n);
+    mxDestroyArray(v_d);
+    mxDestroyArray(v_perm);
+    return status;
+}
 static int32_t rmx_slice_latin_hypercube_centred(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
 {
     (void)src;
@@ -416,6 +432,22 @@ static int32_t rmx_slice_multinomial_f32(const mxArray **a, mxArray **b, rmx_wor
     mxDestroyArray(v_n);
     mxDestroyArray(v_weights);
     mxDestroyArray(v_count);
+    return status;
+}
+static int32_t rmx_slice_latin_hypercube_centered_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
+{
+    (void)src;
+    mxArray *v_n = rmx_copy(a[0], RMX_SIZE_CLASS, 1);
+    const size_t n = *(size_t *)mxGetData(v_n);
+    mxArray *v_d = rmx_copy(a[1], RMX_SIZE_CLASS, 1);
+    const size_t d = *(size_t *)mxGetData(v_d);
+    mxArray *v_out = rmx_buffer(rmx_product(n, d), mxSINGLE_CLASS);
+    mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
+    const int32_t status = rm_sampling_latin_hypercube_centered_f32(n, (float *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
+    b[0] = v_out;
+    mxDestroyArray(v_n);
+    mxDestroyArray(v_d);
+    mxDestroyArray(v_perm);
     return status;
 }
 static int32_t rmx_slice_latin_hypercube_centred_f32(const mxArray **a, mxArray **b, rmx_words *src, rm_sampling_error_detail *dt)
@@ -489,11 +521,13 @@ static const rmx_slice_entry rmx_slices[] = {
     {"unit_ball_f32", rmx_slice_unit_ball_f32, 1, 1},
     {"dirichlet", rmx_slice_dirichlet, 1, 1},
     {"multinomial", rmx_slice_multinomial, 3, 1},
+    {"latin_hypercube_centered", rmx_slice_latin_hypercube_centered, 2, 1},
     {"latin_hypercube_centred", rmx_slice_latin_hypercube_centred, 2, 1},
     {"jittered_grid", rmx_slice_jittered_grid, 2, 1},
     {"reservoir_skip_next", rmx_slice_reservoir_skip_next, 2, 3},
     {"dirichlet_f32", rmx_slice_dirichlet_f32, 1, 1},
     {"multinomial_f32", rmx_slice_multinomial_f32, 3, 1},
+    {"latin_hypercube_centered_f32", rmx_slice_latin_hypercube_centered_f32, 2, 1},
     {"latin_hypercube_centred_f32", rmx_slice_latin_hypercube_centred_f32, 2, 1},
     {"jittered_grid_f32", rmx_slice_jittered_grid_f32, 2, 1},
     {"reservoir_skip_next_f32", rmx_slice_reservoir_skip_next_f32, 2, 3}
