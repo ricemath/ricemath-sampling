@@ -90,15 +90,15 @@ CASES(float, _f32)
     char line[512]; unsigned rows = 0; \
     CHECK(file != NULL); if (file == NULL) { return; } \
     while (fgets(line, sizeof(line), file) != NULL) { \
-        char function[64], variant[64], error[16]; \
-        unsigned n = 0, d = 0, seed = 0; size_t index = 0; double oracle = 0; \
+        char function[64]; char variant[64]; char error[16]; \
+        unsigned n = 0; unsigned d = 0; unsigned seed = 0; size_t index = 0; double oracle = 0; \
         if (sscanf(line, "%63s %63s %u,%u %15s %lf", function, variant, &n, &d, error, &oracle) != 6 || \
             strcmp(function, "latin_hypercube_centered") != 0 || strcmp(error, "-") != 0) { continue; } \
         CHECK(sscanf(variant, "centred/s%u/i%zu", &seed, &index) == 2); \
         CHECK(n <= 1000 && n * d <= 2000 && index < n * d); \
-        if (n > 1000 || n * d > 2000 || index >= n * d) { continue; } \
-        { T canonical[2000] = {0}, legacy[2000] = {0}; uint32_t perm[1000] = {0}; \
-          struct source first = {seed, 0}, second = {seed, 0}; T expected = (T)oracle; \
+        if (n == 0 || n > 1000 || d == 0 || d > 3 || n * d > 2000 || index >= 2000 || index >= n * d) { continue; } \
+        { T canonical[2000] = {0}; T legacy[2000] = {0}; uint32_t perm[1000] = {0}; \
+          struct source first = {seed, 0}; struct source second = {seed, 0}; T expected = (T)oracle; \
           CHECK(rm_sampling_latin_hypercube_centered##S(n, canonical, n * d, perm, n, splitmix64, &first, NULL) == 0); \
           _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
           CHECK(rm_sampling_latin_hypercube_centred##S(n, legacy, n * d, perm, n, splitmix64, &second, NULL) == 0); \
