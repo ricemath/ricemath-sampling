@@ -93,7 +93,7 @@ length raises `ValueError`.
 | `multinomial`, `multinomial_f32` | `n, weights, out, rng` | `rm_sampling_multinomial`, `rm_sampling_multinomial_f32` | `None`; updates out |
 | `stratified`, `stratified_f32` | `out, rng` | `rm_sampling_stratified`, `rm_sampling_stratified_f32` | `None`; updates out |
 | `latin_hypercube`, `latin_hypercube_f32` | `n, out, perm, rng` | `rm_sampling_latin_hypercube`, `rm_sampling_latin_hypercube_f32` | `None`; updates out, perm |
-| `latin_hypercube_centred`, `latin_hypercube_centred_f32` | `n, out, perm, rng` | `rm_sampling_latin_hypercube_centred`, `rm_sampling_latin_hypercube_centred_f32` | `None`; updates out, perm |
+| `latin_hypercube_centered`, `latin_hypercube_centered_f32` | `n, out, perm, rng` | `rm_sampling_latin_hypercube_centered`, `rm_sampling_latin_hypercube_centered_f32` | `None`; updates out, perm |
 | `jittered_grid`, `jittered_grid_f32` | `k, d, out, rng` | `rm_sampling_jittered_grid`, `rm_sampling_jittered_grid_f32` | `None`; updates out |
 | `choose_sorted`, `choose_sorted_f32` | `n, out, rng` | `rm_sampling_choose_sorted` | `None`; updates out |
 | `reservoir_offer`, `reservoir_offer_f32` | `items, seen, item, rng` | `rm_sampling_reservoir_offer` | `None`; updates items, seen |
