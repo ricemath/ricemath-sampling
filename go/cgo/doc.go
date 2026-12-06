@@ -5,5 +5,5 @@
 // Pure Go only: AliasWeightsFromFloat, AliasBuildFloat, Poisson, Binomial,
 // Hypergeometric, Multinomial, Dirichlet, FisherF, NormalTruncated, NormalBetween,
 // CholeskyLower, MultivariateNormal, UnitSphere, UnitBall, ReservoirSkipStart,
-// ReservoirSkipNext, LatinHypercubeCentred, and JitteredGrid.
+// ReservoirSkipNext, LatinHypercubeCentered (deprecated alias LatinHypercubeCentred), and JitteredGrid.
 package samplingcgo

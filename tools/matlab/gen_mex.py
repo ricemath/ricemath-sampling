@@ -172,6 +172,24 @@ def slice_files() -> dict[Path, str]:
                 f"    count = {BUFFER_COUNTS[base]};",
                 "  end",
             ]
+        if base == "latin_hypercube_centred":
+            files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
+                [
+                    f"function [out, err] = {public}(n, d, words)",
+                    "% LATIN_HYPERCUBE_CENTRED  Deprecated: use latin_hypercube_centered.",
+                    "%   Accepts single/double inputs; returns the same values and errors.",
+                    "%   " + COPYRIGHT,
+                    "  if nargout > 1",
+                    "    [out, err] = ricemath.sampling.latin_hypercube_centered(n, d, words);",
+                    "  else",
+                    "    out = ricemath.sampling.latin_hypercube_centered(n, d, words);",
+                    "    err = [];",
+                    "  end",
+                    "end",
+                    "",
+                ]
+            )
+            continue
         call_args = ", ".join([f"'{base}'", "words" if words else "zeros(0, 1, 'uint64')", *ins])
         files[OUT / "+ricemath" / "+sampling" / (public + ".m")] = "\n".join(
             [

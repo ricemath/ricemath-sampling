@@ -53,7 +53,7 @@ static int is_list(const char *name, size_t i) { if (strcmp(name, "alias_sample"
     return i == 0 && (strcmp(name, "cholesky_lower") == 0 || strcmp(name, "dirichlet") == 0 || strcmp(name, "reservoir_offer") == 0);
 }
 static size_t buffer_length(const char *name, size_t i, const struct replay_arg *a, const uint64_t *raw, size_t length, size_t *pos) { if (strcmp(name, "dirichlet") == 0 && i == 1) { return (size_t)a[0].range.val.array.columns; }
-    if ((strcmp(name, "latin_hypercube") == 0 || strcmp(name, "latin_hypercube_centred") == 0) && i == 2) { return (size_t)a[0].number; }
+    if ((strcmp(name, "latin_hypercube") == 0 || strcmp(name, "latin_hypercube_centred") == 0 || strcmp(name, "latin_hypercube_centered") == 0) && i == 2) { return (size_t)a[0].number; }
     if (strcmp(name, "cholesky_lower") == 0 && i == 2 && *pos == length) { return (size_t)(a[1].number * a[1].number); }
     if (strcmp(name, "jittered_grid") == 0 && i == 2) {
         size_t n = 1; for (size_t j = 0; j < (size_t)a[1].number && n <= 16384; ++j) { n *= (size_t)a[0].number; } return n * (size_t)a[1].number;
@@ -116,6 +116,11 @@ static int replay(HMODULE dll, const char *path) { FILE *file = path == NULL ? N
         if (fields[7] == NULL || strcmp(fields[0], "R") != 0) { ++differences; continue; } ++rows;
         if (strcmp(fields[1], "f64") != 0) { ++other; continue; }
         differences += replay_record(fields, dll, &replayed, &skipped, &other, differences);
+        /* Given centered fixture records, when the deprecated export runs, then bits agree too. */
+        if (strcmp(fields[2], "latin_hypercube_centered") == 0) {
+            fields[2] = "latin_hypercube_centred";
+            differences += replay_record(fields, dll, &replayed, &skipped, &other, differences);
+        }
     }
     if (rows != end || ferror(file)) { ++differences; } (void)fclose(file);
     (void)printf("XLL replay: %llu replayed, %llu integers above 2^53 skipped, %llu other precision/unregistered, %d differences\n", (unsigned long long)replayed, (unsigned long long)skipped, (unsigned long long)other, differences); return differences;

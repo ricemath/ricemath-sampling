@@ -80,7 +80,8 @@ parameters must meet the [C API domains](c-api.md#names-and-arguments).
 | `SAMPLING.MULTINOMIAL` | n, weights, out, rng; all dimensionless; rng: R | `rm_sampling_multinomial` |
 | `SAMPLING.STRATIFIED` | out, rng; all dimensionless; rng: R | `rm_sampling_stratified` |
 | `SAMPLING.LATIN_HYPERCUBE` | n, out, perm, rng; all dimensionless; rng: R | `rm_sampling_latin_hypercube` |
-| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | n, out, perm, rng; all dimensionless; rng: R | `rm_sampling_latin_hypercube_centred` |
+| `SAMPLING.LATIN_HYPERCUBE_CENTERED` | n, out, perm, rng; all dimensionless; rng: R | `rm_sampling_latin_hypercube_centered` |
+| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`; same arguments | `rm_sampling_latin_hypercube_centered` |
 | `SAMPLING.JITTERED_GRID` | k, d, out, rng; all dimensionless; rng: R | `rm_sampling_jittered_grid` |
 | `SAMPLING.CHOOSE_SORTED` | n, out, rng; all dimensionless; rng: R | `rm_sampling_choose_sorted` |
 | `SAMPLING.RESERVOIR_OFFER` | items, seen, item, rng; all dimensionless; rng: R | `rm_sampling_reservoir_offer` |
