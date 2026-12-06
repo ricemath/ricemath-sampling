@@ -84,6 +84,33 @@ static uint64_t splitmix64(void *ctx)
 }
 CASES(double, )
 CASES(float, _f32)
+/* Given the existing oracle rows, both C spellings preserve every expected bit. */
+#define LHS_FIXTURES(T, S, PATH) static void lhs_fixtures##S(void) { \
+    FILE *file = fopen(PATH, "r"); \
+    char line[512]; unsigned rows = 0; \
+    CHECK(file != NULL); if (file == NULL) { return; } \
+    while (fgets(line, sizeof(line), file) != NULL) { \
+        char function[64], variant[64], error[16]; \
+        unsigned n = 0, d = 0, seed = 0; size_t index = 0; double oracle = 0; \
+        if (sscanf(line, "%63s %63s %u,%u %15s %lf", function, variant, &n, &d, error, &oracle) != 6 || \
+            strcmp(function, "latin_hypercube_centered") != 0 || strcmp(error, "-") != 0) { continue; } \
+        CHECK(sscanf(variant, "centred/s%u/i%zu", &seed, &index) == 2); \
+        CHECK(n <= 1000 && n * d <= 2000 && index < n * d); \
+        if (n > 1000 || n * d > 2000 || index >= n * d) { continue; } \
+        { T canonical[2000] = {0}, legacy[2000] = {0}; uint32_t perm[1000] = {0}; \
+          struct source first = {seed, 0}, second = {seed, 0}; T expected = (T)oracle; \
+          CHECK(rm_sampling_latin_hypercube_centered##S(n, canonical, n * d, perm, n, splitmix64, &first, NULL) == 0); \
+          _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
+          CHECK(rm_sampling_latin_hypercube_centred##S(n, legacy, n * d, perm, n, splitmix64, &second, NULL) == 0); \
+          _Pragma("GCC diagnostic pop") \
+          CHECK(memcmp(canonical, legacy, n * d * sizeof(T)) == 0); \
+          CHECK(memcmp(&canonical[index], &expected, sizeof(T)) == 0); \
+          CHECK(first.calls == second.calls); ++rows; } \
+    } \
+    CHECK(rows == 40); CHECK(fclose(file) == 0); \
+}
+LHS_FIXTURES(double, , "tests/data/stratified_grid.tsv")
+LHS_FIXTURES(float, _f32, "tests/data/stratified_grid_f32.tsv")
 static void error_details(void)
 {
     struct source s = {42, 0};
@@ -111,6 +138,7 @@ static void error_details(void)
 }
 int main(void)
 {
+    lhs_fixtures(); lhs_fixtures_f32();
     struct source s = {0, 0};
     double result = -99.0; float xf = 0.0f;
     uint64_t n = 99; uint64_t chosen[5] = {0}; uint64_t shuffled[10]; uint64_t seen = 0;
