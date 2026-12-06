@@ -191,6 +191,16 @@ for my $row (@TABLE) {
     }
 }
 
+# Deprecated spellings forward to the public canonical entry points in both precisions.
+for my $suffix ( q{}, '_f32' ) {
+    my $canonical = __PACKAGE__->can("latin_hypercube_centered$suffix");
+    my $name      = "latin_hypercube_centred$suffix";
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install the deprecated forwarding aliases
+    *{ __PACKAGE__ . "::$name" } = sub { return $canonical->(@_) };
+    $ARGUMENTS{$name} = $ARGUMENTS{latin_hypercube_centered};
+    push @EXPORT_OK, $name;
+}
+
 1;
 
 __END__
@@ -286,6 +296,13 @@ that the C function fills is changed in place. The scalar result is the return v
 =item latin_hypercube, latin_hypercube_f32
 
 =item latin_hypercube_centered, latin_hypercube_centered_f32
+
+Canonical centered Latin hypercube samplers.
+
+=item latin_hypercube_centred, latin_hypercube_centred_f32
+
+Deprecated: use C<latin_hypercube_centered> and C<latin_hypercube_centered_f32>.
+These aliases forward to the corresponding canonical functions.
 
 =item jittered_grid, jittered_grid_f32
 
