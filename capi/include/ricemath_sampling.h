@@ -3,6 +3,13 @@
 #define RICEMATH_SAMPLING_H
 #include <stddef.h>
 #include <stdint.h>
+#if defined(__GNUC__) || defined(__clang__)
+#define RM_SAMPLING_DEPRECATED(msg) __attribute__((deprecated(msg)))
+#elif defined(_MSC_VER)
+#define RM_SAMPLING_DEPRECATED(msg) __declspec(deprecated(msg))
+#else
+#define RM_SAMPLING_DEPRECATED(msg)
+#endif
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -131,7 +138,8 @@ int32_t rm_sampling_poisson(double mean, uint64_t *out, rm_sampling_next_u64 nex
 int32_t rm_sampling_binomial(uint64_t n, double p, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_multinomial(uint64_t n, const double *weights, size_t weights_len, uint64_t *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 /* stratified */
-int32_t rm_sampling_latin_hypercube_centred(size_t n, double *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_latin_hypercube_centered(size_t n, double *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+RM_SAMPLING_DEPRECATED("use rm_sampling_latin_hypercube_centered") int32_t rm_sampling_latin_hypercube_centred(size_t n, double *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_jittered_grid(uint32_t k, size_t d, double *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 /* subset */
 int32_t rm_sampling_reservoir_skip_start(uint64_t k, double *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
@@ -144,7 +152,8 @@ int32_t rm_sampling_poisson_f32(float mean, uint64_t *out, rm_sampling_next_u64 
 int32_t rm_sampling_binomial_f32(uint64_t n, float p, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_multinomial_f32(uint64_t n, const float *weights, size_t weights_len, uint64_t *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 /* stratified */
-int32_t rm_sampling_latin_hypercube_centred_f32(size_t n, float *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+int32_t rm_sampling_latin_hypercube_centered_f32(size_t n, float *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+RM_SAMPLING_DEPRECATED("use rm_sampling_latin_hypercube_centered_f32") int32_t rm_sampling_latin_hypercube_centred_f32(size_t n, float *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_jittered_grid_f32(uint32_t k, size_t d, float *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 /* subset */
 int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
