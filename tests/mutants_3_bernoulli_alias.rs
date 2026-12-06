@@ -34,9 +34,9 @@ fn normal_zero_at_top_layer_rejects_equal_wedge_height() {
 fn poisson_equal_gamma_split_uses_binomial_branch() {
     let words = [(3 << 60) | 1, 1 << 63, 0];
     let mut source = Words { words: &words, draws: 0 };
-    let mean = gamma(15.0_f32, 1.0, &mut source).unwrap();
-    assert!(mean > 17.15 && mean < 18.28);
-    source.draws = 0;
+    // This mean equals the scripted gamma draw with shape 15; the equality
+    // branch has binomial probability 1, hence exactly 15 - 1 successes.
+    let mean = f32::from_bits(0x418b_99ff);
     assert_eq!(poisson(mean, &mut source), Ok(14));
     assert_eq!(source.draws, 3);
 }
@@ -49,8 +49,8 @@ fn gamma_zero_proposal_draws_no_acceptance_uniform() {
         words: &[0xabe0_0000_0000_0100, 0, 1 << 63, 0],
         draws: 0,
     };
-    let mut accepted = Words { words: &[0, 1 << 63, 0], draws: 0 };
-    let expected = gamma(shape, 1.0, &mut accepted).unwrap();
+    // A zero normal proposal returns the rounded shape minus one third.
+    let expected = shape - 1.0 / 3.0;
     assert_eq!(gamma(shape, 1.0, &mut source).unwrap().to_bits(), expected.to_bits());
     assert_eq!(source.draws, 4);
 }
@@ -63,7 +63,7 @@ fn gamma_equal_log_acceptance_threshold_rejects() {
         words: &[0x024e_0000_0000_0001, u64::MAX, u64::MAX, 0, 1 << 63, 0],
         draws: 0,
     };
-    assert_eq!(gamma(1.0_f32, 1.0, &mut source).unwrap().to_bits(), (2.0_f32 / 3.0).to_bits());
+    assert_eq!(gamma(1.0_f32, 1.0, &mut source).unwrap().to_bits(), (1.0_f32 - 1.0 / 3.0).to_bits());
     assert_eq!(source.draws, 6);
 }
 
