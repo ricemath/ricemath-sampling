@@ -3,7 +3,7 @@
 mod common;
 
 use ricemath_sampling::bernoulli::poisson;
-use ricemath_sampling::{Float, RandomSource, gamma, standard_normal};
+use ricemath_sampling::{RandomSource, gamma, standard_normal};
 
 /// A finite script also bounds the work of an incorrectly looping sampler.
 struct Words<'a> {
@@ -41,15 +41,18 @@ fn poisson_equal_gamma_split_uses_binomial_branch() {
 
 #[test]
 fn discover_gamma_boundaries() {
-    let word = (3 << 62) | 256;
-    let z = standard_normal::<f32, _>(&mut Words { words: &[word], draws: 0 }).unwrap();
-    let alpha = z * z / 9.0 + 1.0 / 3.0;
-    for bits in alpha.to_bits()-10..=alpha.to_bits()+10 {
-        let a = f32::from_bits(bits);
-        let d = a - 1.0 / 3.0;
-        let c = 1.0 / libm::sqrtf(9.0 * d);
-        if (1.0 + c * z).to_bits() == 0 {
-            eprintln!("w zero: word={word:#x} alpha={bits:#x}");
+    'search: for k in 44000..65000_u64 {
+        let word = (k << 48) | 256;
+        let z = standard_normal::<f32, _>(&mut Words { words: &[word], draws: 0 }).unwrap();
+        let alpha = z * z / 9.0 + 1.0 / 3.0;
+        for bits in alpha.to_bits()-3..=alpha.to_bits()+3 {
+            let a = f32::from_bits(bits);
+            let d = a - 1.0 / 3.0;
+            let c = 1.0 / libm::sqrtf(9.0 * d);
+            if a >= 1.0 && (1.0 + c * z).to_bits() == 0 {
+                eprintln!("w zero: word={word:#x} alpha={bits:#x}");
+                break 'search;
+            }
         }
     }
     for k in 1..10000_u64 {
