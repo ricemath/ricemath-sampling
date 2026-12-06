@@ -150,7 +150,8 @@ def slice_files() -> dict[Path, str]:
             lines.append(f"    mxArray *v_{name} = rmx_buffer({size}, {TYPES[typ]});")
             buffers.append(name)
         call = slice_arguments(params, parsed, buffers, lines)
-        lines.append(f"    const int32_t status = rm_sampling_{cname}({', '.join(call)});")
+        c_name = cname.replace("centred", "centered")
+        lines.append(f"    const int32_t status = rm_sampling_{c_name}({', '.join(call)});")
         for i, name in enumerate(outs):
             lines.append(f"    b[{i}] = v_{name};")
         lines += [f"    mxDestroyArray(v_{name});" for name in buffers if name not in outs]

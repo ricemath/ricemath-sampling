@@ -19,3 +19,4 @@ The gate exposed a second rename-related perltidy mismatch in perl/t/lib/Replay.
 The final gate rerun includes both Perl formatting corrections; sampler implementations, fixture files, and generated headers remain unchanged in this session.
 Final rerun continues successfully through Rust and no_std tests with the new regressions; waiting for the remaining gate stages.
 The final gate passed both Perl formatting checks and advanced to runtime binding tests; all earlier review-related checks remain green.
+The gate reached MATLAB and found generated slice adapters still calling deprecated C names. Changed only their generated C call names to centered and regenerated the affected header.

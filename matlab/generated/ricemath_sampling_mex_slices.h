@@ -356,7 +356,7 @@ static int32_t rmx_slice_latin_hypercube_centred(const mxArray **a, mxArray **b,
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxDOUBLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
-    const int32_t status = rm_sampling_latin_hypercube_centred(n, (double *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
+    const int32_t status = rm_sampling_latin_hypercube_centered(n, (double *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_n);
     mxDestroyArray(v_d);
@@ -427,7 +427,7 @@ static int32_t rmx_slice_latin_hypercube_centred_f32(const mxArray **a, mxArray 
     const size_t d = *(size_t *)mxGetData(v_d);
     mxArray *v_out = rmx_buffer(rmx_product(n, d), mxSINGLE_CLASS);
     mxArray *v_perm = rmx_buffer(n, mxUINT32_CLASS);
-    const int32_t status = rm_sampling_latin_hypercube_centred_f32(n, (float *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
+    const int32_t status = rm_sampling_latin_hypercube_centered_f32(n, (float *)mxGetData(v_out), mxGetNumberOfElements(v_out), (uint32_t *)mxGetData(v_perm), mxGetNumberOfElements(v_perm), rmx_next, src, dt);
     b[0] = v_out;
     mxDestroyArray(v_n);
     mxDestroyArray(v_d);
