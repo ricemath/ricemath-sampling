@@ -118,3 +118,23 @@ fn gamma_zero_proposal_skips_acceptance_uniform() {
     assert_eq!(value.to_bits(), (1.0_f32 - 1.0 / 3.0).to_bits());
     assert_eq!(source.used, 4);
 }
+
+#[test]
+fn gamma_acceptance_equality_rejects_the_proposal() {
+    // Given this f32 normal and u = 4095/4096, the rounded acceptance sides are equal.
+    // When equality is rejected, then a zero normal proposal supplies the returned sample.
+    let mut source = Words {
+        words: &[
+            0x1a40_b600_0000_0001,
+            u64::MAX,
+            0xffe0_0000_0000_0000,
+            0,
+            u64::MAX,
+            0,
+        ],
+        used: 0,
+    };
+    let value = gamma::<f32, _>(1.0, 1.0, &mut source).unwrap();
+    assert_eq!(value.to_bits(), (1.0_f32 - 1.0 / 3.0).to_bits());
+    assert_eq!(source.used, 6);
+}
