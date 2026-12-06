@@ -38,6 +38,10 @@ static int docs_output(FILE *file, const char *const lines[4]) {
         (void)fprintf(stderr, "XLL docs: expected closing fence, found: %s\n", line); return 1;
     } return 0;
 }
+/* Given the legacy guide entry, require the deprecation marker and canonical replacement. */
+static int docs_deprecated_alias(const char *name, const char *line) {
+    return strcmp(name, "SAMPLING.LATIN_HYPERCUBE_CENTRED") == 0 && strstr(line, "Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`") == NULL;
+}
 static int test_docs(HMODULE dll) {
     char lines[4][160]; docs_example(dll, lines);
     const char *const expected[] = {lines[0], lines[1], lines[2], lines[3]};
@@ -50,8 +54,7 @@ static int test_docs(HMODULE dll) {
             char entry[128]; (void)snprintf(entry, sizeof entry, "| `%s` |", names[i]);
             if (strstr(line, entry) != NULL && registered[i] == 1) {
                 found[i] = 1;
-                /* Given the legacy guide entry, when read, then it names the canonical replacement. */
-                if (strcmp(names[i], "SAMPLING.LATIN_HYPERCUBE_CENTRED") == 0 && strstr(line, "Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`") == NULL) { ++errors; }
+                errors += docs_deprecated_alias(names[i], line);
             }
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
