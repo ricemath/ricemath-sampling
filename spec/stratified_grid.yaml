@@ -3,9 +3,12 @@ name: stratified_grid
 module: stratified
 status: implemented
 row: SAMPLING-LHS-CENTRED-AND-JITTERED-GRID
-functions: [latin_hypercube_centred, jittered_grid]
+functions: [latin_hypercube_centered, latin_hypercube_centered_f32, latin_hypercube_centred, latin_hypercube_centred_f32, jittered_grid]
 signatures: |
+  pub fn latin_hypercube_centered<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+  pub fn latin_hypercube_centered_f32<R: RandomSource>(n: usize, out: &mut [f32], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
   pub fn latin_hypercube_centred<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+  pub fn latin_hypercube_centred_f32<R: RandomSource>(n: usize, out: &mut [f32], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
   pub fn jittered_grid<T: Float, R: RandomSource>(k: u32, d: usize, out: &mut [T], rng: &mut R) -> Result<(), Error>
 summary: "centred Latin hypercube and jittered grid samples of the unit cube"
 fixture: ../data/stratified_grid.tsv jittered_grid
