@@ -42,7 +42,7 @@ func parseList[V any](s string, parse func(string) V) []V {
 	return values
 }
 
-func seeded(v string) (*splitMix64, int) {
+func seeded(v string) (source *splitMix64, index int) {
 	fields := map[byte]string{'i': "0"}
 	for _, part := range strings.Split(v, "/") {
 		if len(part) > 1 {

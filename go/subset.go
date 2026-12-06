@@ -55,18 +55,18 @@ func ReservoirSkipStart[T Float](k uint64, rng RandomSource) (T, error) {
 }
 
 // ReservoirSkipNext draws a geometric skip, a slot below k, then W*=exp(ln(UniformFine)/k). Counts, slots and W are dimensionless. InvalidInputError names k then w unless W is finite in (0,1). NoValueError from Geometric and NoConvergenceError from UniformBelow propagate without changing W.
-func ReservoirSkipNext[T Float](k uint64, w *T, rng RandomSource) (uint64, uint64, error) {
+func ReservoirSkipNext[T Float](k uint64, w *T, rng RandomSource) (skip, slot uint64, err error) {
 	if k == 0 {
 		return 0, 0, &InvalidInputError{Name: "k", Reason: "must be positive"}
 	}
 	if !isFinite(*w) || *w <= 0 || *w >= 1 {
 		return 0, 0, &InvalidInputError{Name: "w", Reason: "must be finite and in (0, 1)"}
 	}
-	skip, err := Geometric(*w, rng)
+	skip, err = Geometric(*w, rng)
 	if err != nil {
 		return 0, 0, err
 	}
-	slot, err := UniformBelow(k, rng)
+	slot, err = UniformBelow(k, rng)
 	if err != nil {
 		return 0, 0, err
 	}

@@ -12,9 +12,9 @@ func exactFromU64[T Float](v uint64) T {
 	return scalePow2(T(uint32(v>>32)), 32) + T(uint32(v&0xffffffff))
 }
 
-// UniformOpen returns dimensionless (2*j+1)*2^-M in (0,1), j=bits>>(65-M), M=53 or 24; no errors.
-func UniformOpen[T Float](bits uint64) T {
-	return scalePow2(exactFromU64[T](2*(bits>>(65-digits[T]()))+1), -digits[T]())
+// UniformOpen returns dimensionless (2*j+1)*2^-M in (0,1), j=word>>(65-M), M=53 or 24; no errors.
+func UniformOpen[T Float](word uint64) T {
+	return scalePow2(exactFromU64[T](2*(word>>(65-digits[T]()))+1), -digits[T]())
 }
 
 // UniformFine returns dimensionless (2^(M-1)+t)*2^(-M-z) in (0,1), without errors.
