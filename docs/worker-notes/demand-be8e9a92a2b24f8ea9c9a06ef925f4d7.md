@@ -9,3 +9,4 @@ The first gate attempt found a formatting-only difference in the new test. Forma
 Formatting and focused Clippy now pass. The gate has passed prerequisites, fixture integrity, specs and formatting, and is checking all workspace targets. The pre-change mutation sweep is still running.
 - 2026-12-06T21:41:18Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-be8e9a92a2b24f8ea9c9a06ef925f4d7.md, tests/mutants_4_subset.rs.
 Workspace Clippy, lint-standard checks, and public API documentation checks passed. Waiting for the baseline mutation sweep and remaining gate checks; no production edits or fixture edits have been made.
+Mutation sweep and gate supervision continued; focused tests and lint checks remain green. Report-file authorization is still pending; no changes outside the test and required notes are retained.
