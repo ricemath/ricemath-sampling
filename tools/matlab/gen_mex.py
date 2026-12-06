@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_sampling.h"
 OUT = ROOT / "matlab" / "generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-PROTO = re.compile(r"^(?:RM_SAMPLING_DEPRECATED\(\"[^\"]*\"\) )?int32_t rm_sampling_(\w+)\((.*)\);$")
+PROTO = re.compile(
+    r"^(?:RM_SAMPLING_DEPRECATED\(\"[^\"]*\"\) )?int32_t rm_sampling_(\w+)\((.*)\);$"
+)
 SCALAR = {"double": "r", "float": "r", "uint64_t": "u", "size_t": "u", "uint32_t": "u"}
 OUT_KIND = {"double": "r", "float": "r", "int32_t": "i", "uint64_t": "u"}
 CAST = {
