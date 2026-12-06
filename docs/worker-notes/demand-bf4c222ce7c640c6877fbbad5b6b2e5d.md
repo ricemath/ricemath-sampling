@@ -21,3 +21,4 @@ Final rerun continues successfully through Rust and no_std tests with the new re
 The final gate passed both Perl formatting checks and advanced to runtime binding tests; all earlier review-related checks remain green.
 The gate reached MATLAB and found generated slice adapters still calling deprecated C names. Changed only their generated C call names to centered and regenerated the affected header.
 MATLAB generator check passes after regeneration; the full gate is rerunning with the deprecated-call fix.
+Full verification is still running; the regenerated MATLAB adapter now preserves public entry names while calling canonical centered C symbols.
