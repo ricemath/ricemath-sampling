@@ -34,3 +34,9 @@ Mutation sweep and gate supervision continued; focused tests and lint checks rem
 Mutation sweep and gate supervision continued; focused tests and lint checks remain green. Report-file authorization is still pending; no changes outside the test and required notes are retained.
 Mutation sweep and gate supervision continued; focused tests and lint checks remain green. Report-file authorization is still pending; no changes outside the test and required notes are retained.
 Mutation sweep and gate supervision continued; focused tests and lint checks remain green. Report-file authorization is still pending; no changes outside the test and required notes are retained.
+Mutation sweep and gate supervision continued; focused tests and lint checks remain green. Report-file authorization is still pending; no changes outside the test and required notes are retained.
+Both complete mutation sweeps report 49 tested: 44 caught, 3 unviable, one equivalent MISSED at subset.rs:154, and one TIMEOUT at subset.rs:93. The gate failed only the existing Python thread timing limit while competing with the baseline sweep; rerunning the complete gate alone next.
+Proposed report first line: Previously not caught: 1; killed by this row: 0; equivalent: 1.
+Proposed equivalence entry: src/subset.rs:154, reservoir_offer, < to <=; the only added case is j == items.len(), for which get_mut returns None without changing the items, status, seen count, or draw count.
+Proposed timeout entry: src/subset.rs:93, choose_sorted, += to *=; j *= 1 leaves j unchanged and the outer while loop has no independent iteration limit, while the uniform_below rejection limit does not stop repeated accepted draws.
+Report creation remains blocked by the explicit scope list containing only the test file; the owner question will record the two interpretations without changing the plan.
