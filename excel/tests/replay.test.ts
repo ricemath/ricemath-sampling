@@ -54,7 +54,7 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
   const kinds = fields.flatMap((t) =>
     Array.from({ length: t.endsWith("*") ? share : 1 }, () => t.startsWith("u")),
   );
-  const customName = name === "latin_hypercube_centered" ? "latin_hypercube_centred" : name;
+  const customName = name;
   return plan(
     () => funcs[customName]?.(...args),
     exact,
@@ -104,7 +104,7 @@ await test("every representable f64 R line gives equal bits or the mapped error"
     );
     assert.equal(
       rows.get(name.replace("centred", "centered"))?.member,
-      member,
+      member.replace("Centred", "Centered"),
       `missing replay descriptor for ${member}`,
     );
   }

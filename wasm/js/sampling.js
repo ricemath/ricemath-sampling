@@ -72,7 +72,7 @@ const TABLE = [
   ['multivariateNormal', 'multivariate_normal', '[mean] [lower] count R', 'x*'],
   ['unitSphere', 'unit_sphere', 'count R', 'x*'],
   ['unitBall', 'unit_ball', 'count R', 'x*'],
-  ['latinHypercubeCentred', 'latin_hypercube_centered', 'n count R', 'x*'],
+  ['latinHypercubeCentered', 'latin_hypercube_centered', 'n count R', 'x*'],
   ['jitteredGrid', 'jittered_grid', 'k d R', 'x*'],
   ['reservoirSkipStart', 'reservoir_skip_start', 'k:U R', 'x'],
   ['reservoirSkipNext', 'reservoir_skip_next', 'k:U w R', 'w:x skip:u slot:u'],
@@ -184,6 +184,7 @@ export async function load(source) {
   const precision = (entry) => {
     /** @param {string} name @param {readonly unknown[]} args */
     const call = (name, args) => {
+      if (name === 'latin_hypercube_centred') name = 'latin_hypercube_centered'; // Deprecated alias.
       const row = rows.get(name);
       const number = functionNames.indexOf(name);
       if (!row || number < 0) throw bad(`unknown function: ${name}`);
@@ -208,6 +209,8 @@ export async function load(source) {
     /** @type {Record<string, ((...args: unknown[]) => Decoded) | typeof call>} */
     const api = { call };
     for (const [member, name] of TABLE) api[member] = /** @param {...unknown} a */ (...a) => call(name, a);
+    /** @deprecated Use latinHypercubeCentered. */
+    api.latinHypercubeCentred = /** @param {...unknown} a */ (...a) => api.latinHypercubeCentered(...a);
     return Object.freeze(api);
   };
 
