@@ -7,3 +7,4 @@ Added exact valid/equal/outside reservoir index checks, post-fill rejection stat
 All four focused tests pass in 0.00 seconds. The complete mutation baseline passed its unmutated run; gate and mutation checks are in progress. No independent iteration cap exists for the mutated choose_sorted outer loop; finite scripted input makes the new regression fail on an extra draw.
 The first gate attempt found a formatting-only difference in the new test. Formatted that file and will rerun the gate. The mutation run still uses the pre-change snapshot so its results establish the baseline.
 Formatting and focused Clippy now pass. The gate has passed prerequisites, fixture integrity, specs and formatting, and is checking all workspace targets. The pre-change mutation sweep is still running.
+- 2026-12-06T21:41:18Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-be8e9a92a2b24f8ea9c9a06ef925f4d7.md, tests/mutants_4_subset.rs.
