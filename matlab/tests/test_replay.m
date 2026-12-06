@@ -160,7 +160,8 @@ function [inputs, used, outputs, random] = arguments_for(name, args, raw)
     inputs = {args};
     if strcmp(name, 'alias_build')
         inputs = {raw};
-    elseif any(strcmp(name, {'latin_hypercube', 'latin_hypercube_centered', 'latin_hypercube_centred'}))
+    elseif any(strcmp(name, {'latin_hypercube', 'latin_hypercube_centered', ...
+                             'latin_hypercube_centred'}))
         inputs = {args(1), args(2) / max(args(1), 1)};
         used = 2;
         random = true;

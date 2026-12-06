@@ -25,3 +25,6 @@ Full verification is still running; the regenerated MATLAB adapter now preserves
 MATLAB generated-file verification and strict C lint now pass; all 664 Perl tests pass. The gate is running Octave and the final Excel/XLL stages.
 Octave replay exposed the missing canonical MATLAB wrapper used by renamed fixture results. Added the canonical slice entry while retaining its old-name alias, then regenerated the wrappers and dispatch header.
 The canonical MATLAB wrapper also needs its name in the documented API list; updated that one entry while retaining the old name.
+The focused MATLAB documentation check now passes; canonical replay dispatch and explicit old-wrapper comparisons are under test.
+Split the updated MATLAB dispatch line to satisfy the 100-character style rule; focused runtime replay is completing.
+Updated MATLAB replay argument dispatch for the canonical name and explicitly compared the retained wrapper against it on every Latin hypercube replay row.
