@@ -1,6 +1,7 @@
 package sampling
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -50,7 +51,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
 			case "latin_hypercube_centered", "latin_hypercube_centered_f32", "latin_hypercube_centred", "latin_hypercube_centred_f32":
-				err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
+				err = LatinHypercubeCentered(n, out, make([]uint32, n), r)
 			case "jittered_grid":
 				err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
 			}
@@ -81,4 +82,29 @@ func TestStratifiedInvalidArguments(t *testing.T) {
 	r := &bernoulliSource{source: &splitMix64{}}
 	requireSampling(t, errorMatches("InvalidInput:out", Stratified[float64](nil, r)), "expected out error")
 	requireSampling(t, r.words == 0, "invalid input drew words")
+}
+
+// Given either precision and valid or invalid shapes, when either spelling runs,
+// then output bits, permutation, errors and consumed words agree.
+func centeredAliases[T Float](t *testing.T) {
+	for _, shape := range [][2]int{{1, 1}, {7, 21}, {0, 0}, {3, 2}} {
+		n, count := shape[0], shape[1]
+		a, b := make([]T, count), make([]T, count)
+		pa, pb := make([]uint32, n), make([]uint32, n)
+		ra, rb := &splitMix64{}, &splitMix64{}
+		ea := LatinHypercubeCentered(n, a, pa, ra)
+		eb := LatinHypercubeCentred(n, b, pb, rb)
+		requireSampling(t, fmt.Sprint(ea) == fmt.Sprint(eb) && ra.state == rb.state, shape, ea, eb)
+		for i := range a {
+			requireSampling(t, math.Float64bits(float64(a[i])) == math.Float64bits(float64(b[i])), shape, i)
+		}
+		for i := range pa {
+			requireSampling(t, pa[i] == pb[i], shape, i)
+		}
+	}
+}
+
+func TestLatinHypercubeCenteredAliases(t *testing.T) {
+	centeredAliases[float64](t)
+	centeredAliases[float32](t)
 }
