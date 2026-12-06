@@ -90,3 +90,11 @@ are the five boundary comparisons above. The unmutated baseline passed.
 `cargo test --offline --locked -j 2` passed, including 47 doctests; the five new
 tests passed together in 0.10 seconds or less. Focused Clippy with warnings denied
 also passed. No `src/` line was edited.
+
+The full `tools/gate.sh` run passed all checks through the XLL cross build and
+analyzers, but its final Wine UDF harness could not start:
+`wineserver: mkdir /run/user/1000/wine/server-fc02-140f006f: Read-only file system`.
+A full rerun with a writable `XDG_RUNTIME_DIR` was interrupted after a direct
+harness retry confirmed the same failure; setting a writable `TMPDIR` also did
+not redirect Wine. Thus **GATE GREEN was not reached** in this environment.
+No gate check was removed or weakened, and no XLL source was changed.
