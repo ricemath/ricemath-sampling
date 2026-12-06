@@ -72,3 +72,10 @@ unmutated baseline; it was interrupted to keep verification within the session
 budget. The follow-up scan selects the 16 original survivors and seven timeout
 mutations by current location, using two workers and a five-second test timeout.
 This is targeted verification, not a completed exhaustive six-file rescan.
+
+An exploratory filter also selected `src/alias.rs:127:44` replacements of `>`
+with `<` and `==`; these were MISSED when only the new boundary suite ran,
+because that suite does not construct alias tables. They are outside the original
+16 survivors and are not claimed equivalent; the final verification includes the
+existing alias and previous mutation suites and restricts the filter to the
+requested mutations.
