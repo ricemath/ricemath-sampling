@@ -63,9 +63,11 @@ static uint64_t splitmix64(void *ctx)
       CHECK(rm_sampling_multinomial##S(8, alpha, 2, items, 2, splitmix64, &s, NULL) == 0 && items[0] + items[1] == 8); } \
     CHECK(rm_sampling_poisson##S((T)2, &g, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_binomial##S(8, (T)0.5, &g, splitmix64, &s, NULL) == 0 && g <= 8); \
-    { T old_pts[12]; uint64_t s2 = s; uint64_t s3 = s; \
+    { T old_pts[12]; struct source s2 = s; struct source s3 = s; \
       CHECK(rm_sampling_latin_hypercube_centered##S(4, old_pts, 12, perm, 4, splitmix64, &s2, NULL) == 0); \
+      _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
       CHECK(rm_sampling_latin_hypercube_centred##S(4, points, 12, perm, 4, splitmix64, &s3, NULL) == 0); \
+      _Pragma("GCC diagnostic pop") \
       CHECK(memcmp(old_pts, points, sizeof old_pts) == 0); } \
     CHECK(rm_sampling_jittered_grid##S(2, 2, points, 8, splitmix64, &s, NULL) == 0); \
     CHECK(rm_sampling_reservoir_skip_start##S(4, &x, splitmix64, &s, NULL) == 0 && x > (T)0 && x < (T)1); \
