@@ -70,7 +70,7 @@ FUNCTIONS = {
     "multivariate_normal": (sampling.multivariate_normal, "mean:F lower:F out:O rng:r", "out:f"),
     "unit_sphere": (sampling.unit_sphere, "out:O rng:r", "out:f"),
     "unit_ball": (sampling.unit_ball, "out:O rng:r", "out:f"),
-    "latin_hypercube_centred": (sampling.latin_hypercube_centred, "n:n out:O rng:r", "out:f"),
+    "latin_hypercube_centered": (sampling.latin_hypercube_centered, "n:n out:O rng:r", "out:f"),
     "jittered_grid": (sampling.jittered_grid, "k:n d:n rng:r", "out:f"),
     "reservoir_skip_start": (sampling.reservoir_skip_start, "k:b rng:r", "result:f"),
     "reservoir_skip_next": (sampling.reservoir_skip_next, "k:b w:f rng:r", "w:f result:b"),
@@ -176,7 +176,7 @@ def add_buffers(row: Row, params: dict, cursor: int) -> None:
         params["out"] = [0] * len(params["alpha"])
     if row.name == "jittered_grid":
         params["out"] = [0] * (params["k"] ** params["d"] * params["d"])
-    if row.name in {"latin_hypercube", "latin_hypercube_centred"}:
+    if row.name in {"latin_hypercube", "latin_hypercube_centered"}:
         params["perm"] = [0] * params["n"]
 
 

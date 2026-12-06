@@ -72,7 +72,7 @@ const TABLE = [
   ['multivariateNormal', 'multivariate_normal', '[mean] [lower] count R', 'x*'],
   ['unitSphere', 'unit_sphere', 'count R', 'x*'],
   ['unitBall', 'unit_ball', 'count R', 'x*'],
-  ['latinHypercubeCentred', 'latin_hypercube_centred', 'n count R', 'x*'],
+  ['latinHypercubeCentred', 'latin_hypercube_centered', 'n count R', 'x*'],
   ['jitteredGrid', 'jittered_grid', 'k d R', 'x*'],
   ['reservoirSkipStart', 'reservoir_skip_start', 'k:U R', 'x'],
   ['reservoirSkipNext', 'reservoir_skip_next', 'k:U w R', 'w:x skip:u slot:u'],

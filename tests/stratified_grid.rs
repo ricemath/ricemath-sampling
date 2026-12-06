@@ -4,7 +4,7 @@ mod common;
 #[path = "common/rng.rs"]
 mod rng;
 
-use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centred};
+use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centered};
 use ricemath_sampling::{Error, Float};
 
 fn number(s: &str) -> usize {
@@ -22,11 +22,11 @@ fn replay<T: Float>(text: &str, function: &str) {
         counts.0 += 1;
         let args: Vec<_> = fields[2].split(',').collect();
         let (mut source, index) = rng::seeded(fields[1]);
-        let result = if function == "latin_hypercube_centred" {
+        let result = if function.starts_with("latin_hypercube_cent") {
             let n = number(args[0]);
             let mut out = vec![T::ZERO; n * number(args[1])];
             let mut perm = vec![0; n];
-            latin_hypercube_centred(n, &mut out, &mut perm, &mut source).map(|()| out[index])
+            latin_hypercube_centered(n, &mut out, &mut perm, &mut source).map(|()| out[index])
         } else {
             let k = u32::try_from(number(args[0])).unwrap_or(0);
             let d = number(args[1]);
@@ -82,12 +82,36 @@ fn fixtures_f64_and_f32() {
     assert_eq!(base.rows, 16);
     replay::<f64>(
         include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centered",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centered_f32",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
         "latin_hypercube_centred",
+    );
+    replay::<f64>(
+        include_str!("data/stratified_grid.tsv"),
+        "latin_hypercube_centred_f32",
     );
     replay::<f64>(include_str!("data/stratified_grid.tsv"), "jittered_grid");
     replay::<f32>(
         include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centered",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centered_f32",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
         "latin_hypercube_centred",
+    );
+    replay::<f32>(
+        include_str!("data/stratified_grid_f32.tsv"),
+        "latin_hypercube_centred_f32",
     );
     replay::<f32>(
         include_str!("data/stratified_grid_f32.tsv"),
@@ -98,7 +122,7 @@ fn fixtures_f64_and_f32() {
 #[test]
 fn centred_and_grid_properties() {
     let mut out = [0.0_f64; 8];
-    latin_hypercube_centred(4, &mut out, &mut [0; 4], &mut rng::SplitMix64::new(9)).unwrap();
+    latin_hypercube_centered(4, &mut out, &mut [0; 4], &mut rng::SplitMix64::new(9)).unwrap();
     for j in 0..2 {
         let mut strata: Vec<_> = (0..4).map(|i| out[i * 2 + j]).collect();
         strata.sort_by(f64::total_cmp);
@@ -123,11 +147,162 @@ fn centred_and_grid_properties() {
 fn invalid_arguments() {
     let mut rng = rng::SplitMix64::new(0);
     assert!(matches!(
-        latin_hypercube_centred::<f64, _>(0, &mut [], &mut [], &mut rng),
+        latin_hypercube_centered::<f64, _>(0, &mut [], &mut [], &mut rng),
         Err(Error::InvalidInput { name: "n", .. })
     ));
     assert!(matches!(
         jittered_grid::<f64, _>(0, 1, &mut [], &mut rng),
         Err(Error::InvalidInput { name: "k", .. })
     ));
+}
+
+const RUST_CONSUMER: &str = r#"
+use ricemath_sampling::stratified;
+#[path = @RNG@] mod rng;
+macro_rules! replay {
+    ($function:ident, $t:ty, $fixture:expr) => {{
+        let mut count = 0;
+        for line in $fixture.lines() {
+            let fields: Vec<_> = line.split('\t').collect();
+            if fields[0] != "latin_hypercube_centered" { continue; }
+            let args: Vec<usize> = fields[2].split(',').map(|v| v.parse().unwrap()).collect();
+            let (mut rng, index) = rng::seeded(fields[1]);
+            let n = args[0];
+            let mut out = vec![0.0 as $t; n * args[1]];
+            let result = stratified::$function(n, &mut out, &mut vec![0; n], &mut rng);
+            if fields[3] == "-" {
+                result.unwrap();
+                let expected: $t = fields[4].parse().unwrap();
+                assert_eq!(out[index].to_bits(), expected.to_bits(), "{}", line);
+            } else {
+                assert!(matches!(result, Err(ricemath_sampling::Error::InvalidInput { name, .. }) if name == fields[3]));
+            }
+            count += 1;
+        }
+        assert_eq!(count, 41);
+    }};
+}
+fn main() {
+    let f64_rows = include_str!(@F64@);
+    let f32_rows = include_str!(@F32@);
+    replay!(latin_hypercube_centered, f64, f64_rows);
+    replay!(latin_hypercube_centred, f64, f64_rows);
+    replay!(latin_hypercube_centered, f32, f32_rows);
+    replay!(latin_hypercube_centred, f32, f32_rows);
+    replay!(latin_hypercube_centered_f32, f32, f32_rows);
+    replay!(latin_hypercube_centred_f32, f32, f32_rows);
+}
+"#;
+
+// Given either legacy Rust name, compiling a consumer reports its canonical replacement.
+#[test]
+fn rust_names_preserve_fixture_bits_and_report_replacements() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let directory = root.join("target/latin-hypercube-consumer");
+    std::fs::create_dir_all(&directory).unwrap();
+    let mut directories = vec![root.join("target/debug")];
+    let mut libraries = Vec::new();
+    let mut dependencies = Vec::new();
+    while let Some(directory) = directories.pop() {
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                directories.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "rlib")
+            {
+                dependencies.push(path.parent().unwrap().to_path_buf());
+                if path
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("libricemath_sampling-")
+                {
+                    libraries.push(path);
+                }
+            }
+        }
+    }
+    let library = libraries
+        .iter()
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .unwrap();
+    let consumer = directory.join("consumer.rs");
+    let source = RUST_CONSUMER
+        .replace("@RNG@", &format!("{:?}", root.join("tests/common/rng.rs")))
+        .replace(
+            "@F64@",
+            &format!("{:?}", root.join("tests/data/stratified_grid.tsv")),
+        )
+        .replace(
+            "@F32@",
+            &format!("{:?}", root.join("tests/data/stratified_grid_f32.tsv")),
+        );
+    std::fs::write(&consumer, source).unwrap();
+    let executable = directory.join("consumer");
+    let mut command = std::process::Command::new("rustc");
+    command
+        .args(["--edition=2024", "-Wdeprecated"])
+        .arg(&consumer)
+        .arg("--extern")
+        .arg(format!("ricemath_sampling={}", library.display()))
+        .arg("-o")
+        .arg(&executable);
+    for dependency in dependencies {
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", dependency.display()));
+    }
+    let output = command.output().unwrap();
+    let diagnostics = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success(), "{diagnostics}");
+    let replay = std::process::Command::new(&executable).output().unwrap();
+    assert!(
+        replay.status.success(),
+        "{}",
+        String::from_utf8_lossy(&replay.stderr)
+    );
+    for (old, replacement) in [
+        ("latin_hypercube_centred", "latin_hypercube_centered"),
+        (
+            "latin_hypercube_centred_f32",
+            "latin_hypercube_centered_f32",
+        ),
+    ] {
+        assert!(
+            diagnostics.contains(&format!(
+                "deprecated function `ricemath_sampling::stratified::{old}`: use `{replacement}`"
+            )),
+            "{diagnostics}"
+        );
+    }
+}
+
+// Given the generated public header, only the legacy declarations carry deprecation marks.
+#[test]
+fn c_header_marks_legacy_replacements() {
+    let header = include_str!("../capi/include/ricemath_sampling.h");
+    for suffix in ["", "_f32"] {
+        let old = format!("rm_sampling_latin_hypercube_centred{suffix}");
+        let replacement = format!("rm_sampling_latin_hypercube_centered{suffix}");
+        let legacy = header
+            .lines()
+            .find(|line| line.contains(&format!(" {old}(")))
+            .unwrap();
+        assert!(legacy.starts_with(&format!("RM_SAMPLING_DEPRECATED(\"use {replacement}\") ")));
+        let canonical = header
+            .lines()
+            .find(|line| line.contains(&format!(" {replacement}(")))
+            .unwrap();
+        assert!(canonical.starts_with("int32_t "));
+        assert_eq!(
+            legacy
+                .split_once("int32_t ")
+                .unwrap()
+                .1
+                .replace(&old, &replacement),
+            canonical.strip_prefix("int32_t ").unwrap()
+        );
+    }
 }

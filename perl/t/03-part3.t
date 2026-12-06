@@ -18,7 +18,7 @@ BEGIN {
 
 my @NAMES = qw(gamma beta chi_squared student_t dirichlet fisher_f poisson binomial bernoulli
     bernoulli_ratio geometric hypergeometric multinomial stratified latin_hypercube
-    latin_hypercube_centred jittered_grid choose_sorted reservoir_offer reservoir_skip_start
+    latin_hypercube_centered jittered_grid choose_sorted reservoir_offer reservoir_skip_start
     reservoir_skip_next weighted_reservoir_offer);
 
 # Given the part 3 API, when loaded, then all functions and precision twins exist.
@@ -109,7 +109,7 @@ sub parameters {
             @integer = ( 0, 1, 1 );
         },
     );
-    $decode{latin_hypercube_centred} = $decode{latin_hypercube};
+    $decode{latin_hypercube_centered} = $decode{latin_hypercube};
     if ( $decode{$name} ) { $decode{$name}->() }
     else {
         my $count

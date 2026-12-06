@@ -22,7 +22,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 		grid bool
 	}{
 		{choose(is32[T](), "values_f32.tsv", "values.tsv"), 78, false},
-		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 90, true},
+		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 213, true},
 	} {
 		report := replayReport{}
 		for _, row := range must(fixture.Read("../tests/fixtures/" + tc.file)).Rows {
@@ -49,7 +49,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 				err = Stratified(out, r)
 			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
-			case "latin_hypercube_centred":
+			case "latin_hypercube_centered", "latin_hypercube_centered_f32", "latin_hypercube_centred", "latin_hypercube_centred_f32":
 				err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
 			case "jittered_grid":
 				err = JitteredGrid(uint32(n&math.MaxUint32), d, out, r)
@@ -67,7 +67,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 			}
 		}
 		t.Logf("%s: %+v", tc.file, report)
-		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 2, 3), report)
+		requireSampling(t, report.Rows == tc.rows && report.ErrorRows == choose(tc.grid, 5, 3), report)
 	}
 }
 

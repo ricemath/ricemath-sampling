@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_sampling.h"
 OUT = ROOT / "matlab" / "generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-PROTO = re.compile(r"^int32_t rm_sampling_(\w+)\((.*)\);$")
+PROTO = re.compile(
+    r"^(?:RM_SAMPLING_DEPRECATED\(\"[^\"]*\"\) )?int32_t rm_sampling_(\w+)\((.*)\);$"
+)
 SCALAR = {"double": "r", "float": "r", "uint64_t": "u", "size_t": "u", "uint32_t": "u"}
 OUT_KIND = {"double": "r", "float": "r", "int32_t": "i", "uint64_t": "u"}
 CAST = {
@@ -54,7 +56,7 @@ SLICES = {
     "multinomial": ("n:u weights:T count:z", "out", {"out": "count"}),
     "stratified": ("count:z", "out", {"out": "count"}),
     "latin_hypercube": ("n:z d:z", "out", {"out": "rmx_product(n, d)", "perm": "n"}),
-    "latin_hypercube_centred": (
+    "latin_hypercube_centered": (
         "n:z d:z",
         "out",
         {"out": "rmx_product(n, d)", "perm": "n"},
@@ -69,6 +71,7 @@ SLICES = {
     ),
     "reservoir_skip_next": ("k:u w:T", "out slot w", {}),
 }
+SLICES["latin_hypercube_centred"] = SLICES["latin_hypercube_centered"]
 BUFFER_COUNTS = {
     "cholesky_lower": "n * n",
     "multivariate_normal": "numel(mean)",
@@ -148,7 +151,8 @@ def slice_files() -> dict[Path, str]:
             lines.append(f"    mxArray *v_{name} = rmx_buffer({size}, {TYPES[typ]});")
             buffers.append(name)
         call = slice_arguments(params, parsed, buffers, lines)
-        lines.append(f"    const int32_t status = rm_sampling_{cname}({', '.join(call)});")
+        c_name = cname.replace("centred", "centered")
+        lines.append(f"    const int32_t status = rm_sampling_{c_name}({', '.join(call)});")
         for i, name in enumerate(outs):
             lines.append(f"    b[{i}] = v_{name};")
         lines += [f"    mxDestroyArray(v_{name});" for name in buffers if name not in outs]
@@ -262,7 +266,8 @@ def parse() -> tuple[dict[str, dict[str, Entry]], list[str]]:
 
 def c_call(entry: Entry) -> str:
     """Render the C call with its error detail argument."""
-    return "rm_sampling_{}({})".format(entry["c"], ", ".join(entry["order"] + ["dt"]))
+    c_name = entry["c"].replace("centred", "centered")  # canonical C symbol; MATLAB name stays
+    return "rm_sampling_{}({})".format(c_name, ", ".join(entry["order"] + ["dt"]))
 
 
 def table(bound: dict[str, dict[str, Entry]]) -> str:

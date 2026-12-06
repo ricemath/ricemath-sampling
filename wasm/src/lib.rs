@@ -19,7 +19,7 @@ pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"alias_build", c"alias_sample", c"stratified", c"latin_hypercube", c"alias_weights_from_float", c"alias_build_float",
     c"poisson", c"binomial", c"hypergeometric", c"multinomial", c"dirichlet", c"fisher_f", c"normal_truncated",
     c"normal_between", c"cholesky_lower", c"multivariate_normal", c"unit_sphere", c"unit_ball",
-    c"latin_hypercube_centred", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next",
+    c"latin_hypercube_centered", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next",
 ];
 /// A malformed call or the C encoding of a core error.
 #[derive(Debug)]
@@ -203,7 +203,7 @@ fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Resul
         26 | 41 => {
             let n = count(a.slot()?)?; let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut perm = vec![0_u32; n]; let mut r = words(a);
             let names = ["n", "out", "out_len", "perm", "perm_len"];
-            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centred(n, &mut values, &mut perm, &mut r) }, &names)?;
+            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centered(n, &mut values, &mut perm, &mut r) }, &names)?;
             done(&r)?; emit(out, &values);
         }
         42 => {
@@ -420,7 +420,7 @@ mod tests {
         let mut v = [T::ZERO; 4]; core(stratified(&mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(25, vec![4.0], e);
         for id in [26, 41] {
             let mut v = [T::ZERO; 4]; let mut perm = [0_u32; 2];
-            core(if id == 26 { stratified::latin_hypercube(2, &mut v, &mut perm, &mut rng()) } else { stratified::latin_hypercube_centred(2, &mut v, &mut perm, &mut rng()) }, &[])?;
+            core(if id == 26 { stratified::latin_hypercube(2, &mut v, &mut perm, &mut rng()) } else { stratified::latin_hypercube_centered(2, &mut v, &mut perm, &mut rng()) }, &[])?;
             let mut e = Vec::new(); emit(&mut e, &v); go(id, vec![2.0, 4.0], e);
         }
         let mut v = [T::ZERO; 8]; core(stratified::jittered_grid(2, 2, &mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(42, vec![2.0, 2.0], e);
@@ -476,7 +476,7 @@ mod tests {
             let name = if line.starts_with("draw!(\"") { line.split(", ").nth(1) }
                 else if line.starts_with("draw!(@open ") { line.strip_prefix("draw!(@open ").and_then(|s| s.split(',').next()) }
                 else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
-            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
+            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
         }
         assert_eq!(names.len(), 45);
         assert_eq!(names.len(), FUNCTION_NAMES.len());

@@ -54,8 +54,9 @@ function fixturePlan(name: string, a: Slots, length: number): Plan | undefined {
   const kinds = fields.flatMap((t) =>
     Array.from({ length: t.endsWith("*") ? share : 1 }, () => t.startsWith("u")),
   );
+  const customName = name === "latin_hypercube_centered" ? "latin_hypercube_centred" : name;
   return plan(
-    () => funcs[name]?.(...args),
+    () => funcs[customName]?.(...args),
     exact,
     (i) => kinds[i] ?? false,
   );
@@ -101,7 +102,11 @@ await test("every representable f64 R line gives equal bits or the mapped error"
       1,
       `missing or duplicate ID for ${member}`,
     );
-    assert.equal(rows.get(name)?.member, member, `missing replay descriptor for ${member}`);
+    assert.equal(
+      rows.get(name.replace("centred", "centered"))?.member,
+      member,
+      `missing replay descriptor for ${member}`,
+    );
   }
   const { lines, end } = readResults(resultsPath);
   assert.equal(lines.length, end, "R line count differs from END");

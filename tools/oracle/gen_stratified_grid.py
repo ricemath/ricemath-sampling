@@ -15,6 +15,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 m = importlib.import_module("methods")
 ROOT = HERE.parent.parent
+# The canonical name and the names that forward to it replay the same values.
+ALIASES = {"latin_hypercube_centered": ["latin_hypercube_centered", "latin_hypercube_centered_f32",
+                                        "latin_hypercube_centred", "latin_hypercube_centred_f32"]}
 OUT = ROOT / "tests" / "data"
 CASES = [("centred", (1, 1)), ("centred", (3, 2)), ("centred", (7, 3)),
          ("centred", (1000, 2)), ("grid", (1, 3)), ("grid", (2, 2)),
@@ -42,7 +45,7 @@ def generate(typ: m.Typ, date: str) -> str:
                     m.shuffle(perm, rng)
                     for i, p in enumerate(perm):
                         out[i * d + j] = mpmath.mpf(2 * p + 1) / (2 * n)
-                name = "latin_hypercube_centred"
+                name = "latin_hypercube_centered"
             else:
                 k, d = args
                 out = []
@@ -56,9 +59,12 @@ def generate(typ: m.Typ, date: str) -> str:
             picks = sorted({0, len(out) // 2, len(out) - 1})
             for index in picks:
                 val = float(out[index])
-                rows.append(f"{name}\t{case}/s{seed}/i{index}\t{args[0]},{args[1]}\t-\t{val:.17g}\t1\t16")
-    rows.extend(["latin_hypercube_centred\terror/s1/i0\t0,1\tn\t-\t1\t0",
-                 "jittered_grid\terror/s1/i0\t0,1\tk\t-\t1\t0"])
+                rows.extend(
+                    f"{alias}\t{case}/s{seed}/i{index}\t{args[0]},{args[1]}\t-\t{val:.17g}\t1\t16"
+                    for alias in ALIASES.get(name, [name])
+                )
+    rows.extend([f"{a}\terror/s1/i0\t0,1\tn\t-\t1\t0" for a in ALIASES["latin_hypercube_centered"]])
+    rows.extend(["jittered_grid\terror/s1/i0\t0,1\tk\t-\t1\t0"])
     return "\n".join(rows) + "\n"
 
 
