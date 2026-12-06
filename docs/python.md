@@ -137,6 +137,11 @@ have explicit length arguments. Input checks happen before draws, except checks
 that depend on a sampled index. Rejection limits can produce `NoConvergenceError`;
 nonfinite sampled values produce `NoValueError`.
 
+| Canonical Python function | Deprecated forwarding alias | Arguments |
+|---|---|---|
+| `latin_hypercube_centered` | `latin_hypercube_centred` | `n, out, perm, rng` |
+| `latin_hypercube_centered_f32` | `latin_hypercube_centred_f32` | `n, out, perm, rng` |
+
 ## Threads
 
 The C library stores no state between calls. Each Python call creates its own
@@ -189,3 +194,9 @@ choose_sorted 0 1 4
 stratified_f32 0.0233568996 0.422236621 0.739331305 0.768263459
 pareto 2 no_value 0.1.0 inversion result is not finite
 ```
+
+Use `latin_hypercube_centered(n, out, perm, rng)` for double precision and
+`latin_hypercube_centered_f32(n, out, perm, rng)` for single precision.
+`latin_hypercube_centred` and `latin_hypercube_centred_f32` are deprecated
+forwarding aliases that emit `DeprecationWarning` at the caller's location.
+Both spellings have identical arguments, buffer updates, errors, and sample bits.

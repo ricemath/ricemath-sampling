@@ -79,7 +79,8 @@ replace github.com/ricemath/ricemath-sampling-rust/go => /absolute/path/to/clone
 | weighted_reservoir | `weighted_reservoir_offer` | `WeightedReservoirOffer` |
 | stratified | `stratified` | `Stratified` |
 | stratified | `latin_hypercube` | `LatinHypercube` |
-| stratified | `latin_hypercube_centred` | `LatinHypercubeCentred` |
+| stratified | `latin_hypercube_centered` | `LatinHypercubeCentered` |
+| stratified | `latin_hypercube_centred` (deprecated alias) | `LatinHypercubeCentred` |
 | stratified | `jittered_grid` | `JitteredGrid` |
 
 | Rust type, variant or constant | Go name |
@@ -195,3 +196,6 @@ One run on Intel Xeon E5-2650 v4, using the first valid fixture row of each func
 Command: `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`. These single-iteration measurements include first-call overhead and are smoke benchmarks, not stable throughput estimates. Stratified uses the first valid row's one-element output; larger buffers add one Go callback per random word.
 
 Agreement tests replay 1,105 `values.tsv` rows and 1,090 `values_f32.tsv` rows. Respectively 1,046 and 1,025 value rows have identical Go and cgo bits; all successful rows meet the oracle and pairwise bounds. Integer and buffer calls, eight concurrent callers, and callback panic recovery are also tested in `go/cgo/samplingcgo_test.go`.
+
+`LatinHypercubeCentered[T]` supports `float32` and `float64`.
+`LatinHypercubeCentred[T]` is a deprecated forwarding alias for both precisions.

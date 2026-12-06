@@ -17,12 +17,19 @@ func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) er
 	return latinHypercube(n, out, perm, rng, false)
 }
 
-// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
-func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
+// LatinHypercubeCentered fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
+func LatinHypercubeCentered[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	return latinHypercube(n, out, perm, rng, true)
 }
 
-func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centred bool) error {
+// LatinHypercubeCentred forwards to LatinHypercubeCentered.
+//
+// Deprecated: Use LatinHypercubeCentered instead.
+func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
+	return LatinHypercubeCentered(n, out, perm, rng)
+}
+
+func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centered bool) error {
 	if n <= 0 || uint64(n) >= 1<<32 {
 		return &InvalidInputError{Name: "n", Reason: "must be in 1..2^32"}
 	}
@@ -41,7 +48,7 @@ func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, ce
 			return err
 		}
 		for i, stratum := range perm {
-			if centred {
+			if centered {
 				out[i*d+j] = (T(T(stratum)*2) + 1) / (T(n) * 2)
 			} else {
 				out[i*d+j] = (T(stratum) + UniformOpen[T](rng.NextU64())) / T(n)

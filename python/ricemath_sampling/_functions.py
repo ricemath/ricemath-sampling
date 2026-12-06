@@ -2,6 +2,7 @@
 
 import ctypes as c
 import logging
+from collections.abc import Callable
 from inspect import Parameter, Signature
 from operator import index
 
@@ -44,7 +45,7 @@ EXTRA_PROTOTYPES = (
 PROTOTYPES += tuple(
     (
         "rm_sampling_" + name,
-        tuple((key, KINDS[kind]) for item in args.split() for key, kind in [item.split(":")]),
+        tuple((key, KINDS[kind]) for item in args.split() for key, kind in (item.split(":"),)),
         c.c_int32,
     )
     for name, args, _ in EXTRA_PROTOTYPES
@@ -106,7 +107,7 @@ FUNCTIONS = {
 }
 
 
-def factory(name: str, parameters: str, suffix: str) -> object:
+def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
     """Create one call with private buffers, callback and error detail."""
     signature = Signature(
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]

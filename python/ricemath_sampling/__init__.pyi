@@ -192,6 +192,22 @@ def latin_hypercube_centered_f32(
     perm: MutableSequence[int],
     rng: Callable[[], int] | Iterator[int],
 ) -> None: ...
+
+# Deprecated alias of latin_hypercube_centered.
+def latin_hypercube_centred(
+    n: int,
+    out: MutableSequence[float],
+    perm: MutableSequence[int],
+    rng: Callable[[], int] | Iterator[int],
+) -> None: ...
+
+# Deprecated alias of latin_hypercube_centered_f32.
+def latin_hypercube_centred_f32(
+    n: int,
+    out: MutableSequence[float],
+    perm: MutableSequence[int],
+    rng: Callable[[], int] | Iterator[int],
+) -> None: ...
 def jittered_grid(
     k: int, d: int, out: MutableSequence[float], rng: Callable[[], int] | Iterator[int]
 ) -> None: ...

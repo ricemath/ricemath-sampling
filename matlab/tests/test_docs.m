@@ -6,6 +6,12 @@ function test_docs(document)
     if nargin == 0
         document = fileread(fullfile(root, 'docs', 'matlab.md'));
     end
+    % Given both public names, when help and the guide are checked, then the alias is deprecated.
+    assert(~isempty(strfind(document, '`latin_hypercube_centered`')));
+    alias = '`latin_hypercube_centred` is a deprecated forwarding alias';
+    assert(~isempty(strfind(document, alias)));
+    legacy = help('ricemath.sampling.latin_hypercube_centred');
+    assert(~isempty(strfind(legacy, 'Deprecated: use latin_hypercube_centered')));
     script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
     block = regexp(document, '```matlab\n([^`]+)```', 'tokens');
     assert(any(cellfun(@(x) strcmp(x{1}, script), block)), 'example script differs');
