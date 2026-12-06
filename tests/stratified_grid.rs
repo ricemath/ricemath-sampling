@@ -162,15 +162,23 @@ fn rust_aliases_report_replacements() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let directory = root.join("target/latin-hypercube-consumer");
     std::fs::create_dir_all(&directory).unwrap();
-    let dependencies = root.join("target/debug/deps");
-    let library = std::fs::read_dir(&dependencies)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .find(|path| {
-            path.file_name().unwrap().to_string_lossy().starts_with("libricemath_sampling-")
-                && path.extension().is_some_and(|extension| extension == "rlib")
-        })
-        .unwrap();
+    let mut directories = vec![root.join("target/debug")];
+    let mut libraries = Vec::new();
+    let mut dependencies = Vec::new();
+    while let Some(directory) = directories.pop() {
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                directories.push(path);
+            } else if path.extension().is_some_and(|extension| extension == "rlib") {
+                dependencies.push(path.parent().unwrap().to_path_buf());
+                if path.file_name().unwrap().to_string_lossy().starts_with("libricemath_sampling-") {
+                    libraries.push(path);
+                }
+            }
+        }
+    }
+    let library = libraries.first().unwrap();
     let consumer = directory.join("consumer.rs");
     std::fs::write(&consumer, r#"
 use ricemath_sampling::stratified;
@@ -183,13 +191,16 @@ fn main() {
     stratified::latin_hypercube_centred_f32(1, &mut [0.0_f32], &mut [0], &mut Bits).unwrap();
 }
 "#).unwrap();
-    let output = std::process::Command::new("rustc")
+    let mut command = std::process::Command::new("rustc");
+    command
         .args(["--edition=2024", "--emit=metadata", "-Wdeprecated"])
         .arg(&consumer)
         .arg("--extern").arg(format!("ricemath_sampling={}", library.display()))
-        .arg("-L").arg(format!("dependency={}", dependencies.display()))
-        .arg("--out-dir").arg(&directory)
-        .output().unwrap();
+        .arg("--out-dir").arg(&directory);
+    for dependency in dependencies {
+        command.arg("-L").arg(format!("dependency={}", dependency.display()));
+    }
+    let output = command.output().unwrap();
     let diagnostics = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{diagnostics}");
     for (old, replacement) in [
