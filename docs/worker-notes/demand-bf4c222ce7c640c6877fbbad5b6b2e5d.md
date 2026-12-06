@@ -38,3 +38,4 @@ Full MATLAB tests pass with 7293 replay rows and zero differences. Excel metadat
 Excel replay reached a name-mapping mismatch between its retained worksheet spelling and canonical wasm fixture keys. Updated only the replay mapping and ran its focused Node test.
 Excel focused replay passes 372 representable rows. Running the declared XLL gate stages separately before the final full gate to check for any remaining downstream rename issue.
 XLL Windows static library build passes; the declared cross compilation and analyzer stages are in progress.
+XLL builds and analyzers pass. Wine startup is blocked by its server directory under read-only /run/user/1000; trying repository-local runtime directory environment overrides.
