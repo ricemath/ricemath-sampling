@@ -23,7 +23,7 @@ __all__ = [
     "latin_hypercube_centred",
     "latin_hypercube_centred_f32",
 ]
-__all__.extend(PUBLIC)
+__all__ += list(PUBLIC)
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 
