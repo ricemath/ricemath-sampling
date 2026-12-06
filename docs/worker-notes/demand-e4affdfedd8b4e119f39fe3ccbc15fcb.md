@@ -11,3 +11,4 @@ Started a separate two-site mutation check restricted to mutants_4_subset, to de
 All completed gate checks remain green. Full and focused mutation runs are still active; the focused line filters select five operator variants at the two specified sites.
 The focused mutation baseline passes; the first choose_sorted progress mutation is caught immediately after compilation. Compilation is slow, but the regression itself finishes in 0 seconds.
 - 2026-12-06T23:21:39Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: docs/c-api.md, docs/excel-xll.md, docs/excel.md, docs/go.md, docs/matlab.md, docs/mutants/2-stratified-weighted-reservoir.md, docs/mutants/4-subset.md, docs/perl.md, docs/python.md, docs/wasm.md, docs/worker-notes/demand-e4affdfedd8b4e119f39fe3ccbc15fcb.md, excel-xll/src/udf_list.h.
+Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
