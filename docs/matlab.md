@@ -82,7 +82,7 @@ C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments 
 | `hypergeometric` | `hypergeometric` | `population, successes, draws, words` | out (uint64) |
 | `jittered_grid` | `jittered_grid / _f32` | `k, d, words` | out (real) |
 | `latin_hypercube` | `latin_hypercube / _f32` | `n, d, words` | out (real) |
-| `latin_hypercube_centered` (also available as `latin_hypercube_centred`) | `latin_hypercube_centred / _f32` | `n, d, words` | out (real) |
+| `latin_hypercube_centered` | `latin_hypercube_centered / _f32` | `n, d, words` | out (real) |
 | `logistic` | `logistic / _f32` | `location, scale, words` | out (real) |
 | `multinomial` | `multinomial / _f32` | `n, weights, words, [count]` | out (uint64) |
 | `multivariate_normal` | `multivariate_normal / _f32` | `mean, lower, words, [count]` | out (real) |
@@ -184,3 +184,7 @@ beta single: 0.371160179377
 subset: 4 5
 error: invalid_input (rate), empty=1
 ```
+
+`latin_hypercube_centred` is a deprecated forwarding alias of
+`latin_hypercube_centered`. Both accept single and double inputs and return the
+same values and errors.

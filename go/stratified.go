@@ -17,9 +17,16 @@ func LatinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource) er
 	return latinHypercube(n, out, perm, rng, false)
 }
 
-// LatinHypercubeCentred fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
-func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
+// LatinHypercubeCentered fills dimensionless point-major coordinates with (2*perm[i]+1)/(2*n), shuffling each coordinate without offset draws. InvalidInputError names n, out or perm in order; NoConvergenceError from Shuffle propagates.
+func LatinHypercubeCentered[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
 	return latinHypercube(n, out, perm, rng, true)
+}
+
+// LatinHypercubeCentred forwards to LatinHypercubeCentered.
+//
+// Deprecated: Use LatinHypercubeCentered instead.
+func LatinHypercubeCentred[T Float](n int, out []T, perm []uint32, rng RandomSource) error {
+	return LatinHypercubeCentered(n, out, perm, rng)
 }
 
 func latinHypercube[T Float](n int, out []T, perm []uint32, rng RandomSource, centred bool) error {
