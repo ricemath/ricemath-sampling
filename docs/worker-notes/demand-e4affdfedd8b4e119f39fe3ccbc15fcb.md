@@ -9,3 +9,4 @@ The unmutated mutation baseline passes (17 seconds build, 21 seconds tests); gat
 Clippy, fixture integrity, specs and lint checks pass; C checks are running. No production edits were needed. Mutation workers are still running with the tool's 107-second test timeout.
 Started a separate two-site mutation check restricted to mutants_4_subset, to demonstrate prompt loop detection independently of earlier integration tests. The full 49-mutant run remains active.
 All completed gate checks remain green. Full and focused mutation runs are still active; the focused line filters select five operator variants at the two specified sites.
+The focused mutation baseline passes; the first choose_sorted progress mutation is caught immediately after compilation. Compilation is slow, but the regression itself finishes in 0 seconds.
