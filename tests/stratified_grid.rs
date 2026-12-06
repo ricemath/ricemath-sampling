@@ -156,42 +156,7 @@ fn invalid_arguments() {
     ));
 }
 
-// Given either legacy Rust name, compiling a consumer reports its canonical replacement.
-#[test]
-fn rust_names_preserve_fixture_bits_and_report_replacements() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let directory = root.join("target/latin-hypercube-consumer");
-    std::fs::create_dir_all(&directory).unwrap();
-    let mut directories = vec![root.join("target/debug")];
-    let mut libraries = Vec::new();
-    let mut dependencies = Vec::new();
-    while let Some(directory) = directories.pop() {
-        for entry in std::fs::read_dir(directory).unwrap() {
-            let path = entry.unwrap().path();
-            if path.is_dir() {
-                directories.push(path);
-            } else if path
-                .extension()
-                .is_some_and(|extension| extension == "rlib")
-            {
-                dependencies.push(path.parent().unwrap().to_path_buf());
-                if path
-                    .file_name()
-                    .unwrap()
-                    .to_string_lossy()
-                    .starts_with("libricemath_sampling-")
-                {
-                    libraries.push(path);
-                }
-            }
-        }
-    }
-    let library = libraries
-        .iter()
-        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
-        .unwrap();
-    let consumer = directory.join("consumer.rs");
-    let source = r#"
+const RUST_CONSUMER: &str = r#"
 use ricemath_sampling::stratified;
 #[path = @RNG@] mod rng;
 macro_rules! replay {
@@ -227,10 +192,53 @@ fn main() {
     replay!(latin_hypercube_centered_f32, f32, f32_rows);
     replay!(latin_hypercube_centred_f32, f32, f32_rows);
 }
-"#
+"#;
+
+// Given either legacy Rust name, compiling a consumer reports its canonical replacement.
+#[test]
+fn rust_names_preserve_fixture_bits_and_report_replacements() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let directory = root.join("target/latin-hypercube-consumer");
+    std::fs::create_dir_all(&directory).unwrap();
+    let mut directories = vec![root.join("target/debug")];
+    let mut libraries = Vec::new();
+    let mut dependencies = Vec::new();
+    while let Some(directory) = directories.pop() {
+        for entry in std::fs::read_dir(directory).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                directories.push(path);
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "rlib")
+            {
+                dependencies.push(path.parent().unwrap().to_path_buf());
+                if path
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("libricemath_sampling-")
+                {
+                    libraries.push(path);
+                }
+            }
+        }
+    }
+    let library = libraries
+        .iter()
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .unwrap();
+    let consumer = directory.join("consumer.rs");
+    let source = RUST_CONSUMER
         .replace("@RNG@", &format!("{:?}", root.join("tests/common/rng.rs")))
-        .replace("@F64@", &format!("{:?}", root.join("tests/data/stratified_grid.tsv")))
-        .replace("@F32@", &format!("{:?}", root.join("tests/data/stratified_grid_f32.tsv")));
+        .replace(
+            "@F64@",
+            &format!("{:?}", root.join("tests/data/stratified_grid.tsv")),
+        )
+        .replace(
+            "@F32@",
+            &format!("{:?}", root.join("tests/data/stratified_grid_f32.tsv")),
+        );
     std::fs::write(&consumer, source).unwrap();
     let executable = directory.join("consumer");
     let mut command = std::process::Command::new("rustc");
@@ -267,6 +275,34 @@ fn main() {
                 "deprecated function `ricemath_sampling::stratified::{old}`: use `{replacement}`"
             )),
             "{diagnostics}"
+        );
+    }
+}
+
+// Given the generated public header, only the legacy declarations carry deprecation marks.
+#[test]
+fn c_header_marks_legacy_replacements() {
+    let header = include_str!("../capi/include/ricemath_sampling.h");
+    for suffix in ["", "_f32"] {
+        let old = format!("rm_sampling_latin_hypercube_centred{suffix}");
+        let replacement = format!("rm_sampling_latin_hypercube_centered{suffix}");
+        let legacy = header
+            .lines()
+            .find(|line| line.contains(&format!(" {old}(")))
+            .unwrap();
+        assert!(legacy.starts_with(&format!("RM_SAMPLING_DEPRECATED(\"use {replacement}\") ")));
+        let canonical = header
+            .lines()
+            .find(|line| line.contains(&format!(" {replacement}(")))
+            .unwrap();
+        assert!(canonical.starts_with("int32_t "));
+        assert_eq!(
+            legacy
+                .split_once("int32_t ")
+                .unwrap()
+                .1
+                .replace(&old, &replacement),
+            canonical.strip_prefix("int32_t ").unwrap()
         );
     }
 }
