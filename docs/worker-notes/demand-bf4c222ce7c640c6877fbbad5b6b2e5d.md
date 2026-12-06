@@ -37,3 +37,4 @@ Final gate has passed Python and Perl plus MATLAB generation/lint/package checks
 Full MATLAB tests pass with 7293 replay rows and zero differences. Excel metadata, TypeScript, formatting and manifest checks pass; Node and XLL checks remain.
 Excel replay reached a name-mapping mismatch between its retained worksheet spelling and canonical wasm fixture keys. Updated only the replay mapping and ran its focused Node test.
 Excel focused replay passes 372 representable rows. Running the declared XLL gate stages separately before the final full gate to check for any remaining downstream rename issue.
+XLL Windows static library build passes; the declared cross compilation and analyzer stages are in progress.
