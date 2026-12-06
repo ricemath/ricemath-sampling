@@ -45,7 +45,7 @@ EXTRA_PROTOTYPES = (
 PROTOTYPES += tuple(
     (
         "rm_sampling_" + name,
-        tuple((key, KINDS[kind]) for item in args.split() for key, kind in [item.split(":")]),
+        tuple((key, KINDS[kind]) for item in args.split() for key, kind in (item.split(":"),)),
         c.c_int32,
     )
     for name, args, _ in EXTRA_PROTOTYPES
