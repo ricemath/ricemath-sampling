@@ -43,3 +43,4 @@ Wine ignores both repository-local runtime and temporary-directory overrides and
 Final full-gate run is in progress; the known remaining execution blocker is Wine server creation in read-only /run/user/1000.
 No further source edits are pending. The final gate continues through the repeated Rust/no_std and downstream checks.
 Final run confirms Rust/no_std/C (1088 checks)/Go/WebAssembly replay; remaining binding stages are progressing.
+Final run confirms 222 Python tests, 664 Perl tests, and MATLAB generation/style/lint checks; runtime checks and Excel/XLL remain.
