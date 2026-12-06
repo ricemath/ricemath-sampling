@@ -13,3 +13,4 @@ The focused mutation baseline passes; the first choose_sorted progress mutation 
 - 2026-12-06T23:21:39Z launcher: no commit for 60 s; 517 s elapsed. Files changed so far: docs/c-api.md, docs/excel-xll.md, docs/excel.md, docs/go.md, docs/matlab.md, docs/mutants/2-stratified-weighted-reservoir.md, docs/mutants/4-subset.md, docs/perl.md, docs/python.md, docs/wasm.md, docs/worker-notes/demand-e4affdfedd8b4e119f39fe3ccbc15fcb.md, excel-xll/src/udf_list.h.
 Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
 Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
+Validation continues: monitoring full mutation, focused mutation and gate results; production code is unchanged.
