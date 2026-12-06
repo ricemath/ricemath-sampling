@@ -87,7 +87,15 @@ fn reservoir_first_post_fill_rejection_preserves_state() {
 fn replay_subset_reference_rows() {
     let counts = common::replay_ints("choose_sorted", |variant, args| {
         let mut out = vec![0; args[1].parse().unwrap()];
-        let (mut source, _) = rng::seeded(variant);
+        let (mut seeded, _) = rng::seeded(variant);
+        // Each requested integer consumes at most the public rejection limit.
+        // A finite script also bounds replay if the outer loop stops advancing.
+        let budget = out.len() * usize::try_from(BELOW_ROUND_LIMIT).unwrap();
+        let words: Vec<_> = (0..budget).map(|_| seeded.next_u64()).collect();
+        let mut source = Words {
+            words: &words,
+            draws: 0,
+        };
         choose_sorted(args[0].parse().unwrap(), &mut out, &mut source).map(|()| out)
     });
     assert_eq!(counts, (15, 1));
