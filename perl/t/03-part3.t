@@ -225,7 +225,7 @@ like( $text, qr/^=item\s[^\n]*\b\Q$_\E\b/msx, "POD for $_" )
     for @Math::RiceMath::Sampling::EXPORT_OK;
 
 # Given the guide and POD, when centered names are documented, then legacy names are deprecated.
-like( $text, qr/Deprecated: use C<latin_hypercube_centered>/msx, 'POD deprecation marker' );
+like( $text, qr/Deprecated:\s+use\s+C<latin_hypercube_centered>/msx, 'POD deprecation marker' );
 my $guide = do { local ( @ARGV, $/ ) = "$Bin/../../docs/perl.md"; <> };
 like( $guide, qr/`latin_hypercube_centred`.*deprecated/msx, 'guide identifies deprecated aliases' );
 
