@@ -33,3 +33,5 @@ Added the canonical name to MATLAB slice routing and aligned its parallel output
 Focused MATLAB replay passes all 7293 rows with zero differences in 15 seconds; generator, documentation, style and lint checks pass. Starting full final verification with source edits complete.
 The final full gate is running on the completed changes; focused Rust, C and MATLAB compatibility checks have all passed.
 The final full gate has passed Rust/no_std/C/Go/WebAssembly and is checking downstream bindings with the completed MATLAB compatibility changes.
+Final gate has passed Python and Perl plus MATLAB generation/lint/package checks; runtime replay and final Excel/XLL checks are in progress.
+Full MATLAB tests pass with 7293 replay rows and zero differences. Excel metadata, TypeScript, formatting and manifest checks pass; Node and XLL checks remain.
