@@ -38,3 +38,4 @@ Monitoring repeat validation; the only known gate blocker is Wine's read-only ru
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
 The second full mutation run matches the first (44 caught, 3 unviable, 1 equivalent missed, 1 timeout). The second gate's Python thread test matched all results but exceeded its 20-second time budget under concurrent mutation load; rerunning it alone with its required reference stream.
+Final: Python thread replay passes alone in 14.11 seconds; focused subset tests pass (4/4, 0.00 seconds), formatting and whitespace checks pass. Both full mutation runs agree. Report complete; no production changes. GATE GREEN remains unavailable because Wine cannot create its runtime server directory in read-only /run/user/1000.

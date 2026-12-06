@@ -42,3 +42,6 @@ A second full mutation run gives the same counts (149-second test limit).
 A second gate run stops on the existing Python thread replay timing assertion:
 all result comparisons pass, but elapsed time is 48.8 seconds against a
 20-second limit while mutation validation is also running.
+The Python thread test passes alone in 14.11 seconds with the same native
+reference stream. A final focused subset run passes all four tests in 0.00
+seconds; formatting and diff whitespace checks also pass.
