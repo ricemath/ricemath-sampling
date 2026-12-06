@@ -210,10 +210,11 @@ fn required_null_pointers() {
         let (_, rest) = line.split_once(" rm_sampling_")?;
         let (name, _) = rest.split_once('(')?;
         Some(format!("rm_sampling_{name}"))
-    }).filter(|name| !["rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_version", "rm_sampling_latin_hypercube_centred", "rm_sampling_latin_hypercube_centred_f32"].contains(&name.as_str())).collect();
+    }).filter(|name| !["rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_version"].contains(&name.as_str()) && !name.contains('"')).collect();
     assert_eq!(rows.len() + 33, declarations.len());
     rows.sort_unstable(); rows.dedup();
     assert_eq!(rows.len() + 33, declarations.len());
+    for d in declarations.iter().take(declarations.len() - 33) { if !rows.contains(&d.as_str()) { eprintln!("MISSING {d}"); } }
     assert!(declarations.iter().take(declarations.len() - 33).all(|name| rows.contains(&name.as_str())));
     println!("null C calls: {calls}; exports: {}", rows.len());
 }
