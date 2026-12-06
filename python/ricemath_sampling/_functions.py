@@ -2,6 +2,7 @@
 
 import ctypes as c
 import logging
+from collections.abc import Callable
 from inspect import Parameter, Signature
 from operator import index
 
@@ -106,7 +107,7 @@ FUNCTIONS = {
 }
 
 
-def factory(name: str, parameters: str, suffix: str) -> object:
+def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
     """Create one call with private buffers, callback and error detail."""
     signature = Signature(
         [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()]
