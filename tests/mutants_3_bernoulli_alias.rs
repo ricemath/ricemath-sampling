@@ -108,7 +108,7 @@ fn fine_uniform_replays_both_fixture_precisions() {
 
 #[test]
 fn gamma_zero_proposal_skips_acceptance_uniform() {
-    // Given shape 1 and the rounded f32 normal closest to -sqrt(6), when w = 0,
+    // Given shape 1 and an f32 normal that makes w round to zero,
     // then the next word starts a new normal proposal rather than an acceptance draw.
     let mut source = Words {
         words: &[0xab9a_c500_0000_0101, 0, u64::MAX, 0],
