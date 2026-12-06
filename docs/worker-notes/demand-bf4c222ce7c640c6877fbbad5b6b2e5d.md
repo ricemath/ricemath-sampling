@@ -14,3 +14,5 @@ Focused Rust tests and Clippy pass; C fixture replay now passes 1088 checks and 
 Final gate is in progress; fixture hashes and spec coverage remain consistent, and git diff --check is clean.
 The final gate has passed spec coverage, fixture integrity, Rust lint, and C lint with the completed regression tests; downstream binding checks are next.
 The final gate passed workspace tests, including the new consumer and header regressions; no_std and downstream binding validation continue.
+The final gate passed no_std, C smoke (1088 checks), Go tests and cross builds, and WebAssembly replay (7293 rows); continuing through the remaining bindings.
+The gate exposed a second rename-related perltidy mismatch in perl/t/lib/Replay.pm. Applied its one-line formatting correction and will rerun the full gate.
