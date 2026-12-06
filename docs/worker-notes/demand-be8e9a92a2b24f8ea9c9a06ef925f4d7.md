@@ -2,3 +2,4 @@ Will inspect the subset contract and existing test helpers before adding a bound
 Will prove the reported reservoir comparison mutation is detected with exact integer behavior.
 Will inspect the reported choose_sorted timeout and run the declared project gate.
 Only authorized test and task-note changes will be retained; production code stays unchanged.
+The reported line 154 comparison is equivalent: the extra j == len case reaches get_mut(len), which returns None. The timeout mutation changes j += 1 to j *= 1, leaving the loop without progress or an independent iteration limit. Mutation baseline is running with two workers under repository CPU rules; report-path scope clarification is pending.
