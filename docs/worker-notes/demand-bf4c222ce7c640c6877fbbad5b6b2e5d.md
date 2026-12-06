@@ -45,3 +45,4 @@ No further source edits are pending. The final gate continues through the repeat
 Final run confirms Rust/no_std/C (1088 checks)/Go/WebAssembly replay; remaining binding stages are progressing.
 Final run confirms 222 Python tests, 664 Perl tests, and MATLAB generation/style/lint checks; runtime checks and Excel/XLL remain.
 Final MATLAB C lint, documentation, errors, part1 and package tests pass; full replay is running before Excel/XLL.
+Final gate confirms complete MATLAB tests, all 37 Excel tests and the Excel build. XLL cross-build/analyzers are running before the known Wine environment blocker; diff whitespace checks pass.
