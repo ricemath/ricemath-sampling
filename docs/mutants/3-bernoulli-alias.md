@@ -70,7 +70,8 @@ unmutated production code was found.
 The initial six-file cargo-mutants 27.1.0 scan found 844 candidates and passed its
 unmutated baseline; it was interrupted to keep verification within the session
 budget. The follow-up scan selects the 16 original survivors and seven timeout
-mutations by current location, using two workers and a five-second test timeout.
+mutations by current location, using two workers and a 30-second test timeout (the five-second baseline
+was too short under concurrent validation).
 This is targeted verification, not a completed exhaustive six-file rescan.
 
 An exploratory filter also selected `src/alias.rs:127:44` replacements of `>`
