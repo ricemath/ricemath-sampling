@@ -3,6 +3,8 @@ package sampling
 import (
 	"fmt"
 	"math"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
@@ -107,4 +109,14 @@ func centeredAliases[T Float](t *testing.T) {
 func TestLatinHypercubeCenteredAliases(t *testing.T) {
 	centeredAliases[float64](t)
 	centeredAliases[float32](t)
+}
+
+// Given public documentation, when consumers find the legacy name, then it is deprecated.
+func TestLatinHypercubeCenteredDocumentation(t *testing.T) {
+	source, err := os.ReadFile("stratified.go")
+	requireSampling(t, err == nil, err)
+	requireSampling(t, strings.Contains(string(source), "Deprecated: Use LatinHypercubeCentered instead."), "missing Go deprecation marker")
+	guide, err := os.ReadFile("../docs/go.md")
+	requireSampling(t, err == nil, err)
+	requireSampling(t, strings.Contains(string(guide), "`LatinHypercubeCentred[T]` is a deprecated forwarding alias"), "missing guide alias")
 }
