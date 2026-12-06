@@ -40,3 +40,4 @@ Excel focused replay passes 372 representable rows. Running the declared XLL gat
 XLL Windows static library build passes; the declared cross compilation and analyzer stages are in progress.
 XLL builds and analyzers pass. Wine startup is blocked by its server directory under read-only /run/user/1000; trying repository-local runtime directory environment overrides.
 Wine ignores both repository-local runtime and temporary-directory overrides and still fails on read-only /run/user/1000. Running the full gate to confirm every preceding stage with the final Excel mapping.
+Final full-gate run is in progress; the known remaining execution blocker is Wine server creation in read-only /run/user/1000.
