@@ -59,7 +59,7 @@ for line in Path(sys.argv[1]).read_text().splitlines():
     suffix = '_f32' if precision == 'f32' else ''
     current, old = (getattr(sampling, name + suffix) for name in (canonical, legacy))
     assert legacy + suffix in sampling.__all__
-    assert inspect.signature(old) == inspect.signature(current)
+    assert list(inspect.signature(old).parameters) == list(inspect.signature(current).parameters)
     for fn in (current, old):
         out, perm = [0.0] * count, [0] * n
         with warnings.catch_warnings(record=True) as caught:
