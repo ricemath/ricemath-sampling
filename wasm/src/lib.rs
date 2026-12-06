@@ -203,7 +203,7 @@ fn more<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Resul
         26 | 41 => {
             let n = count(a.slot()?)?; let mut values = vec![T::ZERO; count(a.slot()?)?]; let mut perm = vec![0_u32; n]; let mut r = words(a);
             let names = ["n", "out", "out_len", "perm", "perm_len"];
-            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centred(n, &mut values, &mut perm, &mut r) }, &names)?;
+            core(if function == 26 { stratified::latin_hypercube(n, &mut values, &mut perm, &mut r) } else { stratified::latin_hypercube_centered(n, &mut values, &mut perm, &mut r) }, &names)?;
             done(&r)?; emit(out, &values);
         }
         42 => {
@@ -420,7 +420,7 @@ mod tests {
         let mut v = [T::ZERO; 4]; core(stratified(&mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(25, vec![4.0], e);
         for id in [26, 41] {
             let mut v = [T::ZERO; 4]; let mut perm = [0_u32; 2];
-            core(if id == 26 { stratified::latin_hypercube(2, &mut v, &mut perm, &mut rng()) } else { stratified::latin_hypercube_centred(2, &mut v, &mut perm, &mut rng()) }, &[])?;
+            core(if id == 26 { stratified::latin_hypercube(2, &mut v, &mut perm, &mut rng()) } else { stratified::latin_hypercube_centered(2, &mut v, &mut perm, &mut rng()) }, &[])?;
             let mut e = Vec::new(); emit(&mut e, &v); go(id, vec![2.0, 4.0], e);
         }
         let mut v = [T::ZERO; 8]; core(stratified::jittered_grid(2, 2, &mut v, &mut rng()), &[])?; let mut e = Vec::new(); emit(&mut e, &v); go(42, vec![2.0, 2.0], e);

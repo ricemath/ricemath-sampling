@@ -4,7 +4,7 @@ mod common;
 #[path = "common/rng.rs"]
 mod rng;
 
-use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centred};
+use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centered};
 use ricemath_sampling::{Error, Float};
 
 fn number(s: &str) -> usize {
@@ -26,7 +26,7 @@ fn replay<T: Float>(text: &str, function: &str) {
             let n = number(args[0]);
             let mut out = vec![T::ZERO; n * number(args[1])];
             let mut perm = vec![0; n];
-            latin_hypercube_centred(n, &mut out, &mut perm, &mut source).map(|()| out[index])
+            latin_hypercube_centered(n, &mut out, &mut perm, &mut source).map(|()| out[index])
         } else {
             let k = u32::try_from(number(args[0])).unwrap_or(0);
             let d = number(args[1]);
@@ -98,7 +98,7 @@ fn fixtures_f64_and_f32() {
 #[test]
 fn centred_and_grid_properties() {
     let mut out = [0.0_f64; 8];
-    latin_hypercube_centred(4, &mut out, &mut [0; 4], &mut rng::SplitMix64::new(9)).unwrap();
+    latin_hypercube_centered(4, &mut out, &mut [0; 4], &mut rng::SplitMix64::new(9)).unwrap();
     for j in 0..2 {
         let mut strata: Vec<_> = (0..4).map(|i| out[i * 2 + j]).collect();
         strata.sort_by(f64::total_cmp);
@@ -123,11 +123,27 @@ fn centred_and_grid_properties() {
 fn invalid_arguments() {
     let mut rng = rng::SplitMix64::new(0);
     assert!(matches!(
-        latin_hypercube_centred::<f64, _>(0, &mut [], &mut [], &mut rng),
+        latin_hypercube_centered::<f64, _>(0, &mut [], &mut [], &mut rng),
         Err(Error::InvalidInput { name: "n", .. })
     ));
     assert!(matches!(
         jittered_grid::<f64, _>(0, 1, &mut [], &mut rng),
         Err(Error::InvalidInput { name: "k", .. })
     ));
+}
+
+#[test]
+#[allow(deprecated)]
+fn centred_aliases_match_canonical_names() {
+    use ricemath_sampling::stratified::{
+        latin_hypercube_centered_f32, latin_hypercube_centred, latin_hypercube_centred_f32,
+    };
+    let (mut a, mut b) = ([0.0_f64; 12], [0.0_f64; 12]);
+    latin_hypercube_centered(4, &mut a, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
+    latin_hypercube_centred(4, &mut b, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
+    assert_eq!(a.map(f64::to_bits), b.map(f64::to_bits));
+    let (mut c, mut d) = ([0.0_f32; 12], [0.0_f32; 12]);
+    latin_hypercube_centered_f32(4, &mut c, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
+    latin_hypercube_centred_f32(4, &mut d, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
+    assert_eq!(c.map(f32::to_bits), d.map(f32::to_bits));
 }
