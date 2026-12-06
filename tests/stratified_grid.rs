@@ -133,7 +133,7 @@ fn invalid_arguments() {
 }
 
 #[test]
-#[allow(deprecated)]
+#[expect(deprecated, reason = "the test calls the retired spellings on purpose")]
 fn centred_aliases_match_canonical_names() {
     use ricemath_sampling::stratified::{
         latin_hypercube_centered_f32, latin_hypercube_centred, latin_hypercube_centred_f32,
