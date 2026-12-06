@@ -9,8 +9,7 @@ from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__ = LIB.rm_sampling_version().decode()
-__all__ = list(PUBLIC)
-__all__ += [
+__all__ = [
     "ErrorKind",
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -21,7 +20,10 @@ __all__ += [
     "SamplingError",
     "UnknownError",
     "__version__",
+    "latin_hypercube_centred",
+    "latin_hypercube_centred_f32",
 ]
+__all__.extend(PUBLIC)
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 
@@ -46,6 +48,3 @@ def latin_hypercube_centred_f32(
     """Forward to latin_hypercube_centered_f32 (deprecated alias)."""
     warnings.warn("use latin_hypercube_centered_f32", DeprecationWarning, stacklevel=2)
     PUBLIC["latin_hypercube_centered_f32"](n, out, perm, rng)
-
-
-__all__ += ["latin_hypercube_centred", "latin_hypercube_centred_f32"]
