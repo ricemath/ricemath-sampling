@@ -35,3 +35,4 @@ The final full gate is running on the completed changes; focused Rust, C and MAT
 The final full gate has passed Rust/no_std/C/Go/WebAssembly and is checking downstream bindings with the completed MATLAB compatibility changes.
 Final gate has passed Python and Perl plus MATLAB generation/lint/package checks; runtime replay and final Excel/XLL checks are in progress.
 Full MATLAB tests pass with 7293 replay rows and zero differences. Excel metadata, TypeScript, formatting and manifest checks pass; Node and XLL checks remain.
+Excel replay reached a name-mapping mismatch between its retained worksheet spelling and canonical wasm fixture keys. Updated only the replay mapping and ran its focused Node test.
