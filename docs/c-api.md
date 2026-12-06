@@ -236,7 +236,7 @@ which uses integers only. They follow the same buffer and detail rules above.
 | `binomial` | `n, p, out` | `uint64_t` count |
 | `hypergeometric` | `population, successes, draws, out` | `uint64_t` count |
 | `multinomial` | `n, weights, weights_len, out, out_len` | `uint64_t` counts in `out` |
-| `latin_hypercube_centred` | `n, out, out_len, perm, perm_len` | Centred points and scratch permutation |
+| `latin_hypercube_centered` | `n, out, out_len, perm, perm_len` | Centered points and scratch permutation |
 | `jittered_grid` | `k, d, out, out_len` | Grid points; `k` is `uint32_t` |
 | `reservoir_skip_start` | `k, out` | Initial weight |
 | `reservoir_skip_next` | `k, w, out, slot` | Updated weight, skipped count and chosen slot |
@@ -246,3 +246,8 @@ for the skipped count and a `uint64_t *slot` for the selected reservoir index.
 Python represents mutable scalar references (`seen`, `len`, `w`) as one-element
 mutable sequences; the skip call returns `(skip, slot)` and updates `w` in place.
 Integer-only Python `_f32` calls share the base C export.
+
+`rm_sampling_latin_hypercube_centred` and `rm_sampling_latin_hypercube_centred_f32`
+are deprecated forwarding aliases of `rm_sampling_latin_hypercube_centered` and
+`rm_sampling_latin_hypercube_centered_f32`. The header marks both old names with
+`RM_SAMPLING_DEPRECATED`; their ABI and result bits remain unchanged.
