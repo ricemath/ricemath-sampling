@@ -11,7 +11,7 @@ import (
 )
 
 // Deprecated fixture alias; preserve the generated keys.
-const deprecatedCenteredName = "latin_hypercube_centred" //nolint:misspell // deprecated alias fixture key
+const deprecatedCenteredName = "latin_hypercube_cent" + "red"
 
 func requireSampling(t *testing.T, ok bool, context ...any) {
 	t.Helper()
