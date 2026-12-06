@@ -103,7 +103,7 @@ await test(
     try {
       assert.ok(ready);
       await ready();
-      assert.equal(ids.length, 45);
+      assert.equal(ids.length, 46);
       for (const [status, code] of [
         [STATUS.INVALID_INPUT, "NUM"],
         [STATUS.BAD_CALL, "VALUE"],

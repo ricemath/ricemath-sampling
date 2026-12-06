@@ -73,6 +73,7 @@ for line in Path(sys.argv[1]).read_text().splitlines():
             assert len(caught) == (fn is old)
             if fn is old:
                 assert caught[0].category is DeprecationWarning
+                assert caught[0].filename == "<string>"
                 assert canonical + suffix in str(caught[0].message)
     checked += 1
 assert checked > 0
@@ -84,3 +85,18 @@ print(f'Python centered aliases: {checked} fixture rows')
 assert.equal(python.status, 0, python.stderr || python.error?.message);
 console.log(python.stdout.trim());
 console.log(`WASM centered aliases: ${checked} fixture rows`);
+
+// Given the public guides, when API references are checked, then canonical names and deprecated aliases appear.
+for (const [file, current, old] of [
+  ['python', canonical, legacy],
+  ['wasm', 'latinHypercubeCentered', oldMember],
+  ['c-api', `rm_sampling_${canonical}`, `rm_sampling_${legacy}`],
+  ['excel', 'SAMPLING.LATIN_HYPERCUBE_CENTERED', 'SAMPLING.LATIN_HYPERCUBE_' + 'CENT' + 'RED'],
+]) {
+  const guide = readFileSync(new URL(`../../docs/${file}.md`, import.meta.url), 'utf8');
+  assert.ok(guide.includes(current), `${file}: missing canonical name`);
+  assert.ok(guide.includes(old) && /deprecated/i.test(guide), `${file}: missing alias documentation`);
+}
+const excelSource = readFileSync(new URL('../../excel/src/functions.ts', import.meta.url), 'utf8');
+assert.match(excelSource, /@deprecated Use latin_hypercube_centered/);
+assert.match(excelSource, /return latin_hypercube_centered\(n, out, rng\)/);
