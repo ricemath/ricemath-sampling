@@ -17,13 +17,17 @@ type Table struct {
 }
 
 // Read skips comments, reads the header, and checks every row against its width.
-func Read(path string) (*Table, error) {
+func Read(path string) (table *Table, err error) {
 	file, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = file.Close() }()
-	table := &Table{}
+	defer func() {
+		if closeErr := file.Close(); closeErr != nil && err == nil {
+			table, err = nil, fmt.Errorf("close fixture: %w", closeErr)
+		}
+	}()
+	table = &Table{}
 	scanner := bufio.NewScanner(file)
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()

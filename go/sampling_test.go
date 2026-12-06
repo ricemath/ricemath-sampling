@@ -85,7 +85,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values_f32.tsv", 1090, "function variant args error o o_dec scale k x"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("../tests/fixtures", tc.name))
+			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", tc.name))
 			if err != nil {
 				t.Fatal(err)
 			}
