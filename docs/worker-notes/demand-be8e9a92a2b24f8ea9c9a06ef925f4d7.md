@@ -40,3 +40,4 @@ Proposed report first line: Previously not caught: 1; killed by this row: 0; equ
 Proposed equivalence entry: src/subset.rs:154, reservoir_offer, < to <=; the only added case is j == items.len(), for which get_mut returns None without changing the items, status, seen count, or draw count.
 Proposed timeout entry: src/subset.rs:93, choose_sorted, += to *=; j *= 1 leaves j unchanged and the outer while loop has no independent iteration limit, while the uniform_below rejection limit does not stop repeated accepted draws.
 Report creation remains blocked by the explicit scope list containing only the test file; the owner question will record the two interpretations without changing the plan.
+Supervising the gate rerun without the full mutation sweep; the two completed sweeps agree on one equivalent survivor and one unbounded-loop timeout. The scope conflict is recorded in NEEDS_OWNER.json and the report findings are ready in these notes.
