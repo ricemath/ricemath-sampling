@@ -1,7 +1,7 @@
 //! Tests that kill mutants in stratified, weighted reservoir and subset code.
 #![cfg(test)]
 
-use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centred};
+use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centered};
 use ricemath_sampling::subset::choose_sorted;
 use ricemath_sampling::uniform::RandomSource;
 use ricemath_sampling::{Error, weighted_reservoir_offer};
@@ -41,18 +41,18 @@ fn input_name<T>(result: &Result<T, Error>) -> &'static str {
 }
 
 #[test]
-fn latin_hypercube_centred_rejects_empty_out() {
+fn latin_hypercube_centered_rejects_empty_out() {
     // Length 0 is a multiple of n but is shorter than n.
     let mut out: [f64; 0] = [];
     let mut perm = [0_u32; 3];
     assert_eq!(
-        input_name(&latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
+        input_name(&latin_hypercube_centered(3, &mut out, &mut perm, &mut Zero)),
         "out"
     );
     // Length not a multiple of n, but not shorter than n.
     let mut out = [0.0_f64; 7];
     assert_eq!(
-        input_name(&latin_hypercube_centred(3, &mut out, &mut perm, &mut Zero)),
+        input_name(&latin_hypercube_centered(3, &mut out, &mut perm, &mut Zero)),
         "out"
     );
 }

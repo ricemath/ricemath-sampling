@@ -144,17 +144,17 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 /// Returns [`Error::InvalidInput`] named `n`, `out` or `perm` for invalid lengths.
 /// # Examples
 /// ```
-/// use ricemath_sampling::stratified::latin_hypercube_centred;
+/// use ricemath_sampling::stratified::latin_hypercube_centered;
 /// use ricemath_sampling::uniform::RandomSource;
 /// struct Bits;
 /// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 0 } }
 /// let mut x = [0.0_f64; 4];
-/// latin_hypercube_centred(2, &mut x, &mut [0; 2], &mut Bits).unwrap();
+/// latin_hypercube_centered(2, &mut x, &mut [0; 2], &mut Bits).unwrap();
 /// ```
 /// # See also
 /// - [`latin_hypercube`]: the jittered version.
 /// - [`jittered_grid`]: a grid design.
-pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
+pub fn latin_hypercube_centered<T: Float, R: RandomSource>(
     n: usize,
     out: &mut [T],
     perm: &mut [u32],
@@ -187,6 +187,65 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
         }
     }
     Ok(())
+}
+
+/// Single-precision form of [`latin_hypercube_centered`].
+/// # Usage
+/// Use it when the output buffer holds `f32` values; the draws are the same.
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `n`, `out` or `perm` for invalid lengths.
+/// # Examples
+/// ```
+/// use ricemath_sampling::stratified::latin_hypercube_centered_f32;
+/// use ricemath_sampling::uniform::RandomSource;
+/// struct Bits;
+/// impl RandomSource for Bits { fn next_u64(&mut self) -> u64 { 0 } }
+/// let mut x = [0.0_f32; 4];
+/// latin_hypercube_centered_f32(2, &mut x, &mut [0; 2], &mut Bits).unwrap();
+/// ```
+/// # See also
+/// - [`latin_hypercube_centered`]: the generic form.
+pub fn latin_hypercube_centered_f32<R: RandomSource>(
+    n: usize,
+    out: &mut [f32],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error> {
+    latin_hypercube_centered(n, out, perm, rng)
+}
+
+/// Deprecated spelling of [`latin_hypercube_centered`].
+/// # Usage
+/// Call [`latin_hypercube_centered`] instead; this forwards to it.
+/// # Errors
+/// Same as [`latin_hypercube_centered`].
+/// # See also
+/// - [`latin_hypercube_centered`]: the canonical name.
+#[deprecated(note = "use `latin_hypercube_centered`")]
+pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
+    n: usize,
+    out: &mut [T],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error> {
+    latin_hypercube_centered(n, out, perm, rng)
+}
+
+/// Deprecated spelling of [`latin_hypercube_centered_f32`].
+/// # Usage
+/// Call [`latin_hypercube_centered_f32`] instead; this forwards to it.
+/// # Errors
+/// Same as [`latin_hypercube_centered_f32`].
+/// # See also
+/// - [`latin_hypercube_centered_f32`]: the canonical name.
+#[deprecated(note = "use `latin_hypercube_centered_f32`")]
+pub fn latin_hypercube_centred_f32<R: RandomSource>(
+    n: usize,
+    out: &mut [f32],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error> {
+    latin_hypercube_centered_f32(n, out, perm, rng)
 }
 
 /// Fills `out` with a jittered grid in `[0, 1)^d`, in lexicographic cell order.
