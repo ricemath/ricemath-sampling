@@ -37,3 +37,4 @@ Monitoring repeat validation; the only known gate blocker is Wine's read-only ru
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
+The second full mutation run matches the first (44 caught, 3 unviable, 1 equivalent missed, 1 timeout). The second gate's Python thread test matched all results but exceeded its 20-second time budget under concurrent mutation load; rerunning it alone with its required reference stream.

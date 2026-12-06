@@ -37,3 +37,8 @@ The gate passes through the XLL cross build, but its Wine harness cannot start:
 `wineserver` cannot create its server directory under read-only `/run/user/1000`.
 Setting or unsetting `XDG_RUNTIME_DIR`, including a writable directory under
 `target/`, does not change that failure; the gate has not reached `GATE GREEN`.
+
+A second full mutation run gives the same counts (149-second test limit).
+A second gate run stops on the existing Python thread replay timing assertion:
+all result comparisons pass, but elapsed time is 48.8 seconds against a
+20-second limit while mutation validation is also running.
