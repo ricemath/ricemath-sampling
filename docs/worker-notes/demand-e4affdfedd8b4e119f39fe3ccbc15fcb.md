@@ -27,3 +27,4 @@ Full mutations: 44 caught, 3 unviable, 1 equivalent missed, 1 timeout; focused m
 Wine ignores the attempted runtime-directory overrides here and still fails at read-only /run/user/1000. Recorded the environmental limitation; the second full mutation run and gate rerun remain active, with no protected configuration changed.
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
 Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
+Monitoring repeat validation; the only known gate blocker is Wine's read-only runtime directory.
