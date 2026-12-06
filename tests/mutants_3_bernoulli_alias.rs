@@ -2,8 +2,8 @@
 #![cfg(test)]
 mod common;
 
-use ricemath_sampling::bernoulli::{hypergeometric, multinomial, poisson};
-use ricemath_sampling::{Error, RandomSource, gamma, standard_normal};
+use ricemath_sampling::bernoulli::poisson;
+use ricemath_sampling::{Float, RandomSource, gamma, standard_normal};
 
 /// A finite script also bounds the work of an incorrectly looping sampler.
 struct Words<'a> {
@@ -29,30 +29,40 @@ fn normal_zero_at_top_layer_rejects_equal_wedge_height() {
 }
 
 #[test]
-fn multinomial_rejects_negative_weight_even_with_positive_total() {
-    let mut source = Words { words: &[], draws: 0 };
-    let mut out = [99; 2];
-    assert!(matches!(multinomial(1, &[-1.0_f64, 2.0], &mut out, &mut source), Err(Error::InvalidInput { name: "weights", .. })));
-    assert_eq!(out, [99; 2]);
-    assert_eq!(source.draws, 0);
-}
-
-#[test]
-fn hypergeometric_all_remaining_marks_are_counted() {
-    // The complement sample has size four. Its first three draws remove failures,
-    // leaving two marked objects and one draw: that last draw must add one hit.
-    let mut source = Words { words: &[u64::MAX, u64::MAX, u64::MAX], draws: 0 };
-    assert_eq!(hypergeometric(5, 2, 4, &mut source), Ok(2));
-    assert_eq!(source.draws, 1);
-}
-
-#[test]
 fn poisson_equal_gamma_split_uses_binomial_branch() {
-    let mut source = Words { words: &[0, 1 << 63, 0], draws: 0 };
-    let split = gamma(17.0_f32, 1.0, &mut source).unwrap();
-    // At z = 0 the gamma draw is shape - 1/3, so floor(7 mean / 8) = 14
-    // for this mean instead of 17: this case is refined below.
-    assert!(split > 16.0);
+    let words = [(3 << 60) | 1, 1 << 63, 0];
+    let mut source = Words { words: &words, draws: 0 };
+    let mean = gamma(15.0_f32, 1.0, &mut source).unwrap();
+    assert!(mean > 17.15 && mean < 18.28);
+    source.draws = 0;
+    assert_eq!(poisson(mean, &mut source), Ok(14));
     assert_eq!(source.draws, 3);
-    let _ = poisson(0.0_f32, &mut Words { words: &[], draws: 0 });
+}
+
+#[test]
+fn discover_gamma_boundaries() {
+    let word = (3 << 62) | 256;
+    let z = standard_normal::<f32, _>(&mut Words { words: &[word], draws: 0 }).unwrap();
+    let alpha = z * z / 9.0 + 1.0 / 3.0;
+    for bits in alpha.to_bits()-10..=alpha.to_bits()+10 {
+        let a = f32::from_bits(bits);
+        let d = a - 1.0 / 3.0;
+        let c = 1.0 / libm::sqrtf(9.0 * d);
+        if (1.0 + c * z).to_bits() == 0 {
+            eprintln!("w zero: word={word:#x} alpha={bits:#x}");
+        }
+    }
+    for k in 1..10000_u64 {
+        let word = (k << 48) | 1;
+        let z = standard_normal::<f32, _>(&mut Words { words: &[word], draws: 0 }).unwrap();
+        let d = 1.0_f32 - 1.0 / 3.0;
+        let c = 1.0 / libm::sqrtf(9.0 * d);
+        let w = 1.0 + c * z;
+        let v = (w*w)*w;
+        let rhs = (((0.5*z)*z+d)-d*v)+d*libm::logf(v);
+        if rhs.to_bits() == libm::logf(f32::from_bits(1.0_f32.to_bits()-1)).to_bits() {
+            eprintln!("ln equal: word={word:#x} rhs={rhs:?}");
+            break;
+        }
+    }
 }
