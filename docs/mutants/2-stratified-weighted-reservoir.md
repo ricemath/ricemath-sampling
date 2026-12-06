@@ -6,7 +6,7 @@ Mutants not caught before this row: 5; killed by this row: 4; listed as equivale
 
 Killed mutants and their tests (all in `tests/mutants_2_stratified_weighted_reservoir.rs`):
 
-- `latin_hypercube_centred` `||` to `&&`: `latin_hypercube_centred_rejects_empty_out` (empty `out` is a multiple of `n` but shorter than `n`).
+- `latin_hypercube_centered` `||` to `&&`: `latin_hypercube_centered_rejects_empty_out` (empty `out` is a multiple of `n` but shorter than `n`).
 - `jittered_grid` `<` to `<=`: `jittered_grid_cell_count_limit_is_exclusive` (`k^d = 2^32` must give the error `d`).
 - `weighted_reservoir_offer` line 91: `weighted_reservoir_tie_for_smallest_key_replaces_first_slot`.
 - `weighted_reservoir_offer` line 96: `weighted_reservoir_equal_new_key_does_not_replace`.

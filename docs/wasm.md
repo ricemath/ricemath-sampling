@@ -80,7 +80,7 @@ Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbe
 | 38 | multivariate_normal | [mean], [lower], output count, R | sample vector... |
 | 39 | unit_sphere | output count, R | sample vector... |
 | 40 | unit_ball | output count, R | sample vector... |
-| 41 | latin_hypercube_centred | n, output count, R | point-major sample vector... |
+| 41 | latin_hypercube_centered | n, output count, R | point-major sample vector... |
 | 42 | jittered_grid | k, d, R | k^d × d sample vector... |
 | 43 | reservoir_skip_start | k: U, R | w |
 | 44 | reservoir_skip_next | k: U, w, R | w, skip: U, slot: U |
@@ -115,7 +115,7 @@ Exports:
 | `bernoulli`, `geometric` | same name | `choleskyLower` | cholesky_lower |
 | `bernoulliRatio` | bernoulli_ratio | `multivariateNormal` | multivariate_normal |
 | `uniformBelow` | uniform_below | `unitSphere`, `unitBall` | unit_sphere, unit_ball |
-| `shuffle` | shuffle | `latinHypercubeCentred` | latin_hypercube_centred |
+| `shuffle` | shuffle | `latinHypercubeCentered` | latin_hypercube_centered |
 | `chooseSorted` | choose_sorted | `jitteredGrid` | jittered_grid |
 | `reservoirOffer` | reservoir_offer | `reservoirSkipStart` | reservoir_skip_start |
 | `weightedReservoirOffer` | weighted_reservoir_offer | `reservoirSkipNext` | reservoir_skip_next |
@@ -200,3 +200,9 @@ checks both forms and the invalid-length error for both precisions.
 The WebAssembly replay also checks the 32-bit target's integer bounds: stratified
 and Latin hypercube validation uses checked `u32` conversion instead of computing
 `2^32` in `usize`, which overflows on wasm32 and rejects valid inputs.
+
+`latinHypercubeCentred` is a deprecated forwarding alias of
+`latinHypercubeCentered` in both `f64` and `f32`; its TypeScript and JavaScript
+declarations carry `@deprecated`. The generic `call` also accepts the deprecated
+alias `latin_hypercube_centred` and forwards it to `latin_hypercube_centered`.
+Function number 41 and all result bits are unchanged.

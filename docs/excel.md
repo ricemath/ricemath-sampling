@@ -54,7 +54,7 @@ Input matrices are flattened row by row. Vector outputs spill as columns; compou
 | `SAMPLING.MULTINOMIAL` | `n`: Dimensionless whole-number trial count in [0, 2^53); `weights`: Dimensionless finite nonnegative weights, nonempty with finite positive sum, read row by row; `out`: Dimensionless whole-number output length, equal to the weight count; `rng`: R | `multinomial` | Column of dimensionless whole-number counts summing to n. |
 | `SAMPLING.STRATIFIED` | `out`: Dimensionless whole-number output length in [1, 2^32); `rng`: R | `stratified` | Column of dimensionless samples in their respective strata of [0, 1). |
 | `SAMPLING.LATIN_HYPERCUBE` | `n`: Dimensionless whole-number point count in [1, 2^32); `out`: Dimensionless whole-number output length, at least n and divisible by n; `rng`: R | `latin_hypercube` | Column of dimensionless coordinates in [0, 1), in point-major order. |
-| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | `n`: Dimensionless whole-number point count in [1, 2^32); `out`: Dimensionless whole-number output length, at least n and divisible by n; `rng`: R | `latin_hypercube_centred` | Column of dimensionless stratum midpoints in [0, 1), in point-major order. |
+| `SAMPLING.LATIN_HYPERCUBE_CENTERED` | `n`: Dimensionless whole-number point count in [1, 2^32); `out`: Dimensionless whole-number output length, at least n and divisible by n; `rng`: R | `latin_hypercube_centered` | Column of dimensionless stratum midpoints in [0, 1), in point-major order. |
 | `SAMPLING.JITTERED_GRID` | `k`: Dimensionless whole-number cells per axis in [1, 2^32); `d`: Dimensionless whole-number dimension in [1, 2^32); k^d times d must fit the wrapper; `rng`: R | `jittered_grid` | Column of k^d times d dimensionless coordinates in lexicographic cell order. |
 | `SAMPLING.CHOOSE_SORTED` | `n`: Dimensionless whole-number population size in [0, 2^64); `out`: Dimensionless whole-number subset size in [0, n]; `rng`: R | `choose_sorted` | Column of distinct dimensionless indices in [0, n); large integers are digit text. |
 | `SAMPLING.RESERVOIR_OFFER` | `items`: Caller-unit whole numbers in [0, 2^64), nonempty, read row by row; `seen`: Dimensionless whole-number prior offer count in [0, 2^64 - 1); `item`: Caller-unit whole-number identifier in [0, 2^64); `rng`: R | `reservoir_offer` | One row: updated items (caller units), then seen (dimensionless); large integers are digit text. |
@@ -198,3 +198,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   process.stdout.write(await example(path));
 }
 ```
+
+| `SAMPLING.LATIN_HYPERCUBE_CENTRED` | Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`; same arguments | `latin_hypercube_centered` | Same column of midpoints. |
+
+`SAMPLING.LATIN_HYPERCUBE_CENTRED` is a deprecated forwarding alias of
+`SAMPLING.LATIN_HYPERCUBE_CENTERED`. Existing worksheets retain the same arguments,
+column shape, errors, and sample bits. The old entry point carries `@deprecated`
+and its custom function description identifies the replacement.

@@ -132,7 +132,7 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
     Ok(())
 }
 
-/// Fills a point-major output with a centred Latin hypercube sample of `[0, 1)^d`.
+/// Fills a point-major output with a centered Latin hypercube sample of `[0, 1)^d`.
 ///
 /// Each coordinate uses a shuffled stratum and its midpoint `(2 * stratum + 1) / (2 * n)`.
 /// One shuffle is performed per coordinate; this method draws no uniform values.
