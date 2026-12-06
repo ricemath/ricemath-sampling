@@ -1,6 +1,7 @@
 """Sampling through the stateless native C library; standard library only."""
 
 import warnings
+from collections.abc import Callable, Iterator, MutableSequence
 
 from . import _errors
 from ._functions import PUBLIC
@@ -25,16 +26,26 @@ globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 
 
-def latin_hypercube_centred(n, out, perm, rng):
-    """Deprecated: use latin_hypercube_centered."""
+def latin_hypercube_centred(
+    n: int,
+    out: MutableSequence[float],
+    perm: MutableSequence[int],
+    rng: Callable[[], int] | Iterator[int],
+) -> None:
+    """Forward to latin_hypercube_centered (deprecated alias)."""
     warnings.warn("use latin_hypercube_centered", DeprecationWarning, stacklevel=2)
-    return PUBLIC["latin_hypercube_centered"](n, out, perm, rng)
+    PUBLIC["latin_hypercube_centered"](n, out, perm, rng)
 
 
-def latin_hypercube_centred_f32(n, out, perm, rng):
-    """Deprecated: use latin_hypercube_centered_f32."""
+def latin_hypercube_centred_f32(
+    n: int,
+    out: MutableSequence[float],
+    perm: MutableSequence[int],
+    rng: Callable[[], int] | Iterator[int],
+) -> None:
+    """Forward to latin_hypercube_centered_f32 (deprecated alias)."""
     warnings.warn("use latin_hypercube_centered_f32", DeprecationWarning, stacklevel=2)
-    return PUBLIC["latin_hypercube_centered_f32"](n, out, perm, rng)
+    PUBLIC["latin_hypercube_centered_f32"](n, out, perm, rng)
 
 
-__all__ += [latin_hypercube_centred.__name__, latin_hypercube_centred_f32.__name__]
+__all__ += ["latin_hypercube_centred", "latin_hypercube_centred_f32"]
