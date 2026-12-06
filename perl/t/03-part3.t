@@ -18,7 +18,7 @@ BEGIN {
 
 my @NAMES = qw(gamma beta chi_squared student_t dirichlet fisher_f poisson binomial bernoulli
     bernoulli_ratio geometric hypergeometric multinomial stratified latin_hypercube
-    latin_hypercube_centered jittered_grid choose_sorted reservoir_offer reservoir_skip_start
+    latin_hypercube_centered latin_hypercube_centred jittered_grid choose_sorted reservoir_offer reservoir_skip_start
     reservoir_skip_next weighted_reservoir_offer);
 
 # Given the part 3 API, when loaded, then all functions and precision twins exist.
@@ -110,6 +110,7 @@ sub parameters {
         },
     );
     $decode{latin_hypercube_centered} = $decode{latin_hypercube};
+    $decode{latin_hypercube_centred}  = $decode{latin_hypercube};
     if ( $decode{$name} ) { $decode{$name}->() }
     else {
         my $count
@@ -168,6 +169,12 @@ sub replay {
             next if ( $counts{$key} // 0 ) >= 2 || $seen{"$key $args"}++;
             $counts{$key}++;
             check_case( $ty, $name, $args, $expected, $counts{$key} );
+
+      # Given centered fixtures, when the deprecated alias runs, then both precisions preserve bits.
+            if ( $name eq 'latin_hypercube_centered' ) {
+                check_case( $ty, 'latin_hypercube_centred', $args, $expected, $counts{$key} );
+                $counts{"$ty latin_hypercube_centred"}++;
+            }
         }
     }
     close $source;
@@ -182,10 +189,12 @@ replay();
 # Given invalid inputs in each module, when called, then the class and all C detail fields agree.
 for my $suffix ( q{}, '_f32' ) {
     for my $case (
-        [ 'gamma',         [ -1, 1, [] ],  'shape', 'must be finite and positive',  0 ],
-        [ 'bernoulli',     [ -1, [] ],     'p',     'must be finite and in [0, 1]', 0 ],
-        [ 'stratified',    [ [], [] ],     'out',   'length must be in 1..2^32',    0 ],
-        [ 'choose_sorted', [ 0, [0], [] ], 'out',   'length must not exceed n',     1 ],
+        [ 'latin_hypercube_centered', [ 0, [], [], [] ], 'n',  'must be in 1..2^32',           0 ],
+        [ 'latin_hypercube_centred',  [ 0, [], [], [] ], 'n',  'must be in 1..2^32',           0 ],
+        [ 'gamma',                    [ -1, 1, [] ],  'shape', 'must be finite and positive',  0 ],
+        [ 'bernoulli',                [ -1, [] ],     'p',     'must be finite and in [0, 1]', 0 ],
+        [ 'stratified',               [ [], [] ],     'out',   'length must be in 1..2^32',    0 ],
+        [ 'choose_sorted',            [ 0, [0], [] ], 'out',   'length must not exceed n',     1 ],
         [   'weighted_reservoir_offer', [ [], [], \( my $len = 0 ), 1, 1, [] ],
             'items', 'must not be empty', 0
         ]
@@ -214,6 +223,11 @@ for my $suffix ( q{}, '_f32' ) {
 my $text = do { local ( @ARGV, $/ ) = "$Bin/../lib/Math/RiceMath/Sampling.pm"; <> };
 like( $text, qr/^=item\s[^\n]*\b\Q$_\E\b/msx, "POD for $_" )
     for @Math::RiceMath::Sampling::EXPORT_OK;
+
+# Given the guide and POD, when centered names are documented, then legacy names are deprecated.
+like( $text, qr/Deprecated:\s+use\s+C<latin_hypercube_centered>/msx, 'POD deprecation marker' );
+my $guide = do { local ( @ARGV, $/ ) = "$Bin/../../docs/perl.md"; <> };
+like( $guide, qr/`latin_hypercube_centred`.*deprecated/msx, 'guide identifies deprecated aliases' );
 
 done_testing;
 

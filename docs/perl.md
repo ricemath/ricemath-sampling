@@ -201,3 +201,7 @@ bernoulli: 0
 stratified: 0.125000 0.375000 0.625000 0.875000
 error: invalid_input (rate)
 ```
+
+`latin_hypercube_centered` and `latin_hypercube_centered_f32` are canonical.
+`latin_hypercube_centred` and `latin_hypercube_centred_f32` are deprecated
+forwarding aliases of the corresponding centered functions.
