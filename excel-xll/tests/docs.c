@@ -48,7 +48,11 @@ static int test_docs(HMODULE dll) {
     while (docs_line(file, line, sizeof line) != 0) {
         for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
             char entry[128]; (void)snprintf(entry, sizeof entry, "| `%s` |", names[i]);
-            if (strstr(line, entry) != NULL && registered[i] == 1) { found[i] = 1; }
+            if (strstr(line, entry) != NULL && registered[i] == 1) {
+                found[i] = 1;
+                /* Given the legacy guide entry, when read, then it names the canonical replacement. */
+                if (strcmp(names[i], "SAMPLING.LATIN_HYPERCUBE_CENTRED") == 0 && strstr(line, "Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`") == NULL) { ++errors; }
+            }
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++checked; errors += docs_output(file, expected);
