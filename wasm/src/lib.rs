@@ -19,7 +19,7 @@ pub const FUNCTION_NAMES: [&CStr; 45] = [
     c"alias_build", c"alias_sample", c"stratified", c"latin_hypercube", c"alias_weights_from_float", c"alias_build_float",
     c"poisson", c"binomial", c"hypergeometric", c"multinomial", c"dirichlet", c"fisher_f", c"normal_truncated",
     c"normal_between", c"cholesky_lower", c"multivariate_normal", c"unit_sphere", c"unit_ball",
-    c"latin_hypercube_centred", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next",
+    c"latin_hypercube_centered", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next",
 ];
 /// A malformed call or the C encoding of a core error.
 #[derive(Debug)]
@@ -476,7 +476,7 @@ mod tests {
             let name = if line.starts_with("draw!(\"") { line.split(", ").nth(1) }
                 else if line.starts_with("draw!(@open ") { line.strip_prefix("draw!(@open ").and_then(|s| s.split(',').next()) }
                 else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
-            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
+            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
         }
         assert_eq!(names.len(), 45);
         assert_eq!(names.len(), FUNCTION_NAMES.len());
