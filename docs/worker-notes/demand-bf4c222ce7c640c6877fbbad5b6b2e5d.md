@@ -28,3 +28,4 @@ The canonical MATLAB wrapper also needs its name in the documented API list; upd
 The focused MATLAB documentation check now passes; canonical replay dispatch and explicit old-wrapper comparisons are under test.
 Split the updated MATLAB dispatch line to satisfy the 100-character style rule; focused runtime replay is completing.
 Updated MATLAB replay argument dispatch for the canonical name and explicitly compared the retained wrapper against it on every Latin hypercube replay row.
+Rebuilt the MEX gateway after adding the canonical dispatch entry; the previous focused replay used the older binary. Final gate will rebuild and test the same generated header.
