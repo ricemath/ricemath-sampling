@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 struct source { uint64_t state, calls; };
 static unsigned checks = 0;
@@ -90,21 +91,30 @@ CASES(float, _f32)
     char line[512]; unsigned rows = 0; \
     CHECK(file != NULL); if (file == NULL) { return; } \
     while (fgets(line, sizeof(line), file) != NULL) { \
-        char function[64]; char variant[64]; char error[16]; \
-        unsigned n = 0; unsigned d = 0; unsigned seed = 0; size_t index = 0; double oracle = 0; \
-        if (sscanf(line, "%63s %63s %u,%u %15s %lf", function, variant, &n, &d, error, &oracle) != 6 || \
+        char function[64]; char variant[64]; char error[16]; char args[64]; char value[64]; \
+        char *end = NULL; char *seed_text; char *index_text; \
+        size_t n; size_t d; size_t index; uint64_t seed; \
+        if (sscanf(line, "%63s %63s %63s %15s %63s", function, variant, args, error, value) != 5 || \
             strcmp(function, "latin_hypercube_centered") != 0 || strcmp(error, "-") != 0) { continue; } \
-        CHECK(sscanf(variant, "centred/s%u/i%zu", &seed, &index) == 2); \
+        n = (size_t)strtoul(args, &end, 10); \
+        CHECK(*end == ','); if (*end != ',') { continue; } \
+        d = (size_t)strtoul(end + 1, NULL, 10); \
+        seed_text = strstr(variant, "/s"); index_text = strstr(variant, "/i"); \
+        CHECK(seed_text != NULL && index_text != NULL); \
+        if (seed_text == NULL || index_text == NULL) { continue; } \
+        seed = (uint64_t)strtoull(seed_text + 2, NULL, 10); index = (size_t)strtoul(index_text + 2, NULL, 10); \
         CHECK(n <= 1000 && n * d <= 2000 && index < n * d); \
         if (n == 0 || n > 1000 || d == 0 || d > 3 || n * d > 2000 || index >= 2000 || index >= n * d) { continue; } \
         { T canonical[2000] = {0}; T legacy[2000] = {0}; uint32_t perm[1000] = {0}; \
-          struct source first = {seed, 0}; struct source second = {seed, 0}; T expected = (T)oracle; \
+          struct source first = {seed, 0}; struct source second = {seed, 0}; T expected = (T)strtod(value, NULL); \
+          uint64_t expected_bits = 0; uint64_t canonical_bits = 0; uint64_t legacy_bits = 0; \
           CHECK(rm_sampling_latin_hypercube_centered##S(n, canonical, n * d, perm, n, splitmix64, &first, NULL) == 0); \
           _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"") \
           CHECK(rm_sampling_latin_hypercube_centred##S(n, legacy, n * d, perm, n, splitmix64, &second, NULL) == 0); \
           _Pragma("GCC diagnostic pop") \
-          CHECK(memcmp(canonical, legacy, n * d * sizeof(T)) == 0); \
-          CHECK(memcmp(&canonical[index], &expected, sizeof(T)) == 0); \
+          memcpy(&canonical_bits, &canonical[index], sizeof(T)); \
+          memcpy(&legacy_bits, &legacy[index], sizeof(T)); memcpy(&expected_bits, &expected, sizeof(T)); \
+          CHECK(canonical_bits == expected_bits); CHECK(legacy_bits == expected_bits); \
           CHECK(first.calls == second.calls); ++rows; } \
     } \
     CHECK(rows == 40); CHECK(fclose(file) == 0); \

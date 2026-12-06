@@ -9,3 +9,5 @@ Rust consumer replay passes all 246 cases and replacement diagnostics in under o
 C smoke test passes 1008 checks, including both spellings against every successful oracle case. Split the consumer test to meet the function-length lint and added header deprecation/signature assertions.
 The full gate reproduced the retained perltidy failure in Sampling.pm. Applied perltidy formatting to the table affected by the longer canonical name; no behavior changed.
 The second gate caught strict C lint issues in the new fixture reader. Split declarations and added explicit bounds before using parsed indices; rerunning C lint before the full gate.
+Reworked the C fixture reader to use checked bounds, strtoul parsing, and integer bit comparisons required by the strict C lint configuration.
+Focused Rust tests and Clippy pass; C fixture replay now passes 1088 checks and clang-tidy exits 0. Starting the final full gate.
