@@ -2,3 +2,4 @@ I will inspect the retained rename and repository rules, then repair the reporte
 I will preserve sampler behavior and deprecated compatibility names while checking generated outputs.
 I will run focused Rust/C consumer tests and the declared full gate, recording failures and fixes here.
 Focused C null-pointer and wasm numbering tests pass at the retained head; checking the full gate and strengthening alias coverage next.
+Compiler probe shows a deprecated pub-use alone emits no consumer warning; retaining deprecated forwarding functions preserves the required replacement diagnostics.
