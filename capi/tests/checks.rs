@@ -201,8 +201,10 @@ fn required_null_pointers() {
     null_case!(rows, calls, source, rm_sampling_alias_sample(threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), total: val(1), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(ptr::from_mut(&mut index))));
     null_case!(rows, calls, source, rm_sampling_stratified(out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube(n: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_latin_hypercube_centered(n: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_stratified_f32(out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_latin_hypercube_centered_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     let header = include_str!("../include/ricemath_sampling.h");
     let declarations: Vec<_> = header.lines().filter_map(|line| {
         let (_, rest) = line.split_once(" rm_sampling_")?;
