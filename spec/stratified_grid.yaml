@@ -10,9 +10,9 @@ signatures: |
   pub fn latin_hypercube_centred<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
   pub fn latin_hypercube_centred_f32<R: RandomSource>(n: usize, out: &mut [f32], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
   pub fn jittered_grid<T: Float, R: RandomSource>(k: u32, d: usize, out: &mut [T], rng: &mut R) -> Result<(), Error>
-summary: "centred Latin hypercube and jittered grid samples of the unit cube"
+summary: "centered Latin hypercube and jittered grid samples of the unit cube"
 fixture: ../data/stratified_grid.tsv jittered_grid
-formula: "centred: (2 * perm[i] + 1) / (2 * n); grid: (digit_j(p) + uniform_open) / k"
+formula: "centered: (2 * perm[i] + 1) / (2 * n); grid: (digit_j(p) + uniform_open) / k"
 range_note: "n, k and d are positive; k^d is below 2^32; output lengths match the method"
 citations:
   - source: ""

@@ -53,6 +53,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out) {
         if (text_is(args[3], names[i])) {
             ++registered[i];
             if (!text_is(args[1], procedures[i]) || !type_is(args[2], shapes[i]) || !text_is(args[6], "ricemath sampling")) { ++failures; }
+            if (strcmp(procedures[i], "xll_latin_hypercube_centred") == 0 && !text_is(args[9], "Deprecated: use SAMPLING.LATIN_HYPERCUBE_CENTERED. Dimensionless inputs and output; rng contains u64 words in worksheet row order.")) { ++failures; }
             out->xltype = xltypeNum; out->val.num = (double)(i + 1); return xlretSuccess;
         }
     }
@@ -180,7 +181,7 @@ static int is_list(const char *name, size_t i) { if (strcmp(name, "alias_sample"
     return i == 0 && (strcmp(name, "cholesky_lower") == 0 || strcmp(name, "dirichlet") == 0 || strcmp(name, "reservoir_offer") == 0);
 }
 static size_t buffer_length(const char *name, size_t i, const struct replay_arg *a, const uint64_t *raw, size_t length, size_t *pos) { if (strcmp(name, "dirichlet") == 0 && i == 1) { return (size_t)a[0].range.val.array.columns; }
-    if ((strcmp(name, "latin_hypercube") == 0 || strcmp(name, "latin_hypercube_centred") == 0) && i == 2) { return (size_t)a[0].number; }
+    if ((strcmp(name, "latin_hypercube") == 0 || strcmp(name, "latin_hypercube_centred") == 0 || strcmp(name, "latin_hypercube_centered") == 0) && i == 2) { return (size_t)a[0].number; }
     if (strcmp(name, "cholesky_lower") == 0 && i == 2 && *pos == length) { return (size_t)(a[1].number * a[1].number); }
     if (strcmp(name, "jittered_grid") == 0 && i == 2) {
         size_t n = 1; for (size_t j = 0; j < (size_t)a[1].number && n <= 16384; ++j) { n *= (size_t)a[0].number; } return n * (size_t)a[1].number;
@@ -297,7 +298,7 @@ static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
         case 30: code = rm_sampling_bernoulli(d[0],next_word,NULL,&bi,NULL); value = (double)bi; layout = "v"; break; case 31: code = rm_sampling_bernoulli_ratio(u[0],u[1],next_word,NULL,&bi,NULL); value = (double)bi; layout = "v"; break;
         case 32: code = rm_sampling_geometric(d[0],next_word,NULL,&ui,NULL); value = (double)ui; layout = "v"; break; case 33: code = rm_sampling_hypergeometric(u[0],u[1],u[2],&ui,next_word,NULL,NULL); value = (double)ui; layout = "v"; break;
         case 34: code = rm_sampling_multinomial(u[0],p[1],n[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "2"; break; case 35: code = rm_sampling_stratified(p[0],n[0],next_word,NULL,NULL); value = out; layout = "0"; break;
-        case 36: code = rm_sampling_latin_hypercube(u[0],p[1],n[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "1"; break; case 37: code = rm_sampling_latin_hypercube_centered(u[0],p[1],n[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "1"; break;
+        case 36: code = rm_sampling_latin_hypercube(u[0],p[1],n[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "1"; break; case 44: case 37: code = rm_sampling_latin_hypercube_centered(u[0],p[1],n[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "1"; break;
         case 38: code = rm_sampling_jittered_grid((uint32_t)u[0],u[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "2"; break; case 39: code = rm_sampling_choose_sorted(u[0],p[1],n[1],next_word,NULL,NULL); value = out; layout = "1"; break;
         case 40: code = rm_sampling_reservoir_offer(p[0],n[0],&u[1],u[2],next_word,NULL,NULL); value = out; layout = "01"; break; case 41: code = rm_sampling_reservoir_skip_start(u[0],&out,next_word,NULL,NULL); value = out; layout = "v"; break;
         case 42: d[1] = 0.5; u[1] = 0; a[1].number = 0.5; code = rm_sampling_reservoir_skip_next(u[0],&d[1],&ui,&slot,next_word,NULL,NULL); value = (double)ui; layout = "w1vt"; break; case 43: d[2] = 0; u[2] = 0; a[2].number = 0; code = rm_sampling_weighted_reservoir_offer(p[0],n[0],p[1],n[1],&u[2],u[3],d[4],next_word,NULL,NULL); value = out; layout = "012"; break;
@@ -309,7 +310,7 @@ static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
         compare_valid(replay_call(fn, proc, a), layout, shape, d, u, fd, fi, fj, value, slot);
     }
 }
-static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
+static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","latin_hypercube_centered","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
     int missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
         size_t row = 0; while (row < sizeof procedures / sizeof procedures[0] && strcmp(required[i], (procedures[row] + 4)) != 0) { ++row; }

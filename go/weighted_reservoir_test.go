@@ -55,7 +55,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for _, module := range []string{"alias", "bernoulli", "gamma", "inversion", "normal", "stratified", "subset", "uniform", "weighted_reservoir"} {
 		text := strings.SplitN(string(must(os.ReadFile(filepath.Clean("../src/"+module+".rs")))), "#[cfg(test)]", 2)[0]
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
-			name := strings.Replace(match[1], "_centred", "_centered", 1)
+			name := strings.Replace(match[1], deprecatedCenteredName, "latin_hypercube_centered", 1)
 			if strings.HasPrefix(name, "latin_hypercube_centered_f") {
 				continue
 			}
