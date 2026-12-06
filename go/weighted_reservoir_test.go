@@ -56,7 +56,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		text := strings.SplitN(string(must(os.ReadFile(filepath.Clean("../src/"+module+".rs")))), "#[cfg(test)]", 2)[0]
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
 			name := strings.Replace(match[1], "_centred", "_centered", 1)
-			if strings.HasSuffix(name, "_f") {
+			if strings.HasPrefix(name, "latin_hypercube_centered_f") {
 				continue
 			}
 			seen[name] = true
