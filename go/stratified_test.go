@@ -10,6 +10,9 @@ import (
 	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
 )
 
+// Deprecated fixture alias; preserve the generated keys.
+const deprecatedCenteredName = "latin_hypercube_centred" //nolint:misspell // deprecated alias fixture key
+
 func requireSampling(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {
@@ -52,8 +55,8 @@ func stratifiedReplay[T Float](t *testing.T) {
 				err = Stratified(out, r)
 			case "latin_hypercube":
 				err = LatinHypercube(n, out, make([]uint32, n), r)
-			case "latin_hypercube_centered", "latin_hypercube_centered_f32", "latin_hypercube_centred", "latin_hypercube_centred_f32":
-				if strings.Contains(row[0], "centred") {
+			case "latin_hypercube_centered", "latin_hypercube_centered_f32", deprecatedCenteredName, deprecatedCenteredName + "_f32":
+				if strings.HasPrefix(row[0], deprecatedCenteredName) {
 					err = LatinHypercubeCentred(n, out, make([]uint32, n), r)
 				} else {
 					err = LatinHypercubeCentered(n, out, make([]uint32, n), r)
