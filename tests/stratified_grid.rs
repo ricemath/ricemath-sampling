@@ -155,19 +155,3 @@ fn invalid_arguments() {
         Err(Error::InvalidInput { name: "k", .. })
     ));
 }
-
-#[test]
-#[expect(deprecated, reason = "the test calls the retired spellings on purpose")]
-fn centred_aliases_match_canonical_names() {
-    use ricemath_sampling::stratified::{
-        latin_hypercube_centered_f32, latin_hypercube_centred, latin_hypercube_centred_f32,
-    };
-    let (mut a, mut b) = ([0.0_f64; 12], [0.0_f64; 12]);
-    latin_hypercube_centered(4, &mut a, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
-    latin_hypercube_centred(4, &mut b, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
-    assert_eq!(a.map(f64::to_bits), b.map(f64::to_bits));
-    let (mut c, mut d) = ([0.0_f32; 12], [0.0_f32; 12]);
-    latin_hypercube_centered_f32(4, &mut c, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
-    latin_hypercube_centred_f32(4, &mut d, &mut [0; 4], &mut rng::SplitMix64::new(5)).unwrap();
-    assert_eq!(c.map(f32::to_bits), d.map(f32::to_bits));
-}

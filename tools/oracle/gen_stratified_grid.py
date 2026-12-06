@@ -59,8 +59,10 @@ def generate(typ: m.Typ, date: str) -> str:
             picks = sorted({0, len(out) // 2, len(out) - 1})
             for index in picks:
                 val = float(out[index])
-                for alias in ALIASES.get(name, [name]):
-                    rows.append(f"{alias}\t{case}/s{seed}/i{index}\t{args[0]},{args[1]}\t-\t{val:.17g}\t1\t16")
+                rows.extend(
+                    f"{alias}\t{case}/s{seed}/i{index}\t{args[0]},{args[1]}\t-\t{val:.17g}\t1\t16"
+                    for alias in ALIASES.get(name, [name])
+                )
     rows.extend([f"{a}\terror/s1/i0\t0,1\tn\t-\t1\t0" for a in ALIASES["latin_hypercube_centered"]])
     rows.extend(["jittered_grid\terror/s1/i0\t0,1\tk\t-\t1\t0"])
     return "\n".join(rows) + "\n"
