@@ -170,15 +170,26 @@ fn rust_names_preserve_fixture_bits_and_report_replacements() {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 directories.push(path);
-            } else if path.extension().is_some_and(|extension| extension == "rlib") {
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "rlib")
+            {
                 dependencies.push(path.parent().unwrap().to_path_buf());
-                if path.file_name().unwrap().to_string_lossy().starts_with("libricemath_sampling-") {
+                if path
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("libricemath_sampling-")
+                {
                     libraries.push(path);
                 }
             }
         }
     }
-    let library = libraries.iter().max_by_key(|path| path.metadata().unwrap().modified().unwrap()).unwrap();
+    let library = libraries
+        .iter()
+        .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
+        .unwrap();
     let consumer = directory.join("consumer.rs");
     let source = r#"
 use ricemath_sampling::stratified;
@@ -226,20 +237,36 @@ fn main() {
     command
         .args(["--edition=2024", "-Wdeprecated"])
         .arg(&consumer)
-        .arg("--extern").arg(format!("ricemath_sampling={}", library.display()))
-        .arg("-o").arg(&executable);
+        .arg("--extern")
+        .arg(format!("ricemath_sampling={}", library.display()))
+        .arg("-o")
+        .arg(&executable);
     for dependency in dependencies {
-        command.arg("-L").arg(format!("dependency={}", dependency.display()));
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", dependency.display()));
     }
     let output = command.output().unwrap();
     let diagnostics = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{diagnostics}");
     let replay = std::process::Command::new(&executable).output().unwrap();
-    assert!(replay.status.success(), "{}", String::from_utf8_lossy(&replay.stderr));
+    assert!(
+        replay.status.success(),
+        "{}",
+        String::from_utf8_lossy(&replay.stderr)
+    );
     for (old, replacement) in [
         ("latin_hypercube_centred", "latin_hypercube_centered"),
-        ("latin_hypercube_centred_f32", "latin_hypercube_centered_f32"),
+        (
+            "latin_hypercube_centred_f32",
+            "latin_hypercube_centered_f32",
+        ),
     ] {
-        assert!(diagnostics.contains(&format!("deprecated function `ricemath_sampling::stratified::{old}`: use `{replacement}`")), "{diagnostics}");
+        assert!(
+            diagnostics.contains(&format!(
+                "deprecated function `ricemath_sampling::stratified::{old}`: use `{replacement}`"
+            )),
+            "{diagnostics}"
+        );
     }
 }
