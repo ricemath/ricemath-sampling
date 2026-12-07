@@ -16,7 +16,7 @@ crate-type = ["cdylib"]
 # this package, so it has its own Cargo.lock.
 [dependencies]
 ricemath-sampling = { path = "../.." }
-pyo3 = { version = "=0.27.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
 [lints]
 workspace = true

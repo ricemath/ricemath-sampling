@@ -2,7 +2,13 @@
 //!
 //! Part (a) holds the exception classes only. They have the names, the bases, the fields and the
 //! status numbers of `python/pyrmsampling/_errors.py`, and a core error maps to the class that
-//! the ctypes layer raises for the same C status. The sampling functions come in part (b).
+//! the ctypes layer raises for the same C status. The sampling functions are grouped by source
+//! module, one Rust module each, with the names and parameter names of the ctypes package.
+
+mod buffer;
+mod inversion;
+mod source;
+mod uniform;
 
 use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
@@ -180,5 +186,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("ERRORS", all.get_slice(1, CLASSES.len() + 1))?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
+    uniform::register(module)?;
+    inversion::register(module)?;
     Ok(())
 }
