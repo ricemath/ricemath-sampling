@@ -10,8 +10,9 @@
 //! in each round, either `uniform_fine` values (exponential arrivals, mean at most 16) or one
 //! gamma split, and after the last split one [`binomial`]. [`binomial`] draws one beta split
 //! for each halving above 16 trials, then the [`bernoulli`] trials one after another.
-//! [`hypergeometric`] draws one [`bernoulli_ratio`] for each draw in index order, and
-//! [`multinomial`] one [`binomial`] for each category in index order. Endpoints draw nothing.
+//! [`hypergeometric`] draws one [`bernoulli_ratio`] for each item taken, until none or all of
+//! the rest are marked, and [`multinomial`] one [`binomial`] for each category in index order.
+//! Endpoints draw nothing.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
