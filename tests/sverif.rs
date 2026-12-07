@@ -1151,7 +1151,7 @@ fn every_public_function<R: RandomSource>(g: &mut R) {
 
 #[test]
 fn degenerate_sources_make_no_function_panic() {
-    assert!(cfg!(debug_assertions) || true);
+    // `cargo test` builds in debug: overflow checks and debug_assert! are on.
     for w in [0_u64, u64::MAX, 1, 1 << 63, 0x5555_5555_5555_5555] {
         every_public_function(&mut Fixed(w));
     }
