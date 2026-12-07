@@ -2,9 +2,17 @@
 
 ## Status
 
-`python/pyrmsampling` is a standard-library-only package over the C library.
-Its PyPI name is `pyrmsampling`. A platform wheel holds the C library in
-`pyrmsampling/_lib/`. This repository does not upload wheels.
+`python/pyrmsampling` is a package over the sampling crate with two layers: the compiled pyo3
+module `pyrmsampling._native_pyo3` (abi3, CPython 3.11 and later) and a standard-library-only
+ctypes layer over the C library. Its PyPI name is `pyrmsampling`. A platform wheel, built with
+maturin, holds both: the compiled module `pyrmsampling/_native_pyo3.abi3.so` (`.pyd` on Windows)
+and the C library in `pyrmsampling/_lib/`. This repository does not upload wheels.
+
+The wheel uses the compiled pyo3 module. `import pyrmsampling` imports
+`pyrmsampling._native_pyo3` when it is present and has every public name and error class; else it
+uses the ctypes layer. `pyrmsampling.BACKEND` is `"pyo3"` or `"ctypes"`. Until the pyo3 module has
+every public function (so far the uniform and inversion functions), the package keeps the ctypes
+layer as a whole, so that each call raises the same error classes.
 
 ## Install
 
@@ -16,15 +24,25 @@ pip install pyrmsampling
 import pyrmsampling
 ```
 
-To build a wheel from the checkout (cargo and Python's `setuptools` and `wheel` are needed):
+To build a wheel from the checkout (cargo and `maturin` are needed), copy the C library and the
+licences next to `python/pyproject.toml`, then run maturin there (as `tools/gate.sh` does):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --offline --locked --release -j 2 -p ricemath-sampling-capi
+mkdir -p python/pyrmsampling/_lib
+cp target/release/libricemath_sampling_capi.so python/pyrmsampling/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release --locked --offline -o ../target/wheels)
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-sampling-capi` and copies the
-library into the wheel. It reads `target/<triple>/release/` when `CARGO_BUILD_TARGET` is set.
-The workflow `.github/workflows/wheels.yml` builds Linux, macOS and Windows wheels as an artifact.
+`python/pyproject.toml` sets the build backend to maturin with `bindings = "pyo3"`,
+`module-name = "pyrmsampling._native_pyo3"` and the pyo3 feature `abi3-py311`; its
+`include` puts `pyrmsampling/_lib/*` into the wheel. The workflow `.github/workflows/wheels.yml`
+builds Linux, macOS and Windows wheels with maturin-action as an artifact.
+
+### Call overhead: ctypes and pyo3
+
+CALL_OVERHEAD_NOTE
 
 ## Why ctypes
 

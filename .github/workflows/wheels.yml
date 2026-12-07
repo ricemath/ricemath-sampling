@@ -1,4 +1,6 @@
-# Platform wheels of the Python package pyrmsampling (python/), with the C library of capi/ inside.
+# Platform wheels of the Python package pyrmsampling (python/), built with maturin: each wheel holds
+# the pyo3 module pyrmsampling._native_pyo3 (abi3, CPython 3.11 and later) and the ctypes layer with
+# the C library of capi/ in pyrmsampling/_lib/.
 # The wheels are kept as a workflow artifact. This workflow publishes nothing and reads no secret.
 name: wheels
 on:
@@ -15,40 +17,43 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
-          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
-          - { name: macos-arm64, os: macos-14, archs: arm64 }
-          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, lib: libricemath_sampling_capi.so }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, lib: libricemath_sampling_capi.so }
+          - { name: macos-x86_64, os: macos-13, target: x86_64-apple-darwin, lib: libricemath_sampling_capi.dylib }
+          - { name: macos-arm64, os: macos-14, target: aarch64-apple-darwin, lib: libricemath_sampling_capi.dylib }
+          - { name: windows-amd64, os: windows-2022, target: x86_64-pc-windows-msvc, lib: ricemath_sampling_capi.dll }
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          # The wheel is py3-none-<platform>, so one CPython build per platform is enough.
-          CIBW_BUILD: "cp312-*"
-          CIBW_ARCHS: ${{ matrix.archs }}
-          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
-          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
-          # Rust, then the native fixture stream that the replay test reads.
-          CIBW_BEFORE_ALL: >-
-            curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
-            . "$HOME/.cargo/env" &&
-            mkdir -p target/python &&
-            cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
-          CIBW_BEFORE_ALL_WINDOWS: >-
-            rustup toolchain install stable --profile minimal &&
-            mkdir target\python &&
-            cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target\python\fixture_results.tsv
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_SAMPLING_RESULTS=/project/target/python/fixture_results.tsv
-          CIBW_ENVIRONMENT_MACOS: RICEMATH_SAMPLING_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
-          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_SAMPLING_RESULTS="${{ github.workspace }}\\target\\python\\fixture_results.tsv"
-          CIBW_TEST_REQUIRES: pytest
-          # cibuildwheel runs the test in a folder outside the checkout, with RICEMATH_SAMPLING_LIB unset.
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          python-version: "3.12"
+      # The C library of the ctypes layer and the native fixture stream that the replay test reads.
+      - name: C library and fixture stream
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo build --locked --release -p ricemath-sampling-capi
+          mkdir -p python/pyrmsampling/_lib target/python
+          cp "target/release/${{ matrix.lib }}" python/pyrmsampling/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          # The C library is built on the runner, so the wheel is built there too (no container).
+          container: "off"
+          args: --release --locked --out ../wheelhouse
+      - name: Install the wheel and replay the fixtures through the pyo3 module
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then py=wheel-venv/Scripts/python.exe; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest wheelhouse/*.whl
+          cd wheel-venv
+          RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            "../$py" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
