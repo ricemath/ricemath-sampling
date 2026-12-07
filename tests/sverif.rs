@@ -1,4 +1,4 @@
-//! SVERIF-2: fresh route O points (tests/sverif/generated/fresh_points.tsv) and edge checks.
+//! SVERIF-2: fresh route O points (`tests/sverif/generated/fresh_points.tsv`) and edge checks.
 //!
 //! The tolerance of a point is `64 * eps * scale` of its row (the route O rule of the fixture
 //! headers, k = 64 over the minimum 16 because the points sit near range ends).
@@ -17,7 +17,7 @@ impl RandomSource for Fixed {
     }
 }
 
-fn fresh<T>(typ: &str, eps: f64, conv: impl Fn(f64) -> T, back: impl Fn(T) -> f64) -> usize
+fn fresh<T>(typ: &str, eps: f64, conv: impl Fn(&str) -> T, back: impl Fn(T) -> f64) -> usize
 where
     T: Copy,
     T: ricemath_sampling::Float,
@@ -35,8 +35,8 @@ where
             continue;
         }
         let seed: u64 = f[2].parse().expect("seed");
-        let a = conv(f[3].parse().expect("a"));
-        let b = conv(f[4].parse().unwrap_or(0.0));
+        let a = conv(f[3]);
+        let b = if f[4] == "-" { conv("1") } else { conv(f[4]) };
         let o: f64 = f[5].parse().expect("o");
         let scale: f64 = f[6].parse().expect("scale");
         let mut g = rng::SplitMix64::new(seed);
@@ -61,12 +61,26 @@ where
 
 #[test]
 fn fresh_points_f64() {
-    assert!(fresh("f64", f64::EPSILON, |v| v, |v| v) >= 20);
+    assert!(
+        fresh(
+            "f64",
+            f64::EPSILON,
+            |s| s.parse::<f64>().expect("f64"),
+            |v| v
+        ) >= 20
+    );
 }
 
 #[test]
 fn fresh_points_f32() {
-    assert!(fresh("f32", f64::from(f32::EPSILON), |v| v as f32, f64::from) >= 20);
+    assert!(
+        fresh(
+            "f32",
+            f64::from(f32::EPSILON),
+            |s| s.parse::<f32>().expect("f32"),
+            f64::from
+        ) >= 20
+    );
 }
 
 #[test]
