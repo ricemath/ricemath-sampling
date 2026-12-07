@@ -1,0 +1,4 @@
+# demand-bfdf7ecdb7194a0ab82227b953eb4113
+- Task R2-2: tests for inf, subnormal, range ends, degenerate sources (tests/sverif.rs) already on branch.
+- Review finding was mechanical "tests only"; branch diff vs base touches only tests/sverif.rs (+ merged R2-1).
+- Plan: run gate after the R2-1 merge, record F1 status in docs/sverif/report.md, commit.
