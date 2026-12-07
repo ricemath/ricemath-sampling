@@ -226,6 +226,28 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True)'
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmsampling-0.1.0-py3-none-*.whl' | sort)
+  [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "expected exactly one wheel in target/wheels"
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmsampling-0.1.0-py3-none-*.whl"
+  case "$WHEELS" in *-any.whl) fail "wheel is not a platform wheel: $WHEELS" ;; esac
+  python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
+    || fail "wheel has no pyrmsampling/_lib/ library: $WHEELS"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$WHEELS"
+  (
+    cd target/wheel-venv
+    env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+      ./bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+    env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmsampling; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmsampling.__file__).resolve().parents)' \
+      || fail "pyrmsampling was not imported from target/wheel-venv"
+  )
+else
+  printf 'SKIPPED: setuptools or wheel is not installed\n'
+fi
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
