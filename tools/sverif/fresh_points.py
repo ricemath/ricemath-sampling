@@ -213,8 +213,10 @@ def int_rows() -> list:
     """Return the rows of the integer-only functions (type `int`, o: the exact result)."""
     rows = []
     for seed in DSEEDS:
-        for n in BELOW_N:
-            rows.append(("uniform_below", "int", seed, [n], str(m.below(n, m.SplitMix64(seed))), 0))
+        rows.extend(
+            ("uniform_below", "int", seed, [n], str(m.below(n, m.SplitMix64(seed))), 0)
+            for n in BELOW_N
+        )
         for n in SHUFFLE_N:
             items = list(range(n))
             m.shuffle(items, m.SplitMix64(seed))
@@ -230,8 +232,8 @@ def int_rows() -> list:
                          j(m.reservoir(n, k, m.SplitMix64(seed))), 0))
         for w in ALIAS_W:
             total, th, al = m.alias_build(w)
-            r = m.SplitMix64(seed)
-            rows.append(("alias_sample", "int", seed, [w], str(m.alias_sample(th, al, total, r)), 0))
+            v = m.alias_sample(th, al, total, m.SplitMix64(seed))
+            rows.append(("alias_sample", "int", seed, [w], str(v), 0))
     for w in ALIAS_W:
         total, th, al = m.alias_build(w)
         rows.append(("alias_build", "int", 0, [w], j([total, *th, *al]), 0))
