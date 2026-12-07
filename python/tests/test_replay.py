@@ -279,7 +279,9 @@ def native_pyo3() -> ModuleType:
     except ImportError:
         if os.environ.get("RICEMATH_SAMPLING_PYO3") == "1":
             raise
-        pytest.skip("pyrmsampling._native_pyo3 is not built (the wheel step sets RICEMATH_SAMPLING_PYO3)")
+        pytest.skip(
+            "pyrmsampling._native_pyo3 is not built (the wheel step sets RICEMATH_SAMPLING_PYO3)"
+        )
 
 
 def test_fixture_rows_replay_through_pyo3() -> None:

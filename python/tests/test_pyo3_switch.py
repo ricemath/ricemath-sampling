@@ -38,9 +38,8 @@ import pyrmsampling
 print(json.dumps({
     "backend": pyrmsampling.BACKEND,
     "missing": [n for n in pyrmsampling.__all__ if not hasattr(pyrmsampling, n)],
-    "normal": pyrmsampling.normal(0.0, 1.0, iter([1, 2, 3, 4])),
-    "error_module": type(pyrmsampling.InvalidInputError).__module__
-    if False else pyrmsampling.InvalidInputError.__module__,
+    "normal": pyrmsampling.normal(0.0, 1.0, iter([0x9E3779B97F4A7C15] * 64)),
+    "error_module": pyrmsampling.InvalidInputError.__module__,
     "count": len(pyrmsampling.__all__),
 }))
 """
