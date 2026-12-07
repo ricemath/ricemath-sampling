@@ -793,16 +793,26 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
     assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
 }
 
-/// D4.2: logistic and cauchy with the side bit flipped mirror about the location.
+/// A source whose first word is `side`, then the words of a SplitMix64 (D4.2).
+struct Side(Option<u64>, rng::SplitMix64);
+impl RandomSource for Side {
+    fn next_u64(&mut self) -> u64 {
+        self.0.take().unwrap_or_else(|| self.1.next_u64())
+    }
+}
+
+/// D4.2: logistic and cauchy with the side bit flipped (same later words) mirror about the
+/// location.
 #[test]
 fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
-    let step = (1_u64 << 63) / 997;
-    for i in 1..997_u64 {
-        let w = i * step;
+    let side = |w: u64, seed: u64| Side(Some(w), rng::SplitMix64::new(seed));
+    for seed in 1..1000_u64 {
+        let (lo, hi) = (seed, seed | 1 << 63);
         for (loc, s) in [(0.5_f64, 2.0_f64), (-40.0, 0.125)] {
+            let w = seed;
             let pairs = [
-                (logistic(loc, s, &mut Fixed(w)), logistic(loc, s, &mut Fixed(w | 1 << 63))),
-                (cauchy(loc, s, &mut Fixed(w)), cauchy(loc, s, &mut Fixed(w | 1 << 63))),
+                (logistic(loc, s, &mut side(lo, seed)), logistic(loc, s, &mut side(hi, seed))),
+                (cauchy(loc, s, &mut side(lo, seed)), cauchy(loc, s, &mut side(hi, seed))),
             ];
             for (x, y) in pairs {
                 let (x, y) = (x.expect("x") - loc, y.expect("y") - loc);
@@ -1007,10 +1017,15 @@ fn d4_13_determinism_and_word_counts() {
             assert_eq!(a.1, b.1, "{name} seed {seed}: word counts differ");
             assert!(a.1 >= 1, "{name}: no word drawn");
         }
+        // Stub doc of inversion: one side word, then the words of one uniform_fine.
+        let mut u = rng::SplitMix64::new(seed);
+        u.next_u64();
+        let mut u = Tally(u, 0);
+        let _: f64 = uniform_fine(&mut u);
         for (name, f) in &one {
             let mut a = Tally(rng::SplitMix64::new(seed), 0);
             f(&mut a).expect(name);
-            assert_eq!(a.1, 1, "{name} seed {seed}: one word expected");
+            assert_eq!(a.1, 1 + u.1, "{name} seed {seed}: side word + uniform_fine words");
         }
     }
 }
