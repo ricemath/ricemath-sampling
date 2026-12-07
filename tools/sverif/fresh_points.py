@@ -13,7 +13,7 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Protocol, TextIO
+from typing import TYPE_CHECKING, Protocol, SupportsFloat, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -629,7 +629,7 @@ def d14_rows(typ: FloatType) -> list:
     return rows
 
 
-def d14_text(v: float) -> str:
+def d14_text(v: SupportsFloat) -> str:
     """Return one output as text: an integer exactly, a float with 17 digits."""
     if isinstance(v, int):
         return str(v)
