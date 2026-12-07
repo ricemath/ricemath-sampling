@@ -13,8 +13,10 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from collections.abc import Callable
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
