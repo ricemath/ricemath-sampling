@@ -123,7 +123,9 @@ fn replay_uniform_below_reference_rows() {
         // The variant `i<index>` names the call: calls 0..=index use the same source.
         let (mut seeded, index) = rng::seeded(variant);
         let limit = usize::try_from(BELOW_ROUND_LIMIT).expect("limit fits usize");
-        let words: Vec<_> = (0..(index + 1) * limit).map(|_| seeded.next_u64()).collect();
+        let words: Vec<_> = (0..(index + 1) * limit)
+            .map(|_| seeded.next_u64())
+            .collect();
         let mut source = Words {
             words: &words,
             draws: 0,
