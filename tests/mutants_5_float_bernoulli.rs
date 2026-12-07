@@ -120,14 +120,23 @@ fn replay_uniform_below_reference_rows() {
     // The fixture rows of uniform_below replay through a finite script of the seeded words,
     // so a mutated rejection loop that does not stop fails instead of running on.
     let counts = common::replay_ints("uniform_below", |variant, args| {
-        let (mut seeded, _) = rng::seeded(variant);
+        // The variant `i<index>` names the call: calls 0..=index use the same source.
+        let (mut seeded, index) = rng::seeded(variant);
         let limit = usize::try_from(BELOW_ROUND_LIMIT).expect("limit fits usize");
-        let words: Vec<_> = (0..limit).map(|_| seeded.next_u64()).collect();
+        let words: Vec<_> = (0..(index + 1) * limit).map(|_| seeded.next_u64()).collect();
         let mut source = Words {
             words: &words,
             draws: 0,
         };
-        uniform_below(args[0].parse().expect("n"), &mut source).map(|v| vec![v])
+        let n = args[0].parse().expect("n");
+        let mut last = Ok(0);
+        for _ in 0..=index {
+            last = uniform_below(n, &mut source);
+            if last.is_err() {
+                break;
+            }
+        }
+        last.map(|v| vec![v])
     });
     assert!(counts.0 > 0);
 }
