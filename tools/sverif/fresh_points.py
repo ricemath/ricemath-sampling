@@ -13,7 +13,6 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
@@ -65,7 +64,7 @@ def fixture_keys() -> set:
     return keys
 
 
-def draw_other(s: Any, fn: str, q: list) -> tuple:
+def draw_other(s: object, fn: str, q: list) -> tuple:
     """Return (value, scale) of one draw of a float function."""
     if fn == "uniform_fine":
         v = s.fine()
@@ -75,7 +74,7 @@ def draw_other(s: Any, fn: str, q: list) -> tuple:
     return getattr(s, fn)(*q)
 
 
-def point_row(typ: Any, fn: str, args: list, seed: int) -> tuple | None:
+def point_row(typ: object, fn: str, args: list, seed: int) -> tuple | None:
     """Return the row of draw 0 of a float function, or None when it is not usable."""
     runs = []
     try:
@@ -95,7 +94,7 @@ def point_row(typ: Any, fn: str, args: list, seed: int) -> tuple | None:
     return (fn, typ.name, seed, args, float(value), sc, 0)
 
 
-def strata_rows(typ: Any, fn: str, n: int, dim: int, seed: int) -> list:
+def strata_rows(typ: object, fn: str, n: int, dim: int, seed: int) -> list:
     """Return rows for the first, middle and last output value of one call."""
     s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
     vals = s.stratified(n) if fn == "stratified" else s.latin_hypercube(n, max(dim, 1))
@@ -106,7 +105,7 @@ def strata_rows(typ: Any, fn: str, n: int, dim: int, seed: int) -> list:
     ]
 
 
-def other_rows(typ: Any, used: set) -> list:
+def other_rows(typ: object, used: set) -> list:
     """Return rows of the functions of OTHER, and of STRATA, for one type."""
     rows = []
     for fn, sets in OTHER.items():
