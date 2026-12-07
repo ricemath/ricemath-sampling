@@ -623,7 +623,7 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
     );
     assert_eq!(
         report.lines().count(),
-        38,
+        39,
         "sample files checked:\n{report}"
     );
 }
@@ -633,7 +633,8 @@ fn continuous_law_files(dir: &std::path::Path) {
     use ricemath_sampling::bernoulli::poisson;
     use ricemath_sampling::gamma::fisher_f;
     use ricemath_sampling::normal::{normal_between, normal_truncated};
-    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2).
+    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2);
+    // the student_t, beta, fisher_f, pareto and chi_squared rows test the whole law, moments too.
     // D4.14: limits at a large parameter. One row per line: the table reads as the D2.16 list.
     #[rustfmt::skip]
     let laws: [(&str, &str, Law); 25] = [
@@ -676,6 +677,7 @@ fn discrete_law_files(dir: &std::path::Path) {
     };
     use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
     use ricemath_sampling::uniform::shuffle;
+    // D4.11: the bernoulli, bernoulli_ratio and geometric rows test their frequencies.
     #[rustfmt::skip]
     let laws: [(&str, &str, Law); 9] = [
         ("poisson", "chisq poisson 3.5", |g| poisson(3.5_f64, g).map(to_f)),
@@ -724,6 +726,11 @@ fn discrete_law_files(dir: &std::path::Path) {
             reservoir_offer(&mut items, &mut seen, item, g)?;
         }
         Ok(to_f(subset_rank(8, 3, items.iter().copied()).0))
+    });
+    // D4.9: with equal weights the weighted reservoir keeps each 2-subset of 5 equally often.
+    law_file(dir, "d4_9_weighted_reservoir", &flat(10), 7114, |g| {
+        let items = reservoir_of_2(&[1.0; 5], g);
+        Ok(to_f(subset_rank(5, 2, items.into_iter()).0))
     });
 }
 
@@ -795,9 +802,20 @@ fn reservoir_of_2(weights: &[f64], g: &mut rng::SplitMix64) -> [u64; 2] {
     items
 }
 
-/// Stratum `j` of `n` with `j / n <= x`, the largest such `j` (no float to integer cast).
-fn bucket(x: f64, n: u32) -> usize {
-    (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count()
+/// True when the `n` points lie in [0, 1) with one in each stratum `[j / n, (j + 1) / n)`.
+fn one_per_stratum(xs: impl Iterator<Item = f64>, n: u32) -> bool {
+    let stratum = |x: f64| (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count();
+    let mut seen: Vec<usize> = xs
+        .map(|x| {
+            if (0.0..1.0).contains(&x) {
+                stratum(x)
+            } else {
+                usize::MAX
+            }
+        })
+        .collect();
+    seen.sort_unstable();
+    seen.into_iter().eq(0..usize::try_from(n).expect("n"))
 }
 
 /// D4.10: one point per stratum, one per stratum in each dimension, all in [0, 1).
@@ -807,23 +825,14 @@ fn d4_10_strata_buckets() {
     for _ in 0..200 {
         let mut out = [0.0_f64; 8];
         stratified(&mut out, &mut g).expect("stratified");
-        let mut buckets = [0_u32; 8];
-        for x in out {
-            assert!((0.0..1.0).contains(&x), "{x}");
-            buckets[bucket(x, 8)] += 1;
-        }
-        assert_eq!(buckets, [1; 8]);
-        let (n, dim) = (6_usize, 3_usize);
-        let mut lh = vec![0.0_f64; n * dim];
-        latin_hypercube(n, &mut lh, &mut vec![0; n], &mut g).expect("lhs");
-        for d in 0..dim {
-            let mut b = [0_u32; 6];
-            for i in 0..n {
-                let x = lh[i * dim + d];
-                assert!((0.0..1.0).contains(&x), "{x}");
-                b[bucket(x, 6)] += 1;
-            }
-            assert_eq!(b, [1; 6], "dimension {d}");
+        assert!(one_per_stratum(out.into_iter(), 8), "{out:?}");
+        let mut lh = [0.0_f64; 18];
+        latin_hypercube(6, &mut lh, &mut [0; 6], &mut g).expect("lhs");
+        for d in 0..3 {
+            assert!(
+                one_per_stratum(lh.iter().skip(d).step_by(3).copied(), 6),
+                "{lh:?}"
+            );
         }
     }
 }
@@ -876,41 +885,37 @@ fn d4_12_matrices_and_norms() {
 #[test]
 fn d4_13_determinism_and_word_counts() {
     type Draw = fn(&mut Tally) -> Result<f64, Error>;
-    let one: [(&str, Draw); 6] = [
-        ("exponential", |g| exponential(2.0, g)),
-        ("weibull", |g| weibull(1.5, 2.0, g)),
-        ("gumbel", |g| gumbel(0.5, 2.0, g)),
-        ("logistic", |g| logistic(0.5, 2.0, g)),
-        ("cauchy", |g| cauchy(0.0, 1.0, g)),
-        ("pareto", |g| pareto(2.0, 1.5, g)),
-    ];
-    let more: [(&str, Draw); 4] = [
-        ("standard_normal", |g| standard_normal(g)),
-        ("gamma", |g| gamma(2.25, 1.5, g)),
-        ("beta", |g| beta(1.5, 2.5, g)),
-        ("student_t", |g| student_t(4.0, g)),
+    // The first 6 are inversion samplers.
+    let draws: [Draw; 10] = [
+        |g| exponential(2.0, g),
+        |g| weibull(1.5, 2.0, g),
+        |g| gumbel(0.5, 2.0, g),
+        |g| logistic(0.5, 2.0, g),
+        |g| cauchy(0.0, 1.0, g),
+        |g| pareto(2.0, 1.5, g),
+        |g| standard_normal(g),
+        |g| gamma(2.25, 1.5, g),
+        |g| beta(1.5, 2.5, g),
+        |g| student_t(4.0, g),
     ];
     for seed in 0..500_u64 {
-        for (name, f) in one.iter().chain(more.iter()) {
-            let mut a = Tally(rng::SplitMix64::new(seed), 0);
-            let mut b = Tally(rng::SplitMix64::new(seed), 0);
-            let (x, y) = (f(&mut a).expect(name), f(&mut b).expect(name));
-            assert_eq!(x.to_bits(), y.to_bits(), "{name} seed {seed}");
-            assert_eq!(a.1, b.1, "{name} seed {seed}: word counts differ");
-            assert!(a.1 >= 1, "{name}: no word drawn");
-        }
         // Stub doc of inversion: one side word, then the words of one uniform_fine.
         let mut u = rng::SplitMix64::new(seed);
         u.next_u64();
         let mut u = Tally(u, 0);
         let _: f64 = uniform_fine(&mut u);
-        for (name, f) in &one {
+        for (i, f) in draws.iter().enumerate() {
             let mut a = Tally(rng::SplitMix64::new(seed), 0);
-            f(&mut a).expect(name);
+            let mut b = Tally(rng::SplitMix64::new(seed), 0);
+            let (x, y) = (f(&mut a).expect("a"), f(&mut b).expect("b"));
             assert_eq!(
-                a.1,
-                1 + u.1,
-                "{name} seed {seed}: side word + uniform_fine words"
+                (x.to_bits(), a.1),
+                (y.to_bits(), b.1),
+                "draw {i} seed {seed}"
+            );
+            assert!(
+                a.1 >= 1 && (i >= 6 || a.1 == 1 + u.1),
+                "draw {i} seed {seed}"
             );
         }
     }
