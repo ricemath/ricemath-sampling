@@ -13,7 +13,7 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Protocol, SupportsFloat, TextIO
+from typing import TYPE_CHECKING, Any, Protocol, SupportsFloat, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -104,7 +104,7 @@ class DrawSampler(Protocol):
         """Return a standard normal draw."""
         ...
 
-    def __getattr__(self, name: str) -> Callable[..., tuple[float, float]]:
+    def __getattr__(self, name: str) -> Callable[..., tuple[Any, Any]]:
         """Return a named draw method."""
         ...
 
