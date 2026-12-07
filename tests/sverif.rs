@@ -846,7 +846,8 @@ fn binding_function_names_agree_or_are_documented() {
         .collect();
     let cgo = repo_text("go/cgo/samplingcgo.go");
     let cgo_doc = repo_text("go/cgo/doc.go");
-    let py = repo_text("python/ricemath_sampling/_functions.py");
+    let py = repo_text("python/ricemath_sampling/_functions.py")
+        + &repo_text("python/ricemath_sampling/__init__.py");
     let pyi = repo_text("python/ricemath_sampling/__init__.pyi");
     let mut missing = Vec::new();
     let mut cgo_excluded = Vec::new();
@@ -871,7 +872,7 @@ fn binding_function_names_agree_or_are_documented() {
         if !py.contains(&format!("\"{n}\"")) {
             missing.push(format!("python {n}"));
         }
-        if !pyi.contains(&format!("def {n}(")) {
+        if !pyi.contains(&format!("def {n}(")) && !pyi.contains(&format!("\n{n}: Callable[")) {
             missing.push(format!("pyi {n}"));
         }
     }
@@ -897,7 +898,7 @@ fn binding_docs_name_every_function_and_error() {
     ];
     let mut missing = Vec::new();
     for n in c_function_names() {
-        // docs/c-api.md names a C function `rm_sampling_<name>` by its `<name>` in the table.
+        // docs/c-api.md names a C function by `<name>` in its table or by `rm_sampling_<name>`.
         let c_name = if n == "shuffle" {
             "shuffle_u64".to_owned()
         } else {
@@ -905,7 +906,8 @@ fn binding_docs_name_every_function_and_error() {
         };
         let forms = [c_name, camel(&n, false), camel(&n, true), n.clone()];
         for ((path, text), form) in docs.iter().zip(forms.iter()) {
-            if !has_word(text, form) {
+            let full = format!("rm_sampling_{form}");
+            if !has_word(text, form) && !has_word(text, &full) {
                 missing.push(format!("{path}: {form}"));
             }
         }
