@@ -1,0 +1,8 @@
+SAMPLING-CROSS-1-STRATIFIED-GRID: find the crate library under the test's own target
+
+The consumer test searched only <target-dir>/debug for the ricemath_sampling rlib, but a
+--target build puts it under <target-dir>/<triple>/debug, so no library was found. The test now
+finds its profile directory from its own path, compiles the consumer for the same triple with
+Cargo's CARGO_TARGET_<TRIPLE>_LINKER, and runs it through CARGO_TARGET_<TRIPLE>_RUNNER.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

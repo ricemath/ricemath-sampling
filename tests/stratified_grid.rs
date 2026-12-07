@@ -237,12 +237,22 @@ fn consumer_build_follows_the_test_binary_target() {
     let host = target_dir.join("debug/deps");
     std::fs::create_dir_all(&cross).unwrap();
     std::fs::create_dir_all(&host).unwrap();
-    std::fs::write(target_dir.join("CACHEDIR.TAG"), "Signature: 8a477f597d28d172789f06886806bc55\n")
-        .unwrap();
-    std::fs::write(target_dir.join("s390x-unknown-linux-gnu/debug/.cargo-lock"), "").unwrap();
+    std::fs::write(
+        target_dir.join("CACHEDIR.TAG"),
+        "Signature: 8a477f597d28d172789f06886806bc55\n",
+    )
+    .unwrap();
+    std::fs::write(
+        target_dir.join("s390x-unknown-linux-gnu/debug/.cargo-lock"),
+        "",
+    )
+    .unwrap();
     std::fs::write(target_dir.join("debug/.cargo-lock"), "").unwrap();
     let build = consumer_build_from(&cross.join("stratified_grid-0"));
-    assert_eq!(build.profile, target_dir.join("s390x-unknown-linux-gnu/debug"));
+    assert_eq!(
+        build.profile,
+        target_dir.join("s390x-unknown-linux-gnu/debug")
+    );
     assert_eq!(build.target.as_deref(), Some("s390x-unknown-linux-gnu"));
     let build = consumer_build_from(&host.join("stratified_grid-0"));
     assert_eq!(build.profile, target_dir.join("debug"));
