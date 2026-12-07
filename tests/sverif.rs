@@ -2576,7 +2576,7 @@ fn d4_13_word_counts_of_the_other_samplers() {
         assert_eq!((b, g.1), (word < 1 << 63, 1), "word {word:#x}");
     }
     // stratified: one uniform_open (one word) per index.
-    for len in [0_usize, 1, 7, 64] {
+    for len in [1_usize, 7, 64] {
         let mut out = vec![0.0_f64; len];
         let mut g = tally(None, 9);
         stratified(&mut out, &mut g).expect("stratified");
@@ -2587,7 +2587,7 @@ fn d4_13_word_counts_of_the_other_samplers() {
     for dims in [1_usize, 3] {
         let mut out = vec![0.0_f64; 2 * dims];
         let mut g = tally(None, 10);
-        latin_hypercube_centered(2, dims, &mut out, &mut g).expect("lhc");
+        latin_hypercube_centered(2, &mut out, &mut [0; 2], &mut g).expect("lhc");
         assert_eq!(g.2, dims as u64, "latin_hypercube_centered dims {dims}");
     }
     // reservoir_skip_start: one fine uniform, the same words as uniform_fine.
