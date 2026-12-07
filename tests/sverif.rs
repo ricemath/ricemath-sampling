@@ -826,7 +826,8 @@ fn d4_12_matrices_and_norms() {
 #[test]
 fn d4_13_determinism_and_word_counts() {
     for seed in 0..500_u64 {
-        let mut u = tally(Some(0), seed);
+        let mut u = tally(None, seed);
+        u.next_u64();
         let _: f64 = uniform_fine(&mut u);
         for (i, (name, _, f)) in continuous_laws().into_iter().enumerate() {
             let (mut a, mut b) = (tally(None, seed), tally(None, seed));
