@@ -791,7 +791,7 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
     use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, multinomial, poisson};
     use ricemath_sampling::gamma::{dirichlet, fisher_f};
     use ricemath_sampling::normal::normal_truncated;
-    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, normal_between};
+    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal as mvn, normal_between};
     use ricemath_sampling::subset::reservoir_skip_next;
     use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
     let (o, z) = (T::ONE, T::ZERO);
@@ -829,13 +829,19 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
         ("weights", 'f', ok(multinomial(5, &[o, x], &mut [0; 2], g))),
         ("w", 'p', ok(reservoir_skip_next(3, &mut w, g))),
         ("weights", 'f', ok(awf(&[o, x], &mut [0; 2]))),
+        (
+            "covariance",
+            'f',
+            all_fin(cholesky_lower(&[o, z, z, x], 2, &mut l), &l),
+        ),
+        (
+            "mean",
+            'f',
+            all_fin(mvn(&[z, x], &[o, z, z, o], &mut m, g), &m),
+        ),
     ];
     let r = weighted_reservoir_offer(&mut [0; 2], &mut k, &mut 0, 7, x, g);
     v.push(("weight", 'f', r.map(|_| !k.iter().any(|q| q.is_nan()))));
-    let r = cholesky_lower(&[o, z, z, x], 2, &mut l);
-    v.push(("covariance", 'f', all_fin(r, &l)));
-    let r = multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g);
-    v.push(("mean", 'f', all_fin(r, &m)));
     if x.is_finite() {
         let r = alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2]);
         v.push(("", 'o', ok(r)));
@@ -902,9 +908,8 @@ macro_rules! range_end_checks {
         let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
         let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
         let g = &mut rng::SplitMix64::new(4242);
-        // "finite > 0": largest rejected 0 (and -0), smallest accepted from_bits(1); then the
-        // ends of sd >= 0, 0 <= a <= 2^32, p in [0, 1] or (0, 1], n < 2^M, mean in [0, 2^M),
-        // 0 < w < 1, weight >= 0 and lower < upper.
+        // "finite > 0": rejects 0 and -0, accepts from_bits(1); then the ends of sd >= 0, 0 <= a
+        // <= 2^32, p in [0, 1] or (0, 1], n < 2^M, mean in [0, 2^M), 0 < w < 1, weight >= 0, lo < hi.
         for (x, rejected) in [(zero, true), (-zero, true), (tiny, false)] {
             for (arg, kind, r) in cases(x, g) {
                 match (kind, rejected) {
@@ -938,11 +943,9 @@ macro_rules! range_end_checks {
         poisson(down(limit), g).expect("mean below 2^M");
         names(poisson(limit, g), "mean", "mean 2^M");
         names(reservoir_skip_next(3, &mut one.clone(), g), "w", "w = 1");
-        let r = reservoir_skip_next(3, &mut down(one), g);
-        accepted(ok(r), "w below 1");
+        accepted(ok(reservoir_skip_next(3, &mut down(one), g)), "w below 1");
         weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 1, zero, g).expect("0");
-        let v = normal_truncated(down(one), one, g).expect("lower just below upper");
-        assert!(v >= down(one) && v <= one);
+        assert!((down(one)..=one).contains(&normal_truncated(down(one), one, g).expect("lo < hi")));
         names(normal_truncated(one, one, g), "upper", "lower = upper");
     }};
 }
