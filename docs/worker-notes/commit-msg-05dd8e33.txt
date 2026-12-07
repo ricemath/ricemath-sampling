@@ -1,6 +1,0 @@
-SAMPLING-CROSS-1-STRATIFIED-GRID: split consumer test helpers for lint and format
-
-Move the library search and the target runner call out of the consumer test, so clippy's
-too_many_lines rule passes, and apply cargo fmt. tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
