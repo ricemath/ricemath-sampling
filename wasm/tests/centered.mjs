@@ -45,7 +45,7 @@ assert.match(dts, new RegExp(`@deprecated[^\\n]*latinHypercubeCentered[^]*?${old
 const python = spawnSync('python3', ['-c', `
 import inspect, struct, sys, warnings
 from pathlib import Path
-import ricemath_sampling as sampling
+import pyrmsampling as sampling
 canonical, legacy = sys.argv[2:]
 checked = 0
 for line in Path(sys.argv[1]).read_text().splitlines():
