@@ -968,8 +968,7 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     let small32: f32 = "1e-300".parse().expect("f32");
     names(exponential(small32, g), "rate", "1e-300 as f32 is 0");
     // f32 scale MAX overflows on most words: NoValue, never an infinite Ok.
-    for seed in 0..50 {
-        let g = &mut rng::SplitMix64::new(seed);
+    for _ in 0..50 {
         accepted(fin(normal(0.0, f32::MAX, g)), "normal f32 MAX");
         accepted(fin(exponential(f32::MIN_POSITIVE, g)), "exp");
     }
@@ -996,8 +995,10 @@ fn gamma_shape_switch_at_one_is_continuous() {
         let g = &mut rng::SplitMix64::new(555);
         let mut draw = || gamma(shape, 1.0, g).expect("gamma");
         let sum: f64 = (0..40_000).map(|_| draw()).sum();
-        // Mean is the shape (1); the standard error over 40000 draws is 0.005.
-        assert!((sum / 40_000.0 - 1.0).abs() < 0.03, "{shape}: {sum}");
+        assert!(
+            (sum / 40_000.0 - 1.0).abs() < 0.03,
+            "{shape}: {sum} (mean 1, se 0.005)"
+        );
     }
     let b32 = f32::from_bits(1.0_f32.to_bits() - 1);
     for s32 in [b32, 1.0, 1.0 + f32::EPSILON] {
@@ -1019,7 +1020,6 @@ fn stratified_and_latin_hypercube_ends() {
     let mut out = [0.0_f64; 3];
     latin_hypercube(1, &mut out, &mut [0], g).expect("n 1, 3 dims");
     assert!(out.iter().all(|v| (0.0..1.0).contains(v)));
-    // Permutation buffer too short and too long, output buffer too short and too long.
     for (outs, perms, arg) in [(4, 1, "perm"), (4, 3, "perm"), (3, 2, "out"), (5, 2, "out")] {
         let r = latin_hypercube(2, &mut vec![0.0_f64; outs], &mut vec![0; perms], g);
         names(r, arg, &format!("out {outs}, perm {perms}"));
@@ -1061,8 +1061,7 @@ fn d1_4_range_ends() {
     assert_eq!(out.iter().sum::<u64>(), 50);
     let mut p = [0.0_f64; 3];
     dirichlet(&[0.1, 0.2, 0.05], &mut p, g).expect("alpha below 1");
-    assert!(p.iter().all(|v| (0.0..=1.0).contains(v)));
-    assert!((p.iter().sum::<f64>() - 1.0).abs() < 1e-12, "{p:?}");
+    assert!((p.iter().sum::<f64>() - 1.0).abs() < 1e-12 && p.iter().all(|&v| v >= 0.0));
     let not_pd = cholesky_lower(&[1.0_f64, 2.0, 2.0, 1.0], 2, &mut [0.0; 4]);
     names(not_pd, "covariance", "not positive definite");
     names(normal_truncated(2.0_f64, 2.0, g), "upper", "a = b");
@@ -1094,13 +1093,8 @@ fn method_switches_keep_the_mean() {
     for (t, p) in [(10_u32, 0.3), (30, 0.5), (100, 0.1), (1000, 0.9)] {
         let mean = f64::from(t) * p;
         let tol = 6.0 * (mean * (1.0 - p) / f64::from(n)).sqrt();
-        mean_within(
-            || binomial(t.into(), p, g).expect("b"),
-            n,
-            mean,
-            tol,
-            "binomial",
-        );
+        let b = || binomial(t.into(), p, g).expect("binomial");
+        mean_within(b, n, mean, tol, "binomial");
     }
     for (pop, succ, draws) in [(100_u32, 30_u32, 10_u32), (100, 30, 90), (1000, 500, 400)] {
         let mean = f64::from(draws) * f64::from(succ) / f64::from(pop);
