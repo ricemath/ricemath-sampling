@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_sampling as sampling
-from ricemath_sampling._functions import PART2_FUNCTIONS
+import pyrmsampling as sampling
+from pyrmsampling._functions import PART2_FUNCTIONS
 
 
 def number(bits: int) -> float:

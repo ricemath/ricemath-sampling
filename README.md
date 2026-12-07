@@ -175,7 +175,7 @@ See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable
 
 ## Python
 
-The package `python/ricemath_sampling` uses standard-library `ctypes` to call the C library.
+The package `python/pyrmsampling` uses standard-library `ctypes` to call the C library.
 It is not published; no wheel is distributed. See [docs/python.md](docs/python.md) for setup,
 the API, thread rules and a checked example.
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-`python/ricemath_sampling` is a standard-library-only package over the C library.
+`python/pyrmsampling` is a standard-library-only package over the C library.
 It is not published. No wheel is built or distributed.
 
 ## Why ctypes
@@ -36,7 +36,7 @@ the Python process. There is no pip installation or wheel step.
 
 ## API
 
-Import as `import ricemath_sampling as sampling`. Each paired function below has
+Import as `import pyrmsampling as sampling`. Each paired function below has
 the same Python arguments. Base calls use f64; `_f32` calls round float inputs to
 f32 and return f32 values promoted to Python `float`. Integer-only pairs share
 the same C function. `shuffle` maps to C `shuffle_u64`.

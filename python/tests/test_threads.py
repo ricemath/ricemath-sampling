@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_sampling as sampling
+import pyrmsampling as sampling
 from test_replay import FUNCTIONS, Row, fixture_rows, parameters, result_bits
 
 
