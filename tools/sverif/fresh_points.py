@@ -13,7 +13,7 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol, SupportsFloat, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -82,10 +82,19 @@ class FloatType(Protocol):
         ...
 
 
+class Arith(Protocol):
+    """The arithmetic of a sampler: c converts one value to the sampler type."""
+
+    def c(self, v: float) -> float:
+        """Return v as a value of the sampler type."""
+        ...
+
+
 class DrawSampler(Protocol):
     """The members of a sampler of tools/oracle/methods.py used here."""
 
     decisions: list
+    a: Arith
 
     def fine(self) -> float:
         """Return a fine uniform draw."""
@@ -95,7 +104,7 @@ class DrawSampler(Protocol):
         """Return a standard normal draw."""
         ...
 
-    def __getattr__(self, name: str) -> Callable[..., tuple[float, float]]:
+    def __getattr__(self, name: str) -> Callable[..., tuple[Any, Any]]:
         """Return a named draw method."""
         ...
 
@@ -331,6 +340,310 @@ def branch_rows(typ: FloatType) -> list:
     return rows
 
 
+# D1.4 functions (SVERIF-FIX-R3-1, D2.13, D2.14): the methods of tools/oracle/gen_*.py on seeds
+# D14_SEED0 + k, none in tests/fixtures/ or tests/data/ (those use seeds below 100).
+D14_SEED0 = 900501
+D14 = {
+    "poisson": [[3.7], [15.5], [40.25], [0.6], [100.5]],
+    "binomial": [[10, 0.3], [40, 0.55], [17, 0.125], [1000, 0.01], [64, 0.9]],
+    "hypergeometric": [[20, 7, 5], [100, 30, 60], [37, 36, 10], [500, 250, 3], [12, 5, 11]],
+    "multinomial": [[10, [0.2, 0.3, 0.5]], [50, [1.0, 2.0, 3.0, 4.0]], [7, [0.5, 0.5]],
+                    [100, [0.1, 0.0, 0.9]], [30, [3.0, 1.0, 1.0, 1.0, 1.0]]],
+    "dirichlet": [[[1.5, 2.5]], [[0.3, 0.7, 2.0]], [[4.0, 4.0, 4.0]], [[0.9, 1.1]],
+                  [[7.5, 0.25]]],
+    "fisher_f": [[3.0, 7.0], [1.5, 2.5], [20.0, 4.0], [0.75, 9.0], [6.0, 60.0]],
+    "normal_truncated": [[0.5, 1.25], [-2.0, -0.5], [2.5, float("inf")], [-1.0, 3.0],
+                         [-0.2, 0.3]],
+    "normal_between": [[1.0, 2.0, 0.0, 5.0], [-3.0, 0.5, -3.5, -2.0],
+                       [10.0, 3.0, 12.0, float("inf")], [0.0, 1.0, -0.25, 0.25],
+                       [50.0, 10.0, 20.0, 40.0]],
+    "cholesky_lower": [[[[4.0, 2.0], [2.0, 3.0]]], [[[9.0, 3.0, 1.0], [3.0, 5.0, 2.0],
+                       [1.0, 2.0, 6.0]]], [[[2.5]]], [[[1.0, 0.5, 0.25], [0.5, 1.0, 0.5],
+                       [0.25, 0.5, 1.0]]], [[[16.0, -4.0], [-4.0, 5.0]]]],
+    "multivariate_normal": [[[1.0, -1.0], [[4.0, 2.0], [2.0, 3.0]]], [[0.0], [[2.5]]],
+                            [[5.0, 0.0, -5.0], [[9.0, 3.0, 1.0], [3.0, 5.0, 2.0],
+                                                [1.0, 2.0, 6.0]]],
+                            [[0.5, 0.5], [[16.0, -4.0], [-4.0, 5.0]]],
+                            [[-2.0, 3.0], [[1.0, 0.75], [0.75, 1.0]]]],
+    "unit_sphere": [[5], [6], [7], [8], [9], [11]],
+    "unit_ball": [[5], [6], [7], [8], [9], [11]],
+    "latin_hypercube_centered": [[4, 2], [5, 3], [9, 2], [2, 4], [12, 1]],
+    "latin_hypercube_centred": [[4, 2], [5, 3], [9, 2], [2, 4], [12, 1]],
+    "jittered_grid": [[2, 3], [3, 2], [4, 2], [5, 1], [2, 4], [6, 1]],
+    "reservoir_skip_start": [[6], [3], [10], [9], [7], [11]],
+    "reservoir_skip_next": [[11], [14], [17], [23], [26], [29]],
+    "alias_weights_from_float": [[[0.3, 0.7]], [[1.5, 2.25, 0.125]], [[1e-5, 1.0, 3.0]],
+                                 [[2.0**-60, 5.0]], [[7.0, 7.0, 1.0, 0.5]]],
+}
+D14["alias_build_float"] = D14["alias_weights_from_float"]
+# Functions with a closed or integer method (d14_fixed); the others run in mp and in the type.
+D14_FIXED = ("hypergeometric", "cholesky_lower", "alias_weights_from_float", "alias_build_float",
+             "latin_hypercube_centered", "latin_hypercube_centred", "jittered_grid",
+             "reservoir_skip_start", "reservoir_skip_next")
+# The f32-only names of the spec (latin_hypercube_*_f32) share the rows of their generic name.
+D14_F32 = ("latin_hypercube_centered_f32", "latin_hypercube_centred_f32")
+
+
+def rnd(typ: FloatType, v: object) -> object:
+    """Round a number, or each number of a nested list, to the type; leave integers."""
+    if isinstance(v, list):
+        return [rnd(typ, x) for x in v]
+    return typ.round(v) if isinstance(v, float) else v
+
+
+def flat(v: object) -> list:
+    """Return the numbers of a nested list in order."""
+    return [y for x in v for y in flat(x)] if isinstance(v, list) else [v]
+
+
+def _draw_poisson(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Poisson: one exact output."""
+    del fn
+    pb = importlib.import_module("gen_poisson_binomial")
+    return [pb.poisson(s, s.a.c(q[0]))], 0.0
+
+
+def _draw_binomial(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Binomial: one exact output."""
+    del fn
+    pb = importlib.import_module("gen_poisson_binomial")
+    return [pb.binomial(s, q[0], s.a.c(q[1]))], 0.0
+
+
+def _draw_multinomial(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Multinomial: exact counts."""
+    del fn
+    return importlib.import_module("gen_multinomial").draw(s, q[0], q[1]), 0.0
+
+
+def _draw_dirichlet(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Dirichlet or Fisher F: values with their error sizes."""
+    a = s.a
+    gd = importlib.import_module("gen_dirichlet")
+    out = gd.dirichlet(s, [a.c(x) for x in q[0]]) if fn == "dirichlet" else gd.fisher_f(
+        s, [a.c(x) for x in q])
+    return [v for v, _ in out], max(float(abs(v) + sc) for v, sc in out)
+
+
+def _draw_truncated(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Draw a normal truncated or normal between value with its error size."""
+    a = s.a
+    if fn == "normal_truncated":
+        v, sc = s.normal_truncated(a.c(q[0]), a.c(q[1]))
+    else:
+        v, sc = s.normal_between(*[a.c(x) for x in q])
+    return [v], float(abs(v) + sc)
+
+
+def _draw_mvn(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Multivariate normal: mean plus the lower factor times standard normals."""
+    del fn
+    a = s.a
+    n = len(q[0])
+    z = [s.standard_normal() for _ in range(n)]
+    low = [a.c(x) for x in q[1]]
+    out, size = [], 0.0
+    for j in range(n):
+        acc, sz = a.c(0.0), a.c(0.0)
+        for k in range(j + 1):
+            acc = acc + low[j * n + k] * z[k][0]
+            sz = sz + abs(low[j * n + k]) * z[k][1]
+        out.append(a.c(q[0][j]) + acc)
+        size = max(size, float(abs(q[0][j]) + 2 * sz + abs(out[-1])))
+    return out, size
+
+
+def _draw_sphere(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Draw a point on the unit sphere or in the unit ball."""
+    out = importlib.import_module("gen_sphere").sample(s, q[0], ball=fn == "unit_ball")
+    return out, 4.0 * q[0]
+
+
+D14_DRAW = {
+    "poisson": _draw_poisson, "binomial": _draw_binomial, "multinomial": _draw_multinomial,
+    "dirichlet": _draw_dirichlet, "fisher_f": _draw_dirichlet,
+    "normal_truncated": _draw_truncated, "normal_between": _draw_truncated,
+    "multivariate_normal": _draw_mvn, "unit_sphere": _draw_sphere, "unit_ball": _draw_sphere,
+}
+
+
+def d14_draw(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Return (outputs, scale) of one call; scale 0 marks exact outputs."""
+    return D14_DRAW[fn](fn, s, q)
+
+
+def d14_random(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Run the method in mp and in the type; None when a decision differs or is too close."""
+    nt = importlib.import_module("gen_normal_truncated")
+    runs = []
+    try:
+        for kind in ("mp", typ.name):
+            s = nt.TSampler(m.Arith(kind), typ, m.SplitMix64(seed), *ZIG)
+            runs.append((d14_draw(fn, s, q), s.decisions))
+    except m.RejectedError:
+        return None
+    (out, scale), dec = runs[0]
+    if [d for d, _ in dec] != [d for d, _ in runs[1][1]]:
+        return None
+    if any(mg < MARGIN[typ.name] for _, mg in dec):
+        return None
+    if scale == 0 and [int(v) for v in out] != [int(v) for v in runs[1][0][0]]:
+        return None
+    return out, scale
+
+
+def _fixed_hypergeometric(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Hypergeometric: one exact output."""
+    del typ, fn
+    hg = importlib.import_module("gen_hypergeometric")
+    return [hg.sample(*q, m.SplitMix64(seed))], 0.0, "-"
+
+
+def _fixed_alias(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Alias weights from float, or the alias table built from them."""
+    del typ, seed
+    af = importlib.import_module("gen_alias_float")
+    ints, lost = af.scaled(q[0])
+    if fn == "alias_weights_from_float":
+        return [lost, *ints], 0.0, "-"
+    total, th, al = m.alias_build(ints.copy())
+    return [total, *th, *al], 0.0, "-"
+
+
+def _fixed_cholesky(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Cholesky lower factor, with route X from numpy."""
+    del fn, seed
+    np = importlib.import_module("numpy")
+    mv = importlib.import_module("gen_multivariate_normal")
+    cov, low = mv.exact_chol(typ, q[0])
+    n = len(cov)
+    out = [low[i][j] if j <= i else 0 for i in range(n) for j in range(n)]
+    x = np.linalg.cholesky(np.array(cov, dtype=float)).flatten().tolist()
+    return out, float(max(abs(v) for v in flat(cov))) ** 0.5, j(x)
+
+
+def _fixed_latin(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Centered Latin hypercube: one shuffle per column."""
+    del typ, fn
+    n, d = q
+    rng = m.SplitMix64(seed)
+    out = [0] * (n * d)
+    for c in range(d):
+        perm = list(range(n))
+        m.shuffle(perm, rng)
+        for i, p in enumerate(perm):
+            out[i * d + c] = mpmath.mpf(2 * p + 1) / (2 * n)
+    return out, 1.0, "-"
+
+
+def _fixed_jittered(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Jittered grid: one open uniform per coordinate of each cell."""
+    del fn
+    k, d = q
+    rng = m.SplitMix64(seed)
+    out = []
+    for p in range(k**d):
+        for c in range(d):
+            digit = (p // (k ** (d - c - 1))) % k
+            u = mpmath.mpf(m.uniform_open_value(rng.next(), typ.m))
+            out.append((mpmath.mpf(digit) + u) / k)
+    return out, 1.0, "-"
+
+
+def _fixed_reservoir(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Reservoir skip start or next; None when the skip or slot differs between mp and the type."""
+    rs = importlib.import_module("gen_reservoir_skip")
+    mp_kind = "mp32" if typ.name == "f32" else "mp"
+    hi, lo = rs.replay(q[0], seed, mp_kind), rs.replay(q[0], seed, typ.name)
+    w0 = hi[0][2]
+    if fn == "reservoir_skip_start":
+        return [w0], abs(w0) * (2.0 + abs(float(mpmath.log(w0)))), "-"
+    if hi[1][:2] != lo[1][:2]:
+        return None
+    w1 = hi[1][2]
+    return [hi[1][0], hi[1][1], w1], abs(w1) * (4.0 + abs(float(mpmath.log(w1)))), "-"
+
+
+D14_FIXED_FN = {
+    "hypergeometric": _fixed_hypergeometric,
+    "alias_weights_from_float": _fixed_alias, "alias_build_float": _fixed_alias,
+    "cholesky_lower": _fixed_cholesky,
+    "latin_hypercube_centered": _fixed_latin, "latin_hypercube_centred": _fixed_latin,
+    "jittered_grid": _fixed_jittered,
+    "reservoir_skip_start": _fixed_reservoir, "reservoir_skip_next": _fixed_reservoir,
+}
+
+
+def d14_fixed(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Return (outputs, scale, route X) of the functions with a closed or integer method."""
+    f = D14_FIXED_FN.get(fn)
+    return None if f is None else f(typ, fn, q, seed)
+
+
+def _d14_args(typ: FloatType, fn: str, raw: list) -> list:
+    """Round the parameters of one set to the type; multivariate_normal takes its factor."""
+    q = [rnd(typ, x) for x in raw]
+    if fn == "multivariate_normal":
+        mv = importlib.import_module("gen_multivariate_normal")
+        _c, low = mv.exact_chol(typ, q[1])
+        q = [q[0], [typ.round(float(v)) for r in low for v in r]]
+    return q
+
+
+def _d14_ab(fn: str, q: list) -> tuple:
+    """Return the a and b columns of one row."""
+    if fn == "multinomial":
+        return [q[0]], q[1]
+    if fn == "multivariate_normal":
+        return q[0], q[1]
+    if isinstance(q[0], list):
+        return flat(q[0]), "-"
+    return q, "-"
+
+
+def _d14_got(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Return (outputs, scale, route X) of one seed, or None."""
+    if fn in D14_FIXED:
+        return d14_fixed(typ, fn, q, seed)
+    r = d14_random(typ, fn, q, seed)
+    return None if r is None else (*r, "-")
+
+
+def d14_rows(typ: FloatType) -> list:
+    """Return the D1.4 rows of one type: (fn, type, seed, a, b, outputs, scale, route X)."""
+    rows = []
+    for fn, sets in D14.items():
+        for k, raw in enumerate(sets):
+            q = _d14_args(typ, fn, raw)
+            # One row per parameter set: the first seed whose decisions are safe.
+            for seed in range(D14_SEED0 + 10 * k, D14_SEED0 + 10 * k + 6):
+                got = _d14_got(typ, fn, q, seed)
+                if got is None:
+                    continue
+                out, scale, x = got
+                a, b = _d14_ab(fn, q)
+                rows.append((fn, typ.name, seed, a, b, out, scale, x))
+                if typ.name == "f32" and f"{fn}_f32" in D14_F32:
+                    rows.append((f"{fn}_f32", typ.name, seed, a, b, out, scale, x))
+                break
+    return rows
+
+
+def d14_text(v: SupportsFloat) -> str:
+    """Return one output as text: an integer exactly, a float with 17 digits."""
+    if isinstance(v, int):
+        return str(v)
+    return f"{float(v):.16e}"
+
+
+def write_d14(fh: TextIO, rows: list) -> None:
+    """Write the D1.4 rows; a, b and o are lists joined by ';'."""
+    for fn, t, seed, a, b, out, scale, x in rows:
+        bt = "-" if b == "-" else j(b)
+        o = ";".join(d14_text(v) for v in out)
+        fh.write(f"{fn}\t{t}\t{seed}\t{j(a)}\t{bt}\t{o}\t{scale:.6e}\t{x}\t-\td14\n")
+
+
 def main() -> None:
     """Write the table, or with `--law DIR` check the sample files of DIR."""
     ap = argparse.ArgumentParser()
@@ -364,6 +677,7 @@ def main() -> None:
         rows.extend(other_rows(typ, used))
         rows.extend(branch_rows(typ))
     exact = [r for typ in (m.F64, m.F32) for r in exact_rows(typ)] + int_rows()
+    d14 = [r for typ in (m.F64, m.F32) for r in d14_rows(typ)]
     out = pathlib.Path(ns.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     up = "none" if ns.upstream_src is None else "given"
@@ -381,6 +695,10 @@ def main() -> None:
             "total, threshold, alias; uniform_open: the value of the first word of the seed); "
             "type int: integer arguments only; branch: ziggurat branch of the first word\n"
         )
+        fh.write(
+            "# D1.4 rows (branch d14): a, b and o are lists joined by ';'; integer outputs are "
+            "exact, float outputs within 16 eps scale; upstream: numpy route X (cholesky_lower)\n"
+        )
         fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\tindex\tbranch\n")
         for fn, t, seed, args, o, scale, idx, *br in rows:
             a = repr(args[0]) if args else "-"
@@ -391,6 +709,7 @@ def main() -> None:
             a = j(args[0]) if args and isinstance(args[0], list) else (j(args[:1]) if args else "-")
             b = j(args[1:2]) if len(args) > 1 else "-"
             fh.write(f"{fn}\t{t}\t{seed}\t{a}\t{b}\t{o}\t0\t-\t{idx}\t-\n")
+        write_d14(fh, d14)
 
 
 if __name__ == "__main__":
