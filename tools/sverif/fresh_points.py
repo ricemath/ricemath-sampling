@@ -1,4 +1,4 @@
-"""Fresh oracle points for the six inversion samplers (SVERIF-2, D2.5, D2.13).
+"""Fresh oracle points for the float samplers (SVERIF-2, D2.5, D2.13; SVERIF-FIX-1, F1).
 
 Route O: the method of tools/oracle/methods.py in mpmath at 60 digits on a seed that no row of
 tests/fixtures/ uses. Needs mpmath and numpy (a venv under target/sverif-venv is searched).
@@ -20,6 +20,7 @@ for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 
 m = importlib.import_module("methods")
+tables = importlib.import_module("tables")
 mpmath = importlib.import_module("mpmath")
 
 # Parameter sets: main range, near the ends, each side of the shape 1 switch.
@@ -31,7 +32,23 @@ CASES = {
     "cauchy": [[0.0, 1.0], [2.5, 0.125], [-40.0, 9.0], [1e5, 1e-5]],
     "pareto": [[1.5, 0.7], [0.999, 2.0], [1.001, 2.0], [3.0, 1e-3], [8.0, 11.0]],
 }
+ZIG: tuple = ([], [])
 SEEDS = (900101, 900102)
+FSEEDS = (900201, 900202, 900203)
+MARGIN = {"f64": 2.0**-40, "f32": 2.0**-14}
+# Other float functions: (function, parameter sets). Seeds FSEEDS, draw 0, none in tests/fixtures/.
+OTHER = {
+    "standard_normal": [[]],
+    "normal": [[0.5, 2.0], [-30.0, 0.125]],
+    "normal_tail": [[0.75], [3.0]],
+    "gamma": [[2.25, 1.5], [0.35, 4.0], [40.0, 0.5]],
+    "beta": [[1.5, 2.5], [0.4, 6.0]],
+    "chi_squared": [[2.0], [7.0]],
+    "student_t": [[4.0], [2.5]],
+    "uniform_fine": [[]],
+}
+# Index functions: (function, [n, dim] sets); the row is output value `index` of one call.
+STRATA = {"stratified": [[6.0, 0.0], [9.0, 0.0]], "latin_hypercube": [[5.0, 2.0], [7.0, 3.0]]}
 
 
 def fixture_keys() -> set:
@@ -47,6 +64,54 @@ def fixture_keys() -> set:
     return keys
 
 
+def draw_other(s, fn: str, q: list):
+    """Return (value, scale) of one draw of a float function."""
+    if fn == "uniform_fine":
+        v = s.fine()
+        return v, abs(v)
+    if fn == "standard_normal":
+        return s.standard_normal()
+    return getattr(s, fn)(*q)
+
+
+def other_rows(typ, used: set) -> list:
+    """Return rows of the functions of OTHER, and of STRATA, for one type."""
+    rows = []
+    for fn, sets in OTHER.items():
+        for params in sets:
+            args = [typ.round(p) for p in params]
+            if (fn, tuple(args)) in used:
+                continue
+            for seed in FSEEDS:
+                try:
+                    runs = []
+                    for kind in ("mp", typ.name):
+                        s = m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed), ZIG[0], ZIG[1])
+                        runs.append((draw_other(s, fn, [s.a.c(a) for a in args]), s.decisions))
+                except m.RejectedError:
+                    continue
+                (value, scale), dec = runs[0]
+                if [d for d, _ in dec] != [d for d, _ in runs[1][1]]:
+                    continue
+                if any(mg < MARGIN[typ.name] for _, mg in dec):
+                    continue
+                if abs(value) > typ.max or 0 < abs(value) < typ.tiny:
+                    continue
+                sc = float(abs(value) + scale) if fn != "uniform_fine" else float(abs(value))
+                rows.append((fn, typ.name, seed, args, float(value), sc, 0))
+    for fn, sets in STRATA.items():
+        for n, dim in sets:
+            for seed in FSEEDS[:2]:
+                s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
+                n_i, d_i = int(n), max(int(dim), 1)
+                vals = s.stratified(n_i) if fn == "stratified" else s.latin_hypercube(n_i, d_i)
+                for i in (0, len(vals) // 2, len(vals) - 1):
+                    v = vals[i]
+                    rows.append((fn, typ.name, seed, [n, dim] if dim else [n], float(v),
+                                 float(2 * abs(v)), i))
+    return rows
+
+
 def main() -> None:
     """Write the table."""
     ap = argparse.ArgumentParser()
@@ -55,6 +120,9 @@ def main() -> None:
     ns = ap.parse_args()
     mpmath.mp.dps = 60
     used = fixture_keys()
+    global ZIG
+    _r, _v, xs, fs, _w = tables.table()
+    ZIG = ([float(x) for x in xs], [float(x) for x in fs])
     rows = []
     for typ in (m.F64, m.F32):
         for fn, sets in CASES.items():
@@ -70,7 +138,8 @@ def main() -> None:
                         continue
                     lp = abs(float(mpmath.log(p)))
                     scale = float(abs(value)) + sum(abs(a) for a in args) * (1.0 + lp)
-                    rows.append((fn, typ.name, seed, args, float(value), scale))
+                    rows.append((fn, typ.name, seed, args, float(value), scale, 0))
+        rows.extend(other_rows(typ, used))
     out = pathlib.Path(ns.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     up = "none" if ns.upstream_src is None else "given"
@@ -80,12 +149,13 @@ def main() -> None:
             f"mpmath {mpmath.__version__} upstream {up}\n"
         )
         fh.write(
-            "# route O at 60 digits; seed = SplitMix64 seed, draw 0; o has 17 significant digits\n"
+            "# route O at 60 digits; seed = SplitMix64 seed, draw 0; index = output position (stratified, latin_hypercube: a = n, b = dim); o has 17 significant digits\n"
         )
-        fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\n")
-        for fn, t, seed, args, o, scale in rows:
+        fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\tindex\n")
+        for fn, t, seed, args, o, scale, idx in rows:
+            a = repr(args[0]) if args else "-"
             b = repr(args[1]) if len(args) > 1 else "-"
-            fh.write(f"{fn}\t{t}\t{seed}\t{args[0]!r}\t{b}\t{o:.16e}\t{scale:.6e}\t-\n")
+            fh.write(f"{fn}\t{t}\t{seed}\t{a}\t{b}\t{o:.16e}\t{scale:.6e}\t-\t{idx}\n")
 
 
 if __name__ == "__main__":
