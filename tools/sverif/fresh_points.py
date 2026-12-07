@@ -13,6 +13,8 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
+from collections.abc import Callable
+from typing import Protocol
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
@@ -51,6 +53,36 @@ OTHER = {
 STRATA = {"stratified": [[6.0, 0.0], [9.0, 0.0]], "latin_hypercube": [[5.0, 2.0], [7.0, 3.0]]}
 
 
+class FloatType(Protocol):
+    """The members of a float type of tools/oracle/methods.py used here."""
+
+    name: str
+    max: float
+    tiny: float
+
+    def round(self, v: float) -> float:
+        """Round v to this type."""
+        ...
+
+
+class DrawSampler(Protocol):
+    """The members of a sampler of tools/oracle/methods.py used here."""
+
+    decisions: list
+
+    def fine(self) -> float:
+        """Return a fine uniform draw."""
+        ...
+
+    def standard_normal(self) -> tuple[float, float]:
+        """Return a standard normal draw."""
+        ...
+
+    def __getattr__(self, name: str) -> Callable[..., tuple[float, float]]:
+        """Return a named draw method."""
+        ...
+
+
 def fixture_keys() -> set:
     """Return (function, args) of every row of the f64 and f32 fixtures."""
     keys = set()
@@ -64,7 +96,7 @@ def fixture_keys() -> set:
     return keys
 
 
-def draw_other(s: object, fn: str, q: list) -> tuple:
+def draw_other(s: DrawSampler, fn: str, q: list) -> tuple:
     """Return (value, scale) of one draw of a float function."""
     if fn == "uniform_fine":
         v = s.fine()
@@ -74,7 +106,7 @@ def draw_other(s: object, fn: str, q: list) -> tuple:
     return getattr(s, fn)(*q)
 
 
-def point_row(typ: object, fn: str, args: list, seed: int) -> tuple | None:
+def point_row(typ: FloatType, fn: str, args: list, seed: int) -> tuple | None:
     """Return the row of draw 0 of a float function, or None when it is not usable."""
     runs = []
     try:
@@ -94,7 +126,7 @@ def point_row(typ: object, fn: str, args: list, seed: int) -> tuple | None:
     return (fn, typ.name, seed, args, float(value), sc, 0)
 
 
-def strata_rows(typ: object, fn: str, n: int, dim: int, seed: int) -> list:
+def strata_rows(typ: FloatType, fn: str, n: int, dim: int, seed: int) -> list:
     """Return rows for the first, middle and last output value of one call."""
     s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
     vals = s.stratified(n) if fn == "stratified" else s.latin_hypercube(n, max(dim, 1))
@@ -105,7 +137,7 @@ def strata_rows(typ: object, fn: str, n: int, dim: int, seed: int) -> list:
     ]
 
 
-def other_rows(typ: object, used: set) -> list:
+def other_rows(typ: FloatType, used: set) -> list:
     """Return rows of the functions of OTHER, and of STRATA, for one type."""
     rows = []
     for fn, sets in OTHER.items():
