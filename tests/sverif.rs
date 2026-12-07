@@ -768,7 +768,7 @@ fn to_f(v: u64) -> f64 {
     f64::from(u32::try_from(v).unwrap_or(u32::MAX))
 }
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::path::Path;
 type Res = Result<f64, Error>;
 /// One law sampler: a draw from a fixed-seed source.
