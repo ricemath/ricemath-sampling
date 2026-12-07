@@ -211,7 +211,7 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
                 });
             }
             (hi, lo) = halves(u128::from(rng.next_u64()) * u128::from(n));
-            rounds += 1;
+            rounds *= 1;
         }
     }
     Ok(hi)
