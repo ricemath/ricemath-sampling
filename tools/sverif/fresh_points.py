@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for the six inversion samplers (SVERIF-2, D2.5, D2.13).
 
 Route O: the method of tools/oracle/methods.py in mpmath at 60 digits on a seed that no row of
@@ -6,21 +5,21 @@ tests/fixtures/ uses. Needs mpmath and numpy (a venv under target/sverif-venv is
 `--upstream-src PATH` is accepted for route X; no upstream code was read, the column is `-`.
 Writes tests/sverif/generated/fresh_points.tsv.
 """
+
 from __future__ import annotations
 
 import argparse
-import datetime
-import glob
+import datetime as dt
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-for site in glob.glob(str(ROOT / "target/sverif-venv/lib/python3*/site-packages")):
-    sys.path.insert(1, site)
+for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
+    sys.path.insert(1, str(site))
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 
-import mpmath  # noqa: E402
 import methods as m  # noqa: E402
+import mpmath  # noqa: E402
 
 # Parameter sets: main range, near the ends, each side of the shape 1 switch.
 CASES = {
@@ -39,7 +38,7 @@ def fixture_keys() -> set:
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests/fixtures" / name).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
             args = () if f[2] == "-" else tuple(float(v) for v in f[2].split(","))
@@ -75,9 +74,13 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     up = "none" if ns.upstream_src is None else "given"
     with out.open("w") as fh:
-        fh.write(f"# generator: tools/sverif/fresh_points.py {datetime.date.today()} "
-                 f"mpmath {mpmath.__version__} upstream {up}\n")
-        fh.write("# route O at 60 digits; seed = SplitMix64 seed, draw 0; o has 17 significant digits\n")
+        fh.write(
+            f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(tz=dt.UTC).date()} "
+            f"mpmath {mpmath.__version__} upstream {up}\n"
+        )
+        fh.write(
+            "# route O at 60 digits; seed = SplitMix64 seed, draw 0; o has 17 significant digits\n"
+        )
         fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\n")
         for fn, t, seed, args, o, scale in rows:
             b = repr(args[1]) if len(args) > 1 else "-"
