@@ -5,3 +5,4 @@ Plan: read AGENTS.md, fresh_points.py, sverif.rs, report F1; then generate and t
 - 07:02 generator extended (11 exact fns + ziggurat branch rows), tsv regenerated; next Rust test
 - 07:02 Rust fresh_exact_points + coverage/branch/integers checks written; running tests
 - 07:03 20 sverif tests pass, clippy clean; next report update and gate
+- 07:03 report updated (D2.1,3,4,6,8-11,14 yes; D2.13 still SKIPPED: D1.4 not done); gate running
