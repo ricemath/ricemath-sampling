@@ -279,14 +279,35 @@ const EDGE_KINDS: [(&str, [&str; 4]); 5] = [
     ("exponential", ["rate", "rate", "rate", "ok"]),
     ("geometric", ["p", "p", "p", "p"]),
     ("bernoulli", ["p", "ok", "p", "p"]),
-    ("chi_squared", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
-    ("student_t", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
+    (
+        "chi_squared",
+        [
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "ok",
+        ],
+    ),
+    (
+        "student_t",
+        [
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "ok",
+        ],
+    ),
 ];
 fn c_kind(code: i32, d: &RmSamplingErrorDetail) -> String {
     if code == 0 {
         return "ok".to_owned();
     }
-    let bytes: Vec<u8> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let bytes: Vec<u8> = d
+        .field
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8(bytes).unwrap()
 }
 macro_rules! edge_call {
@@ -295,7 +316,15 @@ macro_rules! edge_call {
         let mut out = $out;
         let mut d = detail(false);
         // SAFETY: output, detail and source are disjoint live values, with a valid callback.
-        let code = unsafe { $f($x, Some(splitmix), ptr::from_mut(&mut source).cast(), &mut out, &mut d) };
+        let code = unsafe {
+            $f(
+                $x,
+                Some(splitmix),
+                ptr::from_mut(&mut source).cast(),
+                &mut out,
+                &mut d,
+            )
+        };
         c_kind(code, &d)
     }};
 }
