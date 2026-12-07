@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-07 mpmath 1.3.0 upstream none
+# generator: tools/sverif/fresh_points.py 2026-12-07 mpmath 1.4.1 upstream none
 # route O at 60 digits; seed = SplitMix64 seed, draw 0; index = output position (stratified, latin_hypercube: a = n, b = dim); o has 17 significant digits
 function	type	seed	a	b	o	scale	upstream	index
 exponential	f64	900101	0.37	-	6.8009086045865669e-02	1.805130e+00	-	0
