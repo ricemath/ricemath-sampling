@@ -352,7 +352,7 @@ fn d5_16_short_buffer_gives_a_status_and_keeps_the_next_element() {
     let (mut threshold, mut alias, mut work, mut total) = ([7_u64; 3], [7_u32; 3], [7_u32; 3], 9_u64);
     let mut d = detail(false);
     // SAFETY: each length is at most the length of its live buffer; threshold is one short.
-    let code = unsafe { rm_sampling_alias_build(weights.as_ptr(), 3, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 3, work.as_mut_ptr(), 3, &mut total, &mut d) };
+    let code = unsafe { rm_sampling_alias_build(weights.as_ptr(), 3, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 3, work.as_mut_ptr(), 3, ptr::from_mut(&mut total), ptr::from_mut(&mut d)) };
     assert_ne!(code, 0);
     assert_eq!(c_kind(code, &d), "threshold");
     assert_eq!((threshold[2], total), (7, 9));
@@ -360,7 +360,7 @@ fn d5_16_short_buffer_gives_a_status_and_keeps_the_next_element() {
     let mut source = Source { state: 1, calls: 0 };
     let mut d = detail(false);
     // SAFETY: out holds 4 live elements and the call gets 3 (one short of n * dim = 4).
-    let code = unsafe { rm_sampling_latin_hypercube(2, out.as_mut_ptr(), 3, perm.as_mut_ptr(), 2, Some(splitmix), ptr::from_mut(&mut source).cast(), &mut d) };
+    let code = unsafe { rm_sampling_latin_hypercube(2, out.as_mut_ptr(), 3, perm.as_mut_ptr(), 2, Some(splitmix), ptr::from_mut(&mut source).cast(), ptr::from_mut(&mut d)) };
     assert_ne!(code, 0);
     assert_eq!(c_kind(code, &d), "out");
     assert_eq!(out[3].to_bits(), 7.0_f64.to_bits());
