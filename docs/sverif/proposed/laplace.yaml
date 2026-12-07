@@ -1,0 +1,27 @@
+# Draft spec (proposed, not in spec/); values come from tools/oracle generators, never typed by hand.
+name: laplace
+module: inversion
+status: proposed
+row: PROPOSED-LAPLACE
+functions: [laplace]
+signatures: |
+  pub fn laplace<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+summary: "the double exponential law by inversion with both deep tails, in the form of the other inversion samplers"
+fixture: ../data/laplace.tsv laplace
+formula: "side bit and p = uniform_fine / 2 as in inversion.rs; y = location -/+ scale ln(2 p) with the sign of the side"
+range_note: "location finite, scale finite > 0 (InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "Devroye (1986), inversion (already in PROVENANCE.md; locator to be read before the row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the stated inversion in mpmath at 60 digits on the same words"
+    test: tests/laplace.rs
+  - route: X
+    what: "scipy.stats.laplace ppf and isf at the same tail probability (as the other inversion rows)"
+    test: tests/laplace.rs
+  - route: P
+    what: "support, the same seed gives the same bits, input errors draw no word, symmetry of the two sides"
+    test: tests/laplace.rs
+types: [f32, f64]

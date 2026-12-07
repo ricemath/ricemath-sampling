@@ -1,0 +1,27 @@
+# Draft spec (proposed, not in spec/); values come from tools/oracle generators, never typed by hand.
+name: negative_binomial
+module: bernoulli
+status: proposed
+row: PROPOSED-NEGATIVE-BINOMIAL
+functions: [negative_binomial]
+signatures: |
+  pub fn negative_binomial<T: Float, R: RandomSource>(r: T, p: T, rng: &mut R) -> Result<u64, Error>
+summary: "failures before r successes of probability p, by a gamma mix then a Poisson sample (r may be a real)"
+fixture: ../data/negative_binomial.tsv negative_binomial
+formula: "g = gamma(r, (1 - p) / p); y = poisson(g); words as gamma then poisson"
+range_note: "r finite > 0, p in (0, 1] (InvalidInput with the name); NoConvergence as the parts; p = 1 gives 0 with no draw"
+citations:
+  - source: "Gamma-Poisson mixture (textbook topic; locator to be read before the row)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer and mpmath replay of gamma then poisson on the same words (the two existing oracle methods)"
+    test: tests/negative_binomial.rs
+  - route: X
+    what: "scipy.stats.nbinom pmf for chi-square checks of mirror samples"
+    test: tests/negative_binomial.rs
+  - route: P
+    what: "support, the same seed gives the same bits, input errors draw no word, mean r (1 - p) / p of many samples"
+    test: tests/negative_binomial.rs
+types: [f32, f64]
