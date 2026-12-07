@@ -1,0 +1,3 @@
+# demand-f5aaa3cc notes
+Task: extend tools/sverif/fresh_points.py so fresh_points.tsv covers all 48 functions (>=3 rows each, f64 and f32 where spec names it), none equal to tests/fixtures rows; extend tests/sverif.rs to compare every row; update report F1.
+Plan: read AGENTS.md, fresh_points.py, sverif.rs, report F1; then generate and test.
