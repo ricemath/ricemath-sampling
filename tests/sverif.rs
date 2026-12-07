@@ -2153,8 +2153,8 @@ fn d2_2_uniform_fine_formula_and_leading_zero_word() {
 
 /// D5.15 call table: the result kind of each function for the inputs NaN, 0, -1 and the largest
 /// finite value. `ok` is a success; any other entry is the argument named by `InvalidInput`.
-/// The same table is copied into capi/tests/checks.rs, wasm/tests/replay.mjs,
-/// go/replay_test.go and python/tests/test_part1.py; this test proves that Rust gives it.
+/// The same table is copied into `capi/tests/checks.rs`, `wasm/tests/replay.mjs`,
+/// `go/replay_test.go` and `python/tests/test_part1.py`; this test proves that Rust gives it.
 const EDGE_KINDS: [(&str, [&str; 4]); 5] = [
     ("exponential", ["rate", "rate", "rate", "ok"]),
     ("geometric", ["p", "p", "p", "p"]),
@@ -2179,10 +2179,10 @@ const EDGE_KINDS: [(&str, [&str; 4]); 5] = [
     ),
 ];
 
-fn kind<V>(result: Result<V, Error>) -> String {
+fn kind<V>(result: &Result<V, Error>) -> String {
     match result {
         Ok(_) => "ok".to_owned(),
-        Err(Error::InvalidInput { name, .. }) => name.to_owned(),
+        Err(Error::InvalidInput { name, .. }) => (*name).to_owned(),
         Err(e) => format!("{e:?}"),
     }
 }
@@ -2191,11 +2191,11 @@ fn edge_kind<T: ricemath_sampling::Float>(function: &str, x: T) -> String {
     use ricemath_sampling::{bernoulli, geometric};
     let mut g = rng::SplitMix64::new(1);
     match function {
-        "exponential" => kind(exponential(x, &mut g)),
-        "geometric" => kind(geometric(x, &mut g)),
-        "bernoulli" => kind(bernoulli(x, &mut g)),
-        "chi_squared" => kind(chi_squared(x, &mut g)),
-        "student_t" => kind(student_t(x, &mut g)),
+        "exponential" => kind(&exponential(x, &mut g)),
+        "geometric" => kind(&geometric(x, &mut g)),
+        "bernoulli" => kind(&bernoulli(x, &mut g)),
+        "chi_squared" => kind(&chi_squared(x, &mut g)),
+        "student_t" => kind(&student_t(x, &mut g)),
         other => panic!("no edge function {other}"),
     }
 }
@@ -2224,12 +2224,12 @@ fn d5_16_short_buffer_names_the_argument() {
     let weights = [3_u64, 0, 1];
     let (mut threshold, mut alias, mut work) = ([7_u64; 3], [7_u32; 3], [7_u32; 3]);
     let short = alias_build(&weights, &mut threshold[..2], &mut alias, &mut work);
-    assert_eq!(kind(short), "threshold");
+    assert_eq!(kind(&short), "threshold");
     assert_eq!(threshold, [7; 3]);
     let (mut out, mut perm) = ([7.0_f64; 4], [7_u32; 2]);
     let mut g = rng::SplitMix64::new(1);
     assert_eq!(
-        kind(latin_hypercube(2, &mut out[..3], &mut perm, &mut g)),
+        kind(&latin_hypercube(2, &mut out[..3], &mut perm, &mut g)),
         "out"
     );
     assert_eq!(out[3].to_bits(), 7.0_f64.to_bits());
