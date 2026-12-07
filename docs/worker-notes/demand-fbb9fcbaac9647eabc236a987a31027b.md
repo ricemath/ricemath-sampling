@@ -4,3 +4,4 @@ Add Rust tests in tests/sverif.rs that compare name sets of Rust/C/wasm/Go/Pytho
 then update the D5 rows of the report with yes/no + command + output (or SKIPPED + missing tool).
 Keep tools/gate.sh green.
 - appended D5.14/D6.6 name tests to tests/sverif.rs; running them
+- name tests pass (2/2); next collect D5 evidence from gate/binding runs
