@@ -119,7 +119,7 @@ Fix row R2-4 (binding equality): D5.3 (panic part), D5.5, D5.7, D5.9, D5.11, D5.
 | D7.3 | yes | see D2.15: the only test tolerance wider than the row k (tests/sverif.rs, 64 eps scale) is now 16. Route O replays use the k of the row (tests/common/mod.rs). The other literal bounds (tests/dirichlet.rs:102, tests/multivariate_normal.rs:92, tests/sphere.rs:82, tests/sverif.rs sum 1e-12) are route P properties with no numeric spec tolerance |
 | D7.4 | yes | `grep -rn "#[ignore" tests src capi wasm` with no `=` prints nothing |
 | D7.5 | yes | tests/sverif.rs mutant_docs_count_every_missed_mutant_with_a_reason (fix row R2-5): in each of the 4 docs/mutants files missed = killed + equivalent + not yet killed (29 = 13 + 11 + 5; 5 = 4 + 1; 16 = 5 + 11; 1 = 0 + 1); the equivalent tables have that many rows, each with a reason; the 5 open mutants of file 1 are listed with the reason "Each needs an input where two floats are exactly equal" and are killed in file 3 |
-| D7.6 | SKIPPED | not checked in this row: no scratch-copy mutation run (fix row R2-5 changes tests only); docs/mutants gives the cargo-mutants evidence (finding F1) |
+| D7.6 | SKIPPED | recheck 2: still no scratch-copy mutation run (follow-up R3-3). Recheck 1: not checked in this row: no scratch-copy mutation run (fix row R2-5 changes tests only); docs/mutants gives the cargo-mutants evidence (finding F1) |
 | D7.7 | yes | tools/gate.sh last line GATE GREEN; `grep -rn "#[allow" src` prints nothing |
 
-SVERIF: B 2026-12-07 46316b14
+SVERIF: C 2026-12-07 355e3406
