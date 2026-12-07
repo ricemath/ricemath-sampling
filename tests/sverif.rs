@@ -2188,9 +2188,9 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
     let manifest = read("Cargo.toml").replace(r#"members = ["capi", "wasm"]"#, "members = []");
     std::fs::write(dir.join("Cargo.toml"), manifest).expect("manifest");
     let path = dir.join(file);
-    let text = std::fs::read_to_string(&path).expect("mutant file");
-    assert_eq!(text.matches(from).count(), 1, "{name}: the edit site is unique");
-    std::fs::write(&path, text.replacen(from, to, 1)).expect("mutate");
+    let body = std::fs::read_to_string(&path).expect("mutant file");
+    assert_eq!(body.matches(from).count(), 1, "{name}: the edit site is unique");
+    std::fs::write(&path, body.replacen(from, to, 1)).expect("mutate");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let out = Command::new(cargo)
         .args(["test", "--offline", "--test", test])
@@ -2373,15 +2373,20 @@ fn d3_15_subnormal_p_and_the_float_below_one() {
     assert!((0..5000).all(|_| bernoulli(below, g).expect("below")));
 }
 
+/// A small count as f64 (exact below 2^32).
+fn fu(v: usize) -> f64 {
+    to_f(u64::try_from(v).unwrap_or(u64::MAX))
+}
+
 /// Kolmogorov-Smirnov distance of `xs` to the standard exponential law.
 fn ks_exponential(mut xs: Vec<f64>) -> f64 {
     xs.sort_by(f64::total_cmp);
-    let n = xs.len() as f64;
+    let n = fu(xs.len());
     xs.iter()
         .enumerate()
         .map(|(i, x)| {
             let c = 1.0 - (-x).exp();
-            (c - i as f64 / n).abs().max(((i + 1) as f64 / n - c).abs())
+            (c - fu(i) / n).abs().max((fu(i + 1) / n - c).abs())
         })
         .fold(0.0, f64::max)
 }
@@ -2403,38 +2408,36 @@ fn d3_10_gamma_switch_ks_at_one() {
 /// Chi-squared statistic of the counts against the probabilities (the last bin is the rest),
 /// and its 1e-3 critical value (Wilson and Hilferty, z = 3.0902).
 fn chi_squared_check(counts: &[u64], probs: &[f64], n: u64, what: &str) {
-    let nf = n as f64;
+    let nf = to_f(n);
     let mut rest = 1.0;
     let mut stat = 0.0;
     for (c, p) in counts.iter().zip(probs) {
         rest -= p;
         let e = nf * p;
-        stat += (*c as f64 - e).powi(2) / e;
+        stat += (to_f(*c) - e).powi(2) / e;
     }
     let tail: u64 = n - counts.iter().sum::<u64>();
     let e = nf * rest.max(1e-12);
-    stat += (tail as f64 - e).powi(2) / e;
-    let df = counts.len() as f64;
+    stat += (to_f(tail) - e).powi(2) / e;
+    let df = fu(counts.len());
     let k = 2.0 / (9.0 * df);
     let crit = df * (1.0 - k + 3.0902 * k.sqrt()).powi(3);
     assert!(stat < crit, "{what}: chi-squared {stat}, critical {crit}");
 }
 
 #[test]
-fn d3_19_switches_chi_squared_and_tail_switches() {
+fn d3_19_switches_chi_squared() {
     use ricemath_sampling::bernoulli::{binomial, poisson};
-    use ricemath_sampling::normal::normal_truncated;
-    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
     let n = 20_000_u64;
     let g = &mut rng::SplitMix64::new(4711);
     for mean in [9.9_f64, 10.1, 29.9, 30.1] {
         // Bins 0..=k with expected count at least 5; pmf by the recurrence p(i) = p(i-1) m / i.
         let mut probs = vec![(-mean).exp()];
-        while probs.len() < (mean * 2.0) as usize {
-            let i = probs.len() as f64;
+        while fu(probs.len()) < mean * 2.0 {
+            let i = fu(probs.len());
             probs.push(probs[probs.len() - 1] * mean / i);
         }
-        let lo = probs.iter().position(|p| *p * n as f64 >= 5.0).unwrap_or(0);
+        let lo = probs.iter().position(|p| *p * to_f(n) >= 5.0).unwrap_or(0);
         let head: f64 = probs[..=lo].iter().sum();
         let mut ps = vec![head];
         ps.extend_from_slice(&probs[lo + 1..]);
@@ -2452,11 +2455,11 @@ fn d3_19_switches_chi_squared_and_tail_switches() {
         let mut probs = vec![(1.0 - p).powi(i32::try_from(t).expect("t"))];
         for i in 1..=t {
             let prev = probs[probs.len() - 1];
-            probs.push(prev * (t - i + 1) as f64 / i as f64 * p / (1.0 - p));
+            probs.push(prev * to_f(t - i + 1) / to_f(i) * p / (1.0 - p));
         }
         let keep: Vec<f64> = probs.into_iter().take_while(|_| true).collect();
-        let first = keep.iter().position(|q| *q * n as f64 >= 5.0).unwrap_or(0);
-        let last = keep.iter().rposition(|q| *q * n as f64 >= 5.0).unwrap_or(0);
+        let first = keep.iter().position(|q| *q * to_f(n) >= 5.0).unwrap_or(0);
+        let last = keep.iter().rposition(|q| *q * to_f(n) >= 5.0).unwrap_or(0);
         let mut ps = vec![keep[..=first].iter().sum::<f64>()];
         ps.extend_from_slice(&keep[first + 1..last]);
         let mut counts = vec![0_u64; ps.len()];
@@ -2469,9 +2472,16 @@ fn d3_19_switches_chi_squared_and_tail_switches() {
         }
         chi_squared_check(&counts, &ps, n, &format!("binomial {t} {p}"));
     }
+}
+
+#[test]
+fn d3_19_normal_truncated_switches() {
+    use ricemath_sampling::normal::normal_truncated;
+    let n = 20_000_u64;
+    let g = &mut rng::SplitMix64::new(4712);
     // normal_truncated: both sides of width 1 / max(lower, 1) (lower = 2) and sqrt(2 pi)
     // (lower = -1.25); the two means agree within 6 standard errors and stay in range.
-    let s2pi = (2.0 * std::f64::consts::PI).sqrt();
+    let s2pi = (2.0 * core::f64::consts::PI).sqrt();
     for (lower, upper) in [(2.0_f64, 2.5_f64), (-1.25, s2pi - 1.25)] {
         let above = f64::from_bits(upper.to_bits() + 1);
         let mut means = [0.0; 2];
@@ -2482,11 +2492,17 @@ fn d3_19_switches_chi_squared_and_tail_switches() {
                 assert!(v >= lower && v <= up, "{lower} {up}: {v}");
                 s += v;
             }
-            *m = s / n as f64;
+            *m = s / to_f(n);
         }
-        let se = (upper - lower) / (n as f64).sqrt();
+        let se = (upper - lower) / to_f(n).sqrt();
         assert!((means[0] - means[1]).abs() < 6.0 * se, "{lower} {upper}: {means:?}");
     }
+}
+
+#[test]
+fn d3_19_reservoir_skip_switch() {
+    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
+    let g = &mut rng::SplitMix64::new(4713);
     // reservoir_skip: Algorithm L keeps each of 40 items with probability k / 40 = 0.125,
     // both the items of the fill and the items after the switch to skipping.
     let (k, items, trials) = (5_u64, 40_u64, 8_000_u32);
@@ -2535,14 +2551,14 @@ fn d4_6_alias_per_index_probability_from_the_table() {
         for i in 0..n {
             let ti = u128::from(t[i].min(total));
             mass[i] += ti;
-            let target = a[i] as usize;
+            let target = usize::try_from(a[i]).expect("alias");
             if ti < u128::from(total) {
                 assert!(target < n, "alias {i} names an index");
                 mass[target] += u128::from(total) - ti;
             }
         }
         for j in 0..n {
-            let want = u128::from(weights[j]) * n as u128;
+            let want = u128::from(weights[j]) * u128::try_from(n).expect("n");
             assert_eq!(mass[j], want, "weights {weights:?} index {j}");
         }
     }
@@ -2580,7 +2596,7 @@ fn d4_13_word_counts_of_the_other_samplers() {
         let mut out = vec![0.0_f64; len];
         let mut g = tally(None, 9);
         stratified(&mut out, &mut g).expect("stratified");
-        assert_eq!(g.2, len as u64, "stratified {len}");
+        assert_eq!(g.2, u64::try_from(len).expect("len"), "stratified {len}");
     }
     // latin_hypercube_centered: shuffles only, n - 1 uniform_below calls per coordinate;
     // with n = 2 each call is below 2 (a power of two): one word each.
@@ -2588,7 +2604,7 @@ fn d4_13_word_counts_of_the_other_samplers() {
         let mut out = vec![0.0_f64; 2 * dims];
         let mut g = tally(None, 10);
         latin_hypercube_centered(2, &mut out, &mut [0; 2], &mut g).expect("lhc");
-        assert_eq!(g.2, dims as u64, "latin_hypercube_centered dims {dims}");
+        assert_eq!(g.2, u64::try_from(dims).expect("dims"), "latin_hypercube_centered dims {dims}");
     }
     // reservoir_skip_start: one fine uniform, the same words as uniform_fine.
     for seed in 0..200 {
