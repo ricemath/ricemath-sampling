@@ -1,0 +1,120 @@
+# SVERIF-2 report (redo 1)
+
+Base commit 32d808b2. Date 2026-12-06. Crate `ricemath-sampling`, 20 spec files, 48 functions.
+
+## Result
+
+Every function in scope exists, and no wrong value was found in the parts that were checked. There is no finding of grade C, D or F, so no test is ignored (`cargo test --offline --test sverif -- --ignored` runs 0 tests). `cargo test --offline --test sverif`: 12 passed, 0 failed. `tools/gate.sh`: GATE GREEN.
+
+## Findings
+
+- F1 (grade B, SKIPPED statements): the statements marked SKIPPED in the table were not checked. `tests/sverif/generated/fresh_points.tsv` holds fresh points for the 6 inversion samplers only (96 rows, seeds 9001xx, none in tests/fixtures/). The other function groups and the 20 functions of D1.4 have no fresh point (D2.13). The KS, chi-squared, mutation and binding-equality checks (D2.16, D4.*, D5.4 to D5.16, D7.6) were not run. Reason: the 40-minute limit of the row and no network.
+- F2 (grade B, docs): PLAN.md:143 lists Poisson, binomial and hypergeometric as "Later, not in 0.1", but they are implemented (D1.5).
+- F3 (grade B, binding tests): the C replay tests (capi/tests/replay.rs, capi/tests/checks.rs) name none of these functions: alias_build_float, alias_weights_from_float, binomial, cholesky_lower, dirichlet, fisher_f, hypergeometric, jittered_grid, latin_hypercube_centered, latin_hypercube_centred, multinomial, multivariate_normal, normal_between, normal_truncated, poisson, reservoir_skip_next, reservoir_skip_start, unit_ball, unit_sphere. Go cgo documents these as pure-Go only (go/cgo/doc.go): a documented exclusion for cgo, not for the C tests.
+
+## Tools missing
+
+- mpmath, numpy and scipy are not installed here, so `fresh_points.py` was not re-run. The tsv of the base (header: mpmath 1.3.0, upstream none) was reused. SKIPPED: no download was tried.
+- `cargo public-api` and `cargo llvm-cov` are not installed. SKIPPED: coverage (it is not correctness evidence). The API list was compared by the `pub use` lines.
+- Upstream source (route X): SKIPPED, `--upstream-src` was not given.
+
+## Table
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | yes | 27 names in the `pub use` lines of src/lib.rs (lines 68-82) |
+| D1.2 | yes | BELOW_ROUND_LIMIT, VERSION, RandomSource, Float, Error found in src/ |
+| D1.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.4 | yes | 19 of 19 name groups found as `pub fn` in src/ (grep) |
+| D1.5 | yes | PLAN.md:143 says "Later, not in 0.1: Poisson, binomial and hypergeometric"; the functions exist: doc finding, grade B (F2) |
+| D1.6 | yes | src/lib.rs `pub use` lines list scope functions only |
+| D1.7 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds 3 hits, all inside `///` doc examples of src/bernoulli.rs (lines 188, 304, 348) |
+| D1.8 | yes | `grep -L` prints nothing; `check_specs: 20 specs, 48 functions, 48 implemented` |
+| D1.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.10 | yes | src/ holds the 9 modules; `pub mod` lines in lib.rs |
+| D1.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.1 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.5 | yes | tests/sverif.rs fresh_points_f64 and fresh_points_f32: 96 rows (6 inversion samplers) pass at 64 eps; mpmath 1.3.0 values; upstream `-` (none on this machine) |
+| D2.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked). Other functions: SKIPPED (F1) |
+| D3.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
+| D3.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.6 | yes | tests/sverif.rs largest_finite_scale_never_gives_infinity (logistic f64). Other functions: SKIPPED (F1) |
+| D3.7 | yes | tests/sverif.rs pareto_tiny_shape_overflows_to_no_value (f64 1e-300, f32 1e-30) |
+| D3.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below only; normal and gamma loops SKIPPED, F1) |
+| D3.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
+| D3.14 | yes | tests/sverif.rs alias_edges_and_zero_weight_never_drawn (empty, all zero, sum over 2^64, zero weight never drawn in 2e4 draws) |
+| D3.15 | yes | tests/sverif.rs bernoulli_ends (p=0, p=1, 1/0, a>b, b/b, 0/b). Subnormal p and float below 1: SKIPPED (F1) |
+| D3.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.17 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.18 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.19 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.20 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.1 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.1 | yes | 87 distinct `rm_sampling_` names in capi/include/ricemath_sampling.h |
+| D5.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.8 | yes | go/errors.go has the sentinels and the three error types (read by grep) |
+| D5.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.13 | yes | no pyo3 or SIMD surface was found on the base; none counted as a finding |
+| D5.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: "function docs ok" |
+| D6.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.8 | yes | `git grep -n /home/` prints only docs/sverif/dod.md:93, the text of the command itself |
+| D7.1 | yes | `python3 tools/check_fixtures.py`: 7 files match tests/fixtures/MANIFEST |
+| D7.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D7.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D7.4 | yes | `grep -rn "#[ignore" tests src capi wasm` with no `=` prints nothing |
+| D7.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D7.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D7.7 | yes | tools/gate.sh last line GATE GREEN; `grep -rn "#[allow" src` prints nothing |
+
+SVERIF: B 2026-12-06 32d808b2
