@@ -262,14 +262,9 @@ fn consumer_build_follows_the_test_binary_target() {
     assert!(own.profile.join(".cargo-lock").is_file());
 }
 
-// Given either legacy Rust name, compiling a consumer reports its canonical replacement.
-#[test]
-fn rust_names_preserve_fixture_bits_and_report_replacements() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let build = consumer_build();
-    let directory = build.profile.join("latin-hypercube-consumer");
-    std::fs::create_dir_all(&directory).unwrap();
-    let mut directories = vec![build.profile.clone()];
+/// Finds the newest crate library under a profile directory, and every directory with an rlib.
+fn find_libraries(profile: &std::path::Path) -> (std::path::PathBuf, Vec<std::path::PathBuf>) {
+    let mut directories = vec![profile.to_path_buf()];
     let mut libraries = Vec::new();
     let mut dependencies = Vec::new();
     while let Some(directory) = directories.pop() {
@@ -294,9 +289,38 @@ fn rust_names_preserve_fixture_bits_and_report_replacements() {
         }
     }
     let library = libraries
-        .iter()
+        .into_iter()
         .max_by_key(|path| path.metadata().unwrap().modified().unwrap())
         .unwrap();
+    (library, dependencies)
+}
+
+/// Runs a consumer built for the target of this test, through the target's Cargo runner if set.
+fn run_for_target(build: &ConsumerBuild, executable: &std::path::Path) -> std::process::Output {
+    let runner = build
+        .target
+        .as_deref()
+        .and_then(|target| target_setting(target, "RUNNER"))
+        .unwrap_or_default();
+    let mut runner = runner.split_whitespace();
+    match runner.next() {
+        Some(program) => std::process::Command::new(program)
+            .args(runner)
+            .arg(executable)
+            .output()
+            .unwrap(),
+        None => std::process::Command::new(executable).output().unwrap(),
+    }
+}
+
+// Given either legacy Rust name, compiling a consumer reports its canonical replacement.
+#[test]
+fn rust_names_preserve_fixture_bits_and_report_replacements() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let build = consumer_build();
+    let directory = build.profile.join("latin-hypercube-consumer");
+    std::fs::create_dir_all(&directory).unwrap();
+    let (library, dependencies) = find_libraries(&build.profile);
     let consumer = directory.join("consumer.rs");
     let source = RUST_CONSUMER
         .replace("@RNG@", &format!("{:?}", root.join("tests/common/rng.rs")))
@@ -332,20 +356,7 @@ fn rust_names_preserve_fixture_bits_and_report_replacements() {
     let output = command.output().unwrap();
     let diagnostics = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{diagnostics}");
-    let runner = build
-        .target
-        .as_deref()
-        .and_then(|target| target_setting(target, "RUNNER"))
-        .unwrap_or_default();
-    let mut runner = runner.split_whitespace();
-    let replay = match runner.next() {
-        Some(program) => std::process::Command::new(program)
-            .args(runner)
-            .arg(&executable)
-            .output()
-            .unwrap(),
-        None => std::process::Command::new(&executable).output().unwrap(),
-    };
+    let replay = run_for_target(&build, &executable);
     assert!(
         replay.status.success(),
         "{}",
