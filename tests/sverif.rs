@@ -553,7 +553,7 @@ fn sane<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>, wha
     }
 }
 
-/// The value is accepted: Ok (finite) or NoValue, never InvalidInput.
+/// The value is accepted: Ok (finite) or `NoValue`, never `InvalidInput`.
 fn accepted<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>, what: &str) {
     match r {
         Ok(v) => assert!(v.is_finite(), "{what}: Ok({v:?}) is not finite"),
@@ -741,13 +741,17 @@ macro_rules! subnormal_checks {
 }
 
 #[test]
-fn subnormal_inputs_never_give_nan_as_ok() {
+fn subnormal_inputs_never_give_nan_as_ok_f64() {
     subnormal_checks!(f64, 1, 0x000F_FFFF_FFFF_FFFF);
+}
+
+#[test]
+fn subnormal_inputs_never_give_nan_as_ok_f32() {
     subnormal_checks!(f32, 1, 0x007F_FFFF);
 }
 
 macro_rules! range_end_checks {
-    ($t:ty, $m:expr) => {{
+    ($t:ty, $m:expr, $limit:expr) => {{
         use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, poisson};
         use ricemath_sampling::gamma::fisher_f;
         use ricemath_sampling::normal::{normal_between, normal_truncated};
@@ -806,7 +810,7 @@ macro_rules! range_end_checks {
         names(normal(one, -tiny, g), "standard_deviation", "sd -tiny");
         accepted(normal_tail(zero, g), "a = 0");
         names(normal_tail(-tiny, g), "a", "a = -tiny");
-        let a_max: $t = 4_294_967_296.0;
+        let a_max: $t = 65_536.0 * 65_536.0;
         let v = normal_tail(a_max, g).expect("a = 2^32");
         assert!(v >= a_max, "{v}");
         names(normal_tail(up(a_max), g), "a", "a above 2^32");
@@ -828,7 +832,7 @@ macro_rules! range_end_checks {
         names(binomial(m, zero, g), "n", "n = 2^M");
         assert_eq!(poisson(zero, g).expect("mean 0"), 0);
         names(poisson(-tiny, g), "mean", "mean -tiny");
-        let limit = m as $t;
+        let limit: $t = $limit;
         poisson(down(limit), g).expect("mean below 2^M");
         names(poisson(limit, g), "mean", "mean 2^M");
         // reservoir_skip_next: 0 < w < 1.
@@ -858,8 +862,12 @@ macro_rules! range_end_checks {
 }
 
 #[test]
-fn range_note_ends_on_both_sides() {
+fn range_note_ends_on_both_sides_f64() {
     range_end_checks!(f64, 53, 9_007_199_254_740_992.0);
+}
+
+#[test]
+fn range_note_ends_on_both_sides_f32() {
     range_end_checks!(f32, 24, 16_777_216.0);
 }
 
@@ -1145,7 +1153,6 @@ fn every_public_function_part_2<R: RandomSource>(g: &mut R) {
     use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
     use ricemath_sampling::stratified::{
         jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
-        latin_hypercube_centred, latin_hypercube_centred_f32,
     };
     use ricemath_sampling::subset::{
         choose_sorted, reservoir_offer, reservoir_skip_next, reservoir_skip_start,
@@ -1197,8 +1204,6 @@ fn every_public_function_part_2<R: RandomSource>(g: &mut R) {
     let _ = latin_hypercube(3, &mut [0.0_f64; 6], &mut [0; 3], g);
     let _ = latin_hypercube_centered(3, &mut [0.0_f64; 6], &mut [0; 3], g);
     let _ = latin_hypercube_centered_f32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
-    let _ = latin_hypercube_centred(3, &mut [0.0_f64; 6], &mut [0; 3], g);
-    let _ = latin_hypercube_centred_f32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
     let _ = jittered_grid(2, 2, &mut [0.0_f64; 8], g);
 }
 
