@@ -3,6 +3,16 @@
 //! [`bernoulli`] compares the binary digits of a uniform real number with `p`.
 //! [`bernoulli_ratio`] is that trial for a ratio of integers. [`geometric`] counts
 //! the failures before the first success.
+//!
+//! Order of the draws (a fixture replays the words in this order): [`bernoulli`] draws one
+//! word for each 64 digits it compares, first digits first; [`bernoulli_ratio`] draws one
+//! [`uniform_below`] value; [`geometric`] draws one `uniform_fine` value. [`poisson`] draws,
+//! in each round, either `uniform_fine` values (exponential arrivals, mean at most 16) or one
+//! gamma split, and after the last split one [`binomial`]. [`binomial`] draws one beta split
+//! for each halving above 16 trials, then the [`bernoulli`] trials one after another.
+//! [`hypergeometric`] draws one [`bernoulli_ratio`] for each item taken, until none or all of
+//! the rest are marked, and [`multinomial`] one [`binomial`] for each category in index order.
+//! Endpoints draw nothing.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
@@ -11,6 +21,9 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 /// Poisson count with finite `mean` in `[0, 2^MANTISSA_DIGITS)`.
 ///
 /// Gamma splits then exponential arrivals; zero draws nothing. Each loop allows 1000 rounds.
+///
+/// `f32`: `mean` must be below `2^24` (`f64`: `2^53`); the gamma splits and the arrivals are computed in `f32`, with the same order of the draws.
+/// Citation: Devroye (1986), Non-Uniform Random Variate Generation (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -76,6 +89,9 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 /// Binomial count of `n < 2^MANTISSA_DIGITS` trials with finite `p` in `[0, 1]`.
 ///
 /// Beta splits above 16, then exact [`bernoulli`] trials; endpoints draw nothing.
+///
+/// `f32`: `n` must be below `2^24` (`f64`: `2^53`); the beta splits are computed in `f32`, and the trials compare `p` exactly in both types.
+/// Citation: Devroye (1986), Non-Uniform Random Variate Generation (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -389,6 +405,10 @@ pub fn hypergeometric<R: RandomSource>(
     Ok(if flip_draws { successes - hits } else { hits })
 }
 /// Multinomial counts in caller storage by conditional [`binomial`] samples.
+///
+/// `f32`: `n` must be below `2^24` (`f64`: `2^53`); the suffix sums and the binomial splits are computed in `f32`.
+/// Citation: none; the binomial chain rule, no source read (`spec/multinomial.yaml`).
+///
 /// # Usage
 /// Recomputes compensated suffix sums without allocation (quadratic time), draws
 /// binomials in order, skips zero weights/trials, then stores the remainder.

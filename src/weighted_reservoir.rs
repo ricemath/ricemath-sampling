@@ -3,6 +3,9 @@
 //! The offer method uses keys `ln(U) / weight`; larger keys have higher priority. It draws
 //! one `uniform_fine` value for each positive weight, fills unused slots, then scans for the
 //! smallest stored key and replaces it only when the new key is larger.
+//!
+//! Order of the draws: each offer draws one `uniform_fine` value (after the input checks, and
+//! only for a positive weight); nothing else draws a word.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
@@ -16,6 +19,9 @@ use crate::uniform::{RandomSource, uniform_fine};
 /// and draws no word for zero weight. The fine uniform reaches the smallest normal value of
 /// `T`; sufficiently small weights can produce a negative infinite key, which is retained
 /// only while the reservoir has free space.
+///
+/// `f32`: the keys are `f32` and the fine uniform stops at `f32::MIN_POSITIVE`, so a key overflows to negative infinity at larger weights than in `f64`.
+/// Citation: Efraimidis and Spirakis (2006), Weighted random sampling with a reservoir (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///

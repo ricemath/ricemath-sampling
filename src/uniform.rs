@@ -14,6 +14,12 @@
 //! - [`uniform_below`]: an unbiased integer in `[0, n)` (multiply and reject, at most
 //!   [`BELOW_ROUND_LIMIT`] words).
 //! - [`shuffle`]: a uniform random permutation (Fisher and Yates, from the last item down).
+//!
+//! Order of the draws: [`uniform_open`] draws nothing (the caller gives the word);
+//! [`uniform_fine`] draws the leading words until a nonzero word (or the limit), then one word
+//! for the significand; [`uniform_below`] draws one word, then one more word for each
+//! rejection; [`shuffle`] draws one [`uniform_below`] value for each index from `len - 1` down
+//! to 1.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
