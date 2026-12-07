@@ -87,18 +87,18 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D4.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D5.1 | yes | 87 distinct `rm_sampling_` names in capi/include/ricemath_sampling.h |
 | D5.2 | yes | capi/include/ricemath_sampling.h:26-32 defines OK 0 to UNKNOWN_ERROR 6; rm_sampling_error_detail at :40-50 |
-| D5.3 | yes | capi/tests/checks.rs required_null_pointers (null output for each function except the deprecated latin_hypercube_centred) passes in the gate. Panic across the C border: SKIPPED part (F1) |
+| D5.3 | yes | capi/tests/checks.rs required_null_pointers (null output for each function except the deprecated latin_hypercube_centred) passes in the gate. Panic part (fix row R2-4): `grep -n catch_unwind capi/src/lib.rs` prints one hit, :200, the shared guard of the samplers; a panic gives code 5 (`RM_SAMPLING_PANIC`, reason "the library had an internal error") in a std build. TestCallbackPanic of go/cgo/samplingcgo_test.go:244 (in the gate) recovers a panic of a Go source at the callback border and resumes it after C returns. No panic was injected inside the Rust core (Cargo.toml:59 `panic = "deny"`); a no_std build has no guard (capi/src/lib.rs:206-207) |
 | D5.4 | yes | `cargo test --offline -p ricemath-sampling-capi --test replay`: 2 passed; extra_functions_equal_rust compares C and Rust bit for bit for the 19 extra functions (F3 closed) |
-| D5.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.5 | yes | tests/sverif.rs binding_function_names_agree_or_are_documented (fix row R2-4): each of the 46 names of D5.14 is a camelCase member of `Functions` in wasm/js/sampling.d.ts. Error mapping: docs/wasm.md:98-99 (`STATUS` OK 0 to UNKNOWN_ERROR 6, `SamplingError` with `code` and `input`); `node wasm/tests/check-types.mjs target/wasm/sampling.wasm` runs in the gate |
+| D5.6 | yes (part) | the gate builds target/wasm/sampling.wasm and runs the wasm node scripts (wasm/tests/replay.mjs compares status, result bits and detail field); gate GATE GREEN. One fresh point on wasm: SKIPPED part (F1), no fresh word was run in this row |
+| D5.7 | yes | tests/sverif.rs binding_function_names_agree_or_are_documented (fix row R2-4): each of the 46 names is a `func <CamelCase>(` or `func <CamelCase>[` in the 11 Go pure files of the statement (generic over float32 and float64) |
 | D5.8 | yes | go/errors.go has the sentinels and the three error types (read by grep) |
-| D5.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.9 | yes | tests/sverif.rs binding_function_names_agree_or_are_documented (fix row R2-4): 27 names are `func` in go/cgo/samplingcgo.go (with `F32` siblings); the other 19 (AliasBuildFloat, AliasWeightsFromFloat, Binomial, CholeskyLower, Dirichlet, FisherF, Hypergeometric, JitteredGrid, LatinHypercubeCentered, LatinHypercubeCentred, Multinomial, MultivariateNormal, NormalBetween, NormalTruncated, Poisson, ReservoirSkipNext, ReservoirSkipStart, UnitBall, UnitSphere) are the documented exclusion "Pure Go only" of go/cgo/doc.go:5. Error mapping to the `sampling` types: docs/go.md:183; `CGO_ENABLED=1 go test -race -count=1 ./...` runs in the gate |
+| D5.10 | yes (part) | `CGO_ENABLED=1 go test -race -count=1 ./...` in the gate: go/replay_test.go and go/cgo/samplingcgo_test.go replay the fixtures (docs/go.md:198: 1,105 and 1,090 rows). Fresh words: SKIPPED part (F1), no fresh word was run in this row |
+| D5.11 | yes | tests/sverif.rs binding_function_names_agree_or_are_documented (fix row R2-4): each of the 46 names is a key of `FUNCTIONS | PART2_FUNCTIONS` (python/ricemath_sampling/_functions.py:215, put with `_f32` siblings into `PUBLIC` and `__all__`) or in `__all__` of __init__.py (latin_hypercube_centred), and has a `def` or `Callable` stub in __init__.pyi. The Python tests with the built C library run in the gate |
+| D5.12 | yes | docs/python.md:111-118 maps kinds 1 to 6 to InvalidInputError (ValueError), NoValueError, NoConvergenceError, NullPointerError, PanicError, UnknownError, all SamplingError; test_errors of python/tests/test_part1.py:139 and test_part2.py:148 (name, field, position) run in the gate |
 | D5.13 | yes | no pyo3 or SIMD surface was found on the base; none counted as a finding |
-| D5.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.14 | yes | `cargo test --offline --test sverif binding_ -- --nocapture`: 2 passed; output "D5.14: 46 names; cgo pure-Go-only exclusions [...]" with the 19 names of D5.9. Rust (`pub fn` in src/), C (header without `_f32`, version and error_kind helpers), wasm, Go pure, Go cgo and Python agree; each name missing in Go cgo is in go/cgo/doc.go:5 |
 | D5.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D5.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: "function docs ok" |
@@ -106,7 +106,7 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D6.3 | yes | `cargo test --offline --doc`: 48 passed, 0 failed |
 | D6.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D6.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D6.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.6 | yes | tests/sverif.rs binding_docs_name_every_function_and_error (fix row R2-4) passes: each of the 46 names is in docs/c-api.md (`<name>` or `rm_sampling_<name>`), docs/wasm.md (camelCase), docs/go.md (CamelCase) and docs/python.md (snake_case); the error mapping of D5 is in each doc (c-api.md kind table 1 to 6, wasm.md STATUS and SamplingError, go.md sentinels and types, python.md the six error classes) |
 | D6.7 | yes | see D1.5: tests/sverif.rs plan_scope_sentences_match_the_code passes (F2 closed) |
 | D6.8 | yes | `git grep -n /home/` prints only docs/sverif/dod.md:93, the text of the command itself |
 | D7.1 | yes | `python3 tools/check_fixtures.py`: 7 files match tests/fixtures/MANIFEST |
