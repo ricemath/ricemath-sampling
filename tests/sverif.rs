@@ -620,14 +620,6 @@ fn uniform_weights(n: usize) -> String {
 /// only the Python standard library.
 #[test]
 fn law_tests_ks_and_chi_squared_with_scipy() {
-    use ricemath_sampling::alias::{alias_build, alias_sample};
-    use ricemath_sampling::bernoulli::{
-        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, poisson,
-    };
-    use ricemath_sampling::gamma::fisher_f;
-    use ricemath_sampling::normal::{normal_between, normal_truncated};
-    use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
-    use ricemath_sampling::uniform::shuffle;
     let probe = std::process::Command::new("python3")
         .args(["-c", "import scipy, numpy, mpmath"])
         .output();
@@ -636,144 +628,8 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
     }
     let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temporary folder");
-    // Continuous samplers (D2.16): kstest against the scipy cdf.
-    ks_file(&dir, "exponential", "expon scale=0.5", 7001, |g| {
-        exponential(2.0, g)
-    });
-    ks_file(&dir, "weibull", "weibull_min 1.5 scale=2", 7002, |g| {
-        weibull(1.5, 2.0, g)
-    });
-    ks_file(&dir, "gumbel", "gumbel_r loc=0.5 scale=2", 7003, |g| {
-        gumbel(0.5, 2.0, g)
-    });
-    ks_file(&dir, "logistic", "logistic loc=0.5 scale=2", 7004, |g| {
-        logistic(0.5, 2.0, g)
-    });
-    ks_file(&dir, "cauchy", "cauchy loc=-1 scale=3", 7005, |g| {
-        cauchy(-1.0, 3.0, g)
-    });
-    ks_file(&dir, "pareto", "pareto 2.5 scale=1.5", 7006, |g| {
-        pareto(2.5, 1.5, g)
-    });
-    ks_file(&dir, "standard_normal", "norm", 7007, standard_normal);
-    ks_file(&dir, "normal", "norm loc=0.5 scale=2", 7008, |g| normal(0.5, 2.0, g));
-    ks_file(&dir, "normal_tail", "truncnorm 1.5 inf", 7009, |g| {
-        normal_tail(1.5, g)
-    });
-    ks_file(&dir, "normal_truncated", "truncnorm -1 2", 7010, |g| {
-        normal_truncated(-1.0, 2.0, g)
-    });
-    ks_file(
-        &dir,
-        "normal_between",
-        "truncnorm -0.5 1.5 loc=10 scale=2",
-        7011,
-        |g| normal_between(10.0, 2.0, 9.0, 13.0, g),
-    );
-    ks_file(&dir, "gamma_small", "gamma 0.35 scale=4", 7012, |g| {
-        gamma(0.35, 4.0, g)
-    });
-    ks_file(&dir, "gamma", "gamma 2.25 scale=1.5", 7013, |g| {
-        gamma(2.25, 1.5, g)
-    });
-    ks_file(&dir, "beta", "beta 1.5 2.5", 7014, |g| beta(1.5, 2.5, g));
-    ks_file(&dir, "chi_squared", "chi2 7", 7015, |g| chi_squared(7.0, g));
-    ks_file(&dir, "student_t", "t 4", 7016, |g| student_t(4.0, g));
-    ks_file(&dir, "fisher_f", "f 5 8", 7017, |g| fisher_f(5.0, 8.0, g));
-    ks_file(&dir, "uniform_fine", "uniform", 7018, |g| Ok(uniform_fine(g)));
-    ks_file(&dir, "exponential_f32", "expon scale=0.5", 7019, |g| {
-        exponential(2.0_f32, g).map(f64::from)
-    });
-    ks_file(&dir, "standard_normal_f32", "norm", 7020, |g| {
-        standard_normal::<f32, _>(g).map(f64::from)
-    });
-    ks_file(&dir, "gamma_f32", "gamma 2.25 scale=1.5", 7021, |g| {
-        gamma(2.25_f32, 1.5, g).map(f64::from)
-    });
-    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2).
-    ks_file(&dir, "d4_3_weibull_k1", "expon scale=2", 7022, |g| {
-        weibull(1.0, 2.0, g)
-    });
-    ks_file(&dir, "d4_4_chi_squared_gamma", "gamma 3.5 scale=2", 7023, |g| {
-        chi_squared(7.0, g)
-    });
-    // D4.14: limits at a large parameter.
-    ks_file(&dir, "d4_14_student_t_large", "norm", 7024, |g| {
-        student_t(1e6, g)
-    });
-    ks_file(
-        &dir,
-        "d4_14_poisson_large",
-        "norm loc=1e7 scale=3162.2776601683795",
-        7025,
-        |g| poisson(1e7_f64, g).map(to_f),
-    );
-    // Discrete samplers (D2.16): chisquare against the scipy pmf.
-    chisq_file(&dir, "poisson", "chisq poisson 3.5", 7101, |g| {
-        poisson(3.5_f64, g)
-    });
-    chisq_file(&dir, "poisson_40", "chisq poisson 40", 7102, |g| {
-        poisson(40.0_f64, g)
-    });
-    chisq_file(&dir, "binomial", "chisq binom 12 0.3", 7103, |g| {
-        binomial(12, 0.3_f64, g)
-    });
-    chisq_file(&dir, "binomial_200", "chisq binom 200 0.6", 7104, |g| {
-        binomial(200, 0.6_f64, g)
-    });
-    chisq_file(&dir, "geometric", "chisq geom 0.2 loc=-1", 7105, |g| {
-        geometric(0.2_f64, g)
-    });
-    chisq_file(
-        &dir,
-        "hypergeometric",
-        "chisq hypergeom 50 20 35",
-        7106,
-        |g| hypergeometric(50, 20, 35, g),
-    );
-    chisq_file(&dir, "bernoulli", "chisqw 0.7 0.3", 7107, |g| {
-        bernoulli(0.3_f64, g).map(u64::from)
-    });
-    chisq_file(&dir, "bernoulli_ratio", "chisqw 4 3", 7108, |g| {
-        bernoulli_ratio(3, 7, g).map(u64::from)
-    });
-    chisq_file(&dir, "uniform_below", &uniform_weights(7), 7109, |g| {
-        uniform_below(7, g)
-    });
-    // D4.6: alias frequencies match weight / sum; a zero weight is never drawn.
-    let weights = [3_u64, 0, 1, 6, 2];
-    let (mut t, mut a, mut w) = ([0_u64; 5], [0_u32; 5], [0_u32; 5]);
-    let total = alias_build(&weights, &mut t, &mut a, &mut w).expect("build");
-    assert_eq!(total, weights.iter().sum::<u64>(), "table total");
-    chisq_file(&dir, "d4_6_alias", "chisqw 3 0 1 6 2", 7110, |g| {
-        let i = alias_sample(&t, &a, total, g)?;
-        assert_ne!(i, 1, "zero weight drawn");
-        Ok(i as u64)
-    });
-    // D4.7: shuffle gives a permutation; all 120 permutations of 5 are equally likely.
-    chisq_file(&dir, "d4_7_shuffle", &uniform_weights(120), 7111, |g| {
-        let mut p = [0_u8, 1, 2, 3, 4];
-        shuffle(&mut p, g)?;
-        let mut s = p;
-        s.sort_unstable();
-        assert_eq!(s, [0, 1, 2, 3, 4], "not a permutation");
-        Ok(perm_rank(&p))
-    });
-    // D4.8: choose_sorted gives every 3-subset of 6 with the same probability.
-    chisq_file(&dir, "d4_8_choose_sorted", &uniform_weights(20), 7112, |g| {
-        let mut out = [0_u64; 3];
-        choose_sorted(6, &mut out, g)?;
-        assert!(out.windows(2).all(|p| p[0] < p[1]) && out[2] < 6, "{out:?}");
-        Ok(subset_rank(6, 3, out.iter().copied()).0)
-    });
-    // D4.8: reservoir_offer over a stream of 8 keeps each 3-subset with the same probability.
-    chisq_file(&dir, "d4_8_reservoir", &uniform_weights(56), 7113, |g| {
-        let (mut items, mut seen) = ([0_u64; 3], 0_u64);
-        for item in 0..8 {
-            reservoir_offer(&mut items, &mut seen, item, g)?;
-        }
-        Ok(subset_rank(8, 3, items.iter().copied()).0)
-    });
+    continuous_law_files(&dir);
+    discrete_law_files(&dir);
     let out = std::process::Command::new("python3")
         .arg(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -791,6 +647,160 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
         String::from_utf8_lossy(&out.stderr)
     );
     assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
+}
+
+/// Continuous samplers (D2.16, D4.3, D4.4, D4.14): kstest against the scipy cdf.
+fn continuous_law_files(dir: &std::path::Path) {
+    use ricemath_sampling::bernoulli::poisson;
+    use ricemath_sampling::gamma::fisher_f;
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
+    let dir = &dir;
+    ks_file(dir, "exponential", "expon scale=0.5", 7001, |g| {
+        exponential(2.0, g)
+    });
+    ks_file(dir, "weibull", "weibull_min 1.5 scale=2", 7002, |g| {
+        weibull(1.5, 2.0, g)
+    });
+    ks_file(dir, "gumbel", "gumbel_r loc=0.5 scale=2", 7003, |g| {
+        gumbel(0.5, 2.0, g)
+    });
+    ks_file(dir, "logistic", "logistic loc=0.5 scale=2", 7004, |g| {
+        logistic(0.5, 2.0, g)
+    });
+    ks_file(dir, "cauchy", "cauchy loc=-1 scale=3", 7005, |g| {
+        cauchy(-1.0, 3.0, g)
+    });
+    ks_file(dir, "pareto", "pareto 2.5 scale=1.5", 7006, |g| {
+        pareto(2.5, 1.5, g)
+    });
+    ks_file(dir, "standard_normal", "norm", 7007, standard_normal);
+    ks_file(dir, "normal", "norm loc=0.5 scale=2", 7008, |g| normal(0.5, 2.0, g));
+    ks_file(dir, "normal_tail", "truncnorm 1.5 inf", 7009, |g| {
+        normal_tail(1.5, g)
+    });
+    ks_file(dir, "normal_truncated", "truncnorm -1 2", 7010, |g| {
+        normal_truncated(-1.0, 2.0, g)
+    });
+    ks_file(
+        dir,
+        "normal_between",
+        "truncnorm -0.5 1.5 loc=10 scale=2",
+        7011,
+        |g| normal_between(10.0, 2.0, 9.0, 13.0, g),
+    );
+    ks_file(dir, "gamma_small", "gamma 0.35 scale=4", 7012, |g| {
+        gamma(0.35, 4.0, g)
+    });
+    ks_file(dir, "gamma", "gamma 2.25 scale=1.5", 7013, |g| {
+        gamma(2.25, 1.5, g)
+    });
+    ks_file(dir, "beta", "beta 1.5 2.5", 7014, |g| beta(1.5, 2.5, g));
+    ks_file(dir, "chi_squared", "chi2 7", 7015, |g| chi_squared(7.0, g));
+    ks_file(dir, "student_t", "t 4", 7016, |g| student_t(4.0, g));
+    ks_file(dir, "fisher_f", "f 5 8", 7017, |g| fisher_f(5.0, 8.0, g));
+    ks_file(dir, "uniform_fine", "uniform", 7018, |g| Ok(uniform_fine(g)));
+    ks_file(dir, "exponential_f32", "expon scale=0.5", 7019, |g| {
+        exponential(2.0_f32, g).map(f64::from)
+    });
+    ks_file(dir, "standard_normal_f32", "norm", 7020, |g| {
+        standard_normal::<f32, _>(g).map(f64::from)
+    });
+    ks_file(dir, "gamma_f32", "gamma 2.25 scale=1.5", 7021, |g| {
+        gamma(2.25_f32, 1.5, g).map(f64::from)
+    });
+    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2).
+    ks_file(dir, "d4_3_weibull_k1", "expon scale=2", 7022, |g| {
+        weibull(1.0, 2.0, g)
+    });
+    ks_file(dir, "d4_4_chi_squared_gamma", "gamma 3.5 scale=2", 7023, |g| {
+        chi_squared(7.0, g)
+    });
+    // D4.14: limits at a large parameter.
+    ks_file(dir, "d4_14_student_t_large", "norm", 7024, |g| {
+        student_t(1e6, g)
+    });
+    ks_file(
+        dir,
+        "d4_14_poisson_large",
+        "norm loc=1e7 scale=3162.2776601683795",
+        7025,
+        |g| poisson(1e7_f64, g).map(to_f),
+    );
+}
+
+/// Discrete samplers (D2.16, D4.6 to D4.8): chisquare against the scipy pmf or the weights.
+fn discrete_law_files(dir: &std::path::Path) {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::{
+        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, poisson,
+    };
+    use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
+    use ricemath_sampling::uniform::shuffle;
+    chisq_file(dir, "poisson", "chisq poisson 3.5", 7101, |g| {
+        poisson(3.5_f64, g)
+    });
+    chisq_file(dir, "poisson_40", "chisq poisson 40", 7102, |g| {
+        poisson(40.0_f64, g)
+    });
+    chisq_file(dir, "binomial", "chisq binom 12 0.3", 7103, |g| {
+        binomial(12, 0.3_f64, g)
+    });
+    chisq_file(dir, "binomial_200", "chisq binom 200 0.6", 7104, |g| {
+        binomial(200, 0.6_f64, g)
+    });
+    chisq_file(dir, "geometric", "chisq geom 0.2 loc=-1", 7105, |g| {
+        geometric(0.2_f64, g)
+    });
+    chisq_file(
+        dir,
+        "hypergeometric",
+        "chisq hypergeom 50 20 35",
+        7106,
+        |g| hypergeometric(50, 20, 35, g),
+    );
+    chisq_file(dir, "bernoulli", "chisqw 0.7 0.3", 7107, |g| {
+        bernoulli(0.3_f64, g).map(u64::from)
+    });
+    chisq_file(dir, "bernoulli_ratio", "chisqw 4 3", 7108, |g| {
+        bernoulli_ratio(3, 7, g).map(u64::from)
+    });
+    chisq_file(dir, "uniform_below", &uniform_weights(7), 7109, |g| {
+        uniform_below(7, g)
+    });
+    // D4.6: alias frequencies match weight / sum; a zero weight is never drawn.
+    let weights = [3_u64, 0, 1, 6, 2];
+    let (mut t, mut a, mut w) = ([0_u64; 5], [0_u32; 5], [0_u32; 5]);
+    let total = alias_build(&weights, &mut t, &mut a, &mut w).expect("build");
+    assert_eq!(total, weights.iter().sum::<u64>(), "table total");
+    chisq_file(dir, "d4_6_alias", "chisqw 3 0 1 6 2", 7110, |g| {
+        let i = alias_sample(&t, &a, total, g)?;
+        assert_ne!(i, 1, "zero weight drawn");
+        Ok(i as u64)
+    });
+    // D4.7: shuffle gives a permutation; all 120 permutations of 5 are equally likely.
+    chisq_file(dir, "d4_7_shuffle", &uniform_weights(120), 7111, |g| {
+        let mut p = [0_u8, 1, 2, 3, 4];
+        shuffle(&mut p, g)?;
+        let mut s = p;
+        s.sort_unstable();
+        assert_eq!(s, [0, 1, 2, 3, 4], "not a permutation");
+        Ok(perm_rank(&p))
+    });
+    // D4.8: choose_sorted gives every 3-subset of 6 with the same probability.
+    chisq_file(dir, "d4_8_choose_sorted", &uniform_weights(20), 7112, |g| {
+        let mut out = [0_u64; 3];
+        choose_sorted(6, &mut out, g)?;
+        assert!(out.windows(2).all(|p| p[0] < p[1]) && out[2] < 6, "{out:?}");
+        Ok(subset_rank(6, 3, out.iter().copied()).0)
+    });
+    // D4.8: reservoir_offer over a stream of 8 keeps each 3-subset with the same probability.
+    chisq_file(dir, "d4_8_reservoir", &uniform_weights(56), 7113, |g| {
+        let (mut items, mut seen) = ([0_u64; 3], 0_u64);
+        for item in 0..8 {
+            reservoir_offer(&mut items, &mut seen, item, g)?;
+        }
+        Ok(subset_rank(8, 3, items.iter().copied()).0)
+    });
 }
 
 /// A source whose first word is `side`, then the words of a `SplitMix64` (D4.2).
@@ -898,6 +908,11 @@ fn d4_9_weighted_reservoir_frequencies() {
     assert!(subsets.iter().all(|&c| (850..=1150).contains(&c)), "{subsets:?}");
 }
 
+/// Stratum `j` of `n` with `j / n <= x`, the largest such `j` (no float to integer cast).
+fn bucket(x: f64, n: u32) -> usize {
+    (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count()
+}
+
 /// D4.10: one point per stratum, one per stratum in each dimension, all in [0, 1).
 #[test]
 fn d4_10_strata_buckets() {
@@ -908,7 +923,7 @@ fn d4_10_strata_buckets() {
         let mut buckets = [0_u32; 8];
         for x in out {
             assert!((0.0..1.0).contains(&x), "{x}");
-            buckets[(x * 8.0).floor() as usize] += 1;
+            buckets[bucket(x, 8)] += 1;
         }
         assert_eq!(buckets, [1; 8]);
         let (n, dim) = (6_usize, 3_usize);
@@ -919,7 +934,7 @@ fn d4_10_strata_buckets() {
             for i in 0..n {
                 let x = lh[i * dim + d];
                 assert!((0.0..1.0).contains(&x), "{x}");
-                b[(x * 6.0).floor() as usize] += 1;
+                b[bucket(x, 6)] += 1;
             }
             assert_eq!(b, [1; 6], "dimension {d}");
         }
