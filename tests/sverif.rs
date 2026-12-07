@@ -759,7 +759,10 @@ fn has_word(text: &str, name: &str) -> bool {
     let ident = |c: char| c.is_ascii_alphanumeric() || c == '_';
     text.match_indices(name).any(|(at, _)| {
         let before = text[..at].chars().next_back().is_none_or(|c| !ident(c));
-        let after = text[at + name.len()..].chars().next().is_none_or(|c| !ident(c));
+        let after = text[at + name.len()..]
+            .chars()
+            .next()
+            .is_none_or(|c| !ident(c));
         before && after
     })
 }
@@ -792,8 +795,17 @@ fn c_function_names() -> Vec<String> {
             let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))?;
             rest[end..].starts_with('(').then(|| rest[..end].to_owned())
         })
-        .map(|n| n.strip_suffix("_f32").map_or_else(|| n.clone(), str::to_owned))
-        .map(|n| if n == "shuffle_u64" { "shuffle".to_owned() } else { n })
+        .map(|n| {
+            n.strip_suffix("_f32")
+                .map_or_else(|| n.clone(), str::to_owned)
+        })
+        .map(|n| {
+            if n == "shuffle_u64" {
+                "shuffle".to_owned()
+            } else {
+                n
+            }
+        })
         .filter(|n| !matches!(n.as_str(), "version" | "error_kind" | "error_kind_name"))
         .collect();
     names.sort();
@@ -801,7 +813,7 @@ fn c_function_names() -> Vec<String> {
     names
 }
 
-/// The module files of the core crate and of Go pure.
+/// The module files of Go pure; the core crate has the same ones without `normal_2` and `normal_3`.
 const MODULES: [&str; 11] = [
     "alias",
     "bernoulli",
@@ -822,9 +834,16 @@ const MODULES: [&str; 11] = [
 fn binding_function_names_agree_or_are_documented() {
     let names = c_function_names();
     assert_eq!(names.len(), 46, "{names:?}");
-    let rust: String = MODULES.iter().map(|m| repo_text(&format!("src/{m}.rs"))).collect();
+    let rust: String = MODULES
+        .iter()
+        .filter(|m| !m.ends_with(char::is_numeric))
+        .map(|m| repo_text(&format!("src/{m}.rs")))
+        .collect();
     let wasm = repo_text("wasm/js/sampling.d.ts");
-    let go: String = MODULES.iter().map(|m| repo_text(&format!("go/{m}.go"))).collect();
+    let go: String = MODULES
+        .iter()
+        .map(|m| repo_text(&format!("go/{m}.go")))
+        .collect();
     let cgo = repo_text("go/cgo/samplingcgo.go");
     let cgo_doc = repo_text("go/cgo/doc.go");
     let py = repo_text("python/ricemath_sampling/_functions.py");
@@ -856,8 +875,14 @@ fn binding_function_names_agree_or_are_documented() {
             missing.push(format!("pyi {n}"));
         }
     }
-    assert!(missing.is_empty(), "missing and not documented: {missing:?}");
-    println!("D5.14: {} names; cgo pure-Go-only exclusions {cgo_excluded:?}", names.len());
+    assert!(
+        missing.is_empty(),
+        "missing and not documented: {missing:?}"
+    );
+    println!(
+        "D5.14: {} names; cgo pure-Go-only exclusions {cgo_excluded:?}",
+        names.len()
+    );
 }
 
 /// D6.6: docs/c-api.md, wasm.md, go.md and python.md name every function of D5.14 and the
@@ -872,10 +897,11 @@ fn binding_docs_name_every_function_and_error() {
     ];
     let mut missing = Vec::new();
     for n in c_function_names() {
+        // docs/c-api.md names a C function `rm_sampling_<name>` by its `<name>` in the table.
         let c_name = if n == "shuffle" {
-            "rm_sampling_shuffle_u64".to_owned()
+            "shuffle_u64".to_owned()
         } else {
-            format!("rm_sampling_{n}")
+            n.clone()
         };
         let forms = [c_name, camel(&n, false), camel(&n, true), n.clone()];
         for ((path, text), form) in docs.iter().zip(forms.iter()) {
@@ -885,9 +911,21 @@ fn binding_docs_name_every_function_and_error() {
         }
     }
     let errors: [&[&str]; 4] = [
-        &["INVALID_INPUT", "NO_VALUE", "NO_CONVERGENCE", "NULL_POINTER", "PANIC"],
+        &[
+            "| 1 | `invalid_input`",
+            "| 2 | `no_value`",
+            "| 3 | `no_convergence`",
+            "| 4 | `null_pointer`",
+            "| 5 | `panic`",
+            "| 6 | `unknown_error`",
+        ],
         &["STATUS", "SamplingError", "invalid_input"],
-        &["ErrInvalidInput", "ErrNoValue", "ErrNoConvergence", "InvalidInputError"],
+        &[
+            "ErrInvalidInput",
+            "ErrNoValue",
+            "ErrNoConvergence",
+            "InvalidInputError",
+        ],
         &[
             "InvalidInputError",
             "NoValueError",
