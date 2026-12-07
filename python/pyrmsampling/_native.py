@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """Neither the explicit library nor the repository build could be loaded."""
+    """Neither the explicit library, the wheel library nor the repository build loaded."""
 
 
 class Detail(c.Structure):
@@ -164,7 +164,7 @@ PROTOTYPES = tuple(
 
 
 def load() -> c.CDLL:
-    """Load an explicit path, otherwise the repository release build."""
+    """Load an explicit path, otherwise the wheel library, otherwise the repository build."""
     filename = (
         "ricemath_sampling_capi.dll"
         if sys.platform == "win32"
@@ -174,12 +174,22 @@ def load() -> c.CDLL:
             else "libricemath_sampling_capi.so"
         )
     )
+    bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
     explicit = os.environ.get("RICEMATH_SAMPLING_LIB")
+    if explicit:
+        path = str(Path(explicit).resolve())
+    elif bundled.is_file():
+        path = str(bundled)
+    else:
+        path = str(fallback)
     try:
-        library = c.CDLL(str(Path(explicit).resolve()) if explicit else str(fallback))
+        library = c.CDLL(path)
     except OSError as error:
-        message = f"RICEMATH_SAMPLING_LIB={explicit!r}; repository library: {fallback}: {error}"
+        message = (
+            f"RICEMATH_SAMPLING_LIB={explicit!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}: {error}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, parameters, result in PROTOTYPES:
         function = getattr(library, name)

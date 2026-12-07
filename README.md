@@ -175,8 +175,8 @@ See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable
 
 ## Python
 
-The package `python/ricemath_sampling` uses standard-library `ctypes` to call the C library.
-It is not published; no wheel is distributed. See [docs/python.md](docs/python.md) for setup,
+The package `python/pyrmsampling` uses standard-library `ctypes` to call the C library.
+Its PyPI package is `pyrmsampling` (`pip install pyrmsampling`). See [docs/python.md](docs/python.md) for setup,
 the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).

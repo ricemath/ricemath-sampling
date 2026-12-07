@@ -1,0 +1,54 @@
+# Platform wheels of the Python package pyrmsampling (python/), with the C library of capi/ inside.
+# The wheels are kept as a workflow artifact. This workflow publishes nothing and reads no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64 }
+          - { name: macos-x86_64, os: macos-13, archs: x86_64 }
+          - { name: macos-arm64, os: macos-14, archs: arm64 }
+          - { name: windows-amd64, os: windows-2022, archs: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          # The wheel is py3-none-<platform>, so one CPython build per platform is enough.
+          CIBW_BUILD: "cp312-*"
+          CIBW_ARCHS: ${{ matrix.archs }}
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
+          # Rust, then the native fixture stream that the replay test reads.
+          CIBW_BEFORE_ALL: >-
+            curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+            . "$HOME/.cargo/env" &&
+            mkdir -p target/python &&
+            cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            rustup toolchain install stable --profile minimal &&
+            mkdir target\python &&
+            cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target\python\fixture_results.tsv
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_SAMPLING_RESULTS=/project/target/python/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: RICEMATH_SAMPLING_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
+          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_SAMPLING_RESULTS="${{ github.workspace }}\\target\\python\\fixture_results.tsv"
+          CIBW_TEST_REQUIRES: pytest
+          # cibuildwheel runs the test in a folder outside the checkout, with RICEMATH_SAMPLING_LIB unset.
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl

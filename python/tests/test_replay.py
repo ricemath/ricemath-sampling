@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from unittest.mock import patch
 
-import ricemath_sampling as sampling
+import pyrmsampling as sampling
 
 # Input tags: b = integer bits, n = numeric integer, f = float, r = random words;
 # uppercase tags are length-prefixed lists. Output b preserves raw integer bits;
