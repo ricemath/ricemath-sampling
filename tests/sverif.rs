@@ -793,7 +793,7 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
     assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
 }
 
-/// A source whose first word is `side`, then the words of a SplitMix64 (D4.2).
+/// A source whose first word is `side`, then the words of a `SplitMix64` (D4.2).
 struct Side(Option<u64>, rng::SplitMix64);
 impl RandomSource for Side {
     fn next_u64(&mut self) -> u64 {
@@ -823,7 +823,7 @@ fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
     }
 }
 
-/// D4.3: normal(m, s) = m + s * standard_normal and exponential(r) = exponential(1) / r for the
+/// D4.3: `normal(m, s) = m + s * standard_normal` and `exponential(r) = exponential(1) / r` for the
 /// same words, within a few ulp.
 #[test]
 fn d4_3_identities_on_the_same_words() {
@@ -926,7 +926,7 @@ fn d4_10_strata_buckets() {
     }
 }
 
-/// D4.11: bernoulli, bernoulli_ratio and geometric frequencies within 5 standard errors.
+/// D4.11: `bernoulli`, `bernoulli_ratio` and `geometric` frequencies within 5 standard errors.
 #[test]
 fn d4_11_bernoulli_frequencies() {
     use ricemath_sampling::bernoulli::{bernoulli, bernoulli_ratio, geometric};
