@@ -156,12 +156,80 @@ def other_rows(typ: FloatType, used: set) -> list:
     return rows
 
 
+LAW_LEVEL = 1e-3
+
+
+def law_args(words: list) -> tuple[list, dict]:
+    """Split `name=value` words into keyword arguments and the rest into positional ones."""
+    args: list = []
+    kw: dict = {}
+    for w in words:
+        if "=" in w:
+            k, v = w.split("=", 1)
+            kw[k] = float(v)
+        else:
+            args.append(float(w))
+    return args, kw
+
+
+def law_pvalue(head: list, values: list) -> float:
+    """Return the p value of one sample file (D2.16, D4.6 to D4.8, D4.14).
+
+    `ks DIST ARGS`: scipy.stats kstest against the cdf of DIST. `chisq DIST ARGS`: chisquare of
+    the integer counts against the pmf of DIST; the tails are lumped so that each class expects
+    at least 5. `chisqw W0 W1 ...`: chisquare of the category indices against weight / sum.
+    """
+    stats = importlib.import_module("scipy.stats")
+    np = importlib.import_module("numpy")
+    x = np.asarray(values, dtype=float)
+    if head[0] == "ks":
+        args, kw = law_args(head[2:])
+        return float(stats.kstest(x, getattr(stats, head[1])(*args, **kw).cdf).pvalue)
+    if head[0] == "chisqw":
+        w = np.asarray([float(v) for v in head[1:]])
+        counts = np.bincount(x.astype(int), minlength=len(w)).astype(float)
+        keep = w > 0
+        exp = w[keep] / w[keep].sum() * len(x)
+        return float(stats.chisquare(counts[keep], exp).pvalue)
+    args, kw = law_args(head[2:])
+    dist = getattr(stats, head[1])(*args, **kw)
+    n = len(x)
+    lo, hi = dist.ppf(1e-12), dist.ppf(1.0 - 1e-12)
+    ks = np.arange(int(lo), int(hi) + 1)
+    pm = dist.pmf(ks) * n
+    big = np.nonzero(pm >= 5.0)[0]
+    a, b = int(ks[big[0]]), int(ks[big[-1]])
+    edges = np.arange(a, b + 1)
+    exp = dist.pmf(edges) * n
+    exp[0] = dist.cdf(a) * n
+    exp[-1] = dist.sf(b - 1) * n
+    obs = np.asarray([np.sum(x == k) for k in edges], dtype=float)
+    obs[0] = np.sum(x <= a)
+    obs[-1] = np.sum(x >= b)
+    return float(stats.chisquare(obs, exp * (n / exp.sum())).pvalue)
+
+
+def law_main(folder: pathlib.Path) -> int:
+    """Check every `*.txt` sample file of folder; print `name p`; return 1 when p <= LAW_LEVEL."""
+    bad = 0
+    for path in sorted(folder.glob("*.txt")):
+        lines = path.read_text().split("\n")
+        p = law_pvalue(lines[0].split(), [float(v) for v in lines[1:] if v])
+        ok = p > LAW_LEVEL
+        bad += 0 if ok else 1
+        sys.stdout.write(f"{path.stem}\t{p:.6g}\t{'ok' if ok else 'FAIL'}\n")
+    return 1 if bad else 0
+
+
 def main() -> None:
-    """Write the table."""
+    """Write the table, or with `--law DIR` check the sample files of DIR."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ap.add_argument("--out", default=str(ROOT / "tests/sverif/generated/fresh_points.tsv"))
+    ap.add_argument("--law", default=None)
     ns = ap.parse_args()
+    if ns.law is not None:
+        sys.exit(law_main(pathlib.Path(ns.law)))
     mpmath.mp.dps = 60
     used = fixture_keys()
     _r, _v, xs, fs, _w = tables.table()
