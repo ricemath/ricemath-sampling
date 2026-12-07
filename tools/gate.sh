@@ -114,10 +114,13 @@ FOLDERS = ("src/", "tests/", "examples/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
-result = subprocess.run(
-    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
-    capture_output=True, text=True, check=False,
-)
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    raise SystemExit(f"cargo package --list failed: {error}") from None
 if result.returncode != 0:
     raise SystemExit(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
 listed = [line.strip() for line in result.stdout.splitlines() if line.strip()]
