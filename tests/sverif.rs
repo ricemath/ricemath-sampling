@@ -613,11 +613,7 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
         "law test failed:\n{report}\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert_eq!(
-        report.lines().count(),
-        38,
-        "sample files checked:\n{report}"
-    );
+    assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
 }
 
 /// Continuous samplers (D2.16, D4.3, D4.4, D4.14): kstest against the scipy cdf.
@@ -778,30 +774,20 @@ fn moments(seed: u64, mut f: impl FnMut(&mut rng::SplitMix64) -> f64) -> (f64, f
 fn d4_4_family_moments() {
     use ricemath_sampling::gamma::fisher_f;
     let n = 1e6_f64;
-    let (m, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
-    assert!(m.abs() <= 5.0 * (v / n).sqrt(), "t mean {m}");
-    let want = 10.0 / 8.0;
-    assert!(
-        (v - want).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(),
-        "t var {v}"
-    );
-    let (m, v, _) = moments(8002, |g| beta(1.5, 2.5, g).expect("beta"));
-    assert!(
-        (m - 1.5 / 4.0).abs() <= 5.0 * (v / n).sqrt(),
-        "beta mean {m}"
-    );
-    let (m, v, _) = moments(8003, |g| fisher_f(5.0, 12.0, g).expect("f"));
-    assert!(
-        (m - 12.0 / 10.0).abs() <= 5.0 * (v / n).sqrt(),
-        "f mean {m}"
-    );
-    let (m, v, _) = moments(8004, |g| pareto(3.5, 2.0, g).expect("pareto"));
-    assert!(
-        (m - 3.5 * 2.0 / 2.5).abs() <= 5.0 * (v / n).sqrt(),
-        "pareto mean {m}"
-    );
-    let (m, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
-    assert!((m - 7.0).abs() <= 5.0 * (v / n).sqrt(), "chi2 mean {m}");
+    let laws: [(f64, Law); 5] = [
+        (0.0, |g| student_t(10.0, g)),
+        (1.5 / 4.0, |g| beta(1.5, 2.5, g)),
+        (12.0 / 10.0, |g| fisher_f(5.0, 12.0, g)),
+        (3.5 * 2.0 / 2.5, |g| pareto(3.5, 2.0, g)),
+        (7.0, |g| chi_squared(7.0, g)),
+    ];
+    for (seed, (want, f)) in (8001..).zip(laws) {
+        let (m, v, _) = moments(seed, |g| f(g).expect("draw"));
+        assert!((m - want).abs() <= 5.0 * (v / n).sqrt(), "seed {seed}: mean {m}");
+    }
+    let (_, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
+    assert!((v - 10.0 / 8.0).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(), "t var {v}");
+    let (_, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
     assert!((v - 14.0).abs() <= 0.1, "chi2 var {v}");
 }
 
@@ -885,15 +871,9 @@ fn d4_11_bernoulli_frequencies() {
     }
     let se = |p: f64| 5.0 * (p * (1.0 - p) / nf).sqrt();
     assert!((f64::from(b) / nf - 0.3).abs() <= se(0.3), "bernoulli {b}");
-    assert!(
-        (f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0),
-        "ratio {r}"
-    );
-    let (mean, var) = (0.8 / 0.2, 0.8 / 0.04);
-    assert!(
-        (sum / nf - mean).abs() <= 5.0 * (var / nf).sqrt(),
-        "geometric {sum}"
-    );
+    assert!((f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0), "ratio {r}");
+    // Geometric (failures before the first success): mean 0.8 / 0.2, variance 0.8 / 0.04.
+    assert!((sum / nf - 4.0).abs() <= 5.0 * (20.0 / nf).sqrt(), "geometric {sum}");
 }
 
 /// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
@@ -975,11 +955,7 @@ fn d4_13_determinism_and_word_counts() {
         for (name, f) in &one {
             let mut a = Tally(rng::SplitMix64::new(seed), 0);
             f(&mut a).expect(name);
-            assert_eq!(
-                a.1,
-                1 + u.1,
-                "{name} seed {seed}: side word + uniform_fine words"
-            );
+            assert_eq!(a.1, 1 + u.1, "{name} seed {seed}: side word + uniform_fine words");
         }
     }
 }
