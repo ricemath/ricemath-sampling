@@ -2234,3 +2234,539 @@ fn d5_16_short_buffer_names_the_argument() {
     );
     assert_eq!(out[3].to_bits(), 7.0_f64.to_bits());
 }
+
+// ---- Fix row R3-3: scratch-copy mutation (D7.6) and the part checks of finding F1. ----
+
+/// Copies the crate (sources, the named tests, common helpers and fixtures) to a scratch
+/// folder under `target/`, applies `edit` to `file`, runs `test` there and returns the output.
+fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> String {
+    use std::path::PathBuf;
+    use std::process::Command;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let base = root.join("target").join("sverif-mutant");
+    let dir = base.join(name);
+    if dir.exists() {
+        std::fs::remove_dir_all(&dir).expect("clean scratch copy");
+    }
+    std::fs::create_dir_all(dir.join("tests")).expect("scratch folder");
+    let copy = |rel: &str| {
+        let (src, dst) = (root.join(rel), dir.join(rel));
+        let out = Command::new("cp")
+            .args(["-R"])
+            .arg(&src)
+            .arg(&dst)
+            .output()
+            .expect("cp");
+        assert!(out.status.success(), "copy {rel}");
+    };
+    for rel in [
+        "src",
+        "Cargo.lock",
+        "README.md",
+        "tests/common",
+        "tests/fixtures",
+    ] {
+        copy(rel);
+    }
+    copy(&format!("tests/{test}.rs"));
+    let manifest = read("Cargo.toml").replace(r#"members = ["capi", "wasm"]"#, "members = []");
+    std::fs::write(dir.join("Cargo.toml"), manifest).expect("manifest");
+    let path = dir.join(file);
+    let body = std::fs::read_to_string(&path).expect("mutant file");
+    assert_eq!(
+        body.matches(from).count(),
+        1,
+        "{name}: the edit site is unique"
+    );
+    std::fs::write(&path, body.replacen(from, to, 1)).expect("mutate");
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
+    let out = Command::new(cargo)
+        .args(["test", "--offline", "--test", test])
+        .current_dir(&dir)
+        .env("CARGO_TARGET_DIR", base.join("target"))
+        .output()
+        .expect("cargo test in the scratch copy");
+    assert!(!out.status.success(), "{name}: the mutant passed its tests");
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
+}
+
+#[test]
+fn d7_6_scratch_copy_mutants_fail_their_tests() {
+    // One function replaced by a constant: uniform_below always returns 0.
+    let out = run_mutant(
+        "constant",
+        "src/uniform.rs",
+        "    Ok(hi)\n}",
+        "    let _ = hi;\n    Ok(0)\n}",
+        "uniform",
+    );
+    assert!(
+        out.contains("test result: FAILED"),
+        "constant mutant: {out}"
+    );
+    // One draw order changed: alias_sample draws r before i.
+    let out = run_mutant(
+        "order",
+        "src/alias.rs",
+        "    let i = uniform_below(n, rng)?;\n    let r = uniform_below(total, rng)?;",
+        "    let r = uniform_below(total, rng)?;\n    let i = uniform_below(n, rng)?;",
+        "alias",
+    );
+    assert!(out.contains("test result: FAILED"), "order mutant: {out}");
+}
+
+#[test]
+fn d2_3_uniform_below_rejection_branch() {
+    // n = 3: t = 2^64 mod 3 = 1, so word 0 (lo = 0) is rejected and word 1 is taken.
+    let mut w = Words(vec![0, 1], 0);
+    assert_eq!(uniform_below(3, &mut w).expect("n=3"), 0);
+    assert_eq!(w.1, 2, "one rejected word, one accepted word");
+    // lo = 1 = t is accepted: the inverse of 3 mod 2^64 gives lo = 1 and hi = 2.
+    let inv3 = 0xAAAA_AAAA_AAAA_AAAB_u64;
+    let mut w = Words(vec![inv3], 0);
+    assert_eq!(uniform_below(3, &mut w).expect("lo = t"), 2);
+    assert_eq!(w.1, 1);
+    // n = 2^63 + 5: t = 2^63 - 5; word 0 is rejected, word 1 gives lo = n and hi = 0.
+    let n = (1_u64 << 63) + 5;
+    let mut w = Words(vec![0, 1], 0);
+    assert_eq!(uniform_below(n, &mut w).expect("big n"), 0);
+    assert_eq!(w.1, 2);
+    // Every word rejected: NoConvergence after BELOW_ROUND_LIMIT words.
+    let mut w = Words(vec![], 0);
+    assert!(matches!(
+        uniform_below(3, &mut w),
+        Err(Error::NoConvergence { .. })
+    ));
+    assert_eq!(w.1, 64);
+    // A power of two has t = 0 and never rejects.
+    let mut w = Words(vec![], 0);
+    assert_eq!(uniform_below(4, &mut w).expect("n=4"), 0);
+    assert_eq!(w.1, 1);
+}
+
+/// The layer word of the ziggurat: layer `i`, sign bit, and `top` as the high bits of `u`.
+fn zig_word(layer: u64, negative: bool, top: u64) -> u64 {
+    top | (u64::from(negative) << 8) | layer
+}
+
+#[test]
+fn d3_9_ziggurat_words_per_branch() {
+    let z = |words: Vec<u64>| {
+        let mut w = Words(words, 0);
+        let v = standard_normal::<f64, _>(&mut w).expect("z");
+        (v, w.1)
+    };
+    let half = 1_u64 << 63;
+    let top10 = !0_u64 << 54; // u = 1 - 2^-10
+    // X[1] (= r) from the rectangle of layer 1 at u = 1/2: x = X[1] / 2, one word.
+    let (x1_half, n) = z(vec![zig_word(1, false, half)]);
+    assert_eq!(n, 1);
+    let r = 2.0 * x1_half;
+    assert!(r > 3.6 && r < 3.7, "r = {r}");
+    for layer in [1_u64, 30, 128, 254] {
+        // Rectangle: u = 1/2 is under X[i + 1]; one word, sign from bit 8.
+        let (pos, n) = z(vec![zig_word(layer, false, half)]);
+        let (neg, m) = z(vec![zig_word(layer, true, half)]);
+        assert_eq!((n, m), (1, 1), "layer {layer}");
+        assert_eq!(pos.to_bits(), (-neg).to_bits());
+        let x_i = 2.0 * pos;
+        // Wedge accepted: u2 is the smallest open uniform; two words, x = u X[i].
+        let (v, n) = z(vec![zig_word(layer, false, top10), 0]);
+        assert_eq!(n, 2, "wedge layer {layer}");
+        assert_eq!(v.to_bits(), ((1.0 - 1.0 / 1024.0) * x_i).to_bits());
+        // Wedge rejected (u2 near 1), then the rectangle at u = 0 of layer 5: three words.
+        let (v, n) = z(vec![zig_word(layer, false, top10), u64::MAX, 5]);
+        assert_eq!(
+            (v.to_bits(), n),
+            (0.0_f64.to_bits(), 3),
+            "reject layer {layer}"
+        );
+    }
+    // Layer 0 beyond X[1]: the tail at r with the sign of the word; more than one word.
+    for negative in [false, true] {
+        let mut g = tally(Some(zig_word(0, negative, top10)), 4242);
+        let v = standard_normal::<f64, _>(&mut g).expect("tail");
+        assert!(v.abs() >= r && v.is_sign_negative() == negative, "{v}");
+        assert!(g.2 >= 2);
+    }
+}
+
+#[test]
+fn d3_1_nan_for_alias_and_weighted_reservoir_floats() {
+    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    let mut scaled = [0_u64; 2];
+    assert!(matches!(
+        alias_weights_from_float(&[1.0, f64::NAN], &mut scaled),
+        Err(Error::InvalidInput { .. })
+    ));
+    let (mut t, mut a, mut w) = ([0_u64; 2], [0_u32; 2], [0_u32; 2]);
+    assert!(matches!(
+        alias_build_float(&[f32::NAN, 1.0], &mut scaled, &mut t, &mut a, &mut w),
+        Err(Error::InvalidInput { .. })
+    ));
+    let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+    let mut g = Counting(0);
+    let r = weighted_reservoir_offer(&mut items, &mut keys, &mut len, 7, f64::NAN, &mut g);
+    names(r, "weight", "weighted_reservoir_offer NaN");
+    assert_eq!((g.0, len), (0, 0), "no word drawn, nothing stored");
+}
+
+#[test]
+fn d3_3_zero_scale_of_the_other_functions() {
+    let mut g = Counting(0);
+    names(logistic(0.0_f64, 0.0, &mut g), "scale", "logistic");
+    names(cauchy(0.0_f64, -1.0, &mut g), "scale", "cauchy");
+    names(weibull(1.0_f64, 0.0, &mut g), "scale", "weibull");
+    names(weibull(0.0_f32, 1.0, &mut g), "shape", "weibull shape");
+    names(exponential(0.0_f64, &mut g), "rate", "exponential");
+    names(gamma(1.0_f64, 0.0, &mut g), "scale", "gamma");
+    names(
+        normal(0.0_f64, -1.0, &mut g),
+        "standard_deviation",
+        "normal",
+    );
+    assert_eq!(g.0, 0, "no word drawn");
+}
+
+#[test]
+fn d3_6_largest_finite_scale_of_the_other_functions() {
+    fn fine(r: Result<f64, Error>, what: &str) {
+        match r {
+            Ok(v) => assert!(v.is_finite(), "{what}: {v}"),
+            Err(e) => assert!(matches!(e, Error::NoValue { .. }), "{what}: {e:?}"),
+        }
+    }
+    let m = f64::MAX;
+    for seed in 0..200_u64 {
+        let g = &mut rng::SplitMix64::new(seed);
+        fine(logistic(0.0, m, g), "logistic");
+        fine(gumbel(0.0, m, g), "gumbel");
+        fine(cauchy(0.0, m, g), "cauchy");
+        fine(weibull(1.0, m, g), "weibull");
+        fine(pareto(1.0, m, g), "pareto");
+        fine(normal(0.0, m, g), "normal");
+        fine(gamma(1.0, m, g), "gamma");
+        fine(exponential(f64::MIN_POSITIVE, g), "exponential");
+    }
+}
+
+#[test]
+fn d3_15_subnormal_p_and_the_float_below_one() {
+    use ricemath_sampling::bernoulli::bernoulli;
+    let tiny = f64::from_bits(1);
+    let g = &mut rng::SplitMix64::new(77);
+    assert!((0..5000).all(|_| !bernoulli(tiny, g).expect("tiny")));
+    assert!((0..5000).all(|_| !bernoulli(f32::from_bits(1), g).expect("tiny f32")));
+    // U = 0 is below every p > 0: the all-zero words give true.
+    assert!(bernoulli(tiny, &mut Words(vec![], 0)).expect("zero words"));
+    let below = f64::from_bits(1.0_f64.to_bits() - 1);
+    let below32 = f32::from_bits(1.0_f32.to_bits() - 1);
+    assert!(!bernoulli(below, &mut Words(vec![u64::MAX], 0)).expect("max word"));
+    assert!(!bernoulli(below32, &mut Words(vec![u64::MAX], 0)).expect("max word f32"));
+    assert!(bernoulli(below, &mut Words(vec![0], 0)).expect("zero word"));
+    assert!((0..5000).all(|_| bernoulli(below, g).expect("below")));
+}
+
+/// A small count as f64 (exact below 2^32).
+fn fu(v: usize) -> f64 {
+    to_f(u64::try_from(v).unwrap_or(u64::MAX))
+}
+
+/// Kolmogorov-Smirnov distance of `xs` to the standard exponential law.
+fn ks_exponential(mut xs: Vec<f64>) -> f64 {
+    xs.sort_by(f64::total_cmp);
+    let n = fu(xs.len());
+    xs.iter()
+        .enumerate()
+        .map(|(i, x)| {
+            let c = 1.0 - (-x).exp();
+            (c - fu(i) / n).abs().max((fu(i + 1) / n - c).abs())
+        })
+        .fold(0.0, f64::max)
+}
+
+#[test]
+fn d3_10_gamma_switch_ks_at_one() {
+    let below = f64::from_bits(1.0_f64.to_bits() - 1);
+    let n = 20_000;
+    // Critical KS distance at 1e-3: 1.949 / sqrt(n).
+    let crit = 1.949 / f64::from(n).sqrt();
+    for shape in [below, 1.0, 1.0 + f64::EPSILON] {
+        let g = &mut rng::SplitMix64::new(808);
+        let xs = (0..n)
+            .map(|_| gamma(shape, 1.0, g).expect("gamma"))
+            .collect();
+        let d = ks_exponential(xs);
+        assert!(d < crit, "shape {shape}: D = {d}, critical {crit}");
+    }
+}
+
+/// Chi-squared statistic of the counts against the probabilities (the last bin is the rest),
+/// and its 1e-3 critical value (Wilson and Hilferty, z = 3.0902).
+fn chi_squared_check(counts: &[u64], probs: &[f64], n: u64, what: &str) {
+    let nf = to_f(n);
+    let mut rest = 1.0;
+    let mut stat = 0.0;
+    for (c, p) in counts.iter().zip(probs) {
+        rest -= p;
+        let e = nf * p;
+        stat += (to_f(*c) - e).powi(2) / e;
+    }
+    let tail: u64 = n - counts.iter().sum::<u64>();
+    let e = nf * rest.max(1e-12);
+    stat += (to_f(tail) - e).powi(2) / e;
+    let df = fu(counts.len());
+    let k = 2.0 / (9.0 * df);
+    let crit = df * (1.0 - k + 3.0902 * k.sqrt()).powi(3);
+    assert!(stat < crit, "{what}: chi-squared {stat}, critical {crit}");
+}
+
+#[test]
+fn d3_19_switches_chi_squared() {
+    use ricemath_sampling::bernoulli::{binomial, poisson};
+    let n = 20_000_u64;
+    let g = &mut rng::SplitMix64::new(4711);
+    for mean in [9.9_f64, 10.1, 29.9, 30.1] {
+        // Bins 0..=k with expected count at least 5; pmf by the recurrence p(i) = p(i-1) m / i.
+        let mut probs = vec![(-mean).exp()];
+        while fu(probs.len()) < mean * 2.0 {
+            let i = fu(probs.len());
+            probs.push(probs[probs.len() - 1] * mean / i);
+        }
+        let lo = probs.iter().position(|p| *p * to_f(n) >= 5.0).unwrap_or(0);
+        let head: f64 = probs[..=lo].iter().sum();
+        let mut ps = vec![head];
+        ps.extend_from_slice(&probs[lo + 1..]);
+        let mut counts = vec![0_u64; ps.len()];
+        for _ in 0..n {
+            let v = usize::try_from(poisson(mean, g).expect("poisson")).expect("small");
+            let b = v.saturating_sub(lo);
+            if let Some(c) = counts.get_mut(b) {
+                *c += 1;
+            }
+        }
+        chi_squared_check(&counts, &ps, n, &format!("poisson {mean}"));
+    }
+    for (t, p) in [(10_u64, 0.3_f64), (30, 0.5), (100, 0.1)] {
+        let mut probs = vec![(1.0 - p).powi(i32::try_from(t).expect("t"))];
+        for i in 1..=t {
+            let prev = probs[probs.len() - 1];
+            probs.push(prev * to_f(t - i + 1) / to_f(i) * p / (1.0 - p));
+        }
+        let keep: Vec<f64> = probs.into_iter().take_while(|_| true).collect();
+        let first = keep.iter().position(|q| *q * to_f(n) >= 5.0).unwrap_or(0);
+        let last = keep.iter().rposition(|q| *q * to_f(n) >= 5.0).unwrap_or(0);
+        let mut ps = vec![keep[..=first].iter().sum::<f64>()];
+        ps.extend_from_slice(&keep[first + 1..last]);
+        let mut counts = vec![0_u64; ps.len()];
+        for _ in 0..n {
+            let v = usize::try_from(binomial(t, p, g).expect("binomial")).expect("small");
+            let b = v.saturating_sub(first);
+            if let Some(c) = counts.get_mut(b) {
+                *c += 1;
+            }
+        }
+        chi_squared_check(&counts, &ps, n, &format!("binomial {t} {p}"));
+    }
+}
+
+#[test]
+fn d3_19_normal_truncated_switches() {
+    use ricemath_sampling::normal::normal_truncated;
+    let n = 20_000_u64;
+    let g = &mut rng::SplitMix64::new(4712);
+    // normal_truncated: both sides of width 1 / max(lower, 1) (lower = 2) and sqrt(2 pi)
+    // (lower = -1.25); the two means agree within 6 standard errors and stay in range.
+    let s2pi = (2.0 * core::f64::consts::PI).sqrt();
+    for (lower, upper) in [(2.0_f64, 2.5_f64), (-1.25, s2pi - 1.25)] {
+        let above = f64::from_bits(upper.to_bits() + 1);
+        let mut means = [0.0; 2];
+        for (m, up) in means.iter_mut().zip([upper, above]) {
+            let mut s = 0.0;
+            for _ in 0..n {
+                let v = normal_truncated(lower, up, g).expect("truncated");
+                assert!(v >= lower && v <= up, "{lower} {up}: {v}");
+                s += v;
+            }
+            *m = s / to_f(n);
+        }
+        let se = (upper - lower) / to_f(n).sqrt();
+        assert!(
+            (means[0] - means[1]).abs() < 6.0 * se,
+            "{lower} {upper}: {means:?}"
+        );
+    }
+}
+
+#[test]
+fn d3_19_reservoir_skip_switch() {
+    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
+    let g = &mut rng::SplitMix64::new(4713);
+    // reservoir_skip: Algorithm L keeps each of 40 items with probability k / 40 = 0.125,
+    // both the items of the fill and the items after the switch to skipping.
+    let (k, items, trials) = (5_u64, 40_u64, 8_000_u32);
+    let mut hits = vec![0_u32; usize::try_from(items).expect("items")];
+    for _ in 0..trials {
+        let mut res: Vec<u64> = (0..k).collect();
+        let mut w: f64 = reservoir_skip_start(k, g).expect("start");
+        let mut next = k;
+        loop {
+            let (skip, slot) = reservoir_skip_next(k, &mut w, g).expect("next");
+            next += skip;
+            if next >= items {
+                break;
+            }
+            res[usize::try_from(slot).expect("slot")] = next;
+            next += 1;
+        }
+        for r in res {
+            hits[usize::try_from(r).expect("item")] += 1;
+        }
+    }
+    let p = 0.125_f64;
+    let tol = 6.0 * (p * (1.0 - p) * f64::from(trials)).sqrt();
+    for (i, h) in hits.iter().enumerate() {
+        let e = p * f64::from(trials);
+        assert!(
+            (f64::from(*h) - e).abs() < tol,
+            "item {i}: {h}, expected {e}"
+        );
+    }
+}
+
+#[test]
+fn d4_6_alias_per_index_probability_from_the_table() {
+    use ricemath_sampling::alias::alias_build;
+    for weights in [
+        vec![3_u64, 0, 1, 6, 2],
+        vec![1, 3],
+        vec![7],
+        vec![1, 1, 1, 1, 1, 1, 1, 1000],
+        vec![5, 0, 0, 9, 1, 2, 2, 0, 13],
+    ] {
+        let n = weights.len();
+        let (mut t, mut a, mut w) = (vec![0_u64; n], vec![0_u32; n], vec![0_u32; n]);
+        let total = alias_build(&weights, &mut t, &mut a, &mut w).expect("build");
+        // P(j) = (1/n) (min(T[j], total) + sum over i with A[i] = j of (total - min(T[i], total)))
+        // / total must equal w[j] / total: compare n w[j] with the bracket, in u128.
+        let mut mass = vec![0_u128; n];
+        for i in 0..n {
+            let ti = u128::from(t[i].min(total));
+            mass[i] += ti;
+            let target = usize::try_from(a[i]).expect("alias");
+            if ti < u128::from(total) {
+                assert!(target < n, "alias {i} names an index");
+                mass[target] += u128::from(total) - ti;
+            }
+        }
+        for j in 0..n {
+            let want = u128::from(weights[j]) * u128::try_from(n).expect("n");
+            assert_eq!(mass[j], want, "weights {weights:?} index {j}");
+        }
+    }
+}
+
+#[test]
+fn d4_13_word_counts_of_the_other_samplers() {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::{bernoulli, geometric};
+    use ricemath_sampling::stratified::latin_hypercube_centered;
+    use ricemath_sampling::subset::reservoir_skip_start;
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    // alias_sample: two uniform_below words; n = 4 and total = 8 are powers of two (no rejection).
+    let (mut t, mut a, mut w) = ([0_u64; 4], [0_u32; 4], [0_u32; 4]);
+    let total = alias_build(&[1, 2, 3, 2], &mut t, &mut a, &mut w).expect("build");
+    assert_eq!(total, 8);
+    for seed in 0..200 {
+        let mut g = tally(None, seed);
+        alias_sample(&t, &a, total, &mut g).expect("sample");
+        assert_eq!(g.2, 2, "alias_sample seed {seed}");
+    }
+    // bernoulli: ends draw no word; p = 1/2 draws one word (it is the only digit).
+    let mut g = Words(vec![], 0);
+    bernoulli(0.0_f64, &mut g).expect("p=0");
+    bernoulli(1.0_f64, &mut g).expect("p=1");
+    geometric(1.0_f64, &mut g).expect("geometric p=1");
+    assert_eq!(g.1, 0);
+    for word in [0_u64, 1 << 62, (1 << 63) - 1, 1 << 63, u64::MAX] {
+        let mut g = Words(vec![word], 0);
+        let b = bernoulli(0.5_f64, &mut g).expect("p=1/2");
+        assert_eq!((b, g.1), (word < 1 << 63, 1), "word {word:#x}");
+    }
+    // stratified: one uniform_open (one word) per index.
+    for len in [1_usize, 7, 64] {
+        let mut out = vec![0.0_f64; len];
+        let mut g = tally(None, 9);
+        stratified(&mut out, &mut g).expect("stratified");
+        assert_eq!(g.2, u64::try_from(len).expect("len"), "stratified {len}");
+    }
+    // latin_hypercube_centered: shuffles only, n - 1 uniform_below calls per coordinate;
+    // with n = 2 each call is below 2 (a power of two): one word each.
+    for dims in [1_usize, 3] {
+        let mut out = vec![0.0_f64; 2 * dims];
+        let mut g = tally(None, 10);
+        latin_hypercube_centered(2, &mut out, &mut [0; 2], &mut g).expect("lhc");
+        assert_eq!(
+            g.2,
+            u64::try_from(dims).expect("dims"),
+            "latin_hypercube_centered dims {dims}"
+        );
+    }
+    // reservoir_skip_start: one fine uniform, the same words as uniform_fine.
+    for seed in 0..200 {
+        let (mut a, mut b) = (tally(None, seed), tally(None, seed));
+        let _: f64 = uniform_fine(&mut a);
+        let _: f64 = reservoir_skip_start(3, &mut b).expect("start");
+        assert_eq!(a.2, b.2, "reservoir_skip_start seed {seed}");
+    }
+    // weighted_reservoir_offer: a zero weight draws no word.
+    let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+    let mut g = Words(vec![], 0);
+    let r = weighted_reservoir_offer(&mut items, &mut keys, &mut len, 1, 0.0, &mut g);
+    r.expect("zero weight");
+    assert_eq!(g.1, 0);
+}
+
+#[test]
+fn d2_14_f32_against_rounded_f64_on_the_same_words() {
+    type Pair = (
+        &'static str,
+        fn(&mut rng::SplitMix64) -> Result<f64, Error>,
+        fn(&mut rng::SplitMix64) -> Result<f32, Error>,
+    );
+    let pairs: [Pair; 6] = [
+        (
+            "exponential",
+            |g| exponential(1.5, g),
+            |g| exponential(1.5, g),
+        ),
+        (
+            "logistic",
+            |g| logistic(0.5, 2.0, g),
+            |g| logistic(0.5, 2.0, g),
+        ),
+        ("cauchy", |g| cauchy(0.5, 2.0, g), |g| cauchy(0.5, 2.0, g)),
+        ("gumbel", |g| gumbel(0.5, 2.0, g), |g| gumbel(0.5, 2.0, g)),
+        ("pareto", |g| pareto(2.0, 3.0, g), |g| pareto(2.0, 3.0, g)),
+        (
+            "weibull",
+            |g| weibull(1.5, 2.0, g),
+            |g| weibull(1.5, 2.0, g),
+        ),
+    ];
+    let eps = f64::from(f32::EPSILON);
+    for (name, f64_law, f32_law) in pairs {
+        for seed in 0..2_000_u64 {
+            let x = f64_law(&mut rng::SplitMix64::new(seed)).expect(name);
+            let y = f64::from(f32_law(&mut rng::SplitMix64::new(seed)).expect(name));
+            // The f32 sample may differ from the rounded f64 sample by the 64 eps scale bound.
+            let tol = 64.0 * eps * x.abs().max(1.0);
+            assert!((y - x).abs() <= tol, "{name} seed {seed}: f32 {y}, f64 {x}");
+        }
+    }
+}
