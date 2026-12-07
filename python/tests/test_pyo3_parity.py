@@ -20,6 +20,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from pyrmsampling._errors import SamplingError
 from pyrmsampling._functions import PUBLIC
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,11 +88,26 @@ def words(seed: int = 7) -> Callable[[], int]:
     return draw
 
 
+# The exception classes whose class, status and message the parity tests compare. Each error
+# of the ctypes layer and the pyo3 module (the SamplingError family, the Python errors of the
+# argument checks and an error of the draw callback) is a subclass of one of these classes.
+COMPARED_ERRORS = (
+    SamplingError,
+    ArithmeticError,
+    BufferError,
+    LookupError,
+    RuntimeError,
+    StopIteration,
+    TypeError,
+    ValueError,
+)
+
+
 def outcome(call: Callable[[], object]) -> tuple[str, object]:
     """Return ('ok', value) or ('error', class name, status, message)."""
     try:
         return ("ok", call())
-    except Exception as error:  # noqa: BLE001 - the class is the compared result
+    except COMPARED_ERRORS as error:
         return ("error", (type(error).__name__, getattr(error, "status", None), str(error)))
 
 
