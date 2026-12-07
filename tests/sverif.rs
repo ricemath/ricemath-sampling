@@ -186,7 +186,7 @@ where
     let mut failed = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        if f[1] != typ || EXACT.contains(&f[0]) {
+        if f[1] != typ || EXACT.contains(&f[0]) || f[9] == "d14" {
             continue;
         }
         let seed: u64 = f[2].parse().expect("seed");
@@ -269,6 +269,9 @@ fn fresh_points_cover_exact_functions_and_branches() {
     let mut points = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
+        if f[9] == "d14" {
+            continue;
+        }
         *counts.entry((f[0], f[1])).or_insert(0_usize) += 1;
         points.push((f[0], f[1], f[2], f[3], f[4]));
     }
@@ -2149,4 +2152,338 @@ fn d2_2_uniform_fine_formula_and_leading_zero_word() {
         uniform_fine::<f32, _>(&mut Fixed(0)).to_bits(),
         f32::MIN_POSITIVE.to_bits()
     );
+}
+
+/// The functions of D1.4 (SVERIF-FIX-R3-1, D2.13): rows with branch `d14` of the fresh points.
+const D14: [&str; 21] = [
+    "poisson",
+    "binomial",
+    "hypergeometric",
+    "multinomial",
+    "dirichlet",
+    "fisher_f",
+    "normal_truncated",
+    "normal_between",
+    "cholesky_lower",
+    "multivariate_normal",
+    "unit_sphere",
+    "unit_ball",
+    "latin_hypercube_centered",
+    "latin_hypercube_centered_f32",
+    "latin_hypercube_centred",
+    "latin_hypercube_centred_f32",
+    "jittered_grid",
+    "reservoir_skip_start",
+    "reservoir_skip_next",
+    "alias_weights_from_float",
+    "alias_build_float",
+];
+
+/// Output of one D1.4 call: exact integers first, then floats as `f64`.
+type D14Out = Result<(Vec<u64>, Vec<f64>), Error>;
+
+fn d14_parts(v: &str) -> Vec<&str> {
+    if v == "-" {
+        Vec::new()
+    } else {
+        v.split(';').collect()
+    }
+}
+
+fn d14_size<N: core::str::FromStr>(v: &str) -> N
+where
+    N::Err: core::fmt::Debug,
+{
+    v.parse().expect("integer argument")
+}
+
+/// Call the D1.4 function of row `f` in type `T`; `conv` reads an argument, `back` widens.
+fn d14_call<T>(f: &[&str], conv: &dyn Fn(&str) -> T, back: &dyn Fn(T) -> f64) -> D14Out
+where
+    T: ricemath_sampling::Float + Copy,
+{
+    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+    use ricemath_sampling::bernoulli::{binomial, hypergeometric, multinomial, poisson};
+    use ricemath_sampling::gamma::{dirichlet, fisher_f};
+    use ricemath_sampling::normal::{
+        cholesky_lower, multivariate_normal, normal_between, normal_truncated, unit_ball,
+        unit_sphere,
+    };
+    use ricemath_sampling::stratified::{
+        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
+        latin_hypercube_centred, latin_hypercube_centred_f32,
+    };
+    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
+    let mut g = rng::SplitMix64::new(f[2].parse().expect("seed"));
+    let a = d14_parts(f[3]);
+    let b = d14_parts(f[4]);
+    let av: Vec<T> = a.iter().map(|s| conv(s)).collect();
+    let bv: Vec<T> = b.iter().map(|s| conv(s)).collect();
+    let fl = |v: &[T]| v.iter().map(|&x| back(x)).collect::<Vec<f64>>();
+    let ints = |v: Vec<u64>| (v, Vec::new());
+    let zero = conv("0");
+    Ok(match f[0] {
+        "poisson" => ints(vec![poisson(av[0], &mut g)?]),
+        "binomial" => ints(vec![binomial(d14_size::<u64>(a[0]), av[1], &mut g)?]),
+        "hypergeometric" => {
+            let n: Vec<u64> = a.iter().map(|s| d14_size::<u64>(s)).collect();
+            ints(vec![hypergeometric(n[0], n[1], n[2], &mut g)?])
+        }
+        "multinomial" => {
+            let mut out = vec![0_u64; bv.len()];
+            multinomial(d14_size::<u64>(a[0]), &bv, &mut out, &mut g)?;
+            ints(out)
+        }
+        "dirichlet" => {
+            let mut out = vec![zero; av.len()];
+            dirichlet(&av, &mut out, &mut g)?;
+            (Vec::new(), fl(&out))
+        }
+        "fisher_f" => (Vec::new(), fl(&[fisher_f(av[0], av[1], &mut g)?])),
+        "normal_truncated" => (Vec::new(), fl(&[normal_truncated(av[0], av[1], &mut g)?])),
+        "normal_between" => (
+            Vec::new(),
+            fl(&[normal_between(av[0], av[1], av[2], av[3], &mut g)?]),
+        ),
+        "cholesky_lower" => {
+            let mut n = 1;
+            while n * n < av.len() {
+                n += 1;
+            }
+            let mut out = vec![zero; av.len()];
+            cholesky_lower(&av, n, &mut out)?;
+            (Vec::new(), fl(&out))
+        }
+        "multivariate_normal" => {
+            let mut out = vec![zero; av.len()];
+            multivariate_normal(&av, &bv, &mut out, &mut g)?;
+            (Vec::new(), fl(&out))
+        }
+        "unit_sphere" | "unit_ball" => {
+            let mut out = vec![zero; d14_size::<usize>(a[0])];
+            if f[0] == "unit_sphere" {
+                unit_sphere(&mut out, &mut g)?;
+            } else {
+                unit_ball(&mut out, &mut g)?;
+            }
+            (Vec::new(), fl(&out))
+        }
+        "latin_hypercube_centered" | "latin_hypercube_centred" => {
+            let (n, d) = (d14_size::<usize>(a[0]), d14_size::<usize>(a[1]));
+            let mut out = vec![zero; n * d];
+            if f[0] == "latin_hypercube_centered" {
+                latin_hypercube_centered(n, &mut out, &mut vec![0; n], &mut g)?;
+            } else {
+                latin_hypercube_centred(n, &mut out, &mut vec![0; n], &mut g)?;
+            }
+            (Vec::new(), fl(&out))
+        }
+        "latin_hypercube_centered_f32" | "latin_hypercube_centred_f32" => {
+            let (n, d) = (d14_size::<usize>(a[0]), d14_size::<usize>(a[1]));
+            let mut out = vec![0.0_f32; n * d];
+            if f[0] == "latin_hypercube_centered_f32" {
+                latin_hypercube_centered_f32(n, &mut out, &mut vec![0; n], &mut g)?;
+            } else {
+                latin_hypercube_centred_f32(n, &mut out, &mut vec![0; n], &mut g)?;
+            }
+            (Vec::new(), out.iter().map(|&x| f64::from(x)).collect())
+        }
+        "jittered_grid" => {
+            let (k, d) = (d14_size::<u32>(a[0]), d14_size::<usize>(a[1]));
+            let cells = (0..d).fold(1_usize, |c, _| c * usize::try_from(k).expect("k"));
+            let mut out = vec![zero; cells * d];
+            jittered_grid(k, d, &mut out, &mut g)?;
+            (Vec::new(), fl(&out))
+        }
+        "reservoir_skip_start" => {
+            let w: T = reservoir_skip_start(d14_size::<u64>(a[0]), &mut g)?;
+            (Vec::new(), fl(&[w]))
+        }
+        "reservoir_skip_next" => {
+            let k = d14_size::<u64>(a[0]);
+            let mut w: T = reservoir_skip_start(k, &mut g)?;
+            let (skip, slot) = reservoir_skip_next(k, &mut w, &mut g)?;
+            (vec![skip, slot], fl(&[w]))
+        }
+        "alias_weights_from_float" => {
+            let mut scaled = vec![0_u64; av.len()];
+            let lost = alias_weights_from_float(&av, &mut scaled)?;
+            let mut all = vec![u64::from(lost)];
+            all.extend(scaled);
+            ints(all)
+        }
+        "alias_build_float" => {
+            let n = av.len();
+            let (mut s, mut t) = (vec![0_u64; n], vec![0_u64; n]);
+            let (mut al, mut work) = (vec![0_u32; n], vec![0_u32; n]);
+            let total = alias_build_float(&av, &mut s, &mut t, &mut al, &mut work)?;
+            let mut all = vec![total];
+            all.extend(t);
+            all.extend(al.iter().map(|&x| u64::from(x)));
+            ints(all)
+        }
+        other => panic!("not a D1.4 function: {other}"),
+    })
+}
+
+fn d14_rows() -> Vec<String> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    text.lines()
+        .filter(|l| !l.starts_with('#') && l.ends_with("\td14"))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Check the D1.4 rows of one type against route O; return the row count.
+fn fresh_d14<T>(typ: &str, eps: f64, conv: &dyn Fn(&str) -> T, back: &dyn Fn(T) -> f64) -> usize
+where
+    T: ricemath_sampling::Float + Copy,
+{
+    let (mut count, mut failed) = (0, Vec::new());
+    for line in d14_rows() {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[1] != typ {
+            continue;
+        }
+        let o = d14_parts(f[5]);
+        let scale: f64 = f[6].parse().expect("scale");
+        count += 1;
+        let good = match d14_call(&f, conv, back) {
+            Ok((ints, floats)) => {
+                ints.len() + floats.len() == o.len()
+                    && ints.iter().zip(&o).all(|(g, w)| g.to_string() == *w)
+                    && floats.iter().zip(&o[ints.len()..]).all(|(g, w)| {
+                        let w: f64 = w.parse().expect("o");
+                        (g - w).abs() <= FRESH_K * eps * scale
+                    })
+            }
+            Err(_) => false,
+        };
+        if f[7] != "-" {
+            // Route X (numpy): within 1e-6 scale of route O, as in the generator check.
+            let x = d14_parts(f[7]);
+            for (xv, ov) in x.iter().zip(&o) {
+                let (xv, ov): (f64, f64) = (xv.parse().expect("x"), ov.parse().expect("o"));
+                assert!((xv - ov).abs() <= 1e-6 * scale, "route X: {line}");
+            }
+        }
+        if !good {
+            failed.push(format!("{line}: got {:?}", d14_call(&f, conv, back)));
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:#?}");
+    count
+}
+
+/// D2.13: each D1.4 function has 5 or more fresh rows per type, within 16 eps scale of route O.
+#[test]
+fn d2_13_fresh_points_of_the_d1_4_functions() {
+    let n64 = fresh_d14::<f64>(
+        "f64",
+        f64::EPSILON,
+        &|s| s.parse::<f64>().expect("f64"),
+        &|v| v,
+    );
+    let n32 = fresh_d14::<f32>(
+        "f32",
+        f64::from(f32::EPSILON),
+        &|s| s.parse::<f32>().expect("f32"),
+        &f64::from,
+    );
+    let rows = d14_rows();
+    for name in D14 {
+        for typ in ["f64", "f32"] {
+            if typ == "f64" && name.ends_with("_f32") {
+                continue;
+            }
+            let n = rows
+                .iter()
+                .filter(|l| l.starts_with(&format!("{name}\t{typ}\t")))
+                .count();
+            assert!(n >= 5, "{name} {typ}: {n} rows");
+        }
+    }
+    assert!(n64 >= 100 && n32 >= 100, "{n64} f64 rows, {n32} f32 rows");
+}
+
+/// D2.14 (D45): on each f32 row, the f32 result equals the f64 result of the same words and
+/// the same (f32) arguments, rounded once to f32, within the f32 route tolerance.
+#[test]
+fn d2_14_f32_against_the_rounded_f64_result() {
+    let mut count = 0;
+    for line in d14_rows() {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[1] != "f32" || f[0].ends_with("_f32") {
+            continue;
+        }
+        let scale: f64 = f[6].parse().expect("scale");
+        let r32 = d14_call::<f32>(&f, &|s| s.parse::<f32>().expect("f32"), &f64::from);
+        let r64 = d14_call::<f64>(
+            &f,
+            &|s| f64::from(s.parse::<f32>().expect("f32")),
+            &|v| v,
+        );
+        let ((i32s, f32s), (i64s, f64s)) = (r32.expect("f32 call"), r64.expect("f64 call"));
+        assert_eq!(i32s, i64s, "integer outputs differ: {line}");
+        for (y32, y64) in f32s.iter().zip(&f64s) {
+            let rounded = f64::from(<f32 as ricemath_sampling::Float>::from_f64(*y64));
+            assert!(
+                (y32 - rounded).abs() <= FRESH_K * f64::from(f32::EPSILON) * scale,
+                "f32 {y32} against rounded f64 {rounded}: {line}"
+            );
+        }
+        count += 1;
+    }
+    assert!(count >= 90, "{count} paired rows");
+}
+
+/// D2.13: no D1.4 row repeats the arguments of a row of tests/fixtures/ or tests/data/ after
+/// rounding to its type (each tab field of a data row is read as a list of numbers).
+#[test]
+fn d1_4_fresh_points_are_not_in_fixtures_or_data() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let mut data = Vec::new();
+    for sub in ["tests/fixtures", "tests/data"] {
+        for (_name, text) in files(sub, "tsv") {
+            data.push(text);
+        }
+    }
+    let bits = |typ: &str, v: &str| -> Option<u64> {
+        if typ == "f32" {
+            v.parse::<f32>().ok().map(|x| u64::from(x.to_bits()))
+        } else {
+            v.parse::<f64>().ok().map(f64::to_bits)
+        }
+    };
+    let list = |typ: &str, v: &str| -> Option<Vec<u64>> {
+        v.split([';', ',', ' '])
+            .filter(|s| !s.is_empty())
+            .map(|s| bits(typ, s))
+            .collect()
+    };
+    let mut checked = 0;
+    for line in d14_rows() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let base = f[0].trim_end_matches("_f32");
+        let mut args = list(f[1], f[3]).expect("a");
+        if f[4] != "-" {
+            args.extend(list(f[1], f[4]).expect("b"));
+        }
+        for text in &data {
+            for dl in text.lines().filter(|l| l.starts_with(&format!("{base}\t"))) {
+                for field in dl.split('\t').skip(1) {
+                    assert!(
+                        list(f[1], field).as_ref() != Some(&args),
+                        "fresh row repeats a data row: {line} / {dl}"
+                    );
+                }
+            }
+        }
+        checked += 1;
+    }
+    assert!(checked >= 200, "{checked} rows; {dir}");
 }
