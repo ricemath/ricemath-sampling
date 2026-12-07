@@ -32,7 +32,7 @@ CASES = {
     "cauchy": [[0.0, 1.0], [2.5, 0.125], [-40.0, 9.0], [1e5, 1e-5]],
     "pareto": [[1.5, 0.7], [0.999, 2.0], [1.001, 2.0], [3.0, 1e-3], [8.0, 11.0]],
 }
-ZIG: tuple = ([], [])
+ZIG: tuple[list[float], list[float]] = ([], [])
 SEEDS = (900101, 900102)
 FSEEDS = (900201, 900202, 900203)
 MARGIN = {"f64": 2.0**-40, "f32": 2.0**-14}
@@ -64,7 +64,7 @@ def fixture_keys() -> set:
     return keys
 
 
-def draw_other(s, fn: str, q: list):
+def draw_other(s: m.Sampler, fn: str, q: list) -> tuple:
     """Return (value, scale) of one draw of a float function."""
     if fn == "uniform_fine":
         v = s.fine()
@@ -74,7 +74,38 @@ def draw_other(s, fn: str, q: list):
     return getattr(s, fn)(*q)
 
 
-def other_rows(typ, used: set) -> list:
+def point_row(typ: m.Typ, fn: str, args: list, seed: int) -> tuple | None:
+    """Return the row of draw 0 of a float function, or None when it is not usable."""
+    runs = []
+    try:
+        for kind in ("mp", typ.name):
+            s = m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed), *ZIG)
+            runs.append((draw_other(s, fn, [s.a.c(a) for a in args]), s.decisions))
+    except m.RejectedError:
+        return None
+    (value, scale), dec = runs[0]
+    if [d for d, _ in dec] != [d for d, _ in runs[1][1]]:
+        return None
+    if any(mg < MARGIN[typ.name] for _, mg in dec):
+        return None
+    if abs(value) > typ.max or 0 < abs(value) < typ.tiny:
+        return None
+    sc = float(abs(value) + scale) if fn != "uniform_fine" else float(abs(value))
+    return (fn, typ.name, seed, args, float(value), sc, 0)
+
+
+def strata_rows(typ: m.Typ, fn: str, n: int, dim: int, seed: int) -> list:
+    """Return rows for the first, middle and last output value of one call."""
+    s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
+    vals = s.stratified(n) if fn == "stratified" else s.latin_hypercube(n, max(dim, 1))
+    args = [n, dim] if dim else [n]
+    return [
+        (fn, typ.name, seed, args, float(vals[i]), float(2 * abs(vals[i])), i)
+        for i in (0, len(vals) // 2, len(vals) - 1)
+    ]
+
+
+def other_rows(typ: m.Typ, used: set) -> list:
     """Return rows of the functions of OTHER, and of STRATA, for one type."""
     rows = []
     for fn, sets in OTHER.items():
@@ -82,33 +113,12 @@ def other_rows(typ, used: set) -> list:
             args = [typ.round(p) for p in params]
             if args and (fn, tuple(args)) in used:
                 continue
-            for seed in FSEEDS:
-                try:
-                    runs = []
-                    for kind in ("mp", typ.name):
-                        s = m.Sampler(m.Arith(kind), typ, m.SplitMix64(seed), ZIG[0], ZIG[1])
-                        runs.append((draw_other(s, fn, [s.a.c(a) for a in args]), s.decisions))
-                except m.RejectedError:
-                    continue
-                (value, scale), dec = runs[0]
-                if [d for d, _ in dec] != [d for d, _ in runs[1][1]]:
-                    continue
-                if any(mg < MARGIN[typ.name] for _, mg in dec):
-                    continue
-                if abs(value) > typ.max or 0 < abs(value) < typ.tiny:
-                    continue
-                sc = float(abs(value) + scale) if fn != "uniform_fine" else float(abs(value))
-                rows.append((fn, typ.name, seed, args, float(value), sc, 0))
+            found = (point_row(typ, fn, args, seed) for seed in FSEEDS)
+            rows.extend(r for r in found if r is not None)
     for fn, sets in STRATA.items():
         for n, dim in sets:
             for seed in FSEEDS[:2]:
-                s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
-                n_i, d_i = int(n), max(int(dim), 1)
-                vals = s.stratified(n_i) if fn == "stratified" else s.latin_hypercube(n_i, d_i)
-                for i in (0, len(vals) // 2, len(vals) - 1):
-                    v = vals[i]
-                    rows.append((fn, typ.name, seed, [n_i, d_i] if dim else [n_i], float(v),
-                                 float(2 * abs(v)), i))
+                rows.extend(strata_rows(typ, fn, int(n), int(dim), seed))
     return rows
 
 
@@ -120,9 +130,9 @@ def main() -> None:
     ns = ap.parse_args()
     mpmath.mp.dps = 60
     used = fixture_keys()
-    global ZIG
     _r, _v, xs, fs, _w = tables.table()
-    ZIG = ([float(x) for x in xs], [float(x) for x in fs])
+    ZIG[0][:] = [float(x) for x in xs]
+    ZIG[1][:] = [float(x) for x in fs]
     rows = []
     for typ in (m.F64, m.F32):
         for fn, sets in CASES.items():
@@ -149,7 +159,8 @@ def main() -> None:
             f"mpmath {mpmath.__version__} upstream {up}\n"
         )
         fh.write(
-            "# route O at 60 digits; seed = SplitMix64 seed, draw 0; index = output position (stratified, latin_hypercube: a = n, b = dim); o has 17 significant digits\n"
+            "# route O at 60 digits; seed = SplitMix64 seed, draw 0; index = output position "
+            "(stratified, latin_hypercube: a = n, b = dim); o has 17 significant digits\n"
         )
         fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\tindex\n")
         for fn, t, seed, args, o, scale, idx in rows:
