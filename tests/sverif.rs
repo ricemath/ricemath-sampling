@@ -259,7 +259,7 @@ fn fresh_points_f32() {
 }
 
 /// The integer-only functions have 3 rows each (type `int`), each ziggurat branch has 3
-/// standard_normal rows per type (D2.6), and no exact row repeats an integers.tsv row.
+/// `standard_normal` rows per type (D2.6), and no exact row repeats an `integers.tsv` row.
 #[test]
 fn fresh_points_cover_exact_functions_and_branches() {
     let dir = env!("CARGO_MANIFEST_DIR");
