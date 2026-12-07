@@ -16,7 +16,7 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// are bounded by the open uniform grid, so there is no tail beyond the strata.
 ///
 /// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
-/// Citation: McKay, Beckman and Conover (1979) (`read: none`, locator `missing`).
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -67,7 +67,7 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// coordinate, subject to floating point rounding. The tails are bounded within the strata.
 ///
 /// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
-/// Citation: McKay, Beckman and Conover (1979) (`read: none`, locator `missing`).
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -143,7 +143,7 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 /// Each coordinate uses a shuffled stratum and its midpoint `(2 * stratum + 1) / (2 * n)`.
 /// One shuffle is performed per coordinate; this method draws no uniform values.
 /// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
-/// Citation: McKay, Beckman and Conover (1979) (`read: none`, locator `missing`).
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
 ///
 /// # Usage
 /// Use it for a space-filling design where each point sits at the middle of its stratum.
@@ -225,7 +225,7 @@ pub fn latin_hypercube_centered_f32<R: RandomSource>(
 
 /// Deprecated spelling of [`latin_hypercube_centered`].
 /// `f32` or `f64`: as [`latin_hypercube_centered`].
-/// Citation: McKay, Beckman and Conover (1979) (`read: none`, locator `missing`).
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
 ///
 /// # Usage
 /// Call [`latin_hypercube_centered`] instead; this forwards to it.
