@@ -573,7 +573,7 @@ def d14_fixed(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
 
 def _d14_args(typ: FloatType, fn: str, raw: list) -> list:
     """Round the parameters of one set to the type; multivariate_normal takes its factor."""
-    q = rnd(typ, raw)
+    q = [rnd(typ, x) for x in raw]
     if fn == "multivariate_normal":
         mv = importlib.import_module("gen_multivariate_normal")
         _c, low = mv.exact_chol(typ, q[1])
