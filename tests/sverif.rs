@@ -1201,103 +1201,56 @@ fn method_switches_keep_the_mean() {
     }
 }
 
-/// Calls every public function once with valid inputs; any result is fine, a panic is not.
+/// Calls every public function with valid inputs; any result is fine, a panic is not.
 fn every_public_function<R: RandomSource>(g: &mut R) {
-    use ricemath_sampling::bernoulli::{
-        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, multinomial, poisson,
-    };
-    use ricemath_sampling::gamma::{dirichlet, fisher_f};
-    use ricemath_sampling::normal::{normal_between, normal_truncated};
-    let _ = exponential(1.5_f64, g);
-    let _ = weibull(1.5_f64, 2.0, g);
-    let _ = gumbel(0.0_f64, 2.0, g);
-    let _ = logistic(0.0_f32, 2.0, g);
-    let _ = cauchy(0.0_f64, 1.0, g);
-    let _ = pareto(2.0_f32, 1.0, g);
-    let _ = standard_normal::<f64, _>(g);
-    let _ = normal(0.0_f32, 1.0, g);
-    let _ = normal_tail(3.0_f64, g);
-    let _ = normal_truncated(-1.0_f64, 2.0, g);
-    let _ = normal_truncated(5.0_f32, 9.0, g);
-    let _ = normal_between(0.0_f64, 1.0, -2.0, 0.5, g);
-    let _ = gamma(0.3_f64, 1.0, g);
-    let _ = gamma(3.0_f32, 1.0, g);
-    let _ = beta(0.5_f64, 2.0, g);
-    let _ = chi_squared(3.0_f64, g);
-    let _ = student_t(2.5_f32, g);
-    let _ = fisher_f(3.0_f64, 4.0, g);
-    let _ = dirichlet(&[0.5_f64, 2.0, 1.0], &mut [0.0; 3], g);
-    let _ = poisson(0.7_f64, g);
-    let _ = poisson(80.0_f64, g);
-    let _ = binomial(20, 0.3_f64, g);
-    let _ = binomial(5000, 0.6_f32, g);
-    let _ = bernoulli(0.3_f64, g);
-    let _ = bernoulli_ratio(3, 7, g);
-    let _ = geometric(0.2_f64, g);
-    let _ = hypergeometric(100, 40, 30, g);
-    let _ = multinomial(30, &[1.0_f64, 2.0, 3.0], &mut [0; 3], g);
-    every_public_function_part_2(g);
-}
-
-/// The second half of `every_public_function` (split for the function length lint).
-fn every_public_function_part_2<R: RandomSource>(g: &mut R) {
-    use ricemath_sampling::alias::{
-        alias_build, alias_build_float, alias_sample, alias_weights_from_float,
-    };
-    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
-    use ricemath_sampling::stratified::{
-        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
-    };
-    use ricemath_sampling::subset::{
-        choose_sorted, reservoir_offer, reservoir_skip_next, reservoir_skip_start,
-    };
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::{bernoulli_ratio, binomial, hypergeometric, poisson};
+    use ricemath_sampling::normal::{normal_truncated, unit_ball, unit_sphere};
+    use ricemath_sampling::stratified::latin_hypercube_centered_f32 as lhc32;
+    use ricemath_sampling::stratified::{jittered_grid, latin_hypercube_centered as lhc};
+    use ricemath_sampling::subset::{choose_sorted, reservoir_offer, reservoir_skip_start};
     use ricemath_sampling::uniform::{shuffle, uniform_open};
-    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    // The float functions of `cases`, both sides of the gamma and poisson method switches.
+    for (x, y) in [(0.5_f64, 0.5_f32), (2.5, 2.5)] {
+        let _ = (cases(x, g), cases(y, g), poisson(80.0 * x, g));
+    }
+    let _ = (
+        binomial(5000, 0.6_f32, g),
+        normal_truncated(5.0_f32, 9.0, g),
+    );
+    let _ = (bernoulli_ratio(3, 7, g), hypergeometric(100, 40, 30, g));
     let (mut t, mut a, mut w) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
     if let Ok(total) = alias_build(&[3, 1, 2], &mut t, &mut a, &mut w) {
         let _ = alias_sample(&t, &a, total, g);
     }
-    let _ = alias_weights_from_float(&[0.5_f64, 1.5], &mut [0; 2]);
-    let mut s = [0_u64; 2];
-    if let Ok(total) = alias_build_float(
-        &[0.5_f32, 1.5],
-        &mut s,
-        &mut t[..2],
-        &mut a[..2],
-        &mut w[..2],
-    ) {
-        let _ = alias_sample(&t[..2], &a[..2], total, g);
-    }
-    let mut l = [0.0_f64; 4];
-    let _ = cholesky_lower(&[2.0, 0.5, 0.5, 1.0], 2, &mut l);
-    let _ = multivariate_normal(&[0.0, 1.0], &l, &mut [0.0; 2], g);
-    let _ = unit_sphere(&mut [0.0_f64; 3], g);
-    let _ = unit_ball(&mut [0.0_f32; 2], g);
-    let _ = uniform_open::<f64>(g.next_u64());
-    let _ = uniform_fine::<f64, _>(g);
-    let _ = uniform_fine::<f32, _>(g);
-    let _ = uniform_below(10, g);
-    let _ = shuffle(&mut [1, 2, 3, 4], g);
-    let _ = choose_sorted(10, &mut [0; 3], g);
-    let mut items = [0_u64; 2];
-    let mut seen = 0_u64;
+    let _ = (
+        standard_normal::<f64, _>(g),
+        unit_sphere(&mut [0.0_f64; 3], g),
+    );
+    let _ = (
+        unit_ball(&mut [0.0_f32; 2], g),
+        uniform_open::<f64>(g.next_u64()),
+    );
+    let _ = (
+        uniform_fine::<f64, _>(g),
+        uniform_fine::<f32, _>(g),
+        uniform_below(10, g),
+    );
+    let _ = (
+        shuffle(&mut [1, 2, 3, 4], g),
+        choose_sorted(10, &mut [0; 3], g),
+    );
+    let (mut items, mut seen) = ([0_u64; 2], 0_u64);
     for i in 0..5 {
         let _ = reservoir_offer(&mut items, &mut seen, i, g);
     }
-    if let Ok(mut wv) = reservoir_skip_start::<f64, _>(3, g) {
-        if wv > 0.0 && wv < 1.0 {
-            let _ = reservoir_skip_next(3, &mut wv, g);
-        }
-    }
-    let _ = reservoir_skip_next(3, &mut 0.5_f32, g);
-    let (mut keys, mut len) = ([0.0_f64; 2], 0_usize);
-    for i in 0..4 {
-        let _ = weighted_reservoir_offer(&mut items, &mut keys, &mut len, i, 1.5, g);
-    }
-    let _ = stratified(&mut [0.0_f64; 4], g);
+    let _ = (
+        reservoir_skip_start::<f64, _>(3, g),
+        stratified(&mut [0.0_f64; 4], g),
+    );
     let _ = latin_hypercube(3, &mut [0.0_f64; 6], &mut [0; 3], g);
-    let _ = latin_hypercube_centered(3, &mut [0.0_f64; 6], &mut [0; 3], g);
-    let _ = latin_hypercube_centered_f32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
+    let _ = lhc(3, &mut [0.0_f64; 6], &mut [0; 3], g);
+    let _ = lhc32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
     let _ = jittered_grid(2, 2, &mut [0.0_f64; 8], g);
 }
 
