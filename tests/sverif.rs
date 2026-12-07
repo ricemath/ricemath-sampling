@@ -772,7 +772,7 @@ fn accepted<T: ricemath_sampling::Float>(r: Result<T, Error>, what: &str) {
 }
 
 /// One case: the argument name, its range kind ('p' finite > 0, 'f' other finite range, 'o'
-/// infinite ends allowed) and the result, Ok(false) when an output is not finite.
+/// infinity allowed, finite `x` only) and the result, Ok(false) when an output is not finite.
 type Case = (&'static str, char, Result<bool, Error>);
 
 /// Ok(true) when the value is finite.
@@ -797,7 +797,7 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
     let (o, z) = (T::ONE, T::ZERO);
     let (mut p, mut l, mut m, mut k, mut w) = ([z; 2], [z; 4], [z; 2], [z; 2], x);
     let ok = |r: Result<_, Error>| r.map(|_: u64| true);
-    vec![
+    let mut v = vec![
         ("rate", 'p', fin(exponential(x, g))),
         ("shape", 'p', fin(weibull(x, o, g))),
         ("scale", 'p', fin(weibull(o, x, g))),
@@ -823,9 +823,6 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
         ("a", 'f', fin(normal_tail(x, g))),
         ("mean", 'f', fin(normal_between(x, o, z, o, g))),
         ("std_dev", 'p', fin(normal_between(z, x, z, o, g))),
-        ("", 'o', fin(normal_between(z, o, z, x, g))),
-        ("", 'o', fin(normal_truncated(x, o, g))),
-        ("", 'o', fin(normal_truncated(z, x, g))),
         ("mean", 'f', ok(poisson(x, g))),
         ("p", 'f', ok(binomial(5, x, g))),
         ("p", 'f', bernoulli(x, g).map(|_| true)),
@@ -848,12 +845,6 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
             alias_weights_from_float(&[o, x], &mut [0; 2]).map(|_| true),
         ),
         (
-            "",
-            'o',
-            alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2])
-                .map(|_| true),
-        ),
-        (
             "covariance",
             'f',
             all_fin(cholesky_lower(&[o, z, z, x], 2, &mut l), &l),
@@ -863,7 +854,16 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
             'f',
             all_fin(multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g), &m),
         ),
-    ]
+    ];
+    if x.is_finite() {
+        let mut a = [0_u32; 2];
+        let r = alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut a, &mut [0; 2]);
+        v.push(("", 'o', r.map(|_| a.len() == 2)));
+        v.push(("", 'o', fin(normal_between(z, o, z, x, g))));
+        v.push(("", 'o', fin(normal_truncated(x, o, g))));
+        v.push(("", 'o', fin(normal_truncated(z, x, g))));
+    }
+    v
 }
 
 /// -inf and +inf name the argument, draw no word, and infinite ends of the truncated normal work.
@@ -871,10 +871,8 @@ fn infinity_checks<T: ricemath_sampling::Float>() {
     use ricemath_sampling::normal::{normal_between, normal_truncated};
     let mut c = Counting(0);
     for x in [T::INFINITY, -T::INFINITY] {
-        for (arg, kind, r) in cases(x, &mut c) {
-            if kind != 'o' {
-                names(r, arg, &format!("{arg} = {x}"));
-            }
+        for (arg, _, r) in cases(x, &mut c) {
+            names(r, arg, &format!("{arg} = {x}"));
         }
     }
     assert_eq!(c.0, 0, "a word was drawn before an infinity check");
