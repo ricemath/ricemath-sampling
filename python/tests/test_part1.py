@@ -187,3 +187,50 @@ def test_callback_range(word: int) -> None:
     """Given an invalid source word, when called, then conversion cannot silently wrap."""
     with pytest.raises(OverflowError):
         sampling.uniform_fine(lambda: word)
+
+
+
+# D5.15: a copy of EDGE_KINDS of tests/sverif.rs (that test proves Rust gives it).
+EDGE_KINDS = [
+    ("exponential", ["rate", "rate", "rate", "ok"]),
+    ("geometric", ["p", "p", "p", "p"]),
+    ("bernoulli", ["p", "ok", "p", "p"]),
+    ("chi_squared", ["degrees_of_freedom"] * 3 + ["ok"]),
+    ("student_t", ["degrees_of_freedom"] * 3 + ["ok"]),
+]
+F32_MAX = struct.unpack("<f", struct.pack("<I", 0x7F7FFFFF))[0]
+
+
+def splitmix(seed: int, count: int) -> list:
+    """Return the first words of the SplitMix64 test source."""
+    mask, state, words = (1 << 64) - 1, seed, []
+    for _ in range(count):
+        state = (state + 0x9E3779B97F4A7C15) & mask
+        z = state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        words.append(z ^ (z >> 31))
+    return words
+
+
+@pytest.mark.parametrize(("name", "want"), EDGE_KINDS)
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_edge_inputs_give_the_rust_error_kind(name: str, want: list, suffix: str) -> None:
+    """Given NaN, 0, -1 and the largest finite value, then the kind equals the Rust kind."""
+    largest = F32_MAX if suffix else sys.float_info.max
+    for k, x in enumerate([float("nan"), 0.0, -1.0, largest]):
+        try:
+            getattr(sampling, name + suffix)(x, iter(splitmix(1, 64)))
+            got = "ok"
+        except sampling.InvalidInputError as error:
+            got = error.name
+        assert got == want[k], (name, suffix, k)
+
+
+def test_short_buffer_gives_an_error_and_keeps_the_caller_list() -> None:
+    """Given a threshold buffer one element short, then an error and no list is changed."""
+    threshold, alias, work = [7, 7], [7, 7, 7], [7, 7, 7]
+    with pytest.raises(sampling.InvalidInputError) as caught:
+        sampling.alias_build([3, 0, 1], threshold, alias, work)
+    assert caught.value.name == "threshold"
+    assert (threshold, alias, work) == ([7, 7], [7, 7, 7], [7, 7, 7])
