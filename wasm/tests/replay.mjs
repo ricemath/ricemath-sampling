@@ -61,6 +61,57 @@ same(m.f64.normal(0, 1, words), m.f64.call('normal', [0, 1, words]), 'normal');
 same(m.f64.uniformBelow(10n, words), m.f64.call('uniform_below', [10n, words]), 'uniformBelow');
 same(m.f32.shuffle([1n, 2n, 3n], words), m.f32.call('shuffle', [[1n, 2n, 3n], words]), 'shuffle');
 
+// D5.15: a copy of EDGE_KINDS of tests/sverif.rs (that test proves Rust gives it).
+const edgeKinds = [
+  ['exponential', ['rate', 'rate', 'rate', 'ok']],
+  ['geometric', ['p', 'p', 'p', 'p']],
+  ['bernoulli', ['p', 'ok', 'p', 'p']],
+  ['chi_squared', ['degrees_of_freedom', 'degrees_of_freedom', 'degrees_of_freedom', 'ok']],
+  ['student_t', ['degrees_of_freedom', 'degrees_of_freedom', 'degrees_of_freedom', 'ok']],
+];
+const kindOf = (f) => {
+  try { f(); return 'ok'; } catch (err) { return err.name === 'SamplingError' ? err.input : String(err); }
+};
+const splitmix = (seed, count) => {
+  const mask = (1n << 64n) - 1n;
+  let state = BigInt(seed);
+  return Array.from({ length: count }, () => {
+    state = (state + 0x9e3779b97f4a7c15n) & mask;
+    let z = state;
+    z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & mask;
+    z = ((z ^ (z >> 27n)) * 0x94d049bb133111ebn) & mask;
+    return z ^ (z >> 31n);
+  });
+};
+const edgeWords = splitmix(1, 64);
+let edgeCalls = 0;
+for (const [name, want] of edgeKinds) {
+  for (const [precision, inputs] of [['f64', [NaN, 0, -1, Number.MAX_VALUE]], ['f32', [NaN, 0, -1, Math.fround(3.4028234663852886e38)]]]) {
+    inputs.forEach((x, k) => {
+      const got = kindOf(() => m[precision].call(name, [x, edgeWords]));
+      if (got !== want[k]) say(`edge ${precision} ${name} input ${k}: ${got}, want ${want[k]}`);
+      edgeCalls += 1;
+    });
+  }
+}
+// D5.16: an out buffer one element short of n * dim gives an error, and the module still works.
+const before = m.f64.latinHypercube(2, 4, edgeWords);
+const short = kindOf(() => m.f64.latinHypercube(2, 3, edgeWords));
+if (short !== 'out') say(`latin_hypercube short out: ${short}`);
+if (JSON.stringify(m.f64.latinHypercube(2, 4, edgeWords)) !== JSON.stringify(before)) say('call after the short buffer differs');
+// D5.6: fresh uniform_below points (seeds outside the fixtures); Rust test fresh_exact_points
+// checks Rust against the same rows, so an equal value means equal bits.
+let fresh = 0;
+for (const line of readFileSync(new URL('../../tests/sverif/generated/fresh_points.tsv', import.meta.url), 'utf8').split('\n')) {
+  const f = line.split('\t');
+  if (f[0] !== 'uniform_below') continue;
+  const got = m.f64.uniformBelow(BigInt(f[3]), splitmix(f[2], 16));
+  if (BigInt(got) !== BigInt(f[5])) say(`fresh uniform_below seed ${f[2]} n ${f[3]}: ${got}, want ${f[5]}`);
+  fresh += 1;
+}
+if (fresh === 0) say('no fresh uniform_below rows');
+console.log(`wasm edge table: ${edgeCalls} calls; short buffer checked; ${fresh} fresh words`);
+
 if (differences > 0) {
   console.error(`wasm replay: ${differences} differences`);
   process.exit(1);

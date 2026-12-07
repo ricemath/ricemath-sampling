@@ -7,3 +7,4 @@ Then update report.md F1 and run tools/gate.sh.
 
 - start: reading AGENTS.md, report F1, existing binding tests.
 - turn 12: Rust table test d5_15 and short buffer d5_16 added to tests/sverif.rs; running it to check the guessed kinds.
+- turn 24: wasm part added in replay.mjs; Go tests added (go not on my shell PATH, gate checks them). Next: Python, report, gate.
