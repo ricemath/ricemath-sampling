@@ -11,7 +11,7 @@ fixture: ../data/von_mises.tsv von_mises
 formula: "rejection with a wrapped Cauchy envelope, a round limit of 1000 (decision 4), the acceptance uniform from uniform_fine; the exact word order is fixed by the row"
 range_note: "mu finite, kappa finite >= 0 (InvalidInput with the name); kappa = 0 is uniform; NoConvergence at the round limit"
 citations:
-  - source: "Best and Fisher (1979), von Mises sampling (paper; locator to be read before the row)"
+  - source: "Best and Fisher (1979), efficient simulation of the von Mises distribution (paper; locator to be read before the row)"
     locator: "missing"
     read: none
 validation:
