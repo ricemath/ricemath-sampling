@@ -15,3 +15,4 @@
 - 2026-12-07T08:14:53Z launcher: no commit for 60 s; 693 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-bfdf7ecdb7194a0ab82227b953eb4113.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T08:15:53Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-bfdf7ecdb7194a0ab82227b953eb4113.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T08:16:54Z launcher: no commit for 60 s; 814 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-bfdf7ecdb7194a0ab82227b953eb4113.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- Gate rerun on final tree: exit 0, GATE GREEN. Diff vs base 6da95bf4 for this row: tests/sverif.rs and docs/sverif/report.md only. Done.
