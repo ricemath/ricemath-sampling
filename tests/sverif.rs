@@ -338,21 +338,22 @@ fn inversion_samplers_are_monotone_in_the_word() {
         let down = v.windows(2).all(|p| p[0] >= p[1]);
         assert!(up || down, "{name} is not sorted: {v:?}");
     }
-    fn run(name: &str, span: u64, f: impl Fn(u64) -> Result<f64, Error>) {
-        let step = span / 201;
-        let v: Vec<f64> = (1..=200_u64)
-            .map(|i| f(i * step).expect("value"))
-            .collect();
-        sorted(name, &v);
+    // The top bit of the word picks the side; on each side the sample is monotone.
+    fn run(name: &str, f: impl Fn(u64) -> Result<f64, Error>) {
+        let step = (1_u64 << 63) / 201;
+        for side in [0_u64, 1 << 63] {
+            let v: Vec<f64> = (1..=200_u64)
+                .map(|i| f(side + i * step).expect("value"))
+                .collect();
+            sorted(name, &v);
+        }
     }
-    let all = u64::MAX;
-    run("exponential", all, |w| exponential(2.0, &mut Fixed(w)));
-    run("weibull", all, |w| weibull(1.5, 2.0, &mut Fixed(w)));
-    run("gumbel", all, |w| gumbel(0.5, 2.0, &mut Fixed(w)));
-    run("logistic", all, |w| logistic(0.5, 2.0, &mut Fixed(w)));
-    run("pareto", all, |w| pareto(2.0, 1.5, &mut Fixed(w)));
-    run("cauchy", all, |w| cauchy(0.0, 1.0, &mut Fixed(w)));
-    run("cauchy one side", all / 2, |w| cauchy(0.0, 1.0, &mut Fixed(w)));
+    run("exponential", |w| exponential(2.0, &mut Fixed(w)));
+    run("weibull", |w| weibull(1.5, 2.0, &mut Fixed(w)));
+    run("gumbel", |w| gumbel(0.5, 2.0, &mut Fixed(w)));
+    run("logistic", |w| logistic(0.5, 2.0, &mut Fixed(w)));
+    run("pareto", |w| pareto(2.0, 1.5, &mut Fixed(w)));
+    run("cauchy", |w| cauchy(0.0, 1.0, &mut Fixed(w)));
 }
 
 #[test]
