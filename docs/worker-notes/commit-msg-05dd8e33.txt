@@ -1,8 +1,6 @@
-SAMPLING-CROSS-1-STRATIFIED-GRID: find the crate library under the test's own target
+SAMPLING-CROSS-1-STRATIFIED-GRID: split consumer test helpers for lint and format
 
-The consumer test searched only <target-dir>/debug for the ricemath_sampling rlib, but a
---target build puts it under <target-dir>/<triple>/debug, so no library was found. The test now
-finds its profile directory from its own path, compiles the consumer for the same triple with
-Cargo's CARGO_TARGET_<TRIPLE>_LINKER, and runs it through CARGO_TARGET_<TRIPLE>_RUNNER.
+Move the library search and the target runner call out of the consumer test, so clippy's
+too_many_lines rule passes, and apply cargo fmt. tools/gate.sh ends with GATE GREEN.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
