@@ -646,7 +646,11 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
         "law test failed:\n{report}\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
+    assert_eq!(
+        report.lines().count(),
+        38,
+        "sample files checked:\n{report}"
+    );
 }
 
 /// Continuous samplers (D2.16, D4.3, D4.4, D4.14): kstest against the scipy cdf.
@@ -654,7 +658,6 @@ fn continuous_law_files(dir: &std::path::Path) {
     use ricemath_sampling::bernoulli::poisson;
     use ricemath_sampling::gamma::fisher_f;
     use ricemath_sampling::normal::{normal_between, normal_truncated};
-    let dir = &dir;
     ks_file(dir, "exponential", "expon scale=0.5", 7001, |g| {
         exponential(2.0, g)
     });
@@ -674,7 +677,9 @@ fn continuous_law_files(dir: &std::path::Path) {
         pareto(2.5, 1.5, g)
     });
     ks_file(dir, "standard_normal", "norm", 7007, standard_normal);
-    ks_file(dir, "normal", "norm loc=0.5 scale=2", 7008, |g| normal(0.5, 2.0, g));
+    ks_file(dir, "normal", "norm loc=0.5 scale=2", 7008, |g| {
+        normal(0.5, 2.0, g)
+    });
     ks_file(dir, "normal_tail", "truncnorm 1.5 inf", 7009, |g| {
         normal_tail(1.5, g)
     });
@@ -698,7 +703,9 @@ fn continuous_law_files(dir: &std::path::Path) {
     ks_file(dir, "chi_squared", "chi2 7", 7015, |g| chi_squared(7.0, g));
     ks_file(dir, "student_t", "t 4", 7016, |g| student_t(4.0, g));
     ks_file(dir, "fisher_f", "f 5 8", 7017, |g| fisher_f(5.0, 8.0, g));
-    ks_file(dir, "uniform_fine", "uniform", 7018, |g| Ok(uniform_fine(g)));
+    ks_file(dir, "uniform_fine", "uniform", 7018, |g| {
+        Ok(uniform_fine(g))
+    });
     ks_file(dir, "exponential_f32", "expon scale=0.5", 7019, |g| {
         exponential(2.0_f32, g).map(f64::from)
     });
@@ -712,9 +719,13 @@ fn continuous_law_files(dir: &std::path::Path) {
     ks_file(dir, "d4_3_weibull_k1", "expon scale=2", 7022, |g| {
         weibull(1.0, 2.0, g)
     });
-    ks_file(dir, "d4_4_chi_squared_gamma", "gamma 3.5 scale=2", 7023, |g| {
-        chi_squared(7.0, g)
-    });
+    ks_file(
+        dir,
+        "d4_4_chi_squared_gamma",
+        "gamma 3.5 scale=2",
+        7023,
+        |g| chi_squared(7.0, g),
+    );
     // D4.14: limits at a large parameter.
     ks_file(dir, "d4_14_student_t_large", "norm", 7024, |g| {
         student_t(1e6, g)
@@ -821,8 +832,14 @@ fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
         for (loc, s) in [(0.5_f64, 2.0_f64), (-40.0, 0.125)] {
             let w = seed;
             let pairs = [
-                (logistic(loc, s, &mut side(lo, seed)), logistic(loc, s, &mut side(hi, seed))),
-                (cauchy(loc, s, &mut side(lo, seed)), cauchy(loc, s, &mut side(hi, seed))),
+                (
+                    logistic(loc, s, &mut side(lo, seed)),
+                    logistic(loc, s, &mut side(hi, seed)),
+                ),
+                (
+                    cauchy(loc, s, &mut side(lo, seed)),
+                    cauchy(loc, s, &mut side(hi, seed)),
+                ),
             ];
             for (x, y) in pairs {
                 let (x, y) = (x.expect("x") - loc, y.expect("y") - loc);
@@ -844,7 +861,10 @@ fn d4_3_identities_on_the_same_words() {
         assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
         let e1: f64 = exponential(1.0, &mut rng::SplitMix64::new(seed)).expect("e1");
         let er = exponential(2.5, &mut rng::SplitMix64::new(seed)).expect("er");
-        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er} vs {e1}");
+        assert!(
+            (er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(),
+            "{er} vs {e1}"
+        );
     }
 }
 
@@ -867,13 +887,25 @@ fn d4_4_family_moments() {
     let (m, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
     assert!(m.abs() <= 5.0 * (v / n).sqrt(), "t mean {m}");
     let want = 10.0 / 8.0;
-    assert!((v - want).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(), "t var {v}");
+    assert!(
+        (v - want).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(),
+        "t var {v}"
+    );
     let (m, v, _) = moments(8002, |g| beta(1.5, 2.5, g).expect("beta"));
-    assert!((m - 1.5 / 4.0).abs() <= 5.0 * (v / n).sqrt(), "beta mean {m}");
+    assert!(
+        (m - 1.5 / 4.0).abs() <= 5.0 * (v / n).sqrt(),
+        "beta mean {m}"
+    );
     let (m, v, _) = moments(8003, |g| fisher_f(5.0, 12.0, g).expect("f"));
-    assert!((m - 12.0 / 10.0).abs() <= 5.0 * (v / n).sqrt(), "f mean {m}");
+    assert!(
+        (m - 12.0 / 10.0).abs() <= 5.0 * (v / n).sqrt(),
+        "f mean {m}"
+    );
     let (m, v, _) = moments(8004, |g| pareto(3.5, 2.0, g).expect("pareto"));
-    assert!((m - 3.5 * 2.0 / 2.5).abs() <= 5.0 * (v / n).sqrt(), "pareto mean {m}");
+    assert!(
+        (m - 3.5 * 2.0 / 2.5).abs() <= 5.0 * (v / n).sqrt(),
+        "pareto mean {m}"
+    );
     let (m, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
     assert!((m - 7.0).abs() <= 5.0 * (v / n).sqrt(), "chi2 mean {m}");
     assert!((v - 14.0).abs() <= 0.1, "chi2 var {v}");
@@ -905,7 +937,10 @@ fn d4_9_weighted_reservoir_frequencies() {
     }
     assert!(hits.windows(2).all(|p| p[0] < p[1]), "{hits:?}");
     // 1000 expected per subset; 5 standard errors is about 150.
-    assert!(subsets.iter().all(|&c| (850..=1150).contains(&c)), "{subsets:?}");
+    assert!(
+        subsets.iter().all(|&c| (850..=1150).contains(&c)),
+        "{subsets:?}"
+    );
 }
 
 /// Stratum `j` of `n` with `j / n <= x`, the largest such `j` (no float to integer cast).
@@ -956,9 +991,15 @@ fn d4_11_bernoulli_frequencies() {
     }
     let se = |p: f64| 5.0 * (p * (1.0 - p) / nf).sqrt();
     assert!((f64::from(b) / nf - 0.3).abs() <= se(0.3), "bernoulli {b}");
-    assert!((f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0), "ratio {r}");
+    assert!(
+        (f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0),
+        "ratio {r}"
+    );
     let (mean, var) = (0.8 / 0.2, 0.8 / 0.04);
-    assert!((sum / nf - mean).abs() <= 5.0 * (var / nf).sqrt(), "geometric {sum}");
+    assert!(
+        (sum / nf - mean).abs() <= 5.0 * (var / nf).sqrt(),
+        "geometric {sum}"
+    );
 }
 
 /// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
@@ -1040,7 +1081,11 @@ fn d4_13_determinism_and_word_counts() {
         for (name, f) in &one {
             let mut a = Tally(rng::SplitMix64::new(seed), 0);
             f(&mut a).expect(name);
-            assert_eq!(a.1, 1 + u.1, "{name} seed {seed}: side word + uniform_fine words");
+            assert_eq!(
+                a.1,
+                1 + u.1,
+                "{name} seed {seed}: side word + uniform_fine words"
+            );
         }
     }
 }
