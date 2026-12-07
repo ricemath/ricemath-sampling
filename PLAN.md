@@ -59,8 +59,8 @@ Decisions of the seed (2026-12-01; the owner can change each one):
    gamma loop use `uniform_fine`, so they do not cut the tail at 12.5.
 6. The alias table takes integer weights (`u64`, sum below `2^64`) and is exact. Float weights (a caller
    can scale them) are a later row.
-7. Poisson, binomial and hypergeometric samples are not in 0.1: their exact methods need the gamma and
-   beta samplers and a longer oracle. They are the first rows after 0.1.
+7. Poisson, binomial and hypergeometric samples are implemented in 0.1 (modules and spec files exist):
+   their exact methods use the gamma and beta samplers.
 8. The weighted reservoir finds the smallest key by a linear scan (`O(k)` for each replacement, no
    heap), so the caller's slices need no order.
 9. A sampler of a type gives `NoValue` for a result that is not finite (a Pareto sample of a small shape
@@ -140,9 +140,10 @@ bound, and the method used. The owner then decides on a new generator run.
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
 
-Later, not in 0.1: Poisson, binomial and hypergeometric samples (exact methods on the gamma and beta
-samplers); the normal truncated to `[a, b]`; multivariate normal and Dirichlet samples; von Mises; an
-alias table from float weights; a built-in generator; Latin hypercube variants (centred, maximin) and
+Implemented in 0.1 beyond the first rows: Poisson, binomial and hypergeometric samples; the normal
+truncated to `[a, b]`; multivariate normal and Dirichlet samples; the alias table from float weights;
+Latin hypercube variants.
+Later, not in 0.1: von Mises; a built-in generator; maximin Latin hypercube and
 orthogonal arrays; a speed comparison with other crates; the Python package, calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 

@@ -300,6 +300,64 @@ fn largest_finite_scale_never_gives_infinity() {
     }
 }
 
+#[test]
+fn plan_scope_sentences_match_the_code() {
+    // F2: PLAN.md must not list an implemented function as "not in 0.1".
+    let root = env!("CARGO_MANIFEST_DIR");
+    let plan = std::fs::read_to_string(format!("{root}/PLAN.md")).expect("PLAN.md");
+    let mut later = String::new();
+    let mut on = false;
+    for line in plan.lines() {
+        if line.starts_with("Later, not in 0.1") {
+            on = true;
+        } else if on && line.trim().is_empty() {
+            on = false;
+        }
+        if on {
+            later.push_str(line);
+            later.push(' ');
+        }
+    }
+    assert!(
+        !later.is_empty(),
+        "the 'Later, not in 0.1' sentence is missing"
+    );
+    for word in [
+        "Poisson",
+        "binomial",
+        "hypergeometric",
+        "truncated",
+        "multivariate normal",
+        "Dirichlet",
+        "alias table from float",
+        "centred",
+    ] {
+        assert!(
+            !later.contains(word),
+            "PLAN.md lists implemented '{word}' as not in 0.1"
+        );
+    }
+    for line in plan.lines().filter(|l| l.starts_with("7. ")) {
+        assert!(
+            !line.contains("are not in 0.1"),
+            "item 7 still says not in 0.1"
+        );
+    }
+    for (file, name) in [
+        ("bernoulli.rs", "pub fn poisson"),
+        ("bernoulli.rs", "pub fn binomial"),
+        ("bernoulli.rs", "pub fn hypergeometric"),
+        ("normal.rs", "pub fn normal_truncated"),
+        ("normal.rs", "pub fn multivariate_normal"),
+        ("gamma.rs", "pub fn dirichlet"),
+        ("alias.rs", "pub fn alias_build_float"),
+        ("stratified.rs", "pub fn latin_hypercube_centered"),
+    ] {
+        let text = std::fs::read_to_string(format!("{root}/src/{file}")).expect("src");
+        assert!(text.contains(name), "{file} lacks {name}");
+    }
+}
+
 /// A source that counts the words it gives.
 struct Counting(u64);
 impl RandomSource for Counting {
