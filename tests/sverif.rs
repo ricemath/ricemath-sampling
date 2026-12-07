@@ -540,11 +540,7 @@ struct Alternating(bool);
 impl RandomSource for Alternating {
     fn next_u64(&mut self) -> u64 {
         self.0 = !self.0;
-        if self.0 {
-            0
-        } else {
-            u64::MAX
-        }
+        if self.0 { 0 } else { u64::MAX }
     }
 }
 
@@ -569,6 +565,7 @@ fn accepted<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>,
 macro_rules! infinity_checks {
     ($t:ty) => {{
         use ricemath_sampling::alias::alias_weights_from_float;
+        use ricemath_sampling::bernoulli;
         use ricemath_sampling::bernoulli::{binomial, geometric, multinomial, poisson};
         use ricemath_sampling::gamma::{dirichlet, fisher_f};
         use ricemath_sampling::normal::{
@@ -576,7 +573,6 @@ macro_rules! infinity_checks {
         };
         use ricemath_sampling::subset::reservoir_skip_next;
         use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
-        use ricemath_sampling::bernoulli;
         let one: $t = 1.0;
         let zero: $t = 0.0;
         let mut c = Counting(0);
@@ -619,7 +615,11 @@ macro_rules! infinity_checks {
                 "weight",
                 t,
             );
-            names(alias_weights_from_float(&[one, x], &mut [0; 2]), "weights", t);
+            names(
+                alias_weights_from_float(&[one, x], &mut [0; 2]),
+                "weights",
+                t,
+            );
             names(
                 cholesky_lower(&[one, zero, zero, x], 2, &mut [zero; 4]),
                 "covariance",
@@ -709,16 +709,22 @@ macro_rules! subnormal_checks {
                 let _ = multinomial(9, &[s, one], &mut [0; 2], g)
                     .map_err(|e| sane::<$t>(Err(e), "multinomial"));
                 let mut w = s;
-                let _ = reservoir_skip_next(3, &mut w, g)
-                    .map_err(|e| sane::<$t>(Err(e), "skip_next"));
+                let _ =
+                    reservoir_skip_next(3, &mut w, g).map_err(|e| sane::<$t>(Err(e), "skip_next"));
                 let mut keys = [zero; 2];
                 let _ = weighted_reservoir_offer(&mut [0; 2], &mut keys, &mut 0, 1, s, g)
                     .map_err(|e| sane::<$t>(Err(e), "weighted_reservoir"));
                 assert!(keys.iter().all(|k| !k.is_nan()), "weighted keys {keys:?}");
                 let _ = alias_weights_from_float(&[s, one], &mut [0; 2])
                     .map_err(|e| sane::<$t>(Err(e), "alias_weights"));
-                let _ = alias_build_float(&[s, one], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2])
-                    .map_err(|e| sane::<$t>(Err(e), "alias_build_float"));
+                let _ = alias_build_float(
+                    &[s, one],
+                    &mut [0; 2],
+                    &mut [0; 2],
+                    &mut [0; 2],
+                    &mut [0; 2],
+                )
+                .map_err(|e| sane::<$t>(Err(e), "alias_build_float"));
                 let mut l = [zero; 4];
                 match cholesky_lower(&[s, zero, zero, one], 2, &mut l) {
                     Ok(()) => assert!(l.iter().all(|v| v.is_finite()), "cholesky {l:?}"),
@@ -791,7 +797,10 @@ macro_rules! range_end_checks {
         accepted(fisher_f(tiny, one, g), "fisher_f d1");
         accepted(fisher_f(one, tiny, g), "fisher_f d2");
         accepted(normal_between(zero, tiny, zero, one, g), "between sd");
-        assert!(matches!(geometric(tiny, g), Ok(_) | Err(Error::NoValue { .. })));
+        assert!(matches!(
+            geometric(tiny, g),
+            Ok(_) | Err(Error::NoValue { .. })
+        ));
         // normal: standard_deviation >= 0; normal_tail: 0 <= a <= 2^32.
         assert_eq!(normal(one, zero, g).expect("sd 0"), one);
         names(normal(one, -tiny, g), "standard_deviation", "sd -tiny");
@@ -875,7 +884,10 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     for seed in 0..50 {
         let g = &mut rng::SplitMix64::new(seed);
         accepted(normal(0.0, f32::MAX, g), "normal f32 MAX");
-        accepted(exponential(f32::MIN_POSITIVE, g), "exponential f32 tiny rate");
+        accepted(
+            exponential(f32::MIN_POSITIVE, g),
+            "exponential f32 tiny rate",
+        );
     }
 }
 
@@ -943,7 +955,11 @@ fn stratified_and_latin_hypercube_ends() {
     let mut one = [9.0_f64];
     stratified(&mut one, g).expect("one sample");
     assert!((0.0..1.0).contains(&one[0]));
-    names(latin_hypercube::<f64, _>(0, &mut [], &mut [], g), "n", "lh n 0");
+    names(
+        latin_hypercube::<f64, _>(0, &mut [], &mut [], g),
+        "n",
+        "lh n 0",
+    );
     assert!(matches!(
         latin_hypercube::<f64, _>(2, &mut [], &mut [0; 2], g),
         Err(Error::InvalidInput { .. })
@@ -951,8 +967,16 @@ fn stratified_and_latin_hypercube_ends() {
     let mut out = [0.0_f64; 3];
     latin_hypercube(1, &mut out, &mut [0], g).expect("n 1, 3 dims");
     assert!(out.iter().all(|v| (0.0..1.0).contains(v)));
-    names(latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 1], g), "perm", "short perm");
-    names(latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 3], g), "perm", "long perm");
+    names(
+        latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 1], g),
+        "perm",
+        "short perm",
+    );
+    names(
+        latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 3], g),
+        "perm",
+        "long perm",
+    );
     assert!(matches!(
         latin_hypercube(2, &mut [0.0_f64; 3], &mut [0; 2], g),
         Err(Error::InvalidInput { name: "out", .. })
@@ -1039,8 +1063,16 @@ fn method_switches_keep_the_mean() {
         let se = (mean / f64::from(n)).sqrt();
         assert!((m - mean).abs() < 6.0 * se, "poisson {mean}: {m}");
     }
-    for (trials, p) in [(10_u64, 0.3_f64), (30, 0.5), (100, 0.1), (1000, 0.4), (1000, 0.9)] {
-        let s: u64 = (0..n).map(|_| binomial(trials, p, g).expect("binomial")).sum();
+    for (trials, p) in [
+        (10_u64, 0.3_f64),
+        (30, 0.5),
+        (100, 0.1),
+        (1000, 0.4),
+        (1000, 0.9),
+    ] {
+        let s: u64 = (0..n)
+            .map(|_| binomial(trials, p, g).expect("binomial"))
+            .sum();
         let mean = trials as f64 * p;
         let se = (mean * (1.0 - p) / f64::from(n)).sqrt();
         let m = s as f64 / f64::from(n);
@@ -1052,14 +1084,19 @@ fn method_switches_keep_the_mean() {
             .sum();
         let mean = draws as f64 * succ as f64 / pop as f64;
         let m = s as f64 / f64::from(n);
-        assert!((m - mean).abs() < 0.05 * mean.max(1.0), "hyper {pop} {succ} {draws}: {m}");
+        assert!(
+            (m - mean).abs() < 0.05 * mean.max(1.0),
+            "hyper {pop} {succ} {draws}: {m}"
+        );
     }
 }
 
 /// Calls every public function once with valid inputs; any result is fine, a panic is not.
 #[allow(deprecated)]
 fn every_public_function<R: RandomSource>(g: &mut R) {
-    use ricemath_sampling::alias::{alias_build, alias_build_float, alias_sample, alias_weights_from_float};
+    use ricemath_sampling::alias::{
+        alias_build, alias_build_float, alias_sample, alias_weights_from_float,
+    };
     use ricemath_sampling::bernoulli::{
         bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, multinomial, poisson,
     };
@@ -1111,7 +1148,13 @@ fn every_public_function<R: RandomSource>(g: &mut R) {
     }
     let _ = alias_weights_from_float(&[0.5_f64, 1.5], &mut [0; 2]);
     let mut s = [0_u64; 2];
-    if let Ok(total) = alias_build_float(&[0.5_f32, 1.5], &mut s, &mut t[..2], &mut a[..2], &mut w[..2]) {
+    if let Ok(total) = alias_build_float(
+        &[0.5_f32, 1.5],
+        &mut s,
+        &mut t[..2],
+        &mut a[..2],
+        &mut w[..2],
+    ) {
         let _ = alias_sample(&t[..2], &a[..2], total, g);
     }
     let mut l = [0.0_f64; 4];
