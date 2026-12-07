@@ -47,7 +47,7 @@ print(json.dumps({
 
 def run(case: str) -> dict:
     """Import the package in a fresh interpreter with the stand-in of `case`; return its report."""
-    env = dict(os.environ, PYTHONPATH=str(PYTHON), PYTHONDONTWRITEBYTECODE="1")
+    env = os.environ | {"PYTHONPATH": str(PYTHON), "PYTHONDONTWRITEBYTECODE": "1"}
     env["PYRMSAMPLING_SWITCH_CASE"] = case
     env["PYRMSAMPLING_SWITCH_CODE"] = PRELUDE
     done = subprocess.run(
