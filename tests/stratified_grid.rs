@@ -198,9 +198,10 @@ fn main() {
 #[test]
 fn rust_names_preserve_fixture_bits_and_report_replacements() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let directory = root.join("target/latin-hypercube-consumer");
+    let build = consumer_build();
+    let directory = build.profile.join("latin-hypercube-consumer");
     std::fs::create_dir_all(&directory).unwrap();
-    let mut directories = vec![root.join("target/debug")];
+    let mut directories = vec![build.profile.clone()];
     let mut libraries = Vec::new();
     let mut dependencies = Vec::new();
     while let Some(directory) = directories.pop() {
@@ -249,6 +250,12 @@ fn rust_names_preserve_fixture_bits_and_report_replacements() {
         .arg(format!("ricemath_sampling={}", library.display()))
         .arg("-o")
         .arg(&executable);
+    if let Some(target) = &build.target {
+        command.arg("--target").arg(target);
+        if let Some(linker) = target_setting(target, "LINKER") {
+            command.arg(format!("-Clinker={linker}"));
+        }
+    }
     for dependency in dependencies {
         command
             .arg("-L")
@@ -257,7 +264,20 @@ fn rust_names_preserve_fixture_bits_and_report_replacements() {
     let output = command.output().unwrap();
     let diagnostics = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{diagnostics}");
-    let replay = std::process::Command::new(&executable).output().unwrap();
+    let runner = build
+        .target
+        .as_deref()
+        .and_then(|target| target_setting(target, "RUNNER"))
+        .unwrap_or_default();
+    let mut runner = runner.split_whitespace();
+    let replay = match runner.next() {
+        Some(program) => std::process::Command::new(program)
+            .args(runner)
+            .arg(&executable)
+            .output()
+            .unwrap(),
+        None => std::process::Command::new(&executable).output().unwrap(),
+    };
     assert!(
         replay.status.success(),
         "{}",
