@@ -274,3 +274,65 @@ fn null_context_is_allowed() {
     assert_eq!(code, 0);
     assert!(same_detail(&d, &detail(false)) && out.is_finite());
 }
+/// D5.15 call table, a copy of `EDGE_KINDS` of tests/sverif.rs (that test proves Rust gives it).
+const EDGE_KINDS: [(&str, [&str; 4]); 5] = [
+    ("exponential", ["rate", "rate", "rate", "ok"]),
+    ("geometric", ["p", "p", "p", "p"]),
+    ("bernoulli", ["p", "ok", "p", "p"]),
+    ("chi_squared", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
+    ("student_t", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
+];
+fn c_kind(code: i32, d: &RmSamplingErrorDetail) -> String {
+    if code == 0 {
+        return "ok".to_owned();
+    }
+    let bytes: Vec<u8> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    String::from_utf8(bytes).unwrap()
+}
+macro_rules! edge_call {
+    ($f:ident, $x:expr, $out:expr) => {{
+        let mut source = Source { state: 1, calls: 0 };
+        let mut out = $out;
+        let mut d = detail(false);
+        // SAFETY: output, detail and source are disjoint live values, with a valid callback.
+        let code = unsafe { $f($x, Some(splitmix), ptr::from_mut(&mut source).cast(), &mut out, &mut d) };
+        c_kind(code, &d)
+    }};
+}
+#[test]
+#[rustfmt::skip]
+fn d5_15_edge_inputs_give_the_rust_error_kind() {
+    for (function, want) in EDGE_KINDS {
+        for (k, (x64, x32)) in [(f64::NAN, f32::NAN), (0.0, 0.0), (-1.0, -1.0), (f64::MAX, f32::MAX)].into_iter().enumerate() {
+            let (a, b) = match function {
+                "exponential" => (edge_call!(rm_sampling_exponential, x64, 0.0_f64), edge_call!(rm_sampling_exponential_f32, x32, 0.0_f32)),
+                "geometric" => (edge_call!(rm_sampling_geometric, x64, 0_u64), edge_call!(rm_sampling_geometric_f32, x32, 0_u64)),
+                "bernoulli" => (edge_call!(rm_sampling_bernoulli, x64, 0_i32), edge_call!(rm_sampling_bernoulli_f32, x32, 0_i32)),
+                "chi_squared" => (edge_call!(rm_sampling_chi_squared, x64, 0.0_f64), edge_call!(rm_sampling_chi_squared_f32, x32, 0.0_f32)),
+                "student_t" => (edge_call!(rm_sampling_student_t, x64, 0.0_f64), edge_call!(rm_sampling_student_t_f32, x32, 0.0_f32)),
+                other => panic!("no edge function {other}"),
+            };
+            assert_eq!((a.as_str(), b.as_str()), (want[k], want[k]), "{function} input {k}");
+        }
+    }
+}
+#[test]
+#[rustfmt::skip]
+fn d5_16_short_buffer_gives_a_status_and_keeps_the_next_element() {
+    let weights = [3_u64, 0, 1];
+    let (mut threshold, mut alias, mut work, mut total) = ([7_u64; 3], [7_u32; 3], [7_u32; 3], 9_u64);
+    let mut d = detail(false);
+    // SAFETY: each length is at most the length of its live buffer; threshold is one short.
+    let code = unsafe { rm_sampling_alias_build(weights.as_ptr(), 3, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 3, work.as_mut_ptr(), 3, &mut total, &mut d) };
+    assert_ne!(code, 0);
+    assert_eq!(c_kind(code, &d), "threshold");
+    assert_eq!((threshold[2], total), (7, 9));
+    let (mut out, mut perm) = ([7.0_f64; 4], [7_u32; 2]);
+    let mut source = Source { state: 1, calls: 0 };
+    let mut d = detail(false);
+    // SAFETY: out holds 4 live elements and the call gets 3 (one short of n * dim = 4).
+    let code = unsafe { rm_sampling_latin_hypercube(2, out.as_mut_ptr(), 3, perm.as_mut_ptr(), 2, Some(splitmix), ptr::from_mut(&mut source).cast(), &mut d) };
+    assert_ne!(code, 0);
+    assert_eq!(c_kind(code, &d), "out");
+    assert_eq!(out[3].to_bits(), 7.0_f64.to_bits());
+}
