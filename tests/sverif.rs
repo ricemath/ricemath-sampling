@@ -886,6 +886,214 @@ fn subnormal_checks<T: ricemath_sampling::Float>(subnormals: [T; 4]) {
     }
 }
 
+// ---- SVERIF-FIX-R2-3: law tests (D2.16, D4.6 to D4.8, D4.14) and the D4 properties ----
+
+/// A source that gives `first` (when set), then the words of a `SplitMix64`; it counts the words it
+/// gives (D4.2, D4.13).
+struct Tally(Option<u64>, rng::SplitMix64, u64);
+impl RandomSource for Tally {
+    fn next_u64(&mut self) -> u64 {
+        self.2 += 1;
+        self.0.take().unwrap_or_else(|| self.1.next_u64())
+    }
+}
+
+fn tally(first: Option<u64>, seed: u64) -> Tally {
+    Tally(first, rng::SplitMix64::new(seed), 0)
+}
+
+fn to_f(v: u64) -> f64 {
+    f64::from(u32::try_from(v).unwrap_or(u32::MAX))
+}
+
+use core::fmt::Write as _;
+use std::path::Path;
+type Res = Result<f64, Error>;
+/// One law sampler: a draw from a fixed-seed source.
+type Law = fn(&mut Tally) -> Res;
+
+/// Write 1e5 draws (D2.16) to a sample file for `tools/sverif/fresh_points.py --law`: the head
+/// line, then the values.
+fn law_file(dir: &Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut Tally) -> Res) {
+    let (mut g, mut text) = (tally(None, seed), format!("{head}\n"));
+    for _ in 0..100_000 {
+        writeln!(text, "{:e}", f(&mut g).expect(name)).expect("format");
+    }
+    std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
+}
+
+/// Rank of a permutation of 0..n (Lehmer code).
+fn perm_rank(p: &[u8]) -> u64 {
+    let mut r = 0_u64;
+    for (i, &a) in p.iter().enumerate() {
+        let smaller = p.iter().skip(i + 1).filter(|&&b| b < a).count();
+        r = r * (p.len() - i) as u64 + smaller as u64;
+    }
+    r
+}
+
+/// Rank, as a sample value, of a k-subset of 0..n among all k-subsets in mask order.
+fn subset_rank(n: u32, k: u32, members: impl Iterator<Item = u64>) -> f64 {
+    let mask: u64 = members.map(|m| 1_u64 << m).sum();
+    let mut all = (0..1_u64 << n).filter(|m| m.count_ones() == k);
+    to_f(all.position(|m| m == mask).expect("subset") as u64)
+}
+
+/// Head of a chi-squared file with `n` equally likely classes.
+fn flat(n: usize) -> String {
+    format!("chisqw{}", " 1".repeat(n))
+}
+
+/// Write every law sample to a temporary folder and check it with scipy at level 1e-3.
+/// Skipped (returns) when python3 with scipy, numpy and mpmath is not installed: the gate needs
+/// only the Python standard library.
+#[test]
+fn law_tests_ks_and_chi_squared_with_scipy() {
+    let python = || std::process::Command::new("python3");
+    let check = ["-c", "import scipy, numpy, mpmath"];
+    if !python()
+        .args(check)
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temporary folder");
+    for (seed, (name, head, f)) in (7001..).zip(continuous_laws()) {
+        law_file(&dir, name, &format!("ks {head}"), seed, f);
+    }
+    discrete_law_files(&dir);
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/sverif/fresh_points.py");
+    let out = python().args([script, "--law"]).arg(&dir).output();
+    std::fs::remove_dir_all(&dir).expect("remove temporary folder");
+    let out = out.expect("run fresh_points.py");
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    let (report, err) = (text(&out.stdout), text(&out.stderr));
+    assert!(out.status.success(), "law test failed:\n{report}\n{err}");
+    assert_eq!(report.lines().count(), 39, "files checked:\n{report}");
+}
+
+/// Continuous samplers (D2.16, D4.3, D4.4, D4.14) for kstest against the scipy cdf. The first 6 are
+/// the inversion samplers (D4.13).
+#[rustfmt::skip]
+fn continuous_laws() -> [(&'static str, &'static str, Law); 25] {
+    use ricemath_sampling::bernoulli::poisson;
+    use ricemath_sampling::gamma::fisher_f;
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
+    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2);
+    // the student_t, beta, fisher_f, pareto and chi_squared rows test the whole law, moments too.
+    // D4.14: limits at a large parameter. One row per line: the table reads as the D2.16 list.
+    [
+        ("exponential", "expon scale=0.5", |g| exponential(2.0, g)),
+        ("weibull", "weibull_min 1.5 scale=2", |g| weibull(1.5, 2.0, g)),
+        ("gumbel", "gumbel_r loc=0.5 scale=2", |g| gumbel(0.5, 2.0, g)),
+        ("logistic", "logistic loc=0.5 scale=2", |g| logistic(0.5, 2.0, g)),
+        ("cauchy", "cauchy loc=-1 scale=3", |g| cauchy(-1.0, 3.0, g)),
+        ("pareto", "pareto 2.5 scale=1.5", |g| pareto(2.5, 1.5, g)),
+        ("standard_normal", "norm", |g| standard_normal(g)),
+        ("normal", "norm loc=0.5 scale=2", |g| normal(0.5, 2.0, g)),
+        ("normal_tail", "truncnorm 1.5 inf", |g| normal_tail(1.5, g)),
+        ("normal_truncated", "truncnorm -1 2", |g| normal_truncated(-1.0, 2.0, g)),
+        ("normal_between", "truncnorm -0.5 1.5 loc=10 scale=2", |g| normal_between(10.0, 2.0, 9.0, 13.0, g)),
+        ("gamma_small", "gamma 0.35 scale=4", |g| gamma(0.35, 4.0, g)),
+        ("gamma", "gamma 2.25 scale=1.5", |g| gamma(2.25, 1.5, g)),
+        ("beta", "beta 1.5 2.5", |g| beta(1.5, 2.5, g)),
+        ("chi_squared", "chi2 7", |g| chi_squared(7.0, g)),
+        ("student_t", "t 4", |g| student_t(4.0, g)),
+        ("fisher_f", "f 5 8", |g| fisher_f(5.0, 8.0, g)),
+        ("uniform_fine", "uniform", |g| Ok(uniform_fine(g))),
+        ("exponential_f32", "expon scale=0.5", |g| exponential(2.0_f32, g).map(f64::from)),
+        ("standard_normal_f32", "norm", |g| standard_normal::<f32, _>(g).map(f64::from)),
+        ("gamma_f32", "gamma 2.25 scale=1.5", |g| gamma(2.25_f32, 1.5, g).map(f64::from)),
+        ("d4_3_weibull_k1", "expon scale=2", |g| weibull(1.0, 2.0, g)),
+        ("d4_4_chi_squared_gamma", "gamma 3.5 scale=2", |g| chi_squared(7.0, g)),
+        ("d4_14_student_t_large", "norm", |g| student_t(1e6, g)),
+        ("d4_14_poisson_large", "norm loc=1e7 scale=3162.2776601683795", |g| poisson(1e7_f64, g).map(to_f)),
+    ]
+}
+
+/// Discrete samplers (D2.16, D4.6 to D4.8): chisquare against the scipy pmf or the weights.
+fn discrete_law_files(dir: &Path) {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::{
+        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, poisson,
+    };
+    use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
+    use ricemath_sampling::uniform::shuffle;
+    // D4.11: the bernoulli, bernoulli_ratio and geometric rows test their frequencies.
+    #[rustfmt::skip]
+    let laws: [(&str, &str, Law); 9] = [
+        ("poisson", "chisq poisson 3.5", |g| poisson(3.5_f64, g).map(to_f)),
+        ("poisson_40", "chisq poisson 40", |g| poisson(40.0_f64, g).map(to_f)),
+        ("binomial", "chisq binom 12 0.3", |g| binomial(12, 0.3_f64, g).map(to_f)),
+        ("binomial_200", "chisq binom 200 0.6", |g| binomial(200, 0.6_f64, g).map(to_f)),
+        ("geometric", "chisq geom 0.2 loc=-1", |g| geometric(0.2_f64, g).map(to_f)),
+        ("hypergeometric", "chisq hypergeom 50 20 35", |g| hypergeometric(50, 20, 35, g).map(to_f)),
+        ("bernoulli", "chisqw 0.7 0.3", |g| bernoulli(0.3_f64, g).map(|b| to_f(b.into()))),
+        ("bernoulli_ratio", "chisqw 4 3", |g| bernoulli_ratio(3, 7, g).map(|b| to_f(b.into()))),
+        ("uniform_below", "chisqw 1 1 1 1 1 1 1", |g| uniform_below(7, g).map(to_f)),
+    ];
+    for (seed, (name, head, f)) in (7101..).zip(laws) {
+        law_file(dir, name, head, seed, f);
+    }
+    // D4.6: alias frequencies match weight / sum; a zero weight is never drawn.
+    let weights = [3_u64, 0, 1, 6, 2];
+    let (mut t, mut a, mut w) = ([0_u64; 5], [0_u32; 5], [0_u32; 5]);
+    let total = alias_build(&weights, &mut t, &mut a, &mut w).expect("build");
+    assert_eq!(total, weights.iter().sum::<u64>(), "table total");
+    law_file(dir, "d4_6_alias", "chisqw 3 0 1 6 2", 7110, |g| {
+        let i = alias_sample(&t, &a, total, g)?;
+        assert_ne!(i, 1, "zero weight drawn");
+        Ok(to_f(i as u64))
+    });
+    // D4.7: shuffle gives a permutation; all 120 permutations of 5 are equally likely.
+    law_file(dir, "d4_7_shuffle", &flat(120), 7111, |g| {
+        let mut p = [0_u8, 1, 2, 3, 4];
+        shuffle(&mut p, g)?;
+        let mut s = p;
+        s.sort_unstable();
+        assert_eq!(s, [0, 1, 2, 3, 4], "not a permutation");
+        Ok(to_f(perm_rank(&p)))
+    });
+    // D4.8: choose_sorted gives every 3-subset of 6 with the same probability.
+    law_file(dir, "d4_8_choose_sorted", &flat(20), 7112, |g| {
+        let mut out = [0_u64; 3];
+        choose_sorted(6, &mut out, g)?;
+        assert!(out.windows(2).all(|p| p[0] < p[1]) && out[2] < 6, "{out:?}");
+        Ok(subset_rank(6, 3, out.into_iter()))
+    });
+    // D4.8: reservoir_offer over a stream of 8 keeps each 3-subset with the same probability.
+    law_file(dir, "d4_8_reservoir", &flat(56), 7113, |g| {
+        let (mut items, mut seen) = ([0_u64; 3], 0_u64);
+        (0..8).try_for_each(|item| reservoir_offer(&mut items, &mut seen, item, g))?;
+        Ok(subset_rank(8, 3, items.into_iter()))
+    });
+    // D4.9: with equal weights the weighted reservoir keeps each 2-subset of 5 equally often.
+    law_file(dir, "d4_9_weighted_reservoir", &flat(10), 7114, |g| {
+        Ok(subset_rank(5, 2, reservoir_of_2(&[1.0; 5], g).into_iter()))
+    });
+}
+
+/// D4.2: logistic and cauchy with the side bit flipped (same later words) mirror about the
+/// location.
+#[test]
+fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
+    type Draw = fn(f64, f64, &mut Tally) -> Result<f64, Error>;
+    let draws: [Draw; 2] = [|l, s, g| logistic(l, s, g), |l, s, g| cauchy(l, s, g)];
+    let side = |w: u64, seed: u64| tally(Some(w), seed);
+    for seed in 1..1000_u64 {
+        for (loc, s) in [(0.5_f64, 2.0_f64), (-40.0, 0.125)] {
+            for f in draws {
+                let x = f(loc, s, &mut side(seed, seed)).expect("x") - loc;
+                let y = f(loc, s, &mut side(seed | 1 << 63, seed)).expect("y") - loc;
+                let tol = 4.0 * f64::EPSILON * (x.abs() + loc.abs());
+                assert!((x + y).abs() <= tol, "seed {seed}: {x} vs {y}");
+            }
+        }
+    }
+}
+
 macro_rules! range_end_checks {
     ($t:ty, $m:expr, $limit:expr) => {{
         use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, poisson};
@@ -1142,6 +1350,122 @@ fn degenerate_sources_make_no_function_panic() {
     }
     every_public_function(&mut Alternating(false));
     every_public_function(&mut Alternating(true));
+}
+
+/// D4.3: `normal(m, s) = m + s * standard_normal` and `exponential(r) = exponential(1) / r` for the
+/// same words, within a few ulp.
+#[test]
+fn d4_3_identities_on_the_same_words() {
+    let g = |seed| rng::SplitMix64::new(seed);
+    let (m, s) = (1.25_f64, 3.5_f64);
+    for seed in 0..2000_u64 {
+        let z: f64 = standard_normal(&mut g(seed)).expect("z");
+        let y = normal(m, s, &mut g(seed)).expect("normal");
+        assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
+        let e1: f64 = exponential(1.0, &mut g(seed)).expect("e1");
+        let er = exponential(2.5, &mut g(seed)).expect("er");
+        assert!(
+            (er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(),
+            "{er}"
+        );
+    }
+}
+
+/// D4.9: weighted reservoir inclusion grows with the weight 1 to 5 (equal weights: law test).
+#[test]
+fn d4_9_weighted_reservoir_frequencies() {
+    let (mut g, mut hits) = (rng::SplitMix64::new(9001), [0_u32; 5]);
+    for i in (0..10_000).flat_map(|_| reservoir_of_2(&[1.0, 2.0, 3.0, 4.0, 5.0], &mut g)) {
+        hits[usize::try_from(i).expect("index")] += 1;
+    }
+    assert!(hits.windows(2).all(|p| p[0] < p[1]), "{hits:?}");
+}
+
+/// The 2 items that `weighted_reservoir_offer` keeps from a stream with the given weights.
+fn reservoir_of_2(weights: &[f64], g: &mut impl RandomSource) -> [u64; 2] {
+    let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+    for (item, &w) in (0_u64..).zip(weights) {
+        ricemath_sampling::weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, w, g)
+            .expect("offer");
+    }
+    items
+}
+
+/// True when the `n` points lie in [0, 1) with one in each stratum `[j / n, (j + 1) / n)`.
+fn one_per_stratum(xs: impl Iterator<Item = f64>, n: u32) -> bool {
+    let stratum = |x: f64| (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count();
+    // A point outside [0, 1) is dropped, so the count no longer matches.
+    let inside = xs.filter(|x| (0.0..1.0).contains(x));
+    let mut seen: Vec<usize> = inside.map(stratum).collect();
+    seen.sort_unstable();
+    seen.into_iter().eq(0..usize::try_from(n).expect("n"))
+}
+
+/// D4.10: one point per stratum, one per stratum in each dimension, all in [0, 1).
+#[test]
+fn d4_10_strata_buckets() {
+    let mut g = rng::SplitMix64::new(10_001);
+    for _ in 0..200 {
+        let mut out = [0.0_f64; 8];
+        stratified(&mut out, &mut g).expect("stratified");
+        assert!(one_per_stratum(out.into_iter(), 8), "{out:?}");
+        let mut lh = [0.0_f64; 18];
+        latin_hypercube(6, &mut lh, &mut [0; 6], &mut g).expect("lhs");
+        let dim = |d| one_per_stratum(lh.iter().skip(d).step_by(3).copied(), 6);
+        assert!((0..3).all(dim), "{lh:?}");
+    }
+}
+
+/// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
+#[test]
+fn d4_12_matrices_and_norms() {
+    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
+    let cov = [4.0_f64, 1.2, -0.6, 1.2, 2.25, 0.3, -0.6, 0.3, 1.0];
+    let (mut l, mut acc, mut g) = ([0.0_f64; 9], [0.0_f64; 9], rng::SplitMix64::new(12_001));
+    cholesky_lower(&cov, 3, &mut l).expect("cholesky");
+    let mean = [1.0_f64, -2.0, 0.5];
+    let n = 100_000_u32;
+    for _ in 0..n {
+        let mut x = [0.0_f64; 3];
+        multivariate_normal(&mean, &l, &mut x, &mut g).expect("mvn");
+        for (ij, a) in acc.iter_mut().enumerate() {
+            *a += (x[ij / 3] - mean[ij / 3]) * (x[ij % 3] - mean[ij % 3]);
+        }
+    }
+    for (ij, (s, c)) in acc.iter().zip(cov).enumerate() {
+        let (i, j) = (ij / 3, ij % 3);
+        let llt: f64 = (0..3).map(|k| l[i * 3 + k] * l[j * 3 + k]).sum();
+        assert!((llt - c).abs() <= 1e-14 * 4.0, "L L^T ({i},{j}) {llt}");
+        // Standard error of a covariance entry: sqrt((A_ii A_jj + A_ij^2) / n); 5 of them.
+        let est = s / f64::from(n);
+        let se = ((cov[i * 4] * cov[j * 4] + c * c) / f64::from(n)).sqrt();
+        assert!((est - c).abs() <= 5.0 * se, "cov[{ij}] = {est}");
+    }
+    let norm = |v: &[f64; 3]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
+    for _ in 0..10_000 {
+        let (mut s, mut b) = ([0.0_f64; 3], [0.0_f64; 3]);
+        unit_sphere(&mut s, &mut g).expect("sphere");
+        unit_ball(&mut b, &mut g).expect("ball");
+        let ok = (norm(&s) - 1.0).abs() <= 4.0 * f64::EPSILON && norm(&b) <= 1.0;
+        assert!(ok, "{s:?} {b:?}");
+    }
+}
+
+/// D4.13: the same words give the same sample and word count (every continuous law sampler); an
+/// inversion sampler takes one side word, then the words of one `uniform_fine` (its stub doc).
+#[test]
+fn d4_13_determinism_and_word_counts() {
+    for seed in 0..500_u64 {
+        let mut u = tally(None, seed);
+        u.next_u64();
+        let _: f64 = uniform_fine(&mut u);
+        for (i, (name, _, f)) in continuous_laws().into_iter().enumerate() {
+            let (mut a, mut b) = (tally(None, seed), tally(None, seed));
+            let (x, y) = (f(&mut a).expect(name), f(&mut b).expect(name));
+            assert_eq!((x.to_bits(), a.2), (y.to_bits(), b.2), "{name} seed {seed}");
+            assert!(a.2 >= 1 && (i >= 6 || a.2 == u.2), "{name} seed {seed}");
+        }
+    }
 }
 
 /// Reads a repository file as text.
