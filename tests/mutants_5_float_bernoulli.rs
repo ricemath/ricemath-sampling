@@ -4,6 +4,7 @@
 //! three loops that a mutation keeps from advancing are checked with finite word scripts:
 //! the script panics on an extra draw, so a stalled loop fails fast instead of timing out.
 #![cfg(test)]
+#[path = "common/ints.rs"]
 mod common;
 
 use ricemath_sampling::{
