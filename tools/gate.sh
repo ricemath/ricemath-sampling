@@ -37,7 +37,6 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-require_tool maturin
 for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing"
@@ -285,6 +284,7 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
+require_tool maturin
 python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmsampling/_lib", ignore_errors=True)'
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p python/pyrmsampling/_lib
