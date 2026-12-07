@@ -187,8 +187,6 @@ fn extra_null_rows() -> (Vec<&'static str>, usize) {
     null_case!(rows, calls, source, rm_sampling_alias_weights_from_float_f32(weights: ptr(f32s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), out: ptr(work.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_alias_build_float(weights: ptr(f64s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
     null_case!(rows, calls, source, rm_sampling_alias_build_float_f32(weights: ptr(f32s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
-    null_case!(rows, calls, source, rm_sampling_latin_hypercube_centred(n: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
-    null_case!(rows, calls, source, rm_sampling_latin_hypercube_centred_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_hypergeometric(population: val(2), successes: val(1), draws: val(1), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
     (rows, calls)
 }
@@ -254,7 +252,7 @@ fn required_null_pointers() {
     calls += extra_calls;
     let header = include_str!("../include/ricemath_sampling.h");
     let declarations: Vec<_> = header.lines().filter_map(|line| {
-        let (_, rest) = line.split_once("int32_t rm_sampling_")?;
+        let (_, rest) = line.split_once(" rm_sampling_")?;
         let (name, _) = rest.split_once('(')?;
         Some(format!("rm_sampling_{name}"))
     }).filter(|name| !["rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_version"].contains(&name.as_str()) && !name.contains('"')).collect();
