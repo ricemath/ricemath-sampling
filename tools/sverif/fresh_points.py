@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib
 import pathlib
 import sys
 
@@ -18,8 +19,8 @@ for site in ROOT.glob("target/sverif-venv/lib/python3*/site-packages"):
     sys.path.insert(1, str(site))
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 
-import methods as m  # noqa: E402
-import mpmath  # noqa: E402
+m = importlib.import_module("methods")
+mpmath = importlib.import_module("mpmath")
 
 # Parameter sets: main range, near the ends, each side of the shape 1 switch.
 CASES = {
