@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -11,7 +10,7 @@ from setuptools.command.build_py import build_py
 
 try:
     from setuptools.command.bdist_wheel import bdist_wheel
-except ImportError:  # setuptools before 70.1 keeps the command in the wheel package
+except ImportError:  # Before setuptools 70.1 the command is in the wheel package.
     from wheel.bdist_wheel import bdist_wheel
 
 HERE = Path(__file__).resolve().parent
@@ -46,11 +45,14 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(msg)
-        subprocess.run(  # noqa: S603 - fixed arguments, cargo from PATH
-            [cargo, "build", "--release", "--locked", "-p", PACKAGE],
-            cwd=ROOT,
-            check=True,
-        )
+        manifest = ROOT / "Cargo.toml"
+        previous = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            command = [cargo, "build", "--release", "--locked", "-p", PACKAGE]
+            self.spawn([*command, "--manifest-path", str(manifest)])
+        finally:
+            os.chdir(previous)
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         library = release / library_name()
