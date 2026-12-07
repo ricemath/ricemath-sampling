@@ -5,3 +5,4 @@ Why: owner wants the package on PyPI as platform wheels named pyrmsampling.
 - renamed package and imports; next: _native load, pyproject, setup.py
 - added pyproject.toml, setup.py, _lib load; next: build wheel locally
 - wheel builds locally (py3-none-linux_x86_64); added gate step; next: run step body, workflow, docs
+- added wheels.yml and docs; next: full gate
