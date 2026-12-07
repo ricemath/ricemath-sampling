@@ -55,25 +55,25 @@ Fix row R2-4 (binding equality): D5.3 (panic part), D5.5, D5.7, D5.9, D5.11, D5.
 | D2.15 | yes | tests/sverif.rs test_tolerance_is_not_wider_than_the_fixture_k (fix row R2-5): every value row of values.tsv and values_f32.tsv has k = 16 (error rows have no tolerance). The fresh points used k = 64, wider than the fixture k: fix row R2-5 set it to `FRESH_K` = 16 and all fresh points pass. The spec `validation` fields give no numeric tolerance narrower than the row rule |
 | D2.16 | yes | tests/sverif.rs law_tests_ks_and_chi_squared_with_scipy (SVERIF-FIX-R2-3): 1e5 draws per sampler with fixed seeds, written to a temporary folder and checked by tools/sverif/fresh_points.py --law with scipy.stats kstest (21 continuous samples, f64 and f32, and 4 D4 files) and chisquare (poisson, binomial, geometric, hypergeometric, bernoulli, bernoulli_ratio, uniform_below, and 5 D4 files), level 1e-3: 39 files. The test returns without a check when python3 has no scipy, numpy or mpmath |
 | D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked) and nan_is_invalid_and_draws_no_word_for_every_float_function (inversion, gamma, normal, bernoulli and multinomial functions with a float input: argument name checked, zero words drawn). Float-input functions of alias, stratified and weighted_reservoir: SKIPPED (F1) |
-| D3.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.2 | yes | tests/sverif.rs infinite_inputs_name_the_argument_or_are_accepted (-inf and +inf for each float input: InvalidInput naming the argument where the range_note excludes them, accepted where it allows them) (fix row R2-2) |
 | D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
-| D3.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.4 | yes | tests/sverif.rs range_note_ends_on_both_sides (f64 and f32: smallest accepted value is accepted, largest rejected value is InvalidInput naming the argument) (fix row R2-2) |
+| D3.5 | yes | tests/sverif.rs range_note_ends_on_both_sides (subnormal part; f64 and f32: `from_bits(1)` and the largest subnormal: finite Ok, NoValue or InvalidInput, never NaN as Ok) (fix row R2-2) |
 | D3.6 | yes | tests/sverif.rs largest_finite_scale_never_gives_infinity (logistic f64). Other functions: SKIPPED (F1) |
 | D3.7 | yes | tests/sverif.rs pareto_tiny_shape_overflows_to_no_value (f64 1e-300, f32 1e-30) |
-| D3.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.8 | yes | tests/sverif.rs f32_overflow_is_an_error_where_f64_is_ok (1e300 and 1e-300 read as f32 and as f64 for weibull, gamma, normal, exponential; f32 MAX scale gives NoValue, never an infinite Ok) (fix row R2-2) |
+| D3.9 | yes (part) | tests/sverif.rs ziggurat_tail_and_normal_tail_beyond_12_5 (count of 200000 standard_normal draws beyond 3.5 in its expected band; normal_tail at 12.5, 13 and 40 for f64, 12.5 for f32). Each ziggurat branch (layer 0 tail, wedge, rectangle) from words built per branch: SKIPPED part (F1) |
+| D3.10 | yes (part) | tests/sverif.rs gamma_shape_switch_at_one_is_continuous (shape 1, the float below and the float above, f64 and f32; the f64 means equal 1 within 0.03 over 40000 draws). KS test: SKIPPED part (F1) |
 | D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below) and rejection_loops_end_on_constant_sources (normal, normal_tail, normal_truncated, normal_between, gamma, beta, chi_squared, student_t; words 0, 1, 2^63, u64::MAX; ends with a value, NoConvergence or NoValue). Also tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) and conservation_and_bounds_with_fixed_seeds (1000 draws: multinomial sum, dirichlet sum and range, hypergeometric bounds; seed 2026) |
 | D3.12 | yes | InvalidInput: D3.1; NoValue: D3.7; NoConvergence: asserted in tests/hypergeometric.rs:113, tests/multinomial.rs:101, tests/mutants_1_bernoulli_alias.rs:81 |
 | D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
 | D3.14 | yes | tests/sverif.rs alias_edges_and_zero_weight_never_drawn (empty, all zero, sum over 2^64, zero weight never drawn in 2e4 draws) |
 | D3.15 | yes | tests/sverif.rs bernoulli_ends (p=0, p=1, 1/0, a>b, b/b, 0/b). Subnormal p and float below 1: SKIPPED (F1) |
-| D3.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.17 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.18 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.19 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.20 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.16 | yes | tests/sverif.rs stratified_and_latin_hypercube_ends (0 samples, 1 sample, 0 dimensions, 3 dimensions with n 1, permutation buffer too short and too long, output buffer too short or too long) (fix row R2-2) |
+| D3.17 | yes | tests/sverif.rs weighted_reservoir_ends (weight 0 draws no word and is not kept; negative, NaN, infinity and negative subnormal name `weight`; subnormal weight gives no NaN key; capacity 0 names `items`) (fix row R2-2) |
+| D3.18 | yes | tests/sverif.rs d1_4_range_ends (poisson mean 0, binomial n=0 and p in {0,1}, hypergeometric 0 draws and full population with no word drawn; multinomial weights not summing to 1; dirichlet alpha below 1; cholesky_lower of a non-positive-definite matrix; normal_truncated a=b and far tail for f32 and f64; unit_sphere of dimension 0 and 1) (fix row R2-2) |
+| D3.19 | yes (part) | tests/sverif.rs method_switches_keep_the_mean (poisson, binomial and hypergeometric on both sides of their switches: the mean agrees within the stated bound). Chi-squared at 1e-3, and the reservoir_skip and normal_truncated tail switches: SKIPPED part (F1) |
+| D3.20 | yes | tests/sverif.rs degenerate_sources_make_no_function_panic (constant words 0, 1, 2^63, 0x5555...5, u64::MAX, and alternating 0 and u64::MAX from both phases; every public function; debug build) (fix row R2-2) |
 | D4.1 | yes | tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) passes |
 | D4.2 | yes | tests/sverif.rs d4_2_side_bit_mirrors_logistic_and_cauchy: side word flipped with the same later words, mirror within 4 eps (999 seeds, two parameter sets) |
 | D4.3 | yes | tests/sverif.rs d4_3_identities_on_the_same_words (normal, exponential; 2000 seeds, 4 eps); weibull(k=1) against expon in law: file d4_3_weibull_k1 of the law test |
