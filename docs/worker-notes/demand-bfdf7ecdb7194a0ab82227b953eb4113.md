@@ -2,3 +2,4 @@
 - Task R2-2: tests for inf, subnormal, range ends, degenerate sources (tests/sverif.rs) already on branch.
 - Review finding was mechanical "tests only"; branch diff vs base touches only tests/sverif.rs (+ merged R2-1).
 - Plan: run gate after the R2-1 merge, record F1 status in docs/sverif/report.md, commit.
+- Updated report.md rows D3.2,4,5,8-10,16-20 with the R2-2 test names (partial parts kept SKIPPED). Gate running.

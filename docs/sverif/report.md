@@ -66,11 +66,11 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
 | D3.14 | yes | tests/sverif.rs alias_edges_and_zero_weight_never_drawn (empty, all zero, sum over 2^64, zero weight never drawn in 2e4 draws) |
 | D3.15 | yes | tests/sverif.rs bernoulli_ends (p=0, p=1, 1/0, a>b, b/b, 0/b). Subnormal p and float below 1: SKIPPED (F1) |
-| D3.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.17 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.18 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.19 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.20 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.16 | yes | tests/sverif.rs stratified_and_latin_hypercube_ends (0 samples, 1 sample, 0 dimensions, 3 dimensions with n 1, permutation buffer too short and too long, output buffer too short or too long) (fix row R2-2) |
+| D3.17 | yes | tests/sverif.rs weighted_reservoir_ends (weight 0 draws no word and is not kept; negative, NaN, infinity and negative subnormal name `weight`; subnormal weight gives no NaN key; capacity 0 names `items`) (fix row R2-2) |
+| D3.18 | yes | tests/sverif.rs d1_4_range_ends (poisson mean 0, binomial n=0 and p in {0,1}, hypergeometric 0 draws and full population with no word drawn; multinomial weights not summing to 1; dirichlet alpha below 1; cholesky_lower of a non-positive-definite matrix; normal_truncated a=b and far tail for f32 and f64; unit_sphere of dimension 0 and 1) (fix row R2-2) |
+| D3.19 | yes (part) | tests/sverif.rs method_switches_keep_the_mean (poisson, binomial and hypergeometric on both sides of their switches: the mean agrees within the stated bound). Chi-squared at 1e-3, and the reservoir_skip and normal_truncated tail switches: SKIPPED part (F1) |
+| D3.20 | yes | tests/sverif.rs degenerate_sources_make_no_function_panic (constant words 0, 1, 2^63, 0x5555...5, u64::MAX, and alternating 0 and u64::MAX from both phases; every public function; debug build) (fix row R2-2) |
 | D4.1 | yes | tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) passes |
 | D4.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D4.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
