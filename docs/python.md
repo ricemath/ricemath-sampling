@@ -3,7 +3,28 @@
 ## Status
 
 `python/pyrmsampling` is a standard-library-only package over the C library.
-It is not published. No wheel is built or distributed.
+Its PyPI name is `pyrmsampling`. A platform wheel holds the C library in
+`pyrmsampling/_lib/`. This repository does not upload wheels.
+
+## Install
+
+```sh
+pip install pyrmsampling
+```
+
+```python
+import pyrmsampling
+```
+
+To build a wheel from the checkout (cargo and Python's `setuptools` and `wheel` are needed):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-sampling-capi` and copies the
+library into the wheel. It reads `target/<triple>/release/` when `CARGO_BUILD_TARGET` is set.
+The workflow `.github/workflows/wheels.yml` builds Linux, macOS and Windows wheels as an artifact.
 
 ## Why ctypes
 
@@ -30,9 +51,10 @@ Set `RICEMATH_SAMPLING_LIB` before importing to select another build:
 PYTHONPATH=python RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" python3 python/examples/example.py
 ```
 
-An explicit path overrides the default. Failure raises `LibraryNotFoundError`
-with both locations in its message. Match the shared library architecture to
-the Python process. There is no pip installation or wheel step.
+An explicit path overrides the default. Without it, the package loads
+`pyrmsampling/_lib/` of an installed wheel when it holds the library, else `target/release/`.
+Failure raises `LibraryNotFoundError` with all three locations in its message. Match the shared library architecture to
+the Python process.
 
 ## API
 
