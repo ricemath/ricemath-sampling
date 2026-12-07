@@ -105,14 +105,7 @@ import tempfile
 from pathlib import Path
 
 # Paths of the include list of Cargo.toml outside src/, tests/ and examples/ that a test reads.
-EXTRA = (
-    "docs/guide/", "docs/validation-report.json", "docs/c-api.md", "docs/excel-xll.md",
-    "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md",
-    "docs/wasm.md", "spec/alias.yaml", "spec/bernoulli.yaml", "spec/gamma.yaml",
-    "spec/inversion.yaml", "spec/normal.yaml", "spec/stratified.yaml", "spec/stratified_grid.yaml",
-    "spec/subset.yaml", "spec/uniform.yaml", "spec/uniform_integers.yaml",
-    "spec/weighted_reservoir.yaml",
-)
+EXTRA = ()
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
