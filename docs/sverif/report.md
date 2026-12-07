@@ -52,15 +52,15 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D2.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked) and nan_is_invalid_and_draws_no_word_for_every_float_function (inversion, gamma, normal, bernoulli and multinomial functions with a float input: argument name checked, zero words drawn). Float-input functions of alias, stratified and weighted_reservoir: SKIPPED (F1) |
-| D3.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.2 | yes | tests/sverif.rs infinite_inputs_name_the_argument_or_are_accepted (-inf and +inf for each float input: InvalidInput naming the argument where the range_note excludes them, accepted where it allows them) (fix row R2-2) |
 | D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
-| D3.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.4 | yes | tests/sverif.rs range_note_ends_on_both_sides_f64 and range_note_ends_on_both_sides_f32 (smallest accepted value is accepted, largest rejected value is InvalidInput naming the argument) (fix row R2-2) |
+| D3.5 | yes | tests/sverif.rs subnormal_inputs_never_give_nan_as_ok_f64 and subnormal_inputs_never_give_nan_as_ok_f32 (`from_bits(1)` and the largest subnormal: finite Ok, NoValue or InvalidInput, never NaN as Ok) (fix row R2-2) |
 | D3.6 | yes | tests/sverif.rs largest_finite_scale_never_gives_infinity (logistic f64). Other functions: SKIPPED (F1) |
 | D3.7 | yes | tests/sverif.rs pareto_tiny_shape_overflows_to_no_value (f64 1e-300, f32 1e-30) |
-| D3.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.8 | yes | tests/sverif.rs f32_overflow_is_an_error_where_f64_is_ok (1e300 and 1e-300 read as f32 and as f64 for weibull, gamma, normal, exponential; f32 MAX scale gives NoValue, never an infinite Ok) (fix row R2-2) |
+| D3.9 | yes (part) | tests/sverif.rs ziggurat_tail_and_normal_tail_beyond_12_5 (count of 200000 standard_normal draws beyond 3.5 in its expected band; normal_tail at 12.5, 13 and 40 for f64, 12.5 for f32). Each ziggurat branch (layer 0 tail, wedge, rectangle) from words built per branch: SKIPPED part (F1) |
+| D3.10 | yes (part) | tests/sverif.rs gamma_shape_switch_at_one_is_continuous (shape 1, the float below and the float above, f64 and f32; the f64 means equal 1 within 0.03 over 40000 draws). KS test: SKIPPED part (F1) |
 | D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below) and rejection_loops_end_on_constant_sources (normal, normal_tail, normal_truncated, normal_between, gamma, beta, chi_squared, student_t; words 0, 1, 2^63, u64::MAX; ends with a value, NoConvergence or NoValue). Also tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) and conservation_and_bounds_with_fixed_seeds (1000 draws: multinomial sum, dirichlet sum and range, hypergeometric bounds; seed 2026) |
 | D3.12 | yes | InvalidInput: D3.1; NoValue: D3.7; NoConvergence: asserted in tests/hypergeometric.rs:113, tests/multinomial.rs:101, tests/mutants_1_bernoulli_alias.rs:81 |
 | D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
