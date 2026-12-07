@@ -121,7 +121,7 @@ def test_every_public_name_exists(native: ModuleType) -> None:
     """Each ctypes name of the finished source modules exists in the pyo3 module."""
     assert set(DONE_NAMES) <= set(PUBLIC)
     missing = [name for name in DONE_NAMES if not callable(getattr(native, name, None))]
-    assert missing == []
+    assert not missing
 
 
 def test_signatures_are_equal(native: ModuleType) -> None:
@@ -240,7 +240,7 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
 
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
-    if shutil.which("mypy") is None and importlib.util.find_spec("mypy") is None:
+    if not (shutil.which("mypy") or importlib.util.find_spec("mypy")):
         pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmsampling"
     package.mkdir()
@@ -249,7 +249,7 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     calls = ["from pyrmsampling import _native_pyo3 as m", ""]
     calls += ["def rng() -> int:", "    return 1", ""]
     for name in DONE_NAMES:
-        params = list(stub_functions()[name].args.args)
+        params = stub_functions()[name].args.args.copy()
         args = []
         for param in params:
             annotation = ast.unparse(param.annotation) if param.annotation else ""
