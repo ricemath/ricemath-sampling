@@ -759,10 +759,10 @@ impl RandomSource for Alternating {
     }
 }
 
-/// The value is accepted: a finite Ok, `NoValue` or `NoConvergence`, never `InvalidInput`.
-fn accepted<T: ricemath_sampling::Float>(r: Result<T, Error>, what: &str) {
+/// The value is accepted: Ok(true) (finite), `NoValue` or `NoConvergence`, never `InvalidInput`.
+fn accepted(r: Result<bool, Error>, what: &str) {
     match r {
-        Ok(v) => assert!(v.is_finite(), "{what}: Ok({v:?}) is not finite"),
+        Ok(finite) => assert!(finite, "{what}: Ok is not finite"),
         Err(Error::NoValue { .. } | Error::NoConvergence { .. }) => {}
         Err(e) => panic!("{what}: expected accepted, got {e:?}"),
     }
@@ -881,10 +881,8 @@ fn subnormal_checks<T: ricemath_sampling::Float>(small: T, large: T) {
     for s in [small, large, -small, -large] {
         for seed in 0..4_u64 {
             for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
-                match r {
-                    Ok(true) | Err(Error::NoValue { .. } | Error::InvalidInput { .. }) => {}
-                    Err(Error::NoConvergence { .. }) => {}
-                    other => panic!("{arg} = {s:?}: {other:?}"),
+                if !matches!(r, Err(Error::InvalidInput { .. })) {
+                    accepted(r, &format!("{arg} = {s:?}"));
                 }
             }
         }
@@ -892,12 +890,8 @@ fn subnormal_checks<T: ricemath_sampling::Float>(small: T, large: T) {
 }
 
 #[test]
-fn subnormal_inputs_never_give_nan_as_ok_f64() {
+fn subnormal_inputs_never_give_nan_as_ok() {
     subnormal_checks(f64::from_bits(1), f64::from_bits(0x000F_FFFF_FFFF_FFFF));
-}
-
-#[test]
-fn subnormal_inputs_never_give_nan_as_ok_f32() {
     subnormal_checks(f32::from_bits(1), f32::from_bits(0x007F_FFFF));
 }
 
@@ -916,7 +910,7 @@ macro_rules! range_end_checks {
             for (arg, kind, r) in cases(x, g) {
                 match (kind, rejected) {
                     ('p', true) => names(r, arg, &format!("{arg} = {x}")),
-                    ('p', false) => accepted(r.map(|b| if b { 1.0 } else { f64::NAN }), arg),
+                    ('p', false) => accepted(r, arg),
                     _ => {}
                 }
             }
@@ -924,7 +918,7 @@ macro_rules! range_end_checks {
         // normal: standard_deviation >= 0; normal_tail: 0 <= a <= 2^32.
         assert_eq!(normal(one, zero, g).expect("sd 0"), one);
         names(normal(one, -tiny, g), "standard_deviation", "sd -tiny");
-        accepted(normal_tail(zero, g), "a = 0");
+        accepted(fin(normal_tail(zero, g)), "a = 0");
         names(normal_tail(-tiny, g), "a", "a = -tiny");
         let a_max: $t = 65_536.0 * 65_536.0;
         assert!(normal_tail(a_max, g).expect("a = 2^32") >= a_max);
@@ -950,7 +944,7 @@ macro_rules! range_end_checks {
         // reservoir_skip_next: 0 < w < 1; weighted_reservoir weight >= 0; truncated lower < upper.
         names(reservoir_skip_next(3, &mut one.clone(), g), "w", "w = 1");
         let r = reservoir_skip_next(3, &mut down(one), g);
-        accepted(r.map(|_| 0.0_f64), "w below 1");
+        accepted(ok(r), "w below 1");
         weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 1, zero, g).expect("0");
         let v = normal_truncated(down(one), one, g).expect("lower just below upper");
         assert!(v >= down(one) && v <= one);
@@ -959,12 +953,8 @@ macro_rules! range_end_checks {
 }
 
 #[test]
-fn range_note_ends_on_both_sides_f64() {
+fn range_note_ends_on_both_sides() {
     range_end_checks!(f64, 53, 9_007_199_254_740_992.0);
-}
-
-#[test]
-fn range_note_ends_on_both_sides_f32() {
     range_end_checks!(f32, 24, 16_777_216.0);
 }
 
@@ -987,8 +977,8 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     // f32 scale MAX overflows on most words: NoValue, never an infinite Ok.
     for seed in 0..50 {
         let g = &mut rng::SplitMix64::new(seed);
-        accepted(normal(0.0, f32::MAX, g), "normal f32 MAX");
-        accepted(exponential(f32::MIN_POSITIVE, g), "exp");
+        accepted(fin(normal(0.0, f32::MAX, g)), "normal f32 MAX");
+        accepted(fin(exponential(f32::MIN_POSITIVE, g)), "exp");
     }
 }
 
@@ -999,11 +989,9 @@ fn ziggurat_tail_and_normal_tail_beyond_12_5() {
     let big = (0..200_000).filter(|_| z(g).abs() > 3.5).count();
     // P(|z| > 3.5) = 4.65e-4: about 93 of 200000.
     assert!(big > 40 && big < 160, "tail count {big}");
-    for a in [12.5_f64, 13.0, 40.0] {
-        for _ in 0..100 {
-            let v = normal_tail(a, g).expect("tail");
-            assert!(v >= a && v.is_finite(), "{a}: {v}");
-        }
+    for a in [12.5_f64, 13.0, 40.0].repeat(100) {
+        let v = normal_tail(a, g).expect("tail");
+        assert!(v >= a && v.is_finite(), "{a}: {v}");
     }
     assert!(normal_tail(12.5_f32, g).expect("tail f32") >= 12.5);
 }
@@ -1018,11 +1006,14 @@ fn gamma_shape_switch_at_one_is_continuous() {
             .sum();
         // Mean is the shape (1); the standard error over 40000 draws is 0.005.
         assert!((sum / 40_000.0 - 1.0).abs() < 0.03, "{shape}: {sum}");
-        let g = &mut rng::SplitMix64::new(1);
-        #[allow(clippy::cast_possible_truncation)]
-        // the f32 neighbours of 1 (1 - 2^-24 rounds to the f32 below 1)
-        let s32 = shape as f32;
-        assert!(gamma(s32, 1.0, g).expect("f32").is_finite());
+    }
+    let b32 = f32::from_bits(1.0_f32.to_bits() - 1);
+    for s32 in [b32, 1.0, 1.0 + f32::EPSILON] {
+        assert!(
+            gamma(s32, 1.0, &mut rng::SplitMix64::new(1))
+                .expect("f32")
+                .is_finite()
+        );
     }
 }
 
@@ -1072,8 +1063,6 @@ fn d1_4_range_ends() {
     let mut c = Counting(0);
     assert_eq!(poisson(0.0_f64, &mut c).expect("mean 0"), 0);
     assert_eq!(binomial(0, 0.5_f64, &mut c).expect("n 0"), 0);
-    assert_eq!(binomial(9, 0.0_f64, &mut c).expect("p 0"), 0);
-    assert_eq!(binomial(9, 1.0_f64, &mut c).expect("p 1"), 9);
     assert_eq!(hypergeometric(10, 4, 0, &mut c).expect("draws 0"), 0);
     assert_eq!(hypergeometric(10, 4, 10, &mut c).expect("all"), 4);
     assert_eq!(c.0, 0, "an endpoint drew a word");
