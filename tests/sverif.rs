@@ -149,6 +149,60 @@ fn pareto_tiny_shape_overflows_to_no_value() {
 }
 
 #[test]
+fn choose_sorted_and_shuffle_edges() {
+    use ricemath_sampling::subset::choose_sorted;
+    use ricemath_sampling::uniform::shuffle;
+    let mut g = rng::SplitMix64::new(21);
+    choose_sorted(5, &mut [], &mut g).expect("k=0");
+    let mut all = [0_u64; 5];
+    choose_sorted(5, &mut all, &mut g).expect("k=n");
+    assert_eq!(all, [0, 1, 2, 3, 4]);
+    let mut big = [0_u64; 6];
+    assert!(matches!(
+        choose_sorted(5, &mut big, &mut g),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    shuffle::<u8, _>(&mut [], &mut g).expect("empty");
+    let mut one = [9_u8];
+    shuffle(&mut one, &mut g).expect("one");
+    assert_eq!(one, [9]);
+}
+
+#[test]
+fn alias_edges_and_zero_weight_never_drawn() {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    let (mut t, mut a, mut w) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    assert!(alias_build(&[], &mut [], &mut [], &mut []).is_err());
+    assert!(alias_build(&[0, 0, 0], &mut t, &mut a, &mut w).is_err());
+    assert!(alias_build(&[u64::MAX, 1, 0], &mut t, &mut a, &mut w).is_err());
+    let total = alias_build(&[3, 0, 1], &mut t, &mut a, &mut w).expect("build");
+    assert_eq!(total, 4);
+    let mut g = rng::SplitMix64::new(5);
+    let mut hits = [0_u32; 3];
+    for _ in 0..20_000 {
+        hits[alias_sample(&t, &a, total, &mut g).expect("sample")] += 1;
+    }
+    assert_eq!(hits[1], 0);
+    assert!(hits[0] > 14_000 && hits[0] < 16_000);
+}
+
+#[test]
+fn bernoulli_ends() {
+    use ricemath_sampling::bernoulli::{bernoulli, bernoulli_ratio};
+    let mut g = rng::SplitMix64::new(3);
+    for _ in 0..200 {
+        assert!(!bernoulli(0.0_f64, &mut g).expect("p=0"));
+        assert!(bernoulli(1.0_f64, &mut g).expect("p=1"));
+        assert!(bernoulli(1.0_f32, &mut g).expect("p=1 f32"));
+    }
+    assert!(bernoulli(1.5_f64, &mut g).is_err());
+    assert!(bernoulli_ratio(1, 0, &mut g).is_err());
+    assert!(bernoulli_ratio(3, 2, &mut g).is_err());
+    assert!(bernoulli_ratio(4, 4, &mut g).expect("b/b"));
+    assert!(!bernoulli_ratio(0, 4, &mut g).expect("0/b"));
+}
+
+#[test]
 fn largest_finite_scale_never_gives_infinity() {
     let mut g = rng::SplitMix64::new(13);
     match logistic(0.0_f64, f64::MAX, &mut g) {
