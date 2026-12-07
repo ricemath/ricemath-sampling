@@ -2159,8 +2159,24 @@ const EDGE_KINDS: [(&str, [&str; 4]); 5] = [
     ("exponential", ["rate", "rate", "rate", "ok"]),
     ("geometric", ["p", "p", "p", "p"]),
     ("bernoulli", ["p", "ok", "p", "p"]),
-    ("chi_squared", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
-    ("student_t", ["degrees_of_freedom", "degrees_of_freedom", "degrees_of_freedom", "ok"]),
+    (
+        "chi_squared",
+        [
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "ok",
+        ],
+    ),
+    (
+        "student_t",
+        [
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "degrees_of_freedom",
+            "ok",
+        ],
+    ),
 ];
 
 fn kind<V>(result: Result<V, Error>) -> String {
@@ -2212,6 +2228,9 @@ fn d5_16_short_buffer_names_the_argument() {
     assert_eq!(threshold, [7; 3]);
     let (mut out, mut perm) = ([7.0_f64; 4], [7_u32; 2]);
     let mut g = rng::SplitMix64::new(1);
-    assert_eq!(kind(latin_hypercube(2, &mut out[..3], &mut perm, &mut g)), "out");
+    assert_eq!(
+        kind(latin_hypercube(2, &mut out[..3], &mut perm, &mut g)),
+        "out"
+    );
     assert_eq!(out[3].to_bits(), 7.0_f64.to_bits());
 }
