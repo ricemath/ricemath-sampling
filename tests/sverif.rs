@@ -1022,31 +1022,9 @@ fn public_fns() -> Vec<(String, String, String, String)> {
 
 /// Functions whose doc does not name `f32` although they are generic over `Float` (finding F4;
 /// this list may only shrink).
-const DOC_NO_F32_RULE: [&str; 21] = [
-    "alias_weights_from_float",
-    "alias_build_float",
-    "poisson",
-    "binomial",
-    "multinomial",
-    "dirichlet",
-    "fisher_f",
-    "normal_truncated",
-    "normal_between",
-    "cholesky_lower",
-    "multivariate_normal",
-    "unit_sphere",
-    "unit_ball",
-    "stratified",
-    "latin_hypercube",
-    "latin_hypercube_centered",
-    "latin_hypercube_centred",
-    "jittered_grid",
-    "reservoir_skip_start",
-    "reservoir_skip_next",
-    "weighted_reservoir_offer",
-];
+const DOC_NO_F32_RULE: [&str; 0] = [];
 /// Modules whose header does not give the order of the draws (finding F4; may only shrink).
-const MODULE_NO_DRAW_ORDER: [&str; 3] = ["bernoulli.rs", "uniform.rs", "weighted_reservoir.rs"];
+const MODULE_NO_DRAW_ORDER: [&str; 0] = [];
 
 #[test]
 fn public_function_docs_state_range_units_and_f32_rule() {
@@ -1107,7 +1085,7 @@ fn sampler_module_headers_give_the_draw_order() {
 
 /// Cited (surname, year) pairs of the specs that PROVENANCE.md does not list (finding F4;
 /// this list may only shrink).
-const CITATION_NOT_IN_PROVENANCE: [(&str, &str); 2] = [("Li", "1994"), ("Muller", "1959")];
+const CITATION_NOT_IN_PROVENANCE: [(&str, &str); 0] = [];
 
 #[test]
 fn spec_citations_are_listed_in_provenance() {

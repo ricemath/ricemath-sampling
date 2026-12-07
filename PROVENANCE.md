@@ -13,6 +13,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Lemire (2019); Fisher and Yates (1938); Durstenfeld (1964) | as published | papers (cite) | text | unbiased integers and the shuffle; not read for the seed (`read: none`) |
 | Bentley and Floyd (1987); Vitter (1985); Efraimidis and Spirakis (2006) | as published | papers (cite) | text | subsets, reservoirs, weighted reservoirs; not read for the seed (`read: none`) |
 | McKay, Beckman and Conover (1979); Devroye (1986); Downey (2007) | as published | paper and book (cite) | text | Latin hypercube samples, inversion and exact Bernoulli trials, the fine uniform value; not read for the seed (`read: none`) |
+| Li (1994), ACM TOMS, Algorithm L | as published | paper (cite) | text | the skip reservoir (`reservoir_skip_start`, `reservoir_skip_next`); not read (`read: none`, locator `missing`) |
+| Muller (1959), CACM | as published | paper (cite) | text | points on the unit sphere and in the unit ball; not read (`read: none`, locator `missing`) |
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
 
