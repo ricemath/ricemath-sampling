@@ -655,7 +655,7 @@ fn infinite_inputs_name_the_argument_or_are_accepted() {
 macro_rules! subnormal_checks {
     ($t:ty, $small:expr, $large:expr) => {{
         use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
-        use ricemath_sampling::bernoulli::{binomial, geometric, multinomial, poisson};
+        use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, multinomial, poisson};
         use ricemath_sampling::gamma::{dirichlet, fisher_f};
         use ricemath_sampling::normal::{
             cholesky_lower, multivariate_normal, normal_between, normal_truncated,
@@ -742,7 +742,7 @@ fn subnormal_inputs_never_give_nan_as_ok() {
 
 macro_rules! range_end_checks {
     ($t:ty, $m:expr) => {{
-        use ricemath_sampling::bernoulli::{binomial, geometric, poisson};
+        use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, poisson};
         use ricemath_sampling::gamma::fisher_f;
         use ricemath_sampling::normal::{normal_between, normal_truncated};
         use ricemath_sampling::subset::reservoir_skip_next;
