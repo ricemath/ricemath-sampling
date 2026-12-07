@@ -588,49 +588,37 @@ fn flat(n: usize) -> String {
 /// only the Python standard library.
 #[test]
 fn law_tests_ks_and_chi_squared_with_scipy() {
-    let probe = std::process::Command::new("python3")
-        .args(["-c", "import scipy, numpy, mpmath"])
-        .output();
+    let python = || std::process::Command::new("python3");
+    let probe = python().args(["-c", "import scipy, numpy, mpmath"]).output();
     if !probe.is_ok_and(|o| o.status.success()) {
         return;
     }
     let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temporary folder");
-    continuous_law_files(&dir);
+    for (seed, (name, head, f)) in (7001..).zip(continuous_laws()) {
+        law_file(&dir, name, &format!("ks {head}"), seed, f);
+    }
     discrete_law_files(&dir);
-    let out = std::process::Command::new("python3")
-        .arg(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/tools/sverif/fresh_points.py"
-        ))
-        .arg("--law")
-        .arg(&dir)
-        .output()
-        .expect("run fresh_points.py");
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/sverif/fresh_points.py");
+    let out = python().args([script, "--law"]).arg(&dir).output();
     std::fs::remove_dir_all(&dir).expect("remove temporary folder");
-    let report = String::from_utf8_lossy(&out.stdout);
-    assert!(
-        out.status.success(),
-        "law test failed:\n{report}\n{}",
-        String::from_utf8_lossy(&out.stderr)
-    );
-    assert_eq!(
-        report.lines().count(),
-        39,
-        "sample files checked:\n{report}"
-    );
+    let out = out.expect("run fresh_points.py");
+    let (report, err) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    assert!(out.status.success(), "law test failed:\n{report}\n{err}");
+    assert_eq!(report.lines().count(), 39, "files checked:\n{report}");
 }
 
-/// Continuous samplers (D2.16, D4.3, D4.4, D4.14): kstest against the scipy cdf.
-fn continuous_law_files(dir: &std::path::Path) {
+/// Continuous samplers (D2.16, D4.3, D4.4, D4.14) for kstest against the scipy cdf. The first 6 are
+/// the inversion samplers (D4.13).
+#[rustfmt::skip]
+fn continuous_laws() -> [(&'static str, &'static str, Law); 25] {
     use ricemath_sampling::bernoulli::poisson;
     use ricemath_sampling::gamma::fisher_f;
     use ricemath_sampling::normal::{normal_between, normal_truncated};
     // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2);
     // the student_t, beta, fisher_f, pareto and chi_squared rows test the whole law, moments too.
     // D4.14: limits at a large parameter. One row per line: the table reads as the D2.16 list.
-    #[rustfmt::skip]
-    let laws: [(&str, &str, Law); 25] = [
+    [
         ("exponential", "expon scale=0.5", |g| exponential(2.0, g)),
         ("weibull", "weibull_min 1.5 scale=2", |g| weibull(1.5, 2.0, g)),
         ("gumbel", "gumbel_r loc=0.5 scale=2", |g| gumbel(0.5, 2.0, g)),
@@ -656,10 +644,7 @@ fn continuous_law_files(dir: &std::path::Path) {
         ("d4_4_chi_squared_gamma", "gamma 3.5 scale=2", |g| chi_squared(7.0, g)),
         ("d4_14_student_t_large", "norm", |g| student_t(1e6, g)),
         ("d4_14_poisson_large", "norm loc=1e7 scale=3162.2776601683795", |g| poisson(1e7_f64, g).map(to_f)),
-    ];
-    for (seed, (name, head, f)) in (7001..).zip(laws) {
-        law_file(dir, name, &format!("ks {head}"), seed, f);
-    }
+    ]
 }
 
 /// Discrete samplers (D2.16, D4.6 to D4.8): chisquare against the scipy pmf or the weights.
@@ -710,38 +695,27 @@ fn discrete_law_files(dir: &std::path::Path) {
         let mut out = [0_u64; 3];
         choose_sorted(6, &mut out, g)?;
         assert!(out.windows(2).all(|p| p[0] < p[1]) && out[2] < 6, "{out:?}");
-        Ok(to_f(subset_rank(6, 3, out.iter().copied()).0))
+        Ok(subset_rank(6, 3, out.into_iter()))
     });
     // D4.8: reservoir_offer over a stream of 8 keeps each 3-subset with the same probability.
     law_file(dir, "d4_8_reservoir", &flat(56), 7113, |g| {
         let (mut items, mut seen) = ([0_u64; 3], 0_u64);
-        for item in 0..8 {
-            reservoir_offer(&mut items, &mut seen, item, g)?;
-        }
-        Ok(to_f(subset_rank(8, 3, items.iter().copied()).0))
+        (0..8).try_for_each(|item| reservoir_offer(&mut items, &mut seen, item, g))?;
+        Ok(subset_rank(8, 3, items.into_iter()))
     });
     // D4.9: with equal weights the weighted reservoir keeps each 2-subset of 5 equally often.
     law_file(dir, "d4_9_weighted_reservoir", &flat(10), 7114, |g| {
-        let items = reservoir_of_2(&[1.0; 5], g);
-        Ok(to_f(subset_rank(5, 2, items.into_iter()).0))
+        Ok(subset_rank(5, 2, reservoir_of_2(&[1.0; 5], g).into_iter()))
     });
-}
-
-/// A source whose first word is `side`, then the words of a `SplitMix64` (D4.2).
-struct Side(Option<u64>, rng::SplitMix64);
-impl RandomSource for Side {
-    fn next_u64(&mut self) -> u64 {
-        self.0.take().unwrap_or_else(|| self.1.next_u64())
-    }
 }
 
 /// D4.2: logistic and cauchy with the side bit flipped (same later words) mirror about the
 /// location.
 #[test]
 fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
-    type Draw = fn(f64, f64, &mut Side) -> Result<f64, Error>;
+    type Draw = fn(f64, f64, &mut Tally) -> Result<f64, Error>;
     let draws: [Draw; 2] = [|l, s, g| logistic(l, s, g), |l, s, g| cauchy(l, s, g)];
-    let side = |w: u64, seed: u64| Side(Some(w), rng::SplitMix64::new(seed));
+    let side = |w: u64, seed: u64| tally(Some(w), seed);
     for seed in 1..1000_u64 {
         for (loc, s) in [(0.5_f64, 2.0_f64), (-40.0, 0.125)] {
             for f in draws {
