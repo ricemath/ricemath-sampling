@@ -139,16 +139,21 @@ release preserves them; changes require their own work and validation.
 
 Gate step `crates.io package: file list and size` (output on 2026-12-07):
 
-    crates.io package: 103 files, archive 465560 bytes
+    crates.io package: 70 files, archive 375068 bytes
 
-Extra paths of the `include` list of `Cargo.toml` (also the tuple `EXTRA` of the gate step):
+Extra paths of the `include` list of `Cargo.toml` (the tuple `EXTRA` of the gate step): none.
 
-- `docs/guide/**`: read by `tests/doc_examples.rs` (`include_str!` and `read_dir`).
-- `docs/validation-report.json`: read by `report_matches_the_committed_file` in
-  `tests/validation_report.rs`.
-- `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`,
-  `docs/perl.md`, `docs/python.md`, `docs/wasm.md` and eleven `spec/*.yaml` files: link targets
-  that `guide_and_readme_links_resolve` in `tests/doc_examples.rs` checks.
+Files left out of the package with a `"!/tests/<file>.rs"` entry of `include` (owner answer
+2026-12-07: the package holds the tests of the crate's functions, not the tests of the
+repository):
+
+- `tests/doc_examples.rs`: reads `docs/guide/` and checks the links of the guide and the
+  README to `docs/*.md` and `spec/*.yaml`.
+- `tests/stratified_grid.rs`: reads `capi/include/ricemath_sampling.h`, a file of the nested
+  package `capi` that cargo does not pack.
+- `tests/sverif.rs`: reads `PLAN.md`, `wasm/js/` and the Go, Perl and Python folders.
+- `tests/validation_report.rs`: compares the report with the committed
+  `docs/validation-report.json`.
 
 Trusted publishing, owner steps after the first publish by hand:
 
@@ -162,12 +167,7 @@ Trusted publishing, owner steps after the first publish by hand:
 Proof (run once, not a gate step):
 
 - `cargo package --allow-dirty --offline`, last line:
-  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.45s``
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 18s``
 - `cargo test --offline` in a copy of `package/ricemath-sampling-0.1.0/` outside the
-  repository, last line: ``error: could not compile `ricemath-sampling` (test "stratified_grid") due to 1 previous error``.
-  The test reads `capi/include/ricemath_sampling.h` with `include_str!`. Cargo does not pack a
-  file of the nested package `capi`, so the `include` list cannot add it.
-- With that header copied into the test copy, the last line is
-  ``error: test failed, to rerun pass `--test sverif` ``: 7 tests of `tests/sverif.rs` read
-  `PLAN.md`, `wasm/js/` and the binding folders, which the package must not hold. Every other
-  test target passes. Open point for the owner: `NEEDS_OWNER.json`.
+  repository, last line: `all doctests ran in 1.29s; merged doctests compilation took 1.08s`
+  (every test target passed).
