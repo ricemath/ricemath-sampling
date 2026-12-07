@@ -1,0 +1,27 @@
+# Draft spec (proposed, not in spec/); values come from tools/oracle generators, never typed by hand.
+name: uniform_between
+module: normal
+status: proposed
+row: PROPOSED-UNIFORM-BETWEEN
+functions: [uniform_between]
+signatures: |
+  pub fn uniform_between<T: Float, R: RandomSource>(low: T, high: T, rng: &mut R) -> Result<T, Error>
+summary: "a float uniform on the open interval (low, high), so users need no hand scaling of uniform_open"
+fixture: ../data/uniform_between.tsv uniform_between
+formula: "u = uniform_open(next_u64); y = low + (high - low) u, then clamped to the open interval"
+range_note: "low and high finite, low < high (InvalidInput with the name); high - low must be finite (NoValue)"
+citations:
+  - source: "Standard affine map of the unit interval (textbook topic; no paper cited)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the stated method in mpmath at 60 digits on the same words, each decision exact"
+    test: tests/uniform_between.rs
+  - route: X
+    what: "numpy uniform float64 mirror of the same words"
+    test: tests/uniform_between.rs
+  - route: P
+    what: "support, the same seed gives the same bits, input errors draw no word, the result is never low or high"
+    test: tests/uniform_between.rs
+types: [f32, f64]
