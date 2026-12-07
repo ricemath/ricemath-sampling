@@ -5,3 +5,4 @@ then update the D5 rows of the report with yes/no + command + output (or SKIPPED
 Keep tools/gate.sh green.
 - appended D5.14/D6.6 name tests to tests/sverif.rs; running them
 - name tests pass (2/2); next collect D5 evidence from gate/binding runs
+- report rows D5.3,5,6,7,9-12,14, D6.6 written; gate running; D5.15/D5.16 open
