@@ -417,7 +417,7 @@ def _draw_dirichlet(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
 
 
 def _draw_truncated(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
-    """Normal truncated or normal between: one value with its error size."""
+    """Draw a normal truncated or normal between value with its error size."""
     a = s.a
     if fn == "normal_truncated":
         v, sc = s.normal_truncated(a.c(q[0]), a.c(q[1]))
@@ -445,7 +445,7 @@ def _draw_mvn(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
 
 
 def _draw_sphere(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
-    """Unit sphere or unit ball."""
+    """Draw a point on the unit sphere or in the unit ball."""
     out = importlib.import_module("gen_sphere").sample(s, q[0], ball=fn == "unit_ball")
     return out, 4.0 * q[0]
 
