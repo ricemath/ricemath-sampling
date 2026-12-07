@@ -387,44 +387,80 @@ def flat(v: object) -> list:
     return [y for x in v for y in flat(x)] if isinstance(v, list) else [v]
 
 
-def d14_draw(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
-    """Return (outputs, scale) of one call; scale 0 marks exact outputs."""
+def _draw_poisson(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Poisson: one exact output."""
+    del fn
     pb = importlib.import_module("gen_poisson_binomial")
+    return [pb.poisson(s, s.a.c(q[0]))], 0.0
+
+
+def _draw_binomial(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Binomial: one exact output."""
+    del fn
+    pb = importlib.import_module("gen_poisson_binomial")
+    return [pb.binomial(s, q[0], s.a.c(q[1]))], 0.0
+
+
+def _draw_multinomial(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Multinomial: exact counts."""
+    del fn
+    return importlib.import_module("gen_multinomial").draw(s, q[0], q[1]), 0.0
+
+
+def _draw_dirichlet(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Dirichlet or Fisher F: values with their error sizes."""
     a = s.a
-    if fn == "poisson":
-        return [pb.poisson(s, a.c(q[0]))], 0.0
-    if fn == "binomial":
-        return [pb.binomial(s, q[0], a.c(q[1]))], 0.0
-    if fn == "multinomial":
-        return importlib.import_module("gen_multinomial").draw(s, q[0], q[1]), 0.0
-    if fn in ("dirichlet", "fisher_f"):
-        gd = importlib.import_module("gen_dirichlet")
-        out = gd.dirichlet(s, [a.c(x) for x in q[0]]) if fn == "dirichlet" else gd.fisher_f(
-            s, [a.c(x) for x in q])
-        return [v for v, _ in out], max(float(abs(v) + sc) for v, sc in out)
+    gd = importlib.import_module("gen_dirichlet")
+    out = gd.dirichlet(s, [a.c(x) for x in q[0]]) if fn == "dirichlet" else gd.fisher_f(
+        s, [a.c(x) for x in q])
+    return [v for v, _ in out], max(float(abs(v) + sc) for v, sc in out)
+
+
+def _draw_truncated(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Normal truncated or normal between: one value with its error size."""
+    a = s.a
     if fn == "normal_truncated":
         v, sc = s.normal_truncated(a.c(q[0]), a.c(q[1]))
-        return [v], float(abs(v) + sc)
-    if fn == "normal_between":
+    else:
         v, sc = s.normal_between(*[a.c(x) for x in q])
-        return [v], float(abs(v) + sc)
-    if fn == "multivariate_normal":
-        n = len(q[0])
-        z = [s.standard_normal() for _ in range(n)]
-        low = [a.c(x) for x in q[1]]
-        out, size = [], 0.0
-        for j in range(n):
-            acc, sz = a.c(0.0), a.c(0.0)
-            for k in range(j + 1):
-                acc = acc + low[j * n + k] * z[k][0]
-                sz = sz + abs(low[j * n + k]) * z[k][1]
-            out.append(a.c(q[0][j]) + acc)
-            size = max(size, float(abs(q[0][j]) + 2 * sz + abs(out[-1])))
-        return out, size
-    if fn in ("unit_sphere", "unit_ball"):
-        out = importlib.import_module("gen_sphere").sample(s, q[0], ball=fn == "unit_ball")
-        return out, 4.0 * q[0]
-    raise KeyError(fn)
+    return [v], float(abs(v) + sc)
+
+
+def _draw_mvn(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Multivariate normal: mean plus the lower factor times standard normals."""
+    del fn
+    a = s.a
+    n = len(q[0])
+    z = [s.standard_normal() for _ in range(n)]
+    low = [a.c(x) for x in q[1]]
+    out, size = [], 0.0
+    for j in range(n):
+        acc, sz = a.c(0.0), a.c(0.0)
+        for k in range(j + 1):
+            acc = acc + low[j * n + k] * z[k][0]
+            sz = sz + abs(low[j * n + k]) * z[k][1]
+        out.append(a.c(q[0][j]) + acc)
+        size = max(size, float(abs(q[0][j]) + 2 * sz + abs(out[-1])))
+    return out, size
+
+
+def _draw_sphere(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Unit sphere or unit ball."""
+    out = importlib.import_module("gen_sphere").sample(s, q[0], ball=fn == "unit_ball")
+    return out, 4.0 * q[0]
+
+
+D14_DRAW = {
+    "poisson": _draw_poisson, "binomial": _draw_binomial, "multinomial": _draw_multinomial,
+    "dirichlet": _draw_dirichlet, "fisher_f": _draw_dirichlet,
+    "normal_truncated": _draw_truncated, "normal_between": _draw_truncated,
+    "multivariate_normal": _draw_mvn, "unit_sphere": _draw_sphere, "unit_ball": _draw_sphere,
+}
+
+
+def d14_draw(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
+    """Return (outputs, scale) of one call; scale 0 marks exact outputs."""
+    return D14_DRAW[fn](fn, s, q)
 
 
 def d14_random(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
@@ -447,58 +483,121 @@ def d14_random(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
     return out, scale
 
 
+def _fixed_hypergeometric(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Hypergeometric: one exact output."""
+    del typ, fn
+    hg = importlib.import_module("gen_hypergeometric")
+    return [hg.sample(*q, m.SplitMix64(seed))], 0.0, "-"
+
+
+def _fixed_alias(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Alias weights from float, or the alias table built from them."""
+    del typ, seed
+    af = importlib.import_module("gen_alias_float")
+    ints, lost = af.scaled(q[0])
+    if fn == "alias_weights_from_float":
+        return [lost, *ints], 0.0, "-"
+    total, th, al = m.alias_build(ints.copy())
+    return [total, *th, *al], 0.0, "-"
+
+
+def _fixed_cholesky(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Cholesky lower factor, with route X from numpy."""
+    del fn, seed
+    np = importlib.import_module("numpy")
+    mv = importlib.import_module("gen_multivariate_normal")
+    cov, low = mv.exact_chol(typ, q[0])
+    n = len(cov)
+    out = [low[i][j] if j <= i else 0 for i in range(n) for j in range(n)]
+    x = np.linalg.cholesky(np.array(cov, dtype=float)).flatten().tolist()
+    return out, float(max(abs(v) for v in flat(cov))) ** 0.5, j(x)
+
+
+def _fixed_latin(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Centered Latin hypercube: one shuffle per column."""
+    del typ, fn
+    n, d = q
+    rng = m.SplitMix64(seed)
+    out = [0] * (n * d)
+    for c in range(d):
+        perm = list(range(n))
+        m.shuffle(perm, rng)
+        for i, p in enumerate(perm):
+            out[i * d + c] = mpmath.mpf(2 * p + 1) / (2 * n)
+    return out, 1.0, "-"
+
+
+def _fixed_jittered(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Jittered grid: one open uniform per coordinate of each cell."""
+    del fn
+    k, d = q
+    rng = m.SplitMix64(seed)
+    out = []
+    for p in range(k**d):
+        for c in range(d):
+            digit = (p // (k ** (d - c - 1))) % k
+            u = mpmath.mpf(m.uniform_open_value(rng.next(), typ.m))
+            out.append((mpmath.mpf(digit) + u) / k)
+    return out, 1.0, "-"
+
+
+def _fixed_reservoir(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Reservoir skip start or next; None when the skip or slot differs between mp and the type."""
+    rs = importlib.import_module("gen_reservoir_skip")
+    mp_kind = "mp32" if typ.name == "f32" else "mp"
+    hi, lo = rs.replay(q[0], seed, mp_kind), rs.replay(q[0], seed, typ.name)
+    w0 = hi[0][2]
+    if fn == "reservoir_skip_start":
+        return [w0], abs(w0) * (2.0 + abs(float(mpmath.log(w0)))), "-"
+    if hi[1][:2] != lo[1][:2]:
+        return None
+    w1 = hi[1][2]
+    return [hi[1][0], hi[1][1], w1], abs(w1) * (4.0 + abs(float(mpmath.log(w1)))), "-"
+
+
+D14_FIXED_FN = {
+    "hypergeometric": _fixed_hypergeometric,
+    "alias_weights_from_float": _fixed_alias, "alias_build_float": _fixed_alias,
+    "cholesky_lower": _fixed_cholesky,
+    "latin_hypercube_centered": _fixed_latin, "latin_hypercube_centred": _fixed_latin,
+    "jittered_grid": _fixed_jittered,
+    "reservoir_skip_start": _fixed_reservoir, "reservoir_skip_next": _fixed_reservoir,
+}
+
+
 def d14_fixed(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
     """Return (outputs, scale, route X) of the functions with a closed or integer method."""
-    if fn == "hypergeometric":
-        hg = importlib.import_module("gen_hypergeometric")
-        return [hg.sample(*q, m.SplitMix64(seed))], 0.0, "-"
-    if fn in ("alias_weights_from_float", "alias_build_float"):
-        af = importlib.import_module("gen_alias_float")
-        ints, lost = af.scaled(q[0])
-        if fn == "alias_weights_from_float":
-            return [lost, *ints], 0.0, "-"
-        total, th, al = m.alias_build(ints.copy())
-        return [total, *th, *al], 0.0, "-"
-    if fn == "cholesky_lower":
-        np = importlib.import_module("numpy")
+    f = D14_FIXED_FN.get(fn)
+    return None if f is None else f(typ, fn, q, seed)
+
+
+def _d14_args(typ: FloatType, fn: str, raw: list) -> list:
+    """Round the parameters of one set to the type; multivariate_normal takes its factor."""
+    q = rnd(typ, raw)
+    if fn == "multivariate_normal":
         mv = importlib.import_module("gen_multivariate_normal")
-        cov, low = mv.exact_chol(typ, q[0])
-        n = len(cov)
-        out = [low[i][j] if j <= i else 0 for i in range(n) for j in range(n)]
-        x = np.linalg.cholesky(np.array(cov, dtype=float)).flatten().tolist()
-        return out, float(max(abs(v) for v in flat(cov))) ** 0.5, j(x)
-    if fn in ("latin_hypercube_centered", "latin_hypercube_centred"):
-        n, d = q
-        rng = m.SplitMix64(seed)
-        out = [0] * (n * d)
-        for c in range(d):
-            perm = list(range(n))
-            m.shuffle(perm, rng)
-            for i, p in enumerate(perm):
-                out[i * d + c] = mpmath.mpf(2 * p + 1) / (2 * n)
-        return out, 1.0, "-"
-    if fn == "jittered_grid":
-        k, d = q
-        rng = m.SplitMix64(seed)
-        out = []
-        for p in range(k**d):
-            for c in range(d):
-                digit = (p // (k ** (d - c - 1))) % k
-                u = mpmath.mpf(m.uniform_open_value(rng.next(), typ.m))
-                out.append((mpmath.mpf(digit) + u) / k)
-        return out, 1.0, "-"
-    if fn in ("reservoir_skip_start", "reservoir_skip_next"):
-        rs = importlib.import_module("gen_reservoir_skip")
-        mp_kind = "mp32" if typ.name == "f32" else "mp"
-        hi, lo = rs.replay(q[0], seed, mp_kind), rs.replay(q[0], seed, typ.name)
-        w0 = hi[0][2]
-        if fn == "reservoir_skip_start":
-            return [w0], abs(w0) * (2.0 + abs(float(mpmath.log(w0)))), "-"
-        if hi[1][:2] != lo[1][:2]:
-            return None
-        w1 = hi[1][2]
-        return [hi[1][0], hi[1][1], w1], abs(w1) * (4.0 + abs(float(mpmath.log(w1)))), "-"
-    return None
+        _c, low = mv.exact_chol(typ, q[1])
+        q = [q[0], [typ.round(float(v)) for r in low for v in r]]
+    return q
+
+
+def _d14_ab(fn: str, q: list) -> tuple:
+    """Return the a and b columns of one row."""
+    if fn == "multinomial":
+        return [q[0]], q[1]
+    if fn == "multivariate_normal":
+        return q[0], q[1]
+    if isinstance(q[0], list):
+        return flat(q[0]), "-"
+    return q, "-"
+
+
+def _d14_got(typ: FloatType, fn: str, q: list, seed: int) -> tuple | None:
+    """Return (outputs, scale, route X) of one seed, or None."""
+    if fn in D14_FIXED:
+        return d14_fixed(typ, fn, q, seed)
+    r = d14_random(typ, fn, q, seed)
+    return None if r is None else (*r, "-")
 
 
 def d14_rows(typ: FloatType) -> list:
@@ -506,28 +605,14 @@ def d14_rows(typ: FloatType) -> list:
     rows = []
     for fn, sets in D14.items():
         for k, raw in enumerate(sets):
-            q = rnd(typ, raw)
-            if fn == "multivariate_normal":
-                mv = importlib.import_module("gen_multivariate_normal")
-                _c, low = mv.exact_chol(typ, q[1])
-                q = [q[0], [typ.round(float(v)) for r in low for v in r]]
+            q = _d14_args(typ, fn, raw)
             # One row per parameter set: the first seed whose decisions are safe.
             for seed in range(D14_SEED0 + 10 * k, D14_SEED0 + 10 * k + 6):
-                got = d14_fixed(typ, fn, q, seed) if fn in D14_FIXED else None
-                if fn not in D14_FIXED:
-                    r = d14_random(typ, fn, q, seed)
-                    got = None if r is None else (*r, "-")
+                got = _d14_got(typ, fn, q, seed)
                 if got is None:
                     continue
                 out, scale, x = got
-                if fn == "multinomial":
-                    a, b = [q[0]], q[1]
-                elif fn == "multivariate_normal":
-                    a, b = q[0], q[1]
-                elif isinstance(q[0], list):
-                    a, b = flat(q[0]), "-"
-                else:
-                    a, b = q, "-"
+                a, b = _d14_ab(fn, q)
                 rows.append((fn, typ.name, seed, a, b, out, scale, x))
                 if typ.name == "f32" and f"{fn}_f32" in D14_F32:
                     rows.append((f"{fn}_f32", typ.name, seed, a, b, out, scale, x))
