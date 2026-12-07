@@ -367,6 +367,10 @@ D14 = {
                                  [[2.0**-60, 5.0]], [[7.0, 7.0, 1.0, 0.5]]],
 }
 D14["alias_build_float"] = D14["alias_weights_from_float"]
+# Functions with a closed or integer method (d14_fixed); the others run in mp and in the type.
+D14_FIXED = ("hypergeometric", "cholesky_lower", "alias_weights_from_float", "alias_build_float",
+             "latin_hypercube_centered", "latin_hypercube_centred", "jittered_grid",
+             "reservoir_skip_start", "reservoir_skip_next")
 # The f32-only names of the spec (latin_hypercube_*_f32) share the rows of their generic name.
 D14_F32 = ("latin_hypercube_centered_f32", "latin_hypercube_centred_f32")
 
@@ -405,7 +409,6 @@ def d14_draw(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
         v, sc = s.normal_between(*[a.c(x) for x in q])
         return [v], float(abs(v) + sc)
     if fn == "multivariate_normal":
-        mv = importlib.import_module("gen_multivariate_normal")
         n = len(q[0])
         z = [s.standard_normal() for _ in range(n)]
         low = [a.c(x) for x in q[1]]
@@ -417,7 +420,6 @@ def d14_draw(fn: str, s: DrawSampler, q: list) -> tuple[list, float]:
                 sz = sz + abs(low[j * n + k]) * z[k][1]
             out.append(a.c(q[0][j]) + acc)
             size = max(size, float(abs(q[0][j]) + 2 * sz + abs(out[-1])))
-        del mv
         return out, size
     if fn in ("unit_sphere", "unit_ball"):
         out = importlib.import_module("gen_sphere").sample(s, q[0], ball=fn == "unit_ball")
@@ -509,38 +511,33 @@ def d14_rows(typ: FloatType) -> list:
                 mv = importlib.import_module("gen_multivariate_normal")
                 _c, low = mv.exact_chol(typ, q[1])
                 q = [q[0], [typ.round(float(v)) for r in low for v in r]]
+            # One row per parameter set: the first seed whose decisions are safe.
             for seed in range(D14_SEED0 + 10 * k, D14_SEED0 + 10 * k + 6):
-                got = d14_fixed(typ, fn, q, seed)
-                if got is None and fn in m.__dict__.get("_never", ()):
-                    continue
-                if got is None and fn not in ("hypergeometric", "cholesky_lower",
-                                              "alias_weights_from_float", "alias_build_float",
-                                              "latin_hypercube_centered",
-                                              "latin_hypercube_centred", "jittered_grid",
-                                              "reservoir_skip_start", "reservoir_skip_next"):
+                got = d14_fixed(typ, fn, q, seed) if fn in D14_FIXED else None
+                if fn not in D14_FIXED:
                     r = d14_random(typ, fn, q, seed)
                     got = None if r is None else (*r, "-")
                 if got is None:
                     continue
                 out, scale, x = got
-                a = q[0] if isinstance(q[0], list) else (q if fn != "multivariate_normal" else q)
-                if fn in ("multinomial", "multivariate_normal"):
-                    a, b = [q[0]] if fn == "multinomial" else q[0], q[1]
+                if fn == "multinomial":
+                    a, b = [q[0]], q[1]
+                elif fn == "multivariate_normal":
+                    a, b = q[0], q[1]
                 elif isinstance(q[0], list):
                     a, b = flat(q[0]), "-"
                 else:
                     a, b = q, "-"
                 rows.append((fn, typ.name, seed, a, b, out, scale, x))
-                if fn in ("cholesky_lower", "alias_weights_from_float", "alias_build_float"):
-                    break
-                if sum(1 for r in rows if r[0] == fn and r[3] == a) >= 1:
-                    break
+                if typ.name == "f32" and f"{fn}_f32" in D14_F32:
+                    rows.append((f"{fn}_f32", typ.name, seed, a, b, out, scale, x))
+                break
     return rows
 
 
 def d14_text(v: object) -> str:
     """Return one output as text: an integer exactly, a float with 17 digits."""
-    if isinstance(v, int) or (hasattr(v, "is_integer") and False):
+    if isinstance(v, int):
         return str(v)
     return f"{float(v):.16e}"
 
