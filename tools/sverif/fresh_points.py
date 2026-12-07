@@ -107,7 +107,7 @@ def other_rows(typ, used: set) -> list:
                 vals = s.stratified(n_i) if fn == "stratified" else s.latin_hypercube(n_i, d_i)
                 for i in (0, len(vals) // 2, len(vals) - 1):
                     v = vals[i]
-                    rows.append((fn, typ.name, seed, [n, dim] if dim else [n], float(v),
+                    rows.append((fn, typ.name, seed, [n_i, d_i] if dim else [n_i], float(v),
                                  float(2 * abs(v)), i))
     return rows
 
