@@ -552,9 +552,17 @@ fn to_f(v: u64) -> f64 {
 type Law = fn(&mut rng::SplitMix64) -> Result<f64, Error>;
 
 /// Write one sample file for `tools/sverif/fresh_points.py --law`: the head line, then the values.
-fn law_file(dir: &std::path::Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>) {
+fn law_file(
+    dir: &std::path::Path,
+    name: &str,
+    head: &str,
+    seed: u64,
+    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>,
+) {
     let mut g = rng::SplitMix64::new(seed);
-    let v: Vec<String> = (0..LAW_N).map(|_| format!("{:e}", f(&mut g).expect(name))).collect();
+    let v: Vec<String> = (0..LAW_N)
+        .map(|_| format!("{:e}", f(&mut g).expect(name)))
+        .collect();
     let text = format!("{head}\n{}\n", v.join("\n"));
     std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
 }
@@ -613,7 +621,11 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
         "law test failed:\n{report}\n{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
+    assert_eq!(
+        report.lines().count(),
+        38,
+        "sample files checked:\n{report}"
+    );
 }
 
 /// Continuous samplers (D2.16, D4.3, D4.4, D4.14): kstest against the scipy cdf.
@@ -622,7 +634,8 @@ fn continuous_law_files(dir: &std::path::Path) {
     use ricemath_sampling::gamma::fisher_f;
     use ricemath_sampling::normal::{normal_between, normal_truncated};
     // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2).
-    // D4.14: limits at a large parameter.
+    // D4.14: limits at a large parameter. One row per line: the table reads as the D2.16 list.
+    #[rustfmt::skip]
     let laws: [(&str, &str, Law); 25] = [
         ("exponential", "expon scale=0.5", |g| exponential(2.0, g)),
         ("weibull", "weibull_min 1.5 scale=2", |g| weibull(1.5, 2.0, g)),
@@ -663,6 +676,7 @@ fn discrete_law_files(dir: &std::path::Path) {
     };
     use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
     use ricemath_sampling::uniform::shuffle;
+    #[rustfmt::skip]
     let laws: [(&str, &str, Law); 9] = [
         ("poisson", "chisq poisson 3.5", |g| poisson(3.5_f64, g).map(to_f)),
         ("poisson_40", "chisq poisson 40", |g| poisson(40.0_f64, g).map(to_f)),
@@ -783,10 +797,16 @@ fn d4_4_family_moments() {
     ];
     for (seed, (want, f)) in (8001..).zip(laws) {
         let (m, v, _) = moments(seed, |g| f(g).expect("draw"));
-        assert!((m - want).abs() <= 5.0 * (v / n).sqrt(), "seed {seed}: mean {m}");
+        assert!(
+            (m - want).abs() <= 5.0 * (v / n).sqrt(),
+            "seed {seed}: mean {m}"
+        );
     }
     let (_, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
-    assert!((v - 10.0 / 8.0).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(), "t var {v}");
+    assert!(
+        (v - 10.0 / 8.0).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(),
+        "t var {v}"
+    );
     let (_, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
     assert!((v - 14.0).abs() <= 0.1, "chi2 var {v}");
 }
@@ -871,9 +891,15 @@ fn d4_11_bernoulli_frequencies() {
     }
     let se = |p: f64| 5.0 * (p * (1.0 - p) / nf).sqrt();
     assert!((f64::from(b) / nf - 0.3).abs() <= se(0.3), "bernoulli {b}");
-    assert!((f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0), "ratio {r}");
+    assert!(
+        (f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0),
+        "ratio {r}"
+    );
     // Geometric (failures before the first success): mean 0.8 / 0.2, variance 0.8 / 0.04.
-    assert!((sum / nf - 4.0).abs() <= 5.0 * (20.0 / nf).sqrt(), "geometric {sum}");
+    assert!(
+        (sum / nf - 4.0).abs() <= 5.0 * (20.0 / nf).sqrt(),
+        "geometric {sum}"
+    );
 }
 
 /// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
@@ -955,7 +981,11 @@ fn d4_13_determinism_and_word_counts() {
         for (name, f) in &one {
             let mut a = Tally(rng::SplitMix64::new(seed), 0);
             f(&mut a).expect(name);
-            assert_eq!(a.1, 1 + u.1, "{name} seed {seed}: side word + uniform_fine words");
+            assert_eq!(
+                a.1,
+                1 + u.1,
+                "{name} seed {seed}: side word + uniform_fine words"
+            );
         }
     }
 }
