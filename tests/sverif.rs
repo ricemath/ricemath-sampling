@@ -8,11 +8,11 @@ mod rng;
 
 use ricemath_sampling::inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 use ricemath_sampling::uniform::uniform_below;
-use ricemath_sampling::{Error, RandomSource};
 use ricemath_sampling::{
     beta, chi_squared, gamma, latin_hypercube, normal, normal_tail, standard_normal, stratified,
     student_t, uniform_fine,
 };
+use ricemath_sampling::{Error, RandomSource};
 
 struct Fixed(u64);
 impl RandomSource for Fixed {
@@ -754,7 +754,11 @@ struct Alternating(bool);
 impl RandomSource for Alternating {
     fn next_u64(&mut self) -> u64 {
         self.0 = !self.0;
-        if self.0 { 0 } else { u64::MAX }
+        if self.0 {
+            0
+        } else {
+            u64::MAX
+        }
     }
 }
 
@@ -2134,10 +2138,19 @@ fn d2_2_uniform_fine_formula_and_leading_zero_word() {
         assert_eq!(f64::from(b).to_bits(), eb.to_bits(), "f32 {words:?}");
         assert!(a > 0.0 && a < 1.0 && b > 0.0 && b < 1.0, "{words:?}");
         if lead == 0 {
-            assert!(a < tiny && f64::from(b) < tiny, "64 leading zeros {words:?}");
+            assert!(
+                a < tiny && f64::from(b) < tiny,
+                "64 leading zeros {words:?}"
+            );
         }
     }
     // A zero source ends at MIN_POSITIVE (spec validation).
-    assert_eq!(uniform_fine::<f64, _>(&mut Fixed(0)).to_bits(), f64::MIN_POSITIVE.to_bits());
-    assert_eq!(uniform_fine::<f32, _>(&mut Fixed(0)).to_bits(), f32::MIN_POSITIVE.to_bits());
+    assert_eq!(
+        uniform_fine::<f64, _>(&mut Fixed(0)).to_bits(),
+        f64::MIN_POSITIVE.to_bits()
+    );
+    assert_eq!(
+        uniform_fine::<f32, _>(&mut Fixed(0)).to_bits(),
+        f32::MIN_POSITIVE.to_bits()
+    );
 }
