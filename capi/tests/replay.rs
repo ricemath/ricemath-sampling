@@ -366,3 +366,237 @@ fn replay_values_and_integers() {
         failures.into_iter().take(20).collect::<Vec<_>>().join("\n")
     );
 }
+
+#[rustfmt::skip]
+fn extra_f64() {
+    type T = f64;
+    let v = |x: f32| T::from(x);
+    let detail_ptr = |d: &mut RmSamplingErrorDetail| ptr::from_mut(d);
+    let (a, mut ca) = (Source(0x1234_5678_9ABC_DEF0_u64), 0x1234_5678_9ABC_DEF0_u64);
+    let mut rust = a; let mut d = detail(true);
+    let cx = |c: &mut u64| ptr::from_mut(c).cast::<c_void>();
+    // poisson
+    let r = core_api::bernoulli::poisson::<T, _>(v(7.5), &mut rust).unwrap();
+    let mut o = 0_u64;
+    // SAFETY: live, disjoint outputs and a live generator state.
+    assert_eq!(unsafe { rm_sampling_poisson(v(7.5), &mut o, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(o == r && rust.0 == ca, "poisson");
+    // binomial
+    let r = core_api::bernoulli::binomial::<T, _>(20, v(0.3), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_binomial(20, v(0.3), &mut o, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(o == r && rust.0 == ca, "binomial");
+    // multinomial
+    let w = [v(1.0), v(2.0), v(3.0)];
+    let (mut x, mut y) = ([0_u64; 3], [0_u64; 3]);
+    core_api::bernoulli::multinomial::<T, _>(30, &w, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_multinomial(30, w.as_ptr(), 3, y.as_mut_ptr(), 3, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(x == y && rust.0 == ca, "multinomial");
+    // dirichlet
+    let (mut x, mut y) = ([v(0.0); 3], [v(0.0); 3]);
+    core_api::gamma::dirichlet::<T, _>(&w, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_dirichlet(w.as_ptr(), 3, y.as_mut_ptr(), 3, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "dirichlet");
+    // fisher_f
+    let r = core_api::gamma::fisher_f::<T, _>(v(3.0), v(5.0), &mut rust).unwrap();
+    let mut t = v(-123.0);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_fisher_f(v(3.0), v(5.0), &mut t, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "fisher_f");
+    // normal_truncated
+    let r = core_api::normal::normal_truncated::<T, _>(v(0.5), v(2.0), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_normal_truncated(v(0.5), v(2.0), Some(splitmix), cx(&mut ca), &mut t, detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "normal_truncated");
+    // normal_between
+    let r = core_api::normal::normal_between::<T, _>(v(1.0), v(2.0), v(0.0), v(3.0), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_normal_between(v(1.0), v(2.0), v(0.0), v(3.0), Some(splitmix), cx(&mut ca), &mut t, detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "normal_between");
+    // cholesky_lower
+    let cov = [v(4.0), v(2.0), v(2.0), v(3.0)];
+    let (mut x, mut l) = ([v(0.0); 4], [v(0.0); 4]);
+    core_api::normal::cholesky_lower::<T>(&cov, 2, &mut x).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_cholesky_lower(cov.as_ptr(), 4, 2, l.as_mut_ptr(), 4, detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &l), "cholesky_lower");
+    // multivariate_normal
+    let mean = [v(1.0), v(2.0)];
+    let (mut x, mut y) = ([v(0.0); 2], [v(0.0); 2]);
+    core_api::normal::multivariate_normal::<T, _>(&mean, &l, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_multivariate_normal(mean.as_ptr(), 2, l.as_ptr(), 4, y.as_mut_ptr(), 2, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "multivariate_normal");
+    // unit_sphere and unit_ball
+    let (mut x, mut y) = ([v(0.0); 4], [v(0.0); 4]);
+    core_api::normal::unit_sphere::<T, _>(&mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_unit_sphere(y.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "unit_sphere");
+    core_api::normal::unit_ball::<T, _>(&mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_unit_ball(y.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "unit_ball");
+    // latin_hypercube centered and centred
+    let (mut x, mut y, mut p, mut q) = ([v(0.0); 8], [v(0.0); 8], [0_u32; 4], [0_u32; 4]);
+    core_api::stratified::latin_hypercube_centered::<T, _>(4, &mut x, &mut p, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_latin_hypercube_centered(4, y.as_mut_ptr(), 8, q.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && p == q && rust.0 == ca, "latin_hypercube_centered");
+    // jittered_grid
+    let (mut x, mut y) = ([v(0.0); 18], [v(0.0); 18]);
+    core_api::stratified::jittered_grid::<T, _>(3, 2, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_jittered_grid(3, 2, y.as_mut_ptr(), 18, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "jittered_grid");
+    // reservoir_skip_start and reservoir_skip_next
+    let mut wr = core_api::subset::reservoir_skip_start::<T, _>(5, &mut rust).unwrap();
+    let mut wc = v(-123.0);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_reservoir_skip_start(5, &mut wc, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(wr.to_bits() == wc.to_bits() && rust.0 == ca, "reservoir_skip_start");
+    let (skip, slot) = core_api::subset::reservoir_skip_next::<T, _>(5, &mut wr, &mut rust).unwrap();
+    let (mut os, mut sl) = (0_u64, 0_u64);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_reservoir_skip_next(5, &mut wc, &mut os, &mut sl, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(wr.to_bits() == wc.to_bits() && (skip, slot) == (os, sl) && rust.0 == ca, "reservoir_skip_next");
+    // alias_weights_from_float and alias_build_float
+    let (mut s1, mut s2) = ([0_u64; 3], [0_u64; 3]);
+    let shift = core_api::alias::alias_weights_from_float::<T>(&w, &mut s1).unwrap();
+    let mut sh = 123_u32;
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_alias_weights_from_float(w.as_ptr(), 3, s2.as_mut_ptr(), 3, &mut sh, detail_ptr(&mut d)) }, 0);
+    assert!(s1 == s2 && shift == sh, "alias_weights_from_float");
+    let (mut t1, mut a1, mut k1) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    let (mut t2, mut a2, mut k2) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    let total = core_api::alias::alias_build_float::<T>(&w, &mut s1, &mut t1, &mut a1, &mut k1).unwrap();
+    let mut tc = 0_u64;
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_alias_build_float(w.as_ptr(), 3, s2.as_mut_ptr(), 3, t2.as_mut_ptr(), 3, a2.as_mut_ptr(), 3, k2.as_mut_ptr(), 3, &mut tc, detail_ptr(&mut d)) }, 0);
+    assert!(total == tc && t1 == t2 && a1 == a2 && s1 == s2, "alias_build_float");
+}
+
+#[rustfmt::skip]
+fn extra_f32() {
+    type T = f32;
+    let v = |x: f32| T::from(x);
+    let detail_ptr = |d: &mut RmSamplingErrorDetail| ptr::from_mut(d);
+    let (a, mut ca) = (Source(0x1234_5678_9ABC_DEF0_u64), 0x1234_5678_9ABC_DEF0_u64);
+    let mut rust = a; let mut d = detail(true);
+    let cx = |c: &mut u64| ptr::from_mut(c).cast::<c_void>();
+    // poisson
+    let r = core_api::bernoulli::poisson::<T, _>(v(7.5), &mut rust).unwrap();
+    let mut o = 0_u64;
+    // SAFETY: live, disjoint outputs and a live generator state.
+    assert_eq!(unsafe { rm_sampling_poisson_f32(v(7.5), &mut o, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(o == r && rust.0 == ca, "poisson");
+    // binomial
+    let r = core_api::bernoulli::binomial::<T, _>(20, v(0.3), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_binomial_f32(20, v(0.3), &mut o, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(o == r && rust.0 == ca, "binomial");
+    // multinomial
+    let w = [v(1.0), v(2.0), v(3.0)];
+    let (mut x, mut y) = ([0_u64; 3], [0_u64; 3]);
+    core_api::bernoulli::multinomial::<T, _>(30, &w, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_multinomial_f32(30, w.as_ptr(), 3, y.as_mut_ptr(), 3, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(x == y && rust.0 == ca, "multinomial");
+    // dirichlet
+    let (mut x, mut y) = ([v(0.0); 3], [v(0.0); 3]);
+    core_api::gamma::dirichlet::<T, _>(&w, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_dirichlet_f32(w.as_ptr(), 3, y.as_mut_ptr(), 3, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "dirichlet");
+    // fisher_f
+    let r = core_api::gamma::fisher_f::<T, _>(v(3.0), v(5.0), &mut rust).unwrap();
+    let mut t = v(-123.0);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_fisher_f_f32(v(3.0), v(5.0), &mut t, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "fisher_f");
+    // normal_truncated
+    let r = core_api::normal::normal_truncated::<T, _>(v(0.5), v(2.0), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_normal_truncated_f32(v(0.5), v(2.0), Some(splitmix), cx(&mut ca), &mut t, detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "normal_truncated");
+    // normal_between
+    let r = core_api::normal::normal_between::<T, _>(v(1.0), v(2.0), v(0.0), v(3.0), &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_normal_between_f32(v(1.0), v(2.0), v(0.0), v(3.0), Some(splitmix), cx(&mut ca), &mut t, detail_ptr(&mut d)) }, 0);
+    assert!(t.to_bits() == r.to_bits() && rust.0 == ca, "normal_between");
+    // cholesky_lower
+    let cov = [v(4.0), v(2.0), v(2.0), v(3.0)];
+    let (mut x, mut l) = ([v(0.0); 4], [v(0.0); 4]);
+    core_api::normal::cholesky_lower::<T>(&cov, 2, &mut x).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_cholesky_lower_f32(cov.as_ptr(), 4, 2, l.as_mut_ptr(), 4, detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &l), "cholesky_lower");
+    // multivariate_normal
+    let mean = [v(1.0), v(2.0)];
+    let (mut x, mut y) = ([v(0.0); 2], [v(0.0); 2]);
+    core_api::normal::multivariate_normal::<T, _>(&mean, &l, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_multivariate_normal_f32(mean.as_ptr(), 2, l.as_ptr(), 4, y.as_mut_ptr(), 2, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "multivariate_normal");
+    // unit_sphere and unit_ball
+    let (mut x, mut y) = ([v(0.0); 4], [v(0.0); 4]);
+    core_api::normal::unit_sphere::<T, _>(&mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_unit_sphere_f32(y.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "unit_sphere");
+    core_api::normal::unit_ball::<T, _>(&mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_unit_ball_f32(y.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "unit_ball");
+    // latin_hypercube centered and centred
+    let (mut x, mut y, mut p, mut q) = ([v(0.0); 8], [v(0.0); 8], [0_u32; 4], [0_u32; 4]);
+    core_api::stratified::latin_hypercube_centered::<T, _>(4, &mut x, &mut p, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_latin_hypercube_centered_f32(4, y.as_mut_ptr(), 8, q.as_mut_ptr(), 4, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && p == q && rust.0 == ca, "latin_hypercube_centered");
+    // jittered_grid
+    let (mut x, mut y) = ([v(0.0); 18], [v(0.0); 18]);
+    core_api::stratified::jittered_grid::<T, _>(3, 2, &mut x, &mut rust).unwrap();
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_jittered_grid_f32(3, 2, y.as_mut_ptr(), 18, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(equal(&x, &y) && rust.0 == ca, "jittered_grid");
+    // reservoir_skip_start and reservoir_skip_next
+    let mut wr = core_api::subset::reservoir_skip_start::<T, _>(5, &mut rust).unwrap();
+    let mut wc = v(-123.0);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_reservoir_skip_start_f32(5, &mut wc, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(wr.to_bits() == wc.to_bits() && rust.0 == ca, "reservoir_skip_start");
+    let (skip, slot) = core_api::subset::reservoir_skip_next::<T, _>(5, &mut wr, &mut rust).unwrap();
+    let (mut os, mut sl) = (0_u64, 0_u64);
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_reservoir_skip_next_f32(5, &mut wc, &mut os, &mut sl, Some(splitmix), cx(&mut ca), detail_ptr(&mut d)) }, 0);
+    assert!(wr.to_bits() == wc.to_bits() && (skip, slot) == (os, sl) && rust.0 == ca, "reservoir_skip_next");
+    // alias_weights_from_float and alias_build_float
+    let (mut s1, mut s2) = ([0_u64; 3], [0_u64; 3]);
+    let shift = core_api::alias::alias_weights_from_float::<T>(&w, &mut s1).unwrap();
+    let mut sh = 123_u32;
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_alias_weights_from_float_f32(w.as_ptr(), 3, s2.as_mut_ptr(), 3, &mut sh, detail_ptr(&mut d)) }, 0);
+    assert!(s1 == s2 && shift == sh, "alias_weights_from_float");
+    let (mut t1, mut a1, mut k1) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    let (mut t2, mut a2, mut k2) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    let total = core_api::alias::alias_build_float::<T>(&w, &mut s1, &mut t1, &mut a1, &mut k1).unwrap();
+    let mut tc = 0_u64;
+    // SAFETY: as above.
+    assert_eq!(unsafe { rm_sampling_alias_build_float_f32(w.as_ptr(), 3, s2.as_mut_ptr(), 3, t2.as_mut_ptr(), 3, a2.as_mut_ptr(), 3, k2.as_mut_ptr(), 3, &mut tc, detail_ptr(&mut d)) }, 0);
+    assert!(total == tc && t1 == t2 && a1 == a2 && s1 == s2, "alias_build_float");
+}
+#[test]
+#[rustfmt::skip]
+fn extra_functions_equal_rust() {
+    extra_f64();
+    extra_f32();
+    let (mut rust, mut c, mut d) = (Source(7), 7_u64, detail(true));
+    let r = core_api::bernoulli::hypergeometric(50, 20, 10, &mut rust).unwrap();
+    let mut o = 0_u64;
+    // SAFETY: live, disjoint outputs and a live generator state.
+    assert_eq!(unsafe { rm_sampling_hypergeometric(50, 20, 10, &mut o, Some(splitmix), ptr::from_mut(&mut c).cast(), ptr::from_mut(&mut d)) }, 0);
+    assert!(o == r && rust.0 == c, "hypergeometric");
+}
