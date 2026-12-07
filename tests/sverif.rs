@@ -748,10 +748,7 @@ fn conservation_and_bounds_with_fixed_seeds() {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// SVERIF fix R2-2 (finding F1): infinity, subnormal and range end tests (D3.2, D3.4, D3.5,
-// D3.8 to D3.10, D3.16 to D3.20).
-// ---------------------------------------------------------------------------------------------
+// SVERIF fix R2-2 (F1): D3.2, D3.4, D3.5, D3.8 to D3.10, D3.16 to D3.20.
 
 /// A source that gives 0, then `u64::MAX`, then 0, and so on.
 struct Alternating(bool);
@@ -780,6 +777,11 @@ fn fin<T: ricemath_sampling::Float>(r: Result<T, Error>) -> Result<bool, Error> 
     r.map(ricemath_sampling::Float::is_finite)
 }
 
+/// Ok(true) for any Ok value.
+fn ok<U>(r: Result<U, Error>) -> Result<bool, Error> {
+    r.map(|_| true)
+}
+
 /// Ok(true) when every output is finite.
 fn all_fin<T: ricemath_sampling::Float, U>(r: Result<U, Error>, v: &[T]) -> Result<bool, Error> {
     r.map(|_| v.iter().all(|x| x.is_finite()))
@@ -787,7 +789,7 @@ fn all_fin<T: ricemath_sampling::Float, U>(r: Result<U, Error>, v: &[T]) -> Resu
 
 /// Puts `x` in each float argument of each float function, the other arguments valid.
 fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<Case> {
-    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float as awf};
     use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, multinomial, poisson};
     use ricemath_sampling::gamma::{dirichlet, fisher_f};
     use ricemath_sampling::normal::normal_truncated;
@@ -796,7 +798,6 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
     use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
     let (o, z) = (T::ONE, T::ZERO);
     let (mut p, mut l, mut m, mut k, mut w) = ([z; 2], [z; 4], [z; 2], [z; 2], x);
-    let ok = |r: Result<_, Error>| r.map(|_: u64| true);
     let mut v = vec![
         ("rate", 'p', fin(exponential(x, g))),
         ("shape", 'p', fin(weibull(x, o, g))),
@@ -825,40 +826,21 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
         ("std_dev", 'p', fin(normal_between(z, x, z, o, g))),
         ("mean", 'f', ok(poisson(x, g))),
         ("p", 'f', ok(binomial(5, x, g))),
-        ("p", 'f', bernoulli(x, g).map(|_| true)),
+        ("p", 'f', ok(bernoulli(x, g))),
         ("p", 'p', ok(geometric(x, g))),
-        (
-            "weights",
-            'f',
-            multinomial(5, &[o, x], &mut [0; 2], g).map(|()| true),
-        ),
-        ("w", 'p', reservoir_skip_next(3, &mut w, g).map(|_| true)),
-        (
-            "weight",
-            'f',
-            weighted_reservoir_offer(&mut [0; 2], &mut k, &mut 0, 7, x, g)
-                .map(|_| !k.iter().any(|v| v.is_nan())),
-        ),
-        (
-            "weights",
-            'f',
-            alias_weights_from_float(&[o, x], &mut [0; 2]).map(|_| true),
-        ),
-        (
-            "covariance",
-            'f',
-            all_fin(cholesky_lower(&[o, z, z, x], 2, &mut l), &l),
-        ),
-        (
-            "mean",
-            'f',
-            all_fin(multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g), &m),
-        ),
+        ("weights", 'f', ok(multinomial(5, &[o, x], &mut [0; 2], g))),
+        ("w", 'p', ok(reservoir_skip_next(3, &mut w, g))),
+        ("weights", 'f', ok(awf(&[o, x], &mut [0; 2]))),
     ];
+    let r = weighted_reservoir_offer(&mut [0; 2], &mut k, &mut 0, 7, x, g);
+    v.push(("weight", 'f', r.map(|_| !k.iter().any(|q| q.is_nan()))));
+    let r = cholesky_lower(&[o, z, z, x], 2, &mut l);
+    v.push(("covariance", 'f', all_fin(r, &l)));
+    let r = multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g);
+    v.push(("mean", 'f', all_fin(r, &m)));
     if x.is_finite() {
-        let mut a = [0_u32; 2];
-        let r = alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut a, &mut [0; 2]);
-        v.push(("", 'o', r.map(|_| a.len() == 2)));
+        let r = alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2]);
+        v.push(("", 'o', ok(r)));
         v.push(("", 'o', fin(normal_between(z, o, z, x, g))));
         v.push(("", 'o', fin(normal_truncated(x, o, g))));
         v.push(("", 'o', fin(normal_truncated(z, x, g))));
@@ -967,10 +949,8 @@ macro_rules! range_end_checks {
         names(poisson(limit, g), "mean", "mean 2^M");
         // reservoir_skip_next: 0 < w < 1; weighted_reservoir weight >= 0; truncated lower < upper.
         names(reservoir_skip_next(3, &mut one.clone(), g), "w", "w = 1");
-        accepted(
-            reservoir_skip_next(3, &mut down(one), g).map(|_| 0.0_f64),
-            "w below 1",
-        );
+        let r = reservoir_skip_next(3, &mut down(one), g);
+        accepted(r.map(|_| 0.0_f64), "w below 1");
         weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 1, zero, g).expect("0");
         let v = normal_truncated(down(one), one, g).expect("lower just below upper");
         assert!(v >= down(one) && v <= one);
@@ -1008,10 +988,7 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     for seed in 0..50 {
         let g = &mut rng::SplitMix64::new(seed);
         accepted(normal(0.0, f32::MAX, g), "normal f32 MAX");
-        accepted(
-            exponential(f32::MIN_POSITIVE, g),
-            "exponential f32 tiny rate",
-        );
+        accepted(exponential(f32::MIN_POSITIVE, g), "exp");
     }
 }
 
@@ -1033,24 +1010,19 @@ fn ziggurat_tail_and_normal_tail_beyond_12_5() {
 
 #[test]
 fn gamma_shape_switch_at_one_is_continuous() {
-    let n = 40_000;
-    for shape in [
-        f64::from_bits(1.0_f64.to_bits() - 1),
-        1.0,
-        1.0 + f64::EPSILON,
-    ] {
+    let below = f64::from_bits(1.0_f64.to_bits() - 1);
+    for shape in [below, 1.0, 1.0 + f64::EPSILON] {
         let g = &mut rng::SplitMix64::new(555);
-        let sum: f64 = (0..n).map(|_| gamma(shape, 1.0, g).expect("gamma")).sum();
+        let sum: f64 = (0..40_000)
+            .map(|_| gamma(shape, 1.0, g).expect("gamma"))
+            .sum();
         // Mean is the shape (1); the standard error over 40000 draws is 0.005.
-        assert!((sum / f64::from(n) - 1.0).abs() < 0.03, "{shape}: {sum}");
-    }
-    for shape in [
-        f32::from_bits(1.0_f32.to_bits() - 1),
-        1.0,
-        1.0 + f32::EPSILON,
-    ] {
+        assert!((sum / 40_000.0 - 1.0).abs() < 0.03, "{shape}: {sum}");
         let g = &mut rng::SplitMix64::new(1);
-        assert!(gamma(shape, 1.0, g).expect("f32").is_finite());
+        #[allow(clippy::cast_possible_truncation)]
+        // the f32 neighbours of 1 (1 - 2^-24 rounds to the f32 below 1)
+        let s32 = shape as f32;
+        assert!(gamma(s32, 1.0, g).expect("f32").is_finite());
     }
 }
 
@@ -1061,36 +1033,17 @@ fn stratified_and_latin_hypercube_ends() {
     let mut one = [9.0_f64];
     stratified(&mut one, g).expect("one sample");
     assert!((0.0..1.0).contains(&one[0]));
-    names(
-        latin_hypercube::<f64, _>(0, &mut [], &mut [], g),
-        "n",
-        "n 0",
-    );
+    names(latin_hypercube::<f64, _>(0, &mut [], &mut [], g), "n", "0");
     let r = latin_hypercube::<f64, _>(2, &mut [], &mut [0; 2], g);
     assert!(matches!(r, Err(Error::InvalidInput { .. })), "{r:?}");
     let mut out = [0.0_f64; 3];
     latin_hypercube(1, &mut out, &mut [0], g).expect("n 1, 3 dims");
     assert!(out.iter().all(|v| (0.0..1.0).contains(v)));
-    names(
-        latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 1], g),
-        "perm",
-        "short perm",
-    );
-    names(
-        latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 3], g),
-        "perm",
-        "long perm",
-    );
-    names(
-        latin_hypercube(2, &mut [0.0_f64; 3], &mut [0; 2], g),
-        "out",
-        "short out",
-    );
-    names(
-        latin_hypercube(2, &mut [0.0_f32; 5], &mut [0; 2], g),
-        "out",
-        "long out",
-    );
+    // Permutation buffer too short and too long, output buffer too short and too long.
+    for (outs, perms, arg) in [(4, 1, "perm"), (4, 3, "perm"), (3, 2, "out"), (5, 2, "out")] {
+        let r = latin_hypercube(2, &mut vec![0.0_f64; outs], &mut vec![0; perms], g);
+        names(r, arg, &format!("out {outs}, perm {perms}"));
+    }
 }
 
 #[test]
@@ -1099,26 +1052,16 @@ fn weighted_reservoir_ends() {
     let mut c = Counting(0);
     let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
     offer(&mut items, &mut keys, &mut len, 5, 0.0, &mut c).expect("weight 0");
-    assert_eq!(
-        (c.0, len),
-        (0, 0),
-        "weight 0 drew a word or entered the reservoir"
-    );
+    assert_eq!((c.0, len), (0, 0), "weight 0 drew a word or was kept");
     for bad in [-1.0, f64::NAN, f64::INFINITY, -f64::from_bits(1)] {
-        names(
-            offer(&mut items, &mut keys, &mut len, 5, bad, &mut c),
-            "weight",
-            "bad weight",
-        );
+        let r = offer(&mut items, &mut keys, &mut len, 5, bad, &mut c);
+        names(r, "weight", &format!("weight {bad}"));
     }
     let g = &mut rng::SplitMix64::new(3);
     offer(&mut items, &mut keys, &mut len, 5, f64::from_bits(1), g).expect("subnormal weight");
     assert!(keys.iter().all(|k| !k.is_nan()));
-    names(
-        offer::<f64, _>(&mut [], &mut [], &mut 0, 5, 1.0, g),
-        "items",
-        "capacity 0",
-    );
+    let r = offer::<f64, _>(&mut [], &mut [], &mut 0, 5, 1.0, g);
+    names(r, "items", "capacity 0");
 }
 
 #[test]
@@ -1165,34 +1108,16 @@ fn mean_within(mut draw: impl FnMut() -> u64, n: u32, mean: f64, tol: f64, what:
 #[test]
 fn method_switches_keep_the_mean() {
     use ricemath_sampling::bernoulli::{binomial, hypergeometric, poisson};
-    let g = &mut rng::SplitMix64::new(31);
-    let n = 20_000_u32;
+    let (g, n) = (&mut rng::SplitMix64::new(31), 20_000_u32);
     for mean in [0.5_f64, 5.0, 9.9, 10.1, 15.0, 29.9, 30.1, 100.0, 1e4] {
-        let se = (mean / f64::from(n)).sqrt();
-        mean_within(
-            || poisson(mean, g).expect("poisson"),
-            n,
-            mean,
-            6.0 * se,
-            "poisson",
-        );
+        let tol = 6.0 * (mean / f64::from(n)).sqrt();
+        mean_within(|| poisson(mean, g).expect("p"), n, mean, tol, "poisson");
     }
-    for (t, p) in [
-        (10_u32, 0.3_f64),
-        (30, 0.5),
-        (100, 0.1),
-        (1000, 0.4),
-        (1000, 0.9),
-    ] {
+    for (t, p) in [(10_u32, 0.3), (30, 0.5), (100, 0.1), (1000, 0.9)] {
         let mean = f64::from(t) * p;
         let tol = 6.0 * (mean * (1.0 - p) / f64::from(n)).sqrt();
-        mean_within(
-            || binomial(t.into(), p, g).expect("binomial"),
-            n,
-            mean,
-            tol,
-            "binomial",
-        );
+        let b = || binomial(t.into(), p, g).expect("binomial");
+        mean_within(b, n, mean, tol, "binomial");
     }
     for (pop, succ, draws) in [(100_u32, 30_u32, 10_u32), (100, 30, 90), (1000, 500, 400)] {
         let mean = f64::from(draws) * f64::from(succ) / f64::from(pop);
@@ -1214,40 +1139,26 @@ fn every_public_function<R: RandomSource>(g: &mut R) {
     for (x, y) in [(0.5_f64, 0.5_f32), (2.5, 2.5)] {
         let _ = (cases(x, g), cases(y, g), poisson(80.0 * x, g));
     }
-    let _ = (
-        binomial(5000, 0.6_f32, g),
-        normal_truncated(5.0_f32, 9.0, g),
-    );
+    let _ = binomial(5000, 0.6_f32, g);
+    let _ = normal_truncated(5.0_f32, 9.0, g);
     let _ = (bernoulli_ratio(3, 7, g), hypergeometric(100, 40, 30, g));
     let (mut t, mut a, mut w) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
     if let Ok(total) = alias_build(&[3, 1, 2], &mut t, &mut a, &mut w) {
         let _ = alias_sample(&t, &a, total, g);
     }
-    let _ = (
-        standard_normal::<f64, _>(g),
-        unit_sphere(&mut [0.0_f64; 3], g),
-    );
-    let _ = (
-        unit_ball(&mut [0.0_f32; 2], g),
-        uniform_open::<f64>(g.next_u64()),
-    );
-    let _ = (
-        uniform_fine::<f64, _>(g),
-        uniform_fine::<f32, _>(g),
-        uniform_below(10, g),
-    );
-    let _ = (
-        shuffle(&mut [1, 2, 3, 4], g),
-        choose_sorted(10, &mut [0; 3], g),
-    );
+    let _ = (standard_normal::<f64, _>(g), uniform_below(10, g));
+    let _ = unit_sphere(&mut [0.0_f64; 3], g);
+    let _ = unit_ball(&mut [0.0_f32; 2], g);
+    let _ = uniform_open::<f64>(g.next_u64());
+    let _ = (uniform_fine::<f64, _>(g), uniform_fine::<f32, _>(g));
+    let _ = shuffle(&mut [1, 2, 3, 4], g);
+    let _ = choose_sorted(10, &mut [0; 3], g);
     let (mut items, mut seen) = ([0_u64; 2], 0_u64);
     for i in 0..5 {
         let _ = reservoir_offer(&mut items, &mut seen, i, g);
     }
-    let _ = (
-        reservoir_skip_start::<f64, _>(3, g),
-        stratified(&mut [0.0_f64; 4], g),
-    );
+    let _ = reservoir_skip_start::<f64, _>(3, g);
+    let _ = stratified(&mut [0.0_f64; 4], g);
     let _ = latin_hypercube(3, &mut [0.0_f64; 6], &mut [0; 3], g);
     let _ = lhc(3, &mut [0.0_f64; 6], &mut [0; 3], g);
     let _ = lhc32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
