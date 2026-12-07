@@ -2073,3 +2073,80 @@ fn binding_docs_name_every_function_and_error() {
     }
     assert!(missing.is_empty(), "{} missing: {missing:?}", missing.len());
 }
+
+/// A source that gives its words in order, then zero words.
+struct Words(Vec<u64>, usize);
+impl RandomSource for Words {
+    fn next_u64(&mut self) -> u64 {
+        self.1 += 1;
+        self.0.get(self.1 - 1).copied().unwrap_or(0)
+    }
+}
+
+/// The `spec/uniform.yaml` formula of `uniform_fine` in f64 arithmetic (exact for both types):
+/// z leading zero bits capped at `-MIN_EXP`, t the top M - 1 bits of the next word,
+/// value (2^(M-1) + t) 2^(1 - M - z - 1).
+fn fine_formula(words: &[u64], m: u32, cap: u32) -> f64 {
+    let (mut z, mut i) = (0_u32, 0);
+    loop {
+        let w = words.get(i).copied().unwrap_or(0);
+        i += 1;
+        if w != 0 {
+            z += w.leading_zeros();
+            break;
+        }
+        z += 64;
+        if z >= cap {
+            break;
+        }
+    }
+    let z = z.min(cap);
+    let t = words.get(i).copied().unwrap_or(0) >> (65 - m);
+    let sig = f64::from(u32::try_from(t >> 26).unwrap_or(0)) * 2f64.powi(26)
+        + f64::from(u32::try_from(t & ((1 << 26) - 1)).unwrap_or(0))
+        + 2f64.powi(i32::try_from(m).unwrap_or(0) - 1);
+    sig * 2f64.powi(-i32::try_from(m + z).unwrap_or(0))
+}
+
+#[test]
+fn d2_2_uniform_fine_formula_and_leading_zero_word() {
+    // D2.2: uniform_fine equals the spec formula on fresh words (splitmix64 from seed 900401),
+    // is in (0,1), and a first word of 64 zero bits gives a value below 2^-64.
+    let mut s = 900_401_u64;
+    let mut next = || {
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut x = s;
+        x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        x ^ (x >> 31)
+    };
+    let tiny = 2f64.powi(-64);
+    for case in 0..200_u32 {
+        let lead = if case % 2 == 0 { 0 } else { next() };
+        let words = vec![lead, next() >> (case % 64), next()];
+        let a: f64 = uniform_fine(&mut Words(words.clone(), 0));
+        let b: f32 = uniform_fine(&mut Words(words.clone(), 0));
+        let ea = fine_formula(&words, 53, 1021);
+        // The f32 formula value has 24 significant bits and a normal exponent, so it is exact
+        // in f64 and the widened f32 result must equal it bit for bit.
+        let eb = fine_formula(&words, 24, 125);
+        assert_eq!(a.to_bits(), ea.to_bits(), "f64 {words:?}");
+        assert_eq!(f64::from(b).to_bits(), eb.to_bits(), "f32 {words:?}");
+        assert!(a > 0.0 && a < 1.0 && b > 0.0 && b < 1.0, "{words:?}");
+        if lead == 0 {
+            assert!(
+                a < tiny && f64::from(b) < tiny,
+                "64 leading zeros {words:?}"
+            );
+        }
+    }
+    // A zero source ends at MIN_POSITIVE (spec validation).
+    assert_eq!(
+        uniform_fine::<f64, _>(&mut Fixed(0)).to_bits(),
+        f64::MIN_POSITIVE.to_bits()
+    );
+    assert_eq!(
+        uniform_fine::<f32, _>(&mut Fixed(0)).to_bits(),
+        f32::MIN_POSITIVE.to_bits()
+    );
+}
