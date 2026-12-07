@@ -2189,7 +2189,11 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
     std::fs::write(dir.join("Cargo.toml"), manifest).expect("manifest");
     let path = dir.join(file);
     let body = std::fs::read_to_string(&path).expect("mutant file");
-    assert_eq!(body.matches(from).count(), 1, "{name}: the edit site is unique");
+    assert_eq!(
+        body.matches(from).count(),
+        1,
+        "{name}: the edit site is unique"
+    );
     std::fs::write(&path, body.replacen(from, to, 1)).expect("mutate");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let out = Command::new(cargo)
@@ -2216,7 +2220,10 @@ fn d7_6_scratch_copy_mutants_fail_their_tests() {
         "    let _ = hi;\n    Ok(0)\n}",
         "uniform",
     );
-    assert!(out.contains("test result: FAILED"), "constant mutant: {out}");
+    assert!(
+        out.contains("test result: FAILED"),
+        "constant mutant: {out}"
+    );
     // One draw order changed: alias_sample draws r before i.
     let out = run_mutant(
         "order",
@@ -2289,7 +2296,11 @@ fn d3_9_ziggurat_words_per_branch() {
         assert_eq!(v.to_bits(), ((1.0 - 1.0 / 1024.0) * x_i).to_bits());
         // Wedge rejected (u2 near 1), then the rectangle at u = 0 of layer 5: three words.
         let (v, n) = z(vec![zig_word(layer, false, top10), u64::MAX, 5]);
-        assert_eq!((v.to_bits(), n), (0.0_f64.to_bits(), 3), "reject layer {layer}");
+        assert_eq!(
+            (v.to_bits(), n),
+            (0.0_f64.to_bits(), 3),
+            "reject layer {layer}"
+        );
     }
     // Layer 0 beyond X[1]: the tail at r with the sign of the word; more than one word.
     for negative in [false, true] {
@@ -2330,7 +2341,11 @@ fn d3_3_zero_scale_of_the_other_functions() {
     names(weibull(0.0_f32, 1.0, &mut g), "shape", "weibull shape");
     names(exponential(0.0_f64, &mut g), "rate", "exponential");
     names(gamma(1.0_f64, 0.0, &mut g), "scale", "gamma");
-    names(normal(0.0_f64, -1.0, &mut g), "standard_deviation", "normal");
+    names(
+        normal(0.0_f64, -1.0, &mut g),
+        "standard_deviation",
+        "normal",
+    );
     assert_eq!(g.0, 0, "no word drawn");
 }
 
@@ -2399,7 +2414,9 @@ fn d3_10_gamma_switch_ks_at_one() {
     let crit = 1.949 / f64::from(n).sqrt();
     for shape in [below, 1.0, 1.0 + f64::EPSILON] {
         let g = &mut rng::SplitMix64::new(808);
-        let xs = (0..n).map(|_| gamma(shape, 1.0, g).expect("gamma")).collect();
+        let xs = (0..n)
+            .map(|_| gamma(shape, 1.0, g).expect("gamma"))
+            .collect();
         let d = ks_exponential(xs);
         assert!(d < crit, "shape {shape}: D = {d}, critical {crit}");
     }
@@ -2495,7 +2512,10 @@ fn d3_19_normal_truncated_switches() {
             *m = s / to_f(n);
         }
         let se = (upper - lower) / to_f(n).sqrt();
-        assert!((means[0] - means[1]).abs() < 6.0 * se, "{lower} {upper}: {means:?}");
+        assert!(
+            (means[0] - means[1]).abs() < 6.0 * se,
+            "{lower} {upper}: {means:?}"
+        );
     }
 }
 
@@ -2528,7 +2548,10 @@ fn d3_19_reservoir_skip_switch() {
     let tol = 6.0 * (p * (1.0 - p) * f64::from(trials)).sqrt();
     for (i, h) in hits.iter().enumerate() {
         let e = p * f64::from(trials);
-        assert!((f64::from(*h) - e).abs() < tol, "item {i}: {h}, expected {e}");
+        assert!(
+            (f64::from(*h) - e).abs() < tol,
+            "item {i}: {h}, expected {e}"
+        );
     }
 }
 
@@ -2604,7 +2627,11 @@ fn d4_13_word_counts_of_the_other_samplers() {
         let mut out = vec![0.0_f64; 2 * dims];
         let mut g = tally(None, 10);
         latin_hypercube_centered(2, &mut out, &mut [0; 2], &mut g).expect("lhc");
-        assert_eq!(g.2, u64::try_from(dims).expect("dims"), "latin_hypercube_centered dims {dims}");
+        assert_eq!(
+            g.2,
+            u64::try_from(dims).expect("dims"),
+            "latin_hypercube_centered dims {dims}"
+        );
     }
     // reservoir_skip_start: one fine uniform, the same words as uniform_fine.
     for seed in 0..200 {
