@@ -6,6 +6,8 @@
 #![cfg(test)]
 #[path = "common/ints.rs"]
 mod common;
+#[path = "common/rng.rs"]
+mod rng;
 
 use ricemath_sampling::{
     BELOW_ROUND_LIMIT, Error, Float, RandomSource, choose_sorted, uniform_below, uniform_fine,
@@ -111,4 +113,21 @@ fn choose_sorted_full_subset_draws_one_word_per_slot() {
     assert_eq!(choose_sorted(2, &mut out, &mut source), Ok(()));
     assert_eq!(out, [0, 1]);
     assert_eq!(source.draws, 2);
+}
+
+#[test]
+fn replay_uniform_below_reference_rows() {
+    // The fixture rows of uniform_below replay through a finite script of the seeded words,
+    // so a mutated rejection loop that does not stop fails instead of running on.
+    let counts = common::replay_ints("uniform_below", |variant, args| {
+        let (mut seeded, _) = rng::seeded(variant);
+        let limit = usize::try_from(BELOW_ROUND_LIMIT).expect("limit fits usize");
+        let words: Vec<_> = (0..limit).map(|_| seeded.next_u64()).collect();
+        let mut source = Words {
+            words: &words,
+            draws: 0,
+        };
+        uniform_below(args[0].parse().expect("n"), &mut source).map(|v| vec![v])
+    });
+    assert!(counts.0 > 0);
 }
