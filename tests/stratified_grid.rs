@@ -249,7 +249,7 @@ fn consumer_build_follows_the_test_binary_target() {
     assert_eq!(build.target, None);
     std::fs::remove_dir_all(&base).unwrap();
     let own = consumer_build();
-    assert!(own.profile.join("deps").is_dir());
+    assert!(own.profile.join(".cargo-lock").is_file());
 }
 
 // Given either legacy Rust name, compiling a consumer reports its canonical replacement.
