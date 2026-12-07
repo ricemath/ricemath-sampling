@@ -51,7 +51,7 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D2.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked). Other functions: SKIPPED (F1) |
+| D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked) and nan_is_invalid_and_draws_no_word_for_every_float_function (inversion, gamma, normal, bernoulli and multinomial functions with a float input: argument name checked, zero words drawn). Float-input functions of alias, stratified and weighted_reservoir: SKIPPED (F1) |
 | D3.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
 | D3.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
@@ -61,7 +61,7 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D3.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below only; normal and gamma loops SKIPPED, F1) |
+| D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below) and rejection_loops_end_on_constant_sources (normal, normal_tail, normal_truncated, normal_between, gamma, beta, chi_squared, student_t; words 0, 1, 2^63, u64::MAX; ends with a value, NoConvergence or NoValue). Also tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) and conservation_and_bounds_with_fixed_seeds (1000 draws: multinomial sum, dirichlet sum and range, hypergeometric bounds; seed 2026) |
 | D3.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
 | D3.14 | yes | tests/sverif.rs alias_edges_and_zero_weight_never_drawn (empty, all zero, sum over 2^64, zero weight never drawn in 2e4 draws) |
