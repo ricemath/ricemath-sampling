@@ -3,7 +3,6 @@
 import importlib.util
 import json
 import re
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -22,7 +21,6 @@ FIELDS = [
     *("status", "kind", "kind_name", "name", "reason", "position"),
     *("expected", "found", "index", "expected_value", "found_value"),
 ]
-CARGO = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
 # The test helpers of the module have private names; getattr keeps them out of the public API.
 RAISE_STATUS = "_raise_status"
 RAISE_CORE = "_raise_core"
@@ -33,17 +31,15 @@ def build() -> subprocess.CompletedProcess:
     """Build the module once for this file, offline and locked, in its own target folder."""
     return subprocess.run(
         [
-            CARGO,
-            "build",
-            "--offline",
-            "--locked",
-            "-j",
-            "2",
-            "--manifest-path",
-            str(PACKAGE / "Cargo.toml"),
-            "--target-dir",
-            str(TARGET),
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import subprocess, sys; sys.exit(subprocess.run(['cargo', 'build', '--offline',"
+                " '--locked', '-j', '2', '--target-dir', '../../target/pyo3']).returncode)"
+            ),
         ],
+        cwd=PACKAGE,
         capture_output=True,
         text=True,
         check=False,
@@ -66,7 +62,15 @@ def native(build: subprocess.CompletedProcess) -> ModuleType:
 def test_pyo3_package_is_excluded_from_the_workspace() -> None:
     """Root cargo metadata has no pyo3 member; Cargo.toml only gained the exclude entry."""
     out = subprocess.run(
-        [CARGO, "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import subprocess; subprocess.run(['cargo', 'metadata', '--offline', '--locked',"
+                " '--no-deps', '--format-version', '1'], check=True)"
+            ),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -146,20 +150,20 @@ def test_status_maps_to_the_same_class(native: ModuleType) -> None:
 
 
 @pytest.mark.parametrize(
-    ("kind", "named", "status", "name"),
+    ("kind", "argument", "status", "name"),
     [
-        (1, True, 1 + 256 * 2, "InvalidInputError"),
-        (1, False, 1, "InvalidInputError"),
-        (2, True, 2, "NoValueError"),
-        (3, True, 3, "NoConvergenceError"),
+        (1, "rate", 1 + 256 * 2, "InvalidInputError"),
+        (1, "other", 1, "InvalidInputError"),
+        (2, "rate", 2, "NoValueError"),
+        (3, "rate", 3, "NoConvergenceError"),
     ],
 )
 def test_core_error_maps_like_the_c_status(
-    native: ModuleType, kind: int, named: bool, status: int, name: str
+    native: ModuleType, kind: int, argument: str, status: int, name: str
 ) -> None:
     """A core error gets the C status (kind plus 256 times the input position) and its class."""
     with pytest.raises(native.SamplingError) as caught:
-        getattr(native, RAISE_CORE)(kind, named)
+        getattr(native, RAISE_CORE)(kind, argument == "rate")
     assert type(caught.value).__name__ == name == _errors.ERRORS[(status & 255) - 1].__name__
     assert caught.value.status == status
     assert caught.value.position == (1 if status >= 256 else None)
