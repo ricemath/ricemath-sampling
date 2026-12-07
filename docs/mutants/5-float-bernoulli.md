@@ -1,4 +1,6 @@
-Not caught before this row: 18; killed by this row: 2; listed as equivalent: 16. Of the 8 timeout mutants, this row kills 3 with finite word scripts; 5 stay timeouts (no draw, no loop limit).
+Not caught before this row: 18; killed by this row: 2; listed as equivalent: 16
+
+Of the 8 timeout mutants, this row kills 3 with finite word scripts; 5 stay timeouts (no draw, no loop limit).
 
 # Mutants 5: float, bernoulli, alias, uniform, subset
 
@@ -14,7 +16,7 @@ file, see a failure, undo the change.
 
 ## Equivalent
 
-| Location | Mutation | Why no test can see it |
+| Location | Mutation | Reason |
 |---|---|---|
 | `src/alias.rs:127` (`pair`) | `counts.large > 0` to `>=` | The stack columns hold `W` per column in total, small ones less than `W` and large ones at least `W`, so `small > 0` with `large == 0` cannot occur and the extra iteration never runs. |
 | `src/alias.rs:391` (`alias_weights_from_float`) | `bits > 0` to `>=` | This branch runs only for `power < 0`, so `bits >= 1`; and for `bits == 0` the mask `(1 << 0) - 1` is 0, so the clause is false both ways. |
