@@ -2318,7 +2318,7 @@ where
         }
         "alias_weights_from_float" => {
             let mut scaled = vec![0_u64; av.len()];
-            let lost = alias_weights_from_float(&av, &mut scaled)?;
+            let lost = alias_weights_from_float(av, &mut scaled)?;
             let mut all = vec![u64::from(lost)];
             all.extend(scaled);
             ints(all)
@@ -2327,7 +2327,7 @@ where
             let n = av.len();
             let (mut s, mut t) = (vec![0_u64; n], vec![0_u64; n]);
             let (mut al, mut work) = (vec![0_u32; n], vec![0_u32; n]);
-            let total = alias_build_float(&av, &mut s, &mut t, &mut al, &mut work)?;
+            let total = alias_build_float(av, &mut s, &mut t, &mut al, &mut work)?;
             let mut all = vec![total];
             all.extend(t);
             all.extend(al.iter().map(|&x| u64::from(x)));
