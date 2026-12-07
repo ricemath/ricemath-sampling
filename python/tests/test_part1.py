@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmsampling as sampling
+import pytest
 from pyrmsampling._functions import FUNCTIONS
 
 

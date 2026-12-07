@@ -3,3 +3,4 @@ Task: rename python/ricemath_sampling to python/pyrmsampling, add wheel packagin
 gate wheel step, wheels.yml workflow, docs Install section.
 Why: owner wants the package on PyPI as platform wheels named pyrmsampling.
 - renamed package and imports; next: _native load, pyproject, setup.py
+- added pyproject.toml, setup.py, _lib load; next: build wheel locally

@@ -6,8 +6,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmsampling as sampling
+import pytest
 from pyrmsampling._functions import PART2_FUNCTIONS
 
 
