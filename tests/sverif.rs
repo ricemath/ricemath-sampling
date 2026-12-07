@@ -22,7 +22,10 @@ where
     T: Copy,
     T: ricemath_sampling::Float,
 {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     let mut count = 0;
     let mut failed = Vec::new();
@@ -90,6 +93,12 @@ fn zero_and_negative_scale_name_the_first_bad_argument() {
         gumbel(0.0_f64, 0.0, &mut g),
         Err(Error::InvalidInput { name: "scale", .. })
     ));
+}
+
+#[test]
+fn fixture_variant_parser_reads_seed_and_index() {
+    let (_g, i) = rng::seeded("b0/s5/i2");
+    assert_eq!(i, 2);
 }
 
 #[test]
