@@ -1,12 +1,15 @@
 """Given the native fixture stream, replay every call with identical bits and errors."""
 
+import importlib
 import os
 import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import ModuleType
 from unittest.mock import patch
 
 import pyrmsampling as sampling
+import pytest
 
 # Input tags: b = integer bits, n = numeric integer, f = float, r = random words;
 # uppercase tags are length-prefixed lists. Output b preserves raw integer bits;
@@ -200,15 +203,18 @@ def expected_status(row: Row) -> int:
     return row.status
 
 
-def compare_row(row: Row) -> str | None:
-    """Replay one call with private buffers; return a diagnostic on any mismatch."""
-    function = FUNCTIONS[row.name][0]
-    if row.precision == "f32":
-        function = getattr(sampling, function.__name__ + "_f32")
+def function_name(row: Row) -> str:
+    """Return the public name of the row's call: the base name, plus _f32 for an f32 row."""
+    return row.name + ("_f32" if row.precision == "f32" else "")
+
+
+def compare_row(row: Row, module: ModuleType = sampling) -> str | None:
+    """Replay one call with private buffers through `module`; return a diagnostic on mismatch."""
+    function = getattr(module, function_name(row))
     params = parameters(row)
     try:
         result = function(**params)
-    except sampling.SamplingError as error:
+    except module.SamplingError as error:
         actual = error.status, (), error.name
     else:
         actual = 0, result_bits(row, params, result), ""
@@ -264,3 +270,50 @@ def test_results_environment_required() -> None:
         except AssertionError as error:
             message = str(error)
         assert "RICEMATH_SAMPLING_RESULTS" in message
+
+
+def native_pyo3() -> ModuleType:
+    """Import pyrmsampling._native_pyo3; skip without it unless RICEMATH_SAMPLING_PYO3=1."""
+    try:
+        return importlib.import_module("pyrmsampling._native_pyo3")
+    except ImportError:
+        if os.environ.get("RICEMATH_SAMPLING_PYO3") == "1":
+            raise
+        pytest.skip(
+            "pyrmsampling._native_pyo3 is not built (the wheel step sets RICEMATH_SAMPLING_PYO3)"
+        )
+
+
+def test_fixture_rows_replay_through_pyo3() -> None:
+    """Given the pyo3 module, when the rows of its functions replay, then f64 and f32 bits agree."""
+    module = native_pyo3()
+    rows, _ = fixture_rows()
+    covered = [row for row in rows if hasattr(module, function_name(row))]
+    assert {row.precision for row in covered} == {"f64", "f32"}, "pyo3 module replays no rows"
+    differences = [
+        difference for row in covered if (difference := compare_row(row, module)) is not None
+    ]
+    assert not differences, f"{len(differences)} differences (first ten):\n" + "\n".join(
+        differences[:10]
+    )
+    if sampling.BACKEND == "pyo3":
+        assert len(covered) == len(rows), "the package uses pyo3, so every row goes through it"
+
+
+def test_pyo3_replay_rejects_changed_bits() -> None:
+    """Given the pyo3 module, when an expected bit or status changes, then the replay fails."""
+    module = native_pyo3()
+    rows, _ = fixture_rows()
+    for precision in ("f64", "f32"):
+        covered = [
+            row
+            for row in rows
+            if row.precision == precision and hasattr(module, function_name(row))
+        ]
+        success = next(row for row in covered if not row.status and row.results)
+        changed = replace(success, results=(success.results[0] ^ 1, *success.results[1:]))
+        assert compare_row(success, module) is None
+        assert compare_row(changed, module) is not None
+        error = next(row for row in covered if row.status)
+        assert compare_row(error, module) is None
+        assert compare_row(replace(error, status=error.status ^ 1), module) is not None
