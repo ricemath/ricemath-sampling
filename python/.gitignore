@@ -1,0 +1,5 @@
+# Files that setup.py copies or setuptools writes during a wheel build.
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/
