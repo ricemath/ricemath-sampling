@@ -50,7 +50,7 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D2.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D2.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.16 | yes | tests/sverif.rs law_tests_ks_and_chi_squared_with_scipy (SVERIF-FIX-R2-3): 1e5 draws per sampler with fixed seeds, written to a temporary folder and checked by tools/sverif/fresh_points.py --law with scipy.stats kstest (21 continuous samples, f64 and f32) and chisquare (poisson, binomial, geometric, hypergeometric, bernoulli, bernoulli_ratio, uniform_below), level 1e-3: 38 of 38 pass. The test returns without a check when python3 has no scipy, numpy or mpmath |
 | D3.1 | yes | tests/sverif.rs nan_is_invalid_before_any_draw (exponential, weibull; argument name checked) and nan_is_invalid_and_draws_no_word_for_every_float_function (inversion, gamma, normal, bernoulli and multinomial functions with a float input: argument name checked, zero words drawn). Float-input functions of alias, stratified and weighted_reservoir: SKIPPED (F1) |
 | D3.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
@@ -72,19 +72,19 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D3.19 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.20 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D4.1 | yes | tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) passes |
-| D4.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.2 | yes | tests/sverif.rs d4_2_side_bit_mirrors_logistic_and_cauchy: side word flipped with the same later words, mirror within 4 eps (999 seeds, two parameter sets) |
+| D4.3 | yes | tests/sverif.rs d4_3_identities_on_the_same_words (normal, exponential; 2000 seeds, 4 eps); weibull(k=1) against expon in law: file d4_3_weibull_k1 of the law test |
+| D4.4 | yes | tests/sverif.rs d4_4_family_moments (1e6 draws: student_t mean and variance, beta, fisher_f, pareto and chi_squared means within 5 standard errors); chi_squared(7) against gamma(3.5, 2) in law: file d4_4_chi_squared_gamma |
+| D4.5 | yes | tests/sverif.rs conservation_and_bounds_with_fixed_seeds (multinomial sum, dirichlet sum and range, hypergeometric bounds; 1000 draws) |
+| D4.6 | yes | law test file d4_6_alias (weights 3,0,1,6,2: chisquare at 1e-3, zero weight never drawn; alias_build total equals the weight sum). The per-index probability from the table entries was not computed: SKIPPED part (F1) |
+| D4.7 | yes | law test file d4_7_shuffle: each result is a permutation; the 120 permutations of 5 are uniform (1e5 runs, chisquare at 1e-3), which gives frequency 1/5 for each element-position pair |
+| D4.8 | yes | law test files d4_8_choose_sorted (strictly increasing, below n; 20 subsets of 6 uniform) and d4_8_reservoir (stream of 8, k=3: 56 subsets uniform, so each item kept with probability k/N) |
+| D4.9 | yes | tests/sverif.rs d4_9_weighted_reservoir_frequencies (1e4 runs: inclusion counts strictly increase with weights 1..5; equal weights: each 2-subset of 5 within 5 standard errors) |
+| D4.10 | yes | tests/sverif.rs d4_10_strata_buckets (stratified n=8 and latin_hypercube n=6, dim=3: one point per stratum, values in [0,1); 200 calls) |
+| D4.11 | yes | tests/sverif.rs d4_11_bernoulli_frequencies (2e5 draws: bernoulli(0.3), bernoulli_ratio(3,7), geometric(0.2) mean (1-p)/p within 5 standard errors) |
+| D4.12 | yes | tests/sverif.rs d4_12_matrices_and_norms (L L^T = A within 4e-14; multivariate_normal covariance of 1e5 draws within 5 standard errors; unit_sphere norm within 4 eps; unit_ball norm at most 1) |
+| D4.13 | yes | tests/sverif.rs d4_13_determinism_and_word_counts (same seed gives the same bits and word count for 10 samplers; each inversion sampler takes one side word plus the words of one uniform_fine, as the stub doc of src/inversion.rs states). Word counts of the other samplers against their stub docs: SKIPPED part (F1) |
+| D4.14 | yes | law test files d4_14_student_t_large (student_t(1e6) against norm) and d4_14_poisson_large (poisson(1e7) against norm(1e7, sqrt(1e7))): kstest p above 1e-3 |
 | D5.1 | yes | 87 distinct `rm_sampling_` names in capi/include/ricemath_sampling.h |
 | D5.2 | yes | capi/include/ricemath_sampling.h:26-32 defines OK 0 to UNKNOWN_ERROR 6; rm_sampling_error_detail at :40-50 |
 | D5.3 | yes | capi/tests/checks.rs required_null_pointers (null output for each function except the deprecated latin_hypercube_centred) passes in the gate. Panic across the C border: SKIPPED part (F1) |
