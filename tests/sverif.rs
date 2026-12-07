@@ -8,11 +8,11 @@ mod rng;
 
 use ricemath_sampling::inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 use ricemath_sampling::uniform::uniform_below;
+use ricemath_sampling::{Error, RandomSource};
 use ricemath_sampling::{
     beta, chi_squared, gamma, latin_hypercube, normal, normal_tail, standard_normal, stratified,
     student_t, uniform_fine,
 };
-use ricemath_sampling::{Error, RandomSource};
 
 struct Fixed(u64);
 impl RandomSource for Fixed {
@@ -754,11 +754,7 @@ struct Alternating(bool);
 impl RandomSource for Alternating {
     fn next_u64(&mut self) -> u64 {
         self.0 = !self.0;
-        if self.0 {
-            0
-        } else {
-            u64::MAX
-        }
+        if self.0 { 0 } else { u64::MAX }
     }
 }
 
