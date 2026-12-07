@@ -44,7 +44,10 @@ fn list(v: &str) -> Vec<u64> {
 }
 
 fn join<V: ToString>(v: &[V]) -> String {
-    v.iter().map(ToString::to_string).collect::<Vec<_>>().join(";")
+    v.iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(";")
 }
 
 /// The exact result of one row of a function with a float type, as the text of the tsv.
@@ -60,10 +63,16 @@ where
         "uniform_open" => {
             let o: f64 = f[5].parse().expect("o");
             let y = back(uniform_open::<T>(g.next_u64()));
-            if y.to_bits() == o.to_bits() { f[5].to_string() } else { format!("{y:e}") }
+            if y.to_bits() == o.to_bits() {
+                f[5].to_string()
+            } else {
+                format!("{y:e}")
+            }
         }
         "bernoulli" => u8::from(bernoulli(conv(f[3]), &mut g).expect("bernoulli")).to_string(),
-        "geometric" => geometric(conv(f[3]), &mut g).expect("geometric").to_string(),
+        "geometric" => geometric(conv(f[3]), &mut g)
+            .expect("geometric")
+            .to_string(),
         "weighted_reservoir_offer" => {
             let k: usize = f[4].parse().expect("k");
             let mut items = vec![0_u64; k];
@@ -126,7 +135,9 @@ fn exact_int(f: &[&str]) -> String {
         }
         "alias_sample" => {
             let (total, t, al) = table(&a);
-            alias_sample(&t, &al, total, &mut g).expect("sample").to_string()
+            alias_sample(&t, &al, total, &mut g)
+                .expect("sample")
+                .to_string()
         }
         other => panic!("not an integer exact function: {other}"),
     }
@@ -247,6 +258,69 @@ fn fresh_points_f32() {
     );
 }
 
+/// The integer-only functions have 3 rows each (type `int`), each ziggurat branch has 3
+/// standard_normal rows per type (D2.6), and no exact row repeats an integers.tsv row.
+#[test]
+fn fresh_points_cover_exact_functions_and_branches() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let text = std::fs::read_to_string(format!("{dir}/tests/sverif/generated/fresh_points.tsv"))
+        .expect("tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    let mut points = Vec::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        *counts.entry((f[0], f[1])).or_insert(0_usize) += 1;
+        points.push((f[0], f[1], f[2], f[3], f[4]));
+    }
+    // Integer-only functions have no float type: their rows have type `int`.
+    for fname in [
+        "uniform_below",
+        "shuffle",
+        "bernoulli_ratio",
+        "alias_build",
+        "alias_sample",
+        "choose_sorted",
+        "reservoir_offer",
+    ] {
+        let n = counts.get(&(fname, "int")).copied().unwrap_or(0);
+        assert!(n >= 3, "{fname} int: {n} rows");
+    }
+    // D2.6: each ziggurat branch of the first word has 3 standard_normal rows per type.
+    for typ in ["f64", "f32"] {
+        for branch in ["rect", "wedge", "tail"] {
+            let n = text
+                .lines()
+                .filter(|l| l.starts_with("standard_normal\t"))
+                .filter(|l| {
+                    let f: Vec<&str> = l.split('\t').collect();
+                    f[1] == typ && f.get(9) == Some(&branch)
+                })
+                .count();
+            assert!(n >= 3, "standard_normal {typ} {branch}: {n} rows");
+        }
+    }
+    // Exact rows: no row repeats an integers.tsv row (same function, seed and arguments).
+    let ints = std::fs::read_to_string(format!("{dir}/tests/fixtures/integers.tsv"))
+        .expect("integers.tsv");
+    for line in ints.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let fargs = f[2].replace(',', ";");
+        for p in points.iter().filter(|p| p.0 == f[0]) {
+            let seed_hit =
+                f[1].contains(&format!("/s{}/", p.2)) || f[1].ends_with(&format!("/s{}", p.2));
+            let pargs = if p.4 == "-" {
+                p.3.to_string()
+            } else {
+                format!("{};{}", p.3, p.4)
+            };
+            assert!(
+                !(seed_hit && pargs == fargs),
+                "fixture row repeated: {line}"
+            );
+        }
+    }
+}
+
 /// Every function of the tsv has at least 3 rows for each type, and no row is a fixture row.
 #[test]
 fn fresh_points_cover_functions_and_are_not_fixtures() {
@@ -285,46 +359,6 @@ fn fresh_points_cover_functions_and_are_not_fixtures() {
         for typ in ["f64", "f32"] {
             let n = counts.get(&(fname, typ)).copied().unwrap_or(0);
             assert!(n >= 3, "{fname} {typ}: {n} rows");
-        }
-    }
-    // Integer-only functions have no float type: their rows have type `int`.
-    for fname in [
-        "uniform_below",
-        "shuffle",
-        "bernoulli_ratio",
-        "alias_build",
-        "alias_sample",
-        "choose_sorted",
-        "reservoir_offer",
-    ] {
-        let n = counts.get(&(fname, "int")).copied().unwrap_or(0);
-        assert!(n >= 3, "{fname} int: {n} rows");
-    }
-    // D2.6: each ziggurat branch of the first word has 3 standard_normal rows per type.
-    for typ in ["f64", "f32"] {
-        for branch in ["rect", "wedge", "tail"] {
-            let n = text
-                .lines()
-                .filter(|l| l.starts_with("standard_normal\t"))
-                .filter(|l| {
-                    let f: Vec<&str> = l.split('\t').collect();
-                    f[1] == typ && f.get(9) == Some(&branch)
-                })
-                .count();
-            assert!(n >= 3, "standard_normal {typ} {branch}: {n} rows");
-        }
-    }
-    // Exact rows: no row repeats an integers.tsv row (same function, seed and arguments).
-    let ints = std::fs::read_to_string(format!("{dir}/tests/fixtures/integers.tsv"))
-        .expect("integers.tsv");
-    for line in ints.lines().filter(|l| !l.starts_with('#')).skip(1) {
-        let f: Vec<&str> = line.split('\t').collect();
-        let fargs = f[2].replace(',', ";");
-        for p in points.iter().filter(|p| p.0 == f[0]) {
-            let seed_hit = f[1].contains(&format!("/s{}/", p.2))
-                || f[1].ends_with(&format!("/s{}", p.2));
-            let pargs = if p.4 == "-" { p.3.to_string() } else { format!("{};{}", p.3, p.4) };
-            assert!(!(seed_hit && pargs == fargs), "fixture row repeated: {line}");
         }
     }
     let round = |typ: &str, v: &str| -> u64 {
