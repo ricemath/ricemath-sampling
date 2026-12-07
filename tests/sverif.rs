@@ -1113,10 +1113,7 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
         for l in text.lines() {
             let cols: Vec<&str> = l.split(" | ").collect();
             if l.starts_with("| Location") {
-                let third = cols
-                    .get(2)
-                    .map(|c| c.trim_end_matches(" |").trim())
-                    .unwrap_or("");
+                let third = cols.get(2).map_or("", |c| c.trim_end_matches(" |").trim());
                 in_table =
                     ["Reason", "Checkable reason", "Why it equals the real code"].contains(&third);
                 continue;
@@ -1126,10 +1123,7 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
                 continue;
             }
             if in_table && !l.starts_with("|---") && !l.starts_with("| ---") {
-                let reason = cols
-                    .get(2)
-                    .map(|c| c.trim_end_matches('|').trim())
-                    .unwrap_or("");
+                let reason = cols.get(2).map_or("", |c| c.trim_end_matches('|').trim());
                 assert!(reason.len() > 10, "{name}: no reason: {l}");
                 let first = cols[0];
                 let n = first
@@ -1144,14 +1138,13 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
         let listed = text
             .split("## Not killed by this row")
             .nth(1)
-            .map(|s| {
+            .map_or(0, |s| {
                 // One mutant per bullet, two for a bullet of `lines A and B`.
                 let bullets = s.lines().filter(|l| l.starts_with("- src/"));
                 bullets
                     .map(|l| if l.contains(" lines ") { 2 } else { 1 })
                     .sum::<usize>()
-            })
-            .unwrap_or(0);
+            });
         assert_eq!(listed, open, "{name}: mutants not yet killed");
         if open > 0 {
             assert!(
