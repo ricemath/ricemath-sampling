@@ -1154,3 +1154,202 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
         }
     }
 }
+
+/// Reads a repository file as text.
+fn repo_text(path: &str) -> String {
+    let full = format!("{}/{path}", env!("CARGO_MANIFEST_DIR"));
+    std::fs::read_to_string(&full).unwrap_or_else(|e| panic!("read {full}: {e}"))
+}
+
+/// True when `name` occurs in `text` with no identifier character on either side.
+fn has_word(text: &str, name: &str) -> bool {
+    let ident = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    text.match_indices(name).any(|(at, _)| {
+        let before = text[..at].chars().next_back().is_none_or(|c| !ident(c));
+        let after = text[at + name.len()..]
+            .chars()
+            .next()
+            .is_none_or(|c| !ident(c));
+        before && after
+    })
+}
+
+/// `snake_case` to `camelCase` (wasm) or `CamelCase` (Go).
+fn camel(name: &str, upper_first: bool) -> String {
+    let mut out = String::new();
+    let mut upper = upper_first;
+    for c in name.chars() {
+        if c == '_' {
+            upper = true;
+        } else if upper {
+            out.push(c.to_ascii_uppercase());
+            upper = false;
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// The sampling function names of the C header: no `rm_sampling_` prefix, no `_f32` suffix,
+/// `shuffle_u64` as `shuffle`, and without the helpers `version`, `error_kind`, `error_kind_name`.
+fn c_function_names() -> Vec<String> {
+    let header = repo_text("capi/include/ricemath_sampling.h");
+    let mut names: Vec<String> = header
+        .match_indices("rm_sampling_")
+        .filter_map(|(at, _)| {
+            let rest = &header[at + "rm_sampling_".len()..];
+            let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))?;
+            rest[end..].starts_with('(').then(|| rest[..end].to_owned())
+        })
+        .map(|n| {
+            n.strip_suffix("_f32")
+                .map_or_else(|| n.clone(), str::to_owned)
+        })
+        .map(|n| {
+            if n == "shuffle_u64" {
+                "shuffle".to_owned()
+            } else {
+                n
+            }
+        })
+        .filter(|n| !matches!(n.as_str(), "version" | "error_kind" | "error_kind_name"))
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
+/// The module files of Go pure; the core crate has the same ones without `normal_2` and `normal_3`.
+const MODULES: [&str; 11] = [
+    "alias",
+    "bernoulli",
+    "gamma",
+    "inversion",
+    "normal",
+    "normal_2",
+    "normal_3",
+    "stratified",
+    "subset",
+    "uniform",
+    "weighted_reservoir",
+];
+
+/// D5.14: Rust, C, wasm, Go pure, Go cgo and Python expose the same functions; each name that
+/// the cgo package lacks is in its "Pure Go only" list (go/cgo/doc.go).
+#[test]
+fn binding_function_names_agree_or_are_documented() {
+    let names = c_function_names();
+    assert_eq!(names.len(), 46, "{names:?}");
+    let rust: String = MODULES
+        .iter()
+        .filter(|m| !m.ends_with(char::is_numeric))
+        .map(|m| repo_text(&format!("src/{m}.rs")))
+        .collect();
+    let wasm = repo_text("wasm/js/sampling.d.ts");
+    let go: String = MODULES
+        .iter()
+        .map(|m| repo_text(&format!("go/{m}.go")))
+        .collect();
+    let cgo = repo_text("go/cgo/samplingcgo.go");
+    let cgo_doc = repo_text("go/cgo/doc.go");
+    let py = repo_text("python/ricemath_sampling/_functions.py")
+        + &repo_text("python/ricemath_sampling/__init__.py");
+    let pyi = repo_text("python/ricemath_sampling/__init__.pyi");
+    let mut missing = Vec::new();
+    let mut cgo_excluded = Vec::new();
+    for n in &names {
+        let (lower, upper) = (camel(n, false), camel(n, true));
+        if !rust.contains(&format!("pub fn {n}")) {
+            missing.push(format!("rust {n}"));
+        }
+        if !wasm.contains(&format!("  {lower}(")) {
+            missing.push(format!("wasm {lower}"));
+        }
+        if !go.contains(&format!("\nfunc {upper}(")) && !go.contains(&format!("\nfunc {upper}[")) {
+            missing.push(format!("go {upper}"));
+        }
+        if !cgo.contains(&format!("\nfunc {upper}(")) {
+            if has_word(&cgo_doc, &upper) {
+                cgo_excluded.push(upper.clone());
+            } else {
+                missing.push(format!("cgo {upper}"));
+            }
+        }
+        if !py.contains(&format!("\"{n}\"")) {
+            missing.push(format!("python {n}"));
+        }
+        if !pyi.contains(&format!("def {n}(")) && !pyi.contains(&format!("\n{n}: Callable[")) {
+            missing.push(format!("pyi {n}"));
+        }
+    }
+    assert!(
+        missing.is_empty(),
+        "missing and not documented: {missing:?}"
+    );
+    println!(
+        "D5.14: {} names; cgo pure-Go-only exclusions {cgo_excluded:?}",
+        names.len()
+    );
+}
+
+/// D6.6: docs/c-api.md, wasm.md, go.md and python.md name every function of D5.14 and the
+/// error mapping of D5.
+#[test]
+fn binding_docs_name_every_function_and_error() {
+    let docs = [
+        ("docs/c-api.md", repo_text("docs/c-api.md")),
+        ("docs/wasm.md", repo_text("docs/wasm.md")),
+        ("docs/go.md", repo_text("docs/go.md")),
+        ("docs/python.md", repo_text("docs/python.md")),
+    ];
+    let mut missing = Vec::new();
+    for n in c_function_names() {
+        // docs/c-api.md names a C function by `<name>` in its table or by `rm_sampling_<name>`.
+        let c_name = if n == "shuffle" {
+            "shuffle_u64".to_owned()
+        } else {
+            n.clone()
+        };
+        let forms = [c_name, camel(&n, false), camel(&n, true), n.clone()];
+        for ((path, text), form) in docs.iter().zip(forms.iter()) {
+            let full = format!("rm_sampling_{form}");
+            if !has_word(text, form) && !has_word(text, &full) {
+                missing.push(format!("{path}: {form}"));
+            }
+        }
+    }
+    let errors: [&[&str]; 4] = [
+        &[
+            "| 1 | `invalid_input`",
+            "| 2 | `no_value`",
+            "| 3 | `no_convergence`",
+            "| 4 | `null_pointer`",
+            "| 5 | `panic`",
+            "| 6 | `unknown_error`",
+        ],
+        &["STATUS", "SamplingError", "invalid_input"],
+        &[
+            "ErrInvalidInput",
+            "ErrNoValue",
+            "ErrNoConvergence",
+            "InvalidInputError",
+        ],
+        &[
+            "InvalidInputError",
+            "NoValueError",
+            "NoConvergenceError",
+            "NullPointerError",
+            "PanicError",
+            "UnknownError",
+        ],
+    ];
+    for ((path, text), words) in docs.iter().zip(errors.iter()) {
+        for w in *words {
+            if !text.contains(w) {
+                missing.push(format!("{path}: error {w}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{} missing: {missing:?}", missing.len());
+}
