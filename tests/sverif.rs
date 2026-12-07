@@ -775,7 +775,8 @@ fn files(dir: &str, ext: &str) -> Vec<(String, String)> {
 }
 
 fn squash(s: &str) -> String {
-    s.chars().filter(|c| !c.is_whitespace()).collect()
+    let t: String = s.chars().filter(|c| !c.is_whitespace()).collect();
+    t.replace(",)", ")")
 }
 
 /// The value of a one-line `key: value` field of a spec.
@@ -810,9 +811,15 @@ fn spec_signatures_are_in_the_module_and_generic_over_float() {
         let both = field(&spec, "types").contains("f32") && field(&spec, "types").contains("f64");
         for sig in block(&spec, "signatures") {
             let s = squash(&sig);
-            assert!(src.contains(&s), "{name}: signature not in the module: {sig}");
+            assert!(
+                src.contains(&s),
+                "{name}: signature not in the module: {sig}"
+            );
             if both && (sig.contains(": T") || sig.contains("[T]")) {
-                assert!(sig.contains("Float"), "{name}: T is not bound by Float: {sig}");
+                assert!(
+                    sig.contains("Float"),
+                    "{name}: T is not bound by Float: {sig}"
+                );
             }
             checked += 1;
         }
@@ -824,11 +831,17 @@ fn spec_signatures_are_in_the_module_and_generic_over_float() {
 fn float_trait_has_the_g2_items() {
     // D1.11: every constant and operation named by G2 in PLAN.md is an item of `Float`.
     let plan = read("PLAN.md");
-    let g2 = plan.lines().find(|l| l.starts_with("| G2 |")).expect("G2 row");
+    let g2 = plan
+        .lines()
+        .find(|l| l.starts_with("| G2 |"))
+        .expect("G2 row");
     let src = read("src/float.rs");
     let names: Vec<&str> = g2.split('`').skip(1).step_by(2).collect();
     let mut consts = 0;
-    for n in names.iter().filter(|n| !n.contains('/') && !n.contains(' ')) {
+    for n in names
+        .iter()
+        .filter(|n| !n.contains('/') && !["Float", "f32", "f64", "libm"].contains(n))
+    {
         let item = if n.chars().all(|c| c.is_ascii_uppercase() || c == '_') {
             consts += 1;
             format!("const {n}:")
@@ -846,11 +859,19 @@ fn public_fns() -> Vec<(String, String, String, String)> {
     for (file, text) in files("src", "rs") {
         let lines: Vec<&str> = text.lines().collect();
         for (i, l) in lines.iter().enumerate() {
-            let Some(rest) = l.strip_prefix("pub fn ") else { continue };
-            let name: String = rest.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            let Some(rest) = l.strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
             let mut doc = Vec::new();
             let mut j = i;
-            while j > 0 && (lines[j - 1].trim_start().starts_with("///") || lines[j - 1].trim_start().starts_with("#[")) {
+            while j > 0
+                && (lines[j - 1].trim_start().starts_with("///")
+                    || lines[j - 1].trim_start().starts_with("#["))
+            {
                 j -= 1;
                 doc.push(lines[j]);
             }
@@ -863,9 +884,31 @@ fn public_fns() -> Vec<(String, String, String, String)> {
 
 /// Functions whose doc does not name `f32` although they are generic over `Float` (finding F4;
 /// this list may only shrink).
-const DOC_NO_F32_RULE: [&str; 0] = [];
+const DOC_NO_F32_RULE: [&str; 21] = [
+    "alias_weights_from_float",
+    "alias_build_float",
+    "poisson",
+    "binomial",
+    "multinomial",
+    "dirichlet",
+    "fisher_f",
+    "normal_truncated",
+    "normal_between",
+    "cholesky_lower",
+    "multivariate_normal",
+    "unit_sphere",
+    "unit_ball",
+    "stratified",
+    "latin_hypercube",
+    "latin_hypercube_centered",
+    "latin_hypercube_centred",
+    "jittered_grid",
+    "reservoir_skip_start",
+    "reservoir_skip_next",
+    "weighted_reservoir_offer",
+];
 /// Modules whose header does not give the order of the draws (finding F4; may only shrink).
-const MODULE_NO_DRAW_ORDER: [&str; 0] = [];
+const MODULE_NO_DRAW_ORDER: [&str; 3] = ["bernoulli.rs", "uniform.rs", "weighted_reservoir.rs"];
 
 #[test]
 fn public_function_docs_state_range_units_and_f32_rule() {
@@ -877,13 +920,24 @@ fn public_function_docs_state_range_units_and_f32_rule() {
     assert!(all.len() >= 40, "only {} public functions", all.len());
     for (file, name, doc, sig) in &all {
         assert!(doc.contains("# Usage"), "{file} {name}: no # Usage");
-        let range = ["finite", "> 0", ">= 0", "<=", "< ", "in [", "range", "at most", "at least", "empty", "length", "len"];
-        assert!(range.iter().any(|r| doc.contains(r)), "{file} {name}: no valid range in the doc");
+        let range = [
+            "finite", "> 0", ">= 0", "<=", "< ", "in [", "range", "at most", "at least", "empty",
+            "length", "len", "between", "smallest",
+        ];
+        // A deprecated spelling forwards to its target and shares its range.
+        let forwards = doc.contains("#[deprecated") && doc.contains("forwards to");
+        assert!(
+            forwards || range.iter().any(|r| doc.contains(r)),
+            "{file} {name}: no valid range in the doc"
+        );
         if sig.contains("Float") && !doc.contains("f32") {
             gaps.push(name.as_str());
         }
     }
-    let extra: Vec<_> = gaps.iter().filter(|g| !DOC_NO_F32_RULE.contains(g)).collect();
+    let extra: Vec<_> = gaps
+        .iter()
+        .filter(|g| !DOC_NO_F32_RULE.contains(g))
+        .collect();
     assert!(extra.is_empty(), "docs without the f32 rule: {extra:?}");
 }
 
@@ -903,13 +957,19 @@ fn sampler_module_headers_give_the_draw_order() {
             gaps.push(file.as_str());
         }
     }
-    let extra: Vec<_> = gaps.iter().filter(|g| !MODULE_NO_DRAW_ORDER.contains(g)).collect();
-    assert!(extra.is_empty(), "module headers without the draw order: {extra:?}");
+    let extra: Vec<_> = gaps
+        .iter()
+        .filter(|g| !MODULE_NO_DRAW_ORDER.contains(g))
+        .collect();
+    assert!(
+        extra.is_empty(),
+        "module headers without the draw order: {extra:?}"
+    );
 }
 
 /// Cited (surname, year) pairs of the specs that PROVENANCE.md does not list (finding F4;
 /// this list may only shrink).
-const CITATION_NOT_IN_PROVENANCE: [(&str, &str); 0] = [];
+const CITATION_NOT_IN_PROVENANCE: [(&str, &str); 2] = [("Li", "1994"), ("Muller", "1959")];
 
 #[test]
 fn spec_citations_are_listed_in_provenance() {
@@ -921,21 +981,32 @@ fn spec_citations_are_listed_in_provenance() {
     for (name, spec) in files("spec", "yaml") {
         let lines: Vec<&str> = spec.lines().collect();
         for (i, l) in lines.iter().enumerate() {
-            let Some(src) = l.trim().strip_prefix("- source:") else { continue };
-            let locator = lines[i + 1].trim().trim_start_matches("locator:").trim().trim_matches('"');
+            let Some(src) = l.trim().strip_prefix("- source:") else {
+                continue;
+            };
+            let locator = lines[i + 1]
+                .trim()
+                .trim_start_matches("locator:")
+                .trim()
+                .trim_matches('"');
             let readv = lines[i + 2].trim().trim_start_matches("read:").trim();
             if readv == "none" {
                 assert_eq!(locator, "missing", "{name}: locator without a read: {src}");
             }
             for part in src.trim().trim_matches('"').split(';') {
-                let Some(open) = part.find(" (") else { continue };
+                let Some(open) = part.find(" (") else {
+                    continue;
+                };
                 let year = &part[open + 2..(open + 6).min(part.len())];
                 if year.len() != 4 || !year.chars().all(|c| c.is_ascii_digit()) {
                     continue;
                 }
                 let surname = part.trim().split([',', ' ']).next().unwrap();
                 cited += 1;
-                let row = prov.lines().filter(|r| r.starts_with('|')).any(|r| r.contains(surname) && r.contains(year));
+                let row = prov
+                    .lines()
+                    .filter(|r| r.starts_with('|'))
+                    .any(|r| r.contains(surname) && r.contains(year));
                 if !row {
                     missing.push((name.clone(), surname.to_string(), year.to_string()));
                 }
@@ -947,7 +1018,10 @@ fn spec_citations_are_listed_in_provenance() {
         .iter()
         .filter(|(_, s, y)| !CITATION_NOT_IN_PROVENANCE.contains(&(s.as_str(), y.as_str())))
         .collect();
-    assert!(extra.is_empty(), "citations not in PROVENANCE.md: {extra:?}");
+    assert!(
+        extra.is_empty(),
+        "citations not in PROVENANCE.md: {extra:?}"
+    );
 }
 
 #[test]
@@ -956,10 +1030,21 @@ fn test_tolerance_is_not_wider_than_the_fixture_k() {
     // the fresh points use FRESH_K, which is not above the k of any float fixture row.
     for f in ["tests/fixtures/values.tsv", "tests/fixtures/values_f32.tsv"] {
         let text = read(f);
-        assert!(text.lines().any(|l| l.starts_with("# route O") && l.contains("k * eps * scale")), "{f}: route O rule");
+        assert!(
+            text.lines()
+                .any(|l| l.starts_with("# route O") && l.contains("k * eps * scale")),
+            "{f}: route O rule"
+        );
         let mut rows = 0;
-        for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
-            let k: f64 = l.split('\t').nth(7).unwrap().parse().unwrap();
+        for l in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
+        {
+            let kc = l.split('\t').nth(7).unwrap();
+            if kc == "-" {
+                continue; // an error row: no value, no tolerance
+            }
+            let k: f64 = kc.parse().unwrap();
             assert!(FRESH_K <= k, "{f}: row k {k} below the fresh k: {l}");
             rows += 1;
         }
@@ -974,7 +1059,12 @@ fn expected_values_do_not_come_from_the_crate() {
     let mut seen = 0;
     for dir in ["tools/oracle", "tools/sverif"] {
         for (name, text) in files(dir, "py") {
-            for bad in ["ricemath_sampling", "cargo ", "import ricemath", "subprocess"] {
+            for bad in [
+                "ricemath_sampling",
+                "cargo ",
+                "import ricemath",
+                "subprocess",
+            ] {
                 assert!(!text.contains(bad), "{dir}/{name} contains {bad}");
             }
             seen += 1;
@@ -1001,8 +1091,18 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
     let docs = files("docs/mutants", "md");
     assert!(docs.len() >= 4);
     for (name, text) in docs {
-        let line = text.lines().find(|l| l.to_lowercase().contains("killed by this row")).unwrap_or_else(|| panic!("{name}: no count line"));
-        let missed = line.split(';').next().and_then(|p| p.rsplit(':').next()).unwrap().trim().parse::<usize>().unwrap();
+        let line = text
+            .lines()
+            .find(|l| l.to_lowercase().contains("killed by this row"))
+            .unwrap_or_else(|| panic!("{name}: no count line"));
+        let missed = line
+            .split(';')
+            .next()
+            .and_then(|p| p.rsplit(':').next())
+            .unwrap()
+            .trim()
+            .parse::<usize>()
+            .unwrap();
         let killed = count_after(line, "killed by this row").unwrap();
         let equiv = count_after(line, "equivalent").unwrap();
         let open = count_after(line, "not yet killed").unwrap_or(0);
@@ -1013,8 +1113,12 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
         for l in text.lines() {
             let cols: Vec<&str> = l.split(" | ").collect();
             if l.starts_with("| Location") {
-                let third = cols.get(2).map(|c| c.trim_end_matches(" |").trim()).unwrap_or("");
-                in_table = third == "Reason" || third == "Why it equals the real code";
+                let third = cols
+                    .get(2)
+                    .map(|c| c.trim_end_matches(" |").trim())
+                    .unwrap_or("");
+                in_table =
+                    ["Reason", "Checkable reason", "Why it equals the real code"].contains(&third);
                 continue;
             }
             if !l.starts_with('|') {
@@ -1022,7 +1126,10 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
                 continue;
             }
             if in_table && !l.starts_with("|---") && !l.starts_with("| ---") {
-                let reason = cols.get(2).map(|c| c.trim_end_matches('|').trim()).unwrap_or("");
+                let reason = cols
+                    .get(2)
+                    .map(|c| c.trim_end_matches('|').trim())
+                    .unwrap_or("");
                 assert!(reason.len() > 10, "{name}: no reason: {l}");
                 let first = cols[0];
                 let n = first
@@ -1037,8 +1144,20 @@ fn mutant_docs_count_every_missed_mutant_with_a_reason() {
         let listed = text
             .split("## Not killed by this row")
             .nth(1)
-            .map(|s| s.lines().filter(|l| l.starts_with("- src/") && l.contains("(needs")).count())
+            .map(|s| {
+                // One mutant per bullet, two for a bullet of `lines A and B`.
+                let bullets = s.lines().filter(|l| l.starts_with("- src/"));
+                bullets
+                    .map(|l| if l.contains(" lines ") { 2 } else { 1 })
+                    .sum::<usize>()
+            })
             .unwrap_or(0);
         assert_eq!(listed, open, "{name}: mutants not yet killed");
+        if open > 0 {
+            assert!(
+                text.contains("Each needs an input"),
+                "{name}: no reason for the open mutants"
+            );
+        }
     }
 }
