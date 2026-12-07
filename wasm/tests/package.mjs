@@ -17,11 +17,18 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const js = join(root, 'wasm', 'js');
 const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
 
+/** Cargo: $CARGO, else ~/.cargo/bin/cargo when PATH does not have it, else `cargo` on PATH. */
+function cargoCommand() {
+  if (process.env.CARGO) return process.env.CARGO;
+  const home = join(homedir(), '.cargo', 'bin', 'cargo');
+  return existsSync(home) ? home : 'cargo';
+}
+
 function fixtureRows() {
   const given = process.env.RICEMATH_SAMPLING_RESULTS ?? join(root, 'target', 'wasm', 'fixture_results.tsv');
   const tsv = existsSync(given)
     ? readFileSync(given, 'utf8')
-    : execFileSync('cargo', ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-sampling-wasm', '--example', 'fixture_results'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+    : execFileSync(cargoCommand(), ['run', '--offline', '--locked', '--quiet', '-p', 'ricemath-sampling-wasm', '--example', 'fixture_results'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
   return tsv.split('\n').filter((l) => l.startsWith('R ')).map((l) => l.split(' '));
 }
 
