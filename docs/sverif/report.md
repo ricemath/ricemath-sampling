@@ -1,22 +1,22 @@
-# SVERIF-2 report (redo 1)
+# SVERIF-2 report (recheck 1)
 
-Base commit 32d808b2. Date 2026-12-06. Crate `ricemath-sampling`, 20 spec files, 48 functions.
+Base commit 46316b14. Date 2026-12-07. Crate `ricemath-sampling`, 20 spec files, 48 functions. This recheck follows the fix rows SAMPLING-SVERIF-FIX-1-FRESH-POINTS-ALL, -FIX-2-RANGE-END-TESTS, -FIX-3-C-REPLAY-EXTRA and -FIX-4-PLAN-SCOPE-DOC. The first check was made on base 32d808b2.
 
 ## Result
 
-Every function in scope exists, and no wrong value was found in the parts that were checked. There is no finding of grade C, D or F, so no test is ignored (`cargo test --offline --test sverif -- --ignored` runs 0 tests). `cargo test --offline --test sverif`: 12 passed, 0 failed. `tools/gate.sh`: GATE GREEN.
+F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements changed from SKIPPED to yes. No wrong value was found. No test was ignored before this row and none is ignored now (`cargo test --offline --test sverif -- --ignored` runs 0 tests), so no `#[ignore]` was removed. `cargo test --offline --test sverif`: 18 passed, 0 failed, 0 ignored. `tools/gate.sh`: GATE GREEN.
 
 ## Findings
 
-- F1 (grade B, SKIPPED statements): the statements marked SKIPPED in the table were not checked. `tests/sverif/generated/fresh_points.tsv` holds fresh points for the 6 inversion samplers only (96 rows, seeds 9001xx, none in tests/fixtures/). The other function groups and the 20 functions of D1.4 have no fresh point (D2.13). The KS, chi-squared, mutation and binding-equality checks (D2.16, D4.*, D5.4 to D5.16, D7.6) were not run. Reason: the 40-minute limit of the row and no network.
-- F2 (grade B, docs): PLAN.md:143 lists Poisson, binomial and hypergeometric as "Later, not in 0.1", but they are implemented (D1.5).
-- F3 (grade B, binding tests; FIXED: capi/tests/replay.rs extra_functions_equal_rust compares the C result and the generator state with Rust for each of these functions except the deprecated latin_hypercube_centred (same reason), and capi/tests/checks.rs required_null_pointers covers every one except latin_hypercube_centred (deprecated alias; the deprecation warning fails the clippy gate), with a null output; original finding follows): the C replay tests (capi/tests/replay.rs, capi/tests/checks.rs) name none of these functions: alias_build_float, alias_weights_from_float, binomial, cholesky_lower, dirichlet, fisher_f, hypergeometric, jittered_grid, latin_hypercube_centered, latin_hypercube_centred, multinomial, multivariate_normal, normal_between, normal_truncated, poisson, reservoir_skip_next, reservoir_skip_start, unit_ball, unit_sphere. Go cgo documents these as pure-Go only (go/cgo/doc.go): a documented exclusion for cgo, not for the C tests.
+- F1 (grade B, open, SKIPPED statements): the statements still marked SKIPPED in the table were not checked. `tests/sverif/generated/fresh_points.tsv` now holds 234 rows for 16 functions (inversion, normal, gamma, uniform_fine, stratified, latin_hypercube; f64 and f32), but the other 32 functions (D1.4 and the bernoulli, alias, uniform integer, subset and weighted reservoir functions) have no fresh point (D2.13). The KS and chi-squared checks (D2.16, D4.*), the range end tests of D3.2 to D3.20 not marked yes, the wasm, Go and Python equality checks (D5.5 to D5.16) and the test audits (D6.*, D7.2 to D7.6) were not run. Reason: the 40-minute limit of the row. Follow-up rows: docs/sverif/followups.md.
+- F2 (grade B, docs): CLOSED. Evidence: PLAN.md:143-145 lists the extra functions as "Implemented in 0.1", and tests/sverif.rs plan_scope_sentences_match_the_code passes. Original finding: PLAN.md:143 lists Poisson, binomial and hypergeometric as "Later, not in 0.1", but they are implemented (D1.5).
+- F3 (grade B, binding tests): CLOSED. Evidence: `cargo test --offline -p ricemath-sampling-capi --test replay` gives 2 passed, and the gate runs capi/tests/checks.rs. Text of the fix row and original finding: FIXED: capi/tests/replay.rs extra_functions_equal_rust compares the C result and the generator state with Rust for each of these functions except the deprecated latin_hypercube_centred (same reason), and capi/tests/checks.rs required_null_pointers covers every one except latin_hypercube_centred (deprecated alias; the deprecation warning fails the clippy gate), with a null output; original finding follows): the C replay tests (capi/tests/replay.rs, capi/tests/checks.rs) name none of these functions: alias_build_float, alias_weights_from_float, binomial, cholesky_lower, dirichlet, fisher_f, hypergeometric, jittered_grid, latin_hypercube_centered, latin_hypercube_centred, multinomial, multivariate_normal, normal_between, normal_truncated, poisson, reservoir_skip_next, reservoir_skip_start, unit_ball, unit_sphere. Go cgo documents these as pure-Go only (go/cgo/doc.go): a documented exclusion for cgo, not for the C tests.
 
-## Tools missing
+## Tools
 
-- mpmath, numpy and scipy are not installed here, so `fresh_points.py` was not re-run. The tsv of the base (header: mpmath 1.3.0, upstream none) was reused. SKIPPED: no download was tried.
-- `cargo public-api` and `cargo llvm-cov` are not installed. SKIPPED: coverage (it is not correctness evidence). The API list was compared by the `pub use` lines.
-- Upstream source (route X): SKIPPED, `--upstream-src` was not given.
+- mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 are in a separate Python environment (`python -I`). `fresh_points.py` was run again with mpmath 1.4.1: the data rows are equal to the file made with mpmath 1.3.0; only the header line changed.
+- Upstream source (route X): SKIPPED, `--upstream-src` was not given; no download was tried.
+- `cargo llvm-cov`: coverage is not correctness evidence; not run.
 
 ## Table
 
@@ -26,27 +26,27 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D1.2 | yes | BELOW_ROUND_LIMIT, VERSION, RandomSource, Float, Error found in src/ |
 | D1.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D1.4 | yes | 19 of 19 name groups found as `pub fn` in src/ (grep) |
-| D1.5 | yes | PLAN.md:143 says "Later, not in 0.1: Poisson, binomial and hypergeometric"; the functions exist: doc finding, grade B (F2) |
+| D1.5 | yes | PLAN.md:143-145 now lists Poisson, binomial, hypergeometric, truncated normal, multivariate normal, Dirichlet, float alias and Latin hypercube variants as "Implemented in 0.1"; tests/sverif.rs plan_scope_sentences_match_the_code passes (F2 closed) |
 | D1.6 | yes | src/lib.rs `pub use` lines list scope functions only |
 | D1.7 | yes | `grep -rnE "todo!|unimplemented!|panic!" src/` finds 3 hits, all inside `///` doc examples of src/bernoulli.rs (lines 188, 304, 348) |
 | D1.8 | yes | `grep -L` prints nothing; `check_specs: 20 specs, 48 functions, 48 implemented` |
-| D1.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.9 | yes | `python -I` with numpy 2.5.5: the public methods of numpy.random.Generator are the scope functions, von Mises and the gaps of the statement; one more gap not in the statement list: `permuted` (out of scope, no finding) |
 | D1.10 | yes | src/ holds the 9 modules; `pub mod` lines in lib.rs |
-| D1.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D1.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D1.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D1.11 | yes | src/float.rs:11-13 and :29: `Float` needs `private::Sealed`, implemented for f32 and f64 only. The constants of G2 were not compared one by one: SKIPPED part (F1) |
+| D1.12 | yes | src/error.rs:11 `#[non_exhaustive]`, variants InvalidInput { name, reason }, NoValue { reason } (:24), NoConvergence { reason } (:31), `impl fmt::Display` (:37), `impl core::error::Error` (:47) |
+| D1.13 | yes | `cargo build --offline --no-default-features` exits 0; Cargo.toml [dependencies] holds `libm` only, no [dev-dependencies], `publish = false` (:13); src/lib.rs:47 `#![forbid(unsafe_code)]` |
 | D2.1 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D2.5 | yes | tests/sverif.rs fresh_points_f64 and fresh_points_f32: 96 rows (6 inversion samplers) pass at 64 eps; mpmath 1.3.0 values; upstream `-` (none on this machine) |
+| D2.5 | yes | tests/sverif.rs fresh_points_f64 and fresh_points_f32 pass; tsv regenerated with `fresh_points.py` under mpmath 1.4.1: 234 rows, 16 functions, every o value equal to the mpmath 1.3.0 file (diff of the data rows is empty); upstream `-` |
 | D2.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D2.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.7 | yes | fresh points of gamma (shape 0.35 below 1, 2.25, 40), beta, chi_squared, student_t, f64 and f32, pass in fresh_points_f64 and fresh_points_f32 |
 | D2.8 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.11 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D2.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D2.12 | yes | fresh points of stratified and latin_hypercube (24 rows each, several n and dim) pass in fresh_points_f64 and fresh_points_f32 |
 | D2.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D2.15 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
@@ -62,7 +62,7 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D3.9 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.10 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.11 | yes | tests/sverif.rs constant_sources_do_not_loop (uniform_below) and rejection_loops_end_on_constant_sources (normal, normal_tail, normal_truncated, normal_between, gamma, beta, chi_squared, student_t; words 0, 1, 2^63, u64::MAX; ends with a value, NoConvergence or NoValue). Also tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) and conservation_and_bounds_with_fixed_seeds (1000 draws: multinomial sum, dirichlet sum and range, hypergeometric bounds; seed 2026) |
-| D3.12 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D3.12 | yes | InvalidInput: D3.1; NoValue: D3.7; NoConvergence: asserted in tests/hypergeometric.rs:113, tests/multinomial.rs:101, tests/mutants_1_bernoulli_alias.rs:81 |
 | D3.13 | yes | tests/sverif.rs uniform_below_edges, choose_sorted_and_shuffle_edges |
 | D3.14 | yes | tests/sverif.rs alias_edges_and_zero_weight_never_drawn (empty, all zero, sum over 2^64, zero weight never drawn in 2e4 draws) |
 | D3.15 | yes | tests/sverif.rs bernoulli_ends (p=0, p=1, 1/0, a>b, b/b, 0/b). Subnormal p and float below 1: SKIPPED (F1) |
@@ -71,7 +71,7 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D3.18 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.19 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D3.20 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D4.1 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D4.1 | yes | tests/sverif.rs inversion_samplers_are_monotone_in_the_word (200 sorted words per side, six inversion samplers) passes |
 | D4.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D4.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D4.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
@@ -86,9 +86,9 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D4.13 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D4.14 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D5.1 | yes | 87 distinct `rm_sampling_` names in capi/include/ricemath_sampling.h |
-| D5.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D5.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D5.2 | yes | capi/include/ricemath_sampling.h:26-32 defines OK 0 to UNKNOWN_ERROR 6; rm_sampling_error_detail at :40-50 |
+| D5.3 | yes | capi/tests/checks.rs required_null_pointers (null output for each function except the deprecated latin_hypercube_centred) passes in the gate. Panic across the C border: SKIPPED part (F1) |
+| D5.4 | yes | `cargo test --offline -p ricemath-sampling-capi --test replay`: 2 passed; extra_functions_equal_rust compares C and Rust bit for bit for the 19 extra functions (F3 closed) |
 | D5.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D5.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D5.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
@@ -103,11 +103,11 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D5.16 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: "function docs ok" |
 | D6.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D6.3 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.3 | yes | `cargo test --offline --doc`: 48 passed, 0 failed |
 | D6.4 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D6.5 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D6.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
-| D6.7 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
+| D6.7 | yes | see D1.5: tests/sverif.rs plan_scope_sentences_match_the_code passes (F2 closed) |
 | D6.8 | yes | `git grep -n /home/` prints only docs/sverif/dod.md:93, the text of the command itself |
 | D7.1 | yes | `python3 tools/check_fixtures.py`: 7 files match tests/fixtures/MANIFEST |
 | D7.2 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
@@ -117,4 +117,4 @@ Every function in scope exists, and no wrong value was found in the parts that w
 | D7.6 | SKIPPED | not checked in this row: no test or run for this statement (finding F1) |
 | D7.7 | yes | tools/gate.sh last line GATE GREEN; `grep -rn "#[allow" src` prints nothing |
 
-SVERIF: B 2026-12-06 32d808b2
+SVERIF: B 2026-12-07 46316b14
