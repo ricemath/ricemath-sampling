@@ -21,6 +21,146 @@ impl RandomSource for Fixed {
     }
 }
 
+/// Functions whose rows hold an exact result (scale 0), checked by `fresh_exact_points`.
+const EXACT: [&str; 11] = [
+    "uniform_open",
+    "uniform_below",
+    "shuffle",
+    "bernoulli",
+    "bernoulli_ratio",
+    "geometric",
+    "alias_build",
+    "alias_sample",
+    "choose_sorted",
+    "reservoir_offer",
+    "weighted_reservoir_offer",
+];
+
+fn list(v: &str) -> Vec<u64> {
+    if v == "-" {
+        return vec![];
+    }
+    v.split(';').map(|x| x.parse().expect("integer")).collect()
+}
+
+fn join<V: ToString>(v: &[V]) -> String {
+    v.iter().map(ToString::to_string).collect::<Vec<_>>().join(";")
+}
+
+/// The exact result of one row of a function with a float type, as the text of the tsv.
+fn exact_float<T>(f: &[&str], conv: impl Fn(&str) -> T, back: impl Fn(T) -> f64) -> String
+where
+    T: Copy + ricemath_sampling::Float,
+{
+    use ricemath_sampling::bernoulli::{bernoulli, geometric};
+    use ricemath_sampling::uniform::uniform_open;
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    let mut g = rng::SplitMix64::new(f[2].parse().expect("seed"));
+    match f[0] {
+        "uniform_open" => {
+            let o: f64 = f[5].parse().expect("o");
+            let y = back(uniform_open::<T>(g.next_u64()));
+            if y.to_bits() == o.to_bits() { f[5].to_string() } else { format!("{y:e}") }
+        }
+        "bernoulli" => u8::from(bernoulli(conv(f[3]), &mut g).expect("bernoulli")).to_string(),
+        "geometric" => geometric(conv(f[3]), &mut g).expect("geometric").to_string(),
+        "weighted_reservoir_offer" => {
+            let k: usize = f[4].parse().expect("k");
+            let mut items = vec![0_u64; k];
+            let mut keys = vec![conv("0"); k];
+            let mut len = 0;
+            for (item, w) in (0_u64..).zip(f[3].split(';')) {
+                weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, conv(w), &mut g)
+                    .expect("offer");
+            }
+            join(&items[..len])
+        }
+        other => panic!("not a float exact function: {other}"),
+    }
+}
+
+/// The exact result of one row of an integer-only function, as the text of the tsv.
+fn exact_int(f: &[&str]) -> String {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::bernoulli_ratio;
+    use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
+    use ricemath_sampling::uniform::shuffle;
+    let mut g = rng::SplitMix64::new(f[2].parse().expect("seed"));
+    let a = list(f[3]);
+    let b = list(f[4]);
+    let table = |w: &[u64]| {
+        let n = w.len();
+        let (mut t, mut al, mut work) = (vec![0_u64; n], vec![0_u32; n], vec![0_u32; n]);
+        let total = alias_build(w, &mut t, &mut al, &mut work).expect("alias_build");
+        (total, t, al)
+    };
+    match f[0] {
+        "uniform_below" => uniform_below(a[0], &mut g).expect("below").to_string(),
+        "shuffle" => {
+            let mut items: Vec<u64> = (0..a[0]).collect();
+            shuffle(&mut items, &mut g).expect("shuffle");
+            join(&items)
+        }
+        "bernoulli_ratio" => {
+            u8::from(bernoulli_ratio(a[0], b[0], &mut g).expect("ratio")).to_string()
+        }
+        "choose_sorted" => {
+            let mut out = vec![0_u64; usize::try_from(b[0]).expect("k")];
+            choose_sorted(a[0], &mut out, &mut g).expect("choose");
+            join(&out)
+        }
+        "reservoir_offer" => {
+            let mut items = vec![0_u64; usize::try_from(b[0]).expect("k")];
+            let mut seen = 0;
+            for item in 0..a[0] {
+                reservoir_offer(&mut items, &mut seen, item, &mut g).expect("offer");
+            }
+            join(&items[..usize::try_from(a[0].min(b[0])).expect("len")])
+        }
+        "alias_build" => {
+            let (total, t, al) = table(&a);
+            let mut all = vec![total];
+            all.extend(t);
+            all.extend(al.iter().map(|&x| u64::from(x)));
+            join(&all)
+        }
+        "alias_sample" => {
+            let (total, t, al) = table(&a);
+            alias_sample(&t, &al, total, &mut g).expect("sample").to_string()
+        }
+        other => panic!("not an integer exact function: {other}"),
+    }
+}
+
+/// Every exact row (the functions of `EXACT`) equals the crate result.
+#[test]
+fn fresh_exact_points() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
+    let (mut count, mut failed) = (0, Vec::new());
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if !EXACT.contains(&f[0]) {
+            continue;
+        }
+        let got = match f[1] {
+            "f64" => exact_float(&f, |s| s.parse::<f64>().expect("f64"), |v| v),
+            "f32" => exact_float(&f, |s| s.parse::<f32>().expect("f32"), f64::from),
+            "int" => exact_int(&f),
+            other => panic!("unknown type {other}"),
+        };
+        count += 1;
+        if got != f[5] {
+            failed.push(format!("{line}: got {got}"));
+        }
+    }
+    assert!(failed.is_empty(), "failed rows: {failed:#?}");
+    assert!(count >= 100, "{count} exact rows");
+}
+
 fn fresh<T>(typ: &str, eps: f64, conv: impl Fn(&str) -> T, back: impl Fn(T) -> f64) -> usize
 where
     T: Copy,
@@ -35,7 +175,7 @@ where
     let mut failed = Vec::new();
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        if f[1] != typ {
+        if f[1] != typ || EXACT.contains(&f[0]) {
             continue;
         }
         let seed: u64 = f[2].parse().expect("seed");
@@ -137,10 +277,54 @@ fn fresh_points_cover_functions_and_are_not_fixtures() {
         "uniform_fine",
         "stratified",
         "latin_hypercube",
+        "uniform_open",
+        "bernoulli",
+        "geometric",
+        "weighted_reservoir_offer",
     ] {
         for typ in ["f64", "f32"] {
             let n = counts.get(&(fname, typ)).copied().unwrap_or(0);
             assert!(n >= 3, "{fname} {typ}: {n} rows");
+        }
+    }
+    // Integer-only functions have no float type: their rows have type `int`.
+    for fname in [
+        "uniform_below",
+        "shuffle",
+        "bernoulli_ratio",
+        "alias_build",
+        "alias_sample",
+        "choose_sorted",
+        "reservoir_offer",
+    ] {
+        let n = counts.get(&(fname, "int")).copied().unwrap_or(0);
+        assert!(n >= 3, "{fname} int: {n} rows");
+    }
+    // D2.6: each ziggurat branch of the first word has 3 standard_normal rows per type.
+    for typ in ["f64", "f32"] {
+        for branch in ["rect", "wedge", "tail"] {
+            let n = text
+                .lines()
+                .filter(|l| l.starts_with("standard_normal\t"))
+                .filter(|l| {
+                    let f: Vec<&str> = l.split('\t').collect();
+                    f[1] == typ && f.get(9) == Some(&branch)
+                })
+                .count();
+            assert!(n >= 3, "standard_normal {typ} {branch}: {n} rows");
+        }
+    }
+    // Exact rows: no row repeats an integers.tsv row (same function, seed and arguments).
+    let ints = std::fs::read_to_string(format!("{dir}/tests/fixtures/integers.tsv"))
+        .expect("integers.tsv");
+    for line in ints.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let fargs = f[2].replace(',', ";");
+        for p in points.iter().filter(|p| p.0 == f[0]) {
+            let seed_hit = f[1].contains(&format!("/s{}/", p.2))
+                || f[1].ends_with(&format!("/s{}", p.2));
+            let pargs = if p.4 == "-" { p.3.to_string() } else { format!("{};{}", p.3, p.4) };
+            assert!(!(seed_hit && pargs == fargs), "fixture row repeated: {line}");
         }
     }
     let round = |typ: &str, v: &str| -> u64 {
