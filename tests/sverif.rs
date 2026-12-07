@@ -2422,11 +2422,7 @@ fn d2_14_f32_against_the_rounded_f64_result() {
         }
         let scale: f64 = f[6].parse().expect("scale");
         let r32 = d14_call::<f32>(&f, &|s| s.parse::<f32>().expect("f32"), &f64::from);
-        let r64 = d14_call::<f64>(
-            &f,
-            &|s| f64::from(s.parse::<f32>().expect("f32")),
-            &|v| v,
-        );
+        let r64 = d14_call::<f64>(&f, &|s| f64::from(s.parse::<f32>().expect("f32")), &|v| v);
         let ((i32s, f32s), (i64s, f64s)) = (r32.expect("f32 call"), r64.expect("f64 call"));
         assert_eq!(i32s, i64s, "integer outputs differ: {line}");
         for (y32, y64) in f32s.iter().zip(&f64s) {
