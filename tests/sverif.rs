@@ -61,13 +61,13 @@ where
             "student_t" => student_t(a, &mut g),
             "uniform_fine" => Ok(uniform_fine(&mut g)),
             "stratified" => {
-                let n: usize = f[3].parse::<f64>().expect("n") as usize;
+                let n: usize = f[3].parse().expect("n");
                 let mut out = vec![conv("0"); n];
                 stratified(&mut out, &mut g).map(|()| out[index])
             }
             "latin_hypercube" => {
-                let n: usize = f[3].parse::<f64>().expect("n") as usize;
-                let dim: usize = f[4].parse::<f64>().expect("dim") as usize;
+                let n: usize = f[3].parse().expect("n");
+                let dim: usize = f[4].parse().expect("dim");
                 let mut out = vec![conv("0"); n * dim];
                 latin_hypercube(n, &mut out, &mut vec![0; n], &mut g).map(|()| out[index])
             }
