@@ -55,7 +55,7 @@ F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements chan
 | D3.2 | yes | tests/sverif.rs infinite_inputs_name_the_argument_or_are_accepted (-inf and +inf for each float input: InvalidInput naming the argument where the range_note excludes them, accepted where it allows them) (fix row R2-2) |
 | D3.3 | yes | tests/sverif.rs zero_and_negative_scale_name_the_first_bad_argument (pareto, gumbel). Other functions: SKIPPED (F1) |
 | D3.4 | yes | tests/sverif.rs range_note_ends_on_both_sides (f64 and f32: smallest accepted value is accepted, largest rejected value is InvalidInput naming the argument) (fix row R2-2) |
-| D3.5 | yes | tests/sverif.rs subnormal_inputs_never_give_nan_as_ok (f64 and f32: `from_bits(1)` and the largest subnormal: finite Ok, NoValue or InvalidInput, never NaN as Ok) (fix row R2-2) |
+| D3.5 | yes | tests/sverif.rs range_note_ends_on_both_sides (subnormal part; f64 and f32: `from_bits(1)` and the largest subnormal: finite Ok, NoValue or InvalidInput, never NaN as Ok) (fix row R2-2) |
 | D3.6 | yes | tests/sverif.rs largest_finite_scale_never_gives_infinity (logistic f64). Other functions: SKIPPED (F1) |
 | D3.7 | yes | tests/sverif.rs pareto_tiny_shape_overflows_to_no_value (f64 1e-300, f32 1e-30) |
 | D3.8 | yes | tests/sverif.rs f32_overflow_is_an_error_where_f64_is_ok (1e300 and 1e-300 read as f32 and as f64 for weibull, gamma, normal, exponential; f32 MAX scale gives NoValue, never an infinite Ok) (fix row R2-2) |

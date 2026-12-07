@@ -791,7 +791,7 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
     use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, multinomial, poisson};
     use ricemath_sampling::gamma::{dirichlet, fisher_f};
     use ricemath_sampling::normal::normal_truncated;
-    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal as mvn, normal_between};
+    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, normal_between};
     use ricemath_sampling::subset::reservoir_skip_next;
     use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
     let (o, z) = (T::ONE, T::ZERO);
@@ -829,19 +829,13 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
         ("weights", 'f', ok(multinomial(5, &[o, x], &mut [0; 2], g))),
         ("w", 'p', ok(reservoir_skip_next(3, &mut w, g))),
         ("weights", 'f', ok(awf(&[o, x], &mut [0; 2]))),
-        (
-            "covariance",
-            'f',
-            all_fin(cholesky_lower(&[o, z, z, x], 2, &mut l), &l),
-        ),
-        (
-            "mean",
-            'f',
-            all_fin(mvn(&[z, x], &[o, z, z, o], &mut m, g), &m),
-        ),
     ];
     let r = weighted_reservoir_offer(&mut [0; 2], &mut k, &mut 0, 7, x, g);
     v.push(("weight", 'f', r.map(|_| !k.iter().any(|q| q.is_nan()))));
+    let r = cholesky_lower(&[o, z, z, x], 2, &mut l);
+    v.push(("covariance", 'f', all_fin(r, &l)));
+    let r = multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g);
+    v.push(("mean", 'f', all_fin(r, &m)));
     if x.is_finite() {
         let r = alias_build_float(&[x, o], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2]);
         v.push(("", 'o', ok(r)));
@@ -879,25 +873,6 @@ fn infinite_inputs_name_the_argument_or_are_accepted() {
     infinity_checks::<f32>();
 }
 
-/// Subnormal inputs give a finite Ok, `NoValue`, `NoConvergence` or `InvalidInput`.
-fn subnormal_checks<T: ricemath_sampling::Float>(small: T, large: T) {
-    for s in [small, large, -small, -large] {
-        for seed in 0..4_u64 {
-            for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
-                if !matches!(r, Err(Error::InvalidInput { .. })) {
-                    accepted(r, &format!("{arg} = {s:?}"));
-                }
-            }
-        }
-    }
-}
-
-#[test]
-fn subnormal_inputs_never_give_nan_as_ok() {
-    subnormal_checks(f64::from_bits(1), f64::from_bits(0x000F_FFFF_FFFF_FFFF));
-    subnormal_checks(f32::from_bits(1), f32::from_bits(0x007F_FFFF));
-}
-
 macro_rules! range_end_checks {
     ($t:ty, $m:expr, $limit:expr) => {{
         use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, poisson};
@@ -907,6 +882,16 @@ macro_rules! range_end_checks {
         let (one, zero, tiny): ($t, $t, $t) = (1.0, 0.0, <$t>::from_bits(1));
         let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
         let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
+        // Subnormal inputs (from_bits(1), the largest): finite Ok, NoValue or InvalidInput.
+        for s in [tiny, down(<$t>::MIN_POSITIVE), -tiny, -down(<$t>::MIN_POSITIVE)] {
+            for seed in 0..4_u64 {
+                for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
+                    if !matches!(r, Err(Error::InvalidInput { .. })) {
+                        accepted(r, &format!("{arg} = {s:?}"));
+                    }
+                }
+            }
+        }
         let g = &mut rng::SplitMix64::new(4242);
         // "finite > 0": rejects 0 and -0, accepts from_bits(1); then the ends of sd >= 0, 0 <= a
         // <= 2^32, p in [0, 1] or (0, 1], n < 2^M, mean in [0, 2^M), 0 < w < 1, weight >= 0, lo < hi.
