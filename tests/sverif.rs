@@ -831,7 +831,7 @@ fn cases<T: ricemath_sampling::Float, R: RandomSource>(x: T, g: &mut R) -> Vec<C
         ("weights", 'f', ok(awf(&[o, x], &mut [0; 2]))),
     ];
     let r = weighted_reservoir_offer(&mut [0; 2], &mut k, &mut 0, 7, x, g);
-    v.push(("weight", 'f', r.map(|_| !k.iter().any(|q| q.is_nan()))));
+    v.push(("weight", 'f', r.map(|()| !k.iter().any(|q| q.is_nan()))));
     let r = cholesky_lower(&[o, z, z, x], 2, &mut l);
     v.push(("covariance", 'f', all_fin(r, &l)));
     let r = multivariate_normal(&[z, x], &[o, z, z, o], &mut m, g);
@@ -873,6 +873,19 @@ fn infinite_inputs_name_the_argument_or_are_accepted() {
     infinity_checks::<f32>();
 }
 
+/// Subnormal inputs give a finite Ok, `NoValue`, `NoConvergence` or `InvalidInput`.
+fn subnormal_checks<T: ricemath_sampling::Float>(subnormals: [T; 4]) {
+    for s in subnormals {
+        for seed in 0..4_u64 {
+            for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
+                if !matches!(r, Err(Error::InvalidInput { .. })) {
+                    accepted(r, &format!("{arg} = {s:?}"));
+                }
+            }
+        }
+    }
+}
+
 macro_rules! range_end_checks {
     ($t:ty, $m:expr, $limit:expr) => {{
         use ricemath_sampling::bernoulli::{bernoulli, binomial, geometric, poisson};
@@ -883,15 +896,7 @@ macro_rules! range_end_checks {
         let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
         let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
         // Subnormal inputs (from_bits(1), the largest): finite Ok, NoValue or InvalidInput.
-        for s in [tiny, down(<$t>::MIN_POSITIVE), -tiny, -down(<$t>::MIN_POSITIVE)] {
-            for seed in 0..4_u64 {
-                for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
-                    if !matches!(r, Err(Error::InvalidInput { .. })) {
-                        accepted(r, &format!("{arg} = {s:?}"));
-                    }
-                }
-            }
-        }
+        subnormal_checks([tiny, down(<$t>::MIN_POSITIVE), -tiny, -down(<$t>::MIN_POSITIVE)]);
         let g = &mut rng::SplitMix64::new(4242);
         // "finite > 0": rejects 0 and -0, accepts from_bits(1); then the ends of sd >= 0, 0 <= a
         // <= 2^32, p in [0, 1] or (0, 1], n < 2^M, mean in [0, 2^M), 0 < w < 1, weight >= 0, lo < hi.
