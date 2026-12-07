@@ -532,16 +532,18 @@ fn conservation_and_bounds_with_fixed_seeds() {
 
 // ---- SVERIF-FIX-R2-3: law tests (D2.16, D4.6 to D4.8, D4.14) and the D4 properties ----
 
-/// Number of draws of each law sample (D2.16).
-const LAW_N: usize = 100_000;
-
-/// A source that counts the words it gives (D4.13).
-struct Tally(rng::SplitMix64, u64);
+/// A source that gives `first` (when set), then the words of a `SplitMix64`; it counts the words it
+/// gives (D4.2, D4.13).
+struct Tally(Option<u64>, rng::SplitMix64, u64);
 impl RandomSource for Tally {
     fn next_u64(&mut self) -> u64 {
-        self.1 += 1;
-        self.0.next_u64()
+        self.2 += 1;
+        self.0.take().unwrap_or_else(|| self.1.next_u64())
     }
+}
+
+fn tally(first: Option<u64>, seed: u64) -> Tally {
+    Tally(first, rng::SplitMix64::new(seed), 0)
 }
 
 fn to_f(v: u64) -> f64 {
@@ -549,22 +551,14 @@ fn to_f(v: u64) -> f64 {
 }
 
 /// One law sampler: a draw from a fixed-seed source.
-type Law = fn(&mut rng::SplitMix64) -> Result<f64, Error>;
+type Law = fn(&mut Tally) -> Result<f64, Error>;
 
-/// Write one sample file for `tools/sverif/fresh_points.py --law`: the head line, then the values.
-fn law_file(
-    dir: &std::path::Path,
-    name: &str,
-    head: &str,
-    seed: u64,
-    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>,
-) {
-    let mut g = rng::SplitMix64::new(seed);
-    let v: Vec<String> = (0..LAW_N)
-        .map(|_| format!("{:e}", f(&mut g).expect(name)))
-        .collect();
-    let text = format!("{head}\n{}\n", v.join("\n"));
-    std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
+/// Write 1e5 draws (D2.16) to a sample file for `tools/sverif/fresh_points.py --law`: the head
+/// line, then the values.
+fn law_file(dir: &std::path::Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut Tally) -> Result<f64, Error>) {
+    let mut g = tally(None, seed);
+    let v: Vec<String> = (0..100_000).map(|_| format!("{:e}", f(&mut g).expect(name))).collect();
+    std::fs::write(dir.join(format!("{name}.txt")), format!("{head}\n{}\n", v.join("\n"))).expect("write sample");
 }
 
 /// Rank of a permutation of 0..n (Lehmer code).
@@ -577,12 +571,11 @@ fn perm_rank(p: &[u8]) -> u64 {
     r
 }
 
-/// Rank of a k-subset of 0..n among all k-subsets in mask order; also the number of subsets.
-fn subset_rank(n: u32, k: u32, members: impl Iterator<Item = u64>) -> (u64, usize) {
+/// Rank, as a sample value, of a k-subset of 0..n among all k-subsets in mask order.
+fn subset_rank(n: u32, k: u32, members: impl Iterator<Item = u64>) -> f64 {
     let mask: u64 = members.map(|m| 1_u64 << m).sum();
-    let all: Vec<u64> = (0..1_u64 << n).filter(|m| m.count_ones() == k).collect();
-    let r = all.iter().position(|&m| m == mask).expect("subset");
-    (r as u64, all.len())
+    let mut all = (0..1_u64 << n).filter(|m| m.count_ones() == k);
+    to_f(all.position(|m| m == mask).expect("subset") as u64)
 }
 
 /// Head of a chi-squared file with `n` equally likely classes.
