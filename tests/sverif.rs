@@ -535,7 +535,7 @@ fn conservation_and_bounds_with_fixed_seeds() {
 // D3.8 to D3.10, D3.16 to D3.20).
 // ---------------------------------------------------------------------------------------------
 
-/// A source that gives 0, then u64::MAX, then 0, and so on.
+/// A source that gives 0, then `u64::MAX`, then 0, and so on.
 struct Alternating(bool);
 impl RandomSource for Alternating {
     fn next_u64(&mut self) -> u64 {
@@ -544,7 +544,7 @@ impl RandomSource for Alternating {
     }
 }
 
-/// Ok must hold a finite value; an error must be NoValue, InvalidInput or NoConvergence.
+/// Ok must hold a finite value; an error must be `NoValue`, `InvalidInput` or `NoConvergence`.
 fn sane<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>, what: &str) {
     match r {
         Ok(v) => assert!(v.is_finite(), "{what}: Ok({v:?}) is not finite"),
@@ -859,15 +859,15 @@ macro_rules! range_end_checks {
 
 #[test]
 fn range_note_ends_on_both_sides() {
-    range_end_checks!(f64, 53);
-    range_end_checks!(f32, 24);
+    range_end_checks!(f64, 53, 9_007_199_254_740_992.0);
+    range_end_checks!(f32, 24, 16_777_216.0);
 }
 
 #[test]
 fn f32_overflow_is_an_error_where_f64_is_ok() {
-    let big = 1e300_f64;
-    #[allow(clippy::cast_possible_truncation)]
-    let big32 = big as f32;
+    // The same decimal text read as f64 and as f32 (as a binding would convert it).
+    let big: f64 = "1e300".parse().expect("f64");
+    let big32: f32 = "1e300".parse().expect("f32");
     assert!(big32.is_infinite());
     let g = &mut rng::SplitMix64::new(8);
     assert!(weibull(1.0, big, g).expect("f64").is_finite());
@@ -877,8 +877,8 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     assert!(normal(big, 1.0, g).expect("f64").is_finite());
     names(normal(big32, 1.0, g), "mean", "normal f32");
     assert!(exponential(1.0 / big, g).expect("f64").is_finite());
-    #[allow(clippy::cast_possible_truncation)]
-    let small32 = (1.0 / big) as f32;
+    let small32: f32 = "1e-300".parse().expect("f32");
+    assert_eq!(small32.to_bits(), 0, "1e-300 as f32 is +0");
     names(exponential(small32, g), "rate", "exponential f32 rate 0");
     // f32 scale MAX overflows on most words: NoValue, never an infinite Ok.
     for seed in 0..50 {
@@ -1049,7 +1049,12 @@ fn d1_4_range_ends() {
     names(unit_sphere::<f64, _>(&mut [], g), "out", "dimension 0");
     let mut one = [0.0_f64];
     unit_sphere(&mut one, g).expect("dimension 1");
-    assert!(one[0] == 1.0 || one[0] == -1.0, "{one:?}");
+    assert_eq!(one[0].abs().to_bits(), 1.0_f64.to_bits(), "{one:?}");
+}
+
+/// The mean of `n` draws whose sum is `s` (the sums of these tests fit in u32).
+fn mean_of(s: u64, n: u32) -> f64 {
+    f64::from(u32::try_from(s).expect("sum fits in u32")) / f64::from(n)
 }
 
 #[test]
@@ -1059,31 +1064,34 @@ fn method_switches_keep_the_mean() {
     let n = 20_000_u32;
     for mean in [0.5_f64, 5.0, 9.9, 10.1, 15.0, 29.9, 30.1, 100.0, 1e4] {
         let s: u64 = (0..n).map(|_| poisson(mean, g).expect("poisson")).sum();
-        let m = s as f64 / f64::from(n);
+        let m = mean_of(s, n);
         let se = (mean / f64::from(n)).sqrt();
         assert!((m - mean).abs() < 6.0 * se, "poisson {mean}: {m}");
     }
     for (trials, p) in [
-        (10_u64, 0.3_f64),
+        (10_u32, 0.3_f64),
         (30, 0.5),
         (100, 0.1),
         (1000, 0.4),
         (1000, 0.9),
     ] {
         let s: u64 = (0..n)
-            .map(|_| binomial(trials, p, g).expect("binomial"))
+            .map(|_| binomial(u64::from(trials), p, g).expect("binomial"))
             .sum();
-        let mean = trials as f64 * p;
+        let mean = f64::from(trials) * p;
         let se = (mean * (1.0 - p) / f64::from(n)).sqrt();
-        let m = s as f64 / f64::from(n);
+        let m = mean_of(s, n);
         assert!((m - mean).abs() < 6.0 * se, "binomial {trials} {p}: {m}");
     }
-    for (pop, succ, draws) in [(100_u64, 30_u64, 10_u64), (100, 30, 90), (1000, 500, 400)] {
+    for (pop, succ, draws) in [(100_u32, 30_u32, 10_u32), (100, 30, 90), (1000, 500, 400)] {
         let s: u64 = (0..n)
-            .map(|_| hypergeometric(pop, succ, draws, g).expect("hypergeometric"))
+            .map(|_| {
+                hypergeometric(u64::from(pop), u64::from(succ), u64::from(draws), g)
+                    .expect("hypergeometric")
+            })
             .sum();
-        let mean = draws as f64 * succ as f64 / pop as f64;
-        let m = s as f64 / f64::from(n);
+        let mean = f64::from(draws) * f64::from(succ) / f64::from(pop);
+        let m = mean_of(s, n);
         assert!(
             (m - mean).abs() < 0.05 * mean.max(1.0),
             "hyper {pop} {succ} {draws}: {m}"
@@ -1092,28 +1100,12 @@ fn method_switches_keep_the_mean() {
 }
 
 /// Calls every public function once with valid inputs; any result is fine, a panic is not.
-#[allow(deprecated)]
 fn every_public_function<R: RandomSource>(g: &mut R) {
-    use ricemath_sampling::alias::{
-        alias_build, alias_build_float, alias_sample, alias_weights_from_float,
-    };
     use ricemath_sampling::bernoulli::{
         bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, multinomial, poisson,
     };
     use ricemath_sampling::gamma::{dirichlet, fisher_f};
-    use ricemath_sampling::normal::{
-        cholesky_lower, multivariate_normal, normal_between, normal_truncated, unit_ball,
-        unit_sphere,
-    };
-    use ricemath_sampling::stratified::{
-        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
-        latin_hypercube_centred, latin_hypercube_centred_f32,
-    };
-    use ricemath_sampling::subset::{
-        choose_sorted, reservoir_offer, reservoir_skip_next, reservoir_skip_start,
-    };
-    use ricemath_sampling::uniform::{shuffle, uniform_open};
-    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
     let _ = exponential(1.5_f64, g);
     let _ = weibull(1.5_f64, 2.0, g);
     let _ = gumbel(0.0_f64, 2.0, g);
@@ -1142,6 +1134,24 @@ fn every_public_function<R: RandomSource>(g: &mut R) {
     let _ = geometric(0.2_f64, g);
     let _ = hypergeometric(100, 40, 30, g);
     let _ = multinomial(30, &[1.0_f64, 2.0, 3.0], &mut [0; 3], g);
+    every_public_function_part_2(g);
+}
+
+/// The second half of `every_public_function` (split for the function length lint).
+fn every_public_function_part_2<R: RandomSource>(g: &mut R) {
+    use ricemath_sampling::alias::{
+        alias_build, alias_build_float, alias_sample, alias_weights_from_float,
+    };
+    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
+    use ricemath_sampling::stratified::{
+        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
+        latin_hypercube_centred, latin_hypercube_centred_f32,
+    };
+    use ricemath_sampling::subset::{
+        choose_sorted, reservoir_offer, reservoir_skip_next, reservoir_skip_start,
+    };
+    use ricemath_sampling::uniform::{shuffle, uniform_open};
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
     let (mut t, mut a, mut w) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
     if let Ok(total) = alias_build(&[3, 1, 2], &mut t, &mut a, &mut w) {
         let _ = alias_sample(&t, &a, total, g);
