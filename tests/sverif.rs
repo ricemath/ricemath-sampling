@@ -2202,18 +2202,12 @@ fn d14_call<T>(f: &[&str], conv: &dyn Fn(&str) -> T, back: &dyn Fn(T) -> f64) ->
 where
     T: ricemath_sampling::Float + Copy,
 {
-    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
     use ricemath_sampling::bernoulli::{binomial, hypergeometric, multinomial, poisson};
     use ricemath_sampling::gamma::{dirichlet, fisher_f};
     use ricemath_sampling::normal::{
         cholesky_lower, multivariate_normal, normal_between, normal_truncated, unit_ball,
         unit_sphere,
     };
-    use ricemath_sampling::stratified::{
-        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
-        latin_hypercube_centred, latin_hypercube_centred_f32,
-    };
-    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
     let mut g = rng::SplitMix64::new(f[2].parse().expect("seed"));
     let a = d14_parts(f[3]);
     let b = d14_parts(f[4]);
@@ -2268,41 +2262,58 @@ where
             }
             (Vec::new(), fl(&out))
         }
+        other => return d14_call_more(other, &a, &av, back, &mut g),
+    })
+}
+
+/// The rest of `d14_call`: the stratified, reservoir and alias functions of D1.4.
+/// The deprecated names `latin_hypercube_centred*` forward to `latin_hypercube_centered*`
+/// (src/stratified.rs), so their rows run the non-deprecated function (lint `deprecated`).
+fn d14_call_more<T>(
+    name: &str,
+    a: &[&str],
+    av: &[T],
+    back: &dyn Fn(T) -> f64,
+    g: &mut rng::SplitMix64,
+) -> D14Out
+where
+    T: ricemath_sampling::Float + Copy,
+{
+    use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+    use ricemath_sampling::stratified::{
+        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
+    };
+    use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
+    let fl = |v: &[T]| v.iter().map(|&x| back(x)).collect::<Vec<f64>>();
+    let ints = |v: Vec<u64>| (v, Vec::new());
+    Ok(match name {
         "latin_hypercube_centered" | "latin_hypercube_centred" => {
             let (n, d) = (d14_size::<usize>(a[0]), d14_size::<usize>(a[1]));
-            let mut out = vec![zero; n * d];
-            if f[0] == "latin_hypercube_centered" {
-                latin_hypercube_centered(n, &mut out, &mut vec![0; n], &mut g)?;
-            } else {
-                latin_hypercube_centred(n, &mut out, &mut vec![0; n], &mut g)?;
-            }
+            let mut out = vec![T::from_f64(0.0); n * d];
+            latin_hypercube_centered(n, &mut out, &mut vec![0; n], g)?;
             (Vec::new(), fl(&out))
         }
         "latin_hypercube_centered_f32" | "latin_hypercube_centred_f32" => {
             let (n, d) = (d14_size::<usize>(a[0]), d14_size::<usize>(a[1]));
             let mut out = vec![0.0_f32; n * d];
-            if f[0] == "latin_hypercube_centered_f32" {
-                latin_hypercube_centered_f32(n, &mut out, &mut vec![0; n], &mut g)?;
-            } else {
-                latin_hypercube_centred_f32(n, &mut out, &mut vec![0; n], &mut g)?;
-            }
+            latin_hypercube_centered_f32(n, &mut out, &mut vec![0; n], g)?;
             (Vec::new(), out.iter().map(|&x| f64::from(x)).collect())
         }
         "jittered_grid" => {
             let (k, d) = (d14_size::<u32>(a[0]), d14_size::<usize>(a[1]));
             let cells = (0..d).fold(1_usize, |c, _| c * usize::try_from(k).expect("k"));
-            let mut out = vec![zero; cells * d];
-            jittered_grid(k, d, &mut out, &mut g)?;
+            let mut out = vec![T::from_f64(0.0); cells * d];
+            jittered_grid(k, d, &mut out, g)?;
             (Vec::new(), fl(&out))
         }
         "reservoir_skip_start" => {
-            let w: T = reservoir_skip_start(d14_size::<u64>(a[0]), &mut g)?;
+            let w: T = reservoir_skip_start(d14_size::<u64>(a[0]), g)?;
             (Vec::new(), fl(&[w]))
         }
         "reservoir_skip_next" => {
             let k = d14_size::<u64>(a[0]);
-            let mut w: T = reservoir_skip_start(k, &mut g)?;
-            let (skip, slot) = reservoir_skip_next(k, &mut w, &mut g)?;
+            let mut w: T = reservoir_skip_start(k, g)?;
+            let (skip, slot) = reservoir_skip_next(k, &mut w, g)?;
             (vec![skip, slot], fl(&[w]))
         }
         "alias_weights_from_float" => {
