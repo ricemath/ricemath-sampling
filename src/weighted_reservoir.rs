@@ -3,6 +3,9 @@
 //! The offer method uses keys `ln(U) / weight`; larger keys have higher priority. It draws
 //! one `uniform_fine` value for each positive weight, fills unused slots, then scans for the
 //! smallest stored key and replaces it only when the new key is larger.
+//!
+//! Order of the draws: each offer draws one `uniform_fine` value (after the input checks, and
+//! only for a positive weight); nothing else draws a word.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;

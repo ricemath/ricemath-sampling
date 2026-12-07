@@ -3,6 +3,15 @@
 //! [`bernoulli`] compares the binary digits of a uniform real number with `p`.
 //! [`bernoulli_ratio`] is that trial for a ratio of integers. [`geometric`] counts
 //! the failures before the first success.
+//!
+//! Order of the draws (a fixture replays the words in this order): [`bernoulli`] draws one
+//! word for each 64 digits it compares, first digits first; [`bernoulli_ratio`] draws one
+//! [`uniform_below`] value; [`geometric`] draws one `uniform_fine` value. [`poisson`] draws,
+//! in each round, either `uniform_fine` values (exponential arrivals, mean at most 16) or one
+//! gamma split, and after the last split one [`binomial`]. [`binomial`] draws one beta split
+//! for each halving above 16 trials, then the [`bernoulli`] trials one after another.
+//! [`hypergeometric`] draws one [`bernoulli_ratio`] for each draw in index order, and
+//! [`multinomial`] one [`binomial`] for each category in index order. Endpoints draw nothing.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
