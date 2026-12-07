@@ -1,3 +1,4 @@
 Plan: extend fresh_points.py with route O replays for normal/gamma/stratified/uniform families (methods.py Sampler) on new seeds; extend sverif.rs match. Discrete functions: see notes.
 - 2026-12-07T04:22:53Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-0be1b6e47a004eadadcb885db083d629.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T04:23:54Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-0be1b6e47a004eadadcb885db083d629.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-07T04:24:54Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-0be1b6e47a004eadadcb885db083d629.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
