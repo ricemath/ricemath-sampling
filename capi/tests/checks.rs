@@ -242,7 +242,7 @@ fn required_null_pointers() {
     null_case!(rows, calls, source, rm_sampling_hypergeometric(population: val(2), successes: val(1), draws: val(1), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
     let header = include_str!("../include/ricemath_sampling.h");
     let declarations: Vec<_> = header.lines().filter_map(|line| {
-        let (_, rest) = line.split_once(" rm_sampling_")?;
+        let (_, rest) = line.split_once("int32_t rm_sampling_")?;
         let (name, _) = rest.split_once('(')?;
         Some(format!("rm_sampling_{name}"))
     }).filter(|name| !["rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_version"].contains(&name.as_str()) && !name.contains('"')).collect();
