@@ -1,7 +1,7 @@
 //! SVERIF-2: fresh route O points (`tests/sverif/generated/fresh_points.tsv`) and edge checks.
 //!
-//! The tolerance of a point is `64 * eps * scale` of its row (the route O rule of the fixture
-//! headers, k = 64 over the minimum 16 because the points sit near range ends).
+//! The tolerance of a point is `16 * eps * scale` of its row: the route O rule of the fixture
+//! headers with k = 16, the k of every float fixture row (no test tolerance is wider, D7.3).
 #![cfg(test)]
 #[path = "common/rng.rs"]
 mod rng;
@@ -226,7 +226,7 @@ where
         };
         count += 1;
         match got {
-            Ok(y) if (back(y) - o).abs() <= 64.0 * eps * scale => {}
+            Ok(y) if (back(y) - o).abs() <= 16.0 * eps * scale => {}
             other => failed.push(format!("{line}: got {other:?}")),
         }
     }
