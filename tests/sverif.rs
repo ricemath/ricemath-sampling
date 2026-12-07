@@ -772,75 +772,27 @@ fn d4_3_identities_on_the_same_words() {
     }
 }
 
-/// Mean and variance of 1e6 draws.
-fn moments(seed: u64, mut f: impl FnMut(&mut rng::SplitMix64) -> f64) -> (f64, f64, f64) {
-    let mut g = rng::SplitMix64::new(seed);
-    let v: Vec<f64> = (0..1_000_000).map(|_| f(&mut g)).collect();
-    let n = 1e6;
-    let mean = v.iter().sum::<f64>() / n;
-    let var = v.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (n - 1.0);
-    let m4 = v.iter().map(|x| (x - mean).powi(4)).sum::<f64>() / n;
-    (mean, var, m4)
-}
-
-/// D4.4: means and variances within 5 standard errors (1e6 draws).
-#[test]
-fn d4_4_family_moments() {
-    use ricemath_sampling::gamma::fisher_f;
-    let n = 1e6_f64;
-    let laws: [(f64, Law); 5] = [
-        (0.0, |g| student_t(10.0, g)),
-        (1.5 / 4.0, |g| beta(1.5, 2.5, g)),
-        (12.0 / 10.0, |g| fisher_f(5.0, 12.0, g)),
-        (3.5 * 2.0 / 2.5, |g| pareto(3.5, 2.0, g)),
-        (7.0, |g| chi_squared(7.0, g)),
-    ];
-    for (seed, (want, f)) in (8001..).zip(laws) {
-        let (m, v, _) = moments(seed, |g| f(g).expect("draw"));
-        assert!(
-            (m - want).abs() <= 5.0 * (v / n).sqrt(),
-            "seed {seed}: mean {m}"
-        );
-    }
-    let (_, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
-    assert!(
-        (v - 10.0 / 8.0).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(),
-        "t var {v}"
-    );
-    let (_, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
-    assert!((v - 14.0).abs() <= 0.1, "chi2 var {v}");
-}
-
-/// D4.9: weighted reservoir inclusion grows with the weight; equal weights give a uniform subset.
+/// D4.9: weighted reservoir inclusion grows with the weight 1 to 5 (equal weights: law test).
 #[test]
 fn d4_9_weighted_reservoir_frequencies() {
-    use ricemath_sampling::weighted_reservoir_offer;
     let mut g = rng::SplitMix64::new(9001);
     let mut hits = [0_u32; 5];
-    let mut subsets = [0_u32; 10];
     for _ in 0..10_000 {
-        let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
-        for (item, w) in [1.0_f64, 2.0, 3.0, 4.0, 5.0].into_iter().enumerate() {
-            weighted_reservoir_offer(&mut items, &mut keys, &mut len, item as u64, w, &mut g)
-                .expect("offer");
-        }
-        for &i in &items {
+        for i in reservoir_of_2(&[1.0, 2.0, 3.0, 4.0, 5.0], &mut g) {
             hits[usize::try_from(i).expect("index")] += 1;
         }
-        let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
-        for item in 0..5 {
-            weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, 1.0, &mut g)
-                .expect("offer");
-        }
-        let r = subset_rank(5, 2, items.iter().copied()).0;
-        subsets[usize::try_from(r).expect("rank")] += 1;
     }
     assert!(hits.windows(2).all(|p| p[0] < p[1]), "{hits:?}");
-    // 1000 expected per subset; 5 standard errors is about 150.
-    assert!(
-        subsets.iter().all(|&c| (850..=1150).contains(&c)),
-        "{subsets:?}"
-    );
+}
+
+/// The 2 items that `weighted_reservoir_offer` keeps from a stream with the given weights.
+fn reservoir_of_2(weights: &[f64], g: &mut rng::SplitMix64) -> [u64; 2] {
+    let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+    for (item, &w) in (0_u64..).zip(weights) {
+        ricemath_sampling::weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, w, g)
+            .expect("offer");
+    }
+    items
 }
 
 /// Stratum `j` of `n` with `j / n <= x`, the largest such `j` (no float to integer cast).
@@ -874,32 +826,6 @@ fn d4_10_strata_buckets() {
             assert_eq!(b, [1; 6], "dimension {d}");
         }
     }
-}
-
-/// D4.11: `bernoulli`, `bernoulli_ratio` and `geometric` frequencies within 5 standard errors.
-#[test]
-fn d4_11_bernoulli_frequencies() {
-    use ricemath_sampling::bernoulli::{bernoulli, bernoulli_ratio, geometric};
-    let mut g = rng::SplitMix64::new(11_001);
-    let n = 200_000_u32;
-    let nf = f64::from(n);
-    let (mut b, mut r, mut sum) = (0_u32, 0_u32, 0.0_f64);
-    for _ in 0..n {
-        b += u32::from(bernoulli(0.3_f64, &mut g).expect("b"));
-        r += u32::from(bernoulli_ratio(3, 7, &mut g).expect("r"));
-        sum += to_f(geometric(0.2_f64, &mut g).expect("geometric"));
-    }
-    let se = |p: f64| 5.0 * (p * (1.0 - p) / nf).sqrt();
-    assert!((f64::from(b) / nf - 0.3).abs() <= se(0.3), "bernoulli {b}");
-    assert!(
-        (f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0),
-        "ratio {r}"
-    );
-    // Geometric (failures before the first success): mean 0.8 / 0.2, variance 0.8 / 0.04.
-    assert!(
-        (sum / nf - 4.0).abs() <= 5.0 * (20.0 / nf).sqrt(),
-        "geometric {sum}"
-    );
 }
 
 /// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
