@@ -189,7 +189,6 @@ def test_callback_range(word: int) -> None:
         sampling.uniform_fine(lambda: word)
 
 
-
 # D5.15: a copy of EDGE_KINDS of tests/sverif.rs (that test proves Rust gives it).
 EDGE_KINDS = [
     ("exponential", ["rate", "rate", "rate", "ok"]),
