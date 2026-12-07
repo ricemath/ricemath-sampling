@@ -3,3 +3,4 @@
 - Plan: run tools/gate.sh, find the failing step, fix only allowed test files, rerun gate, commit.
 - rustfmt failed on tests/sverif.rs and capi/tests/checks.rs; ran cargo fmt; rerunning gate.
 - clippy borrow_as_ptr in capi/tests/checks.rs d5_16; switched to ptr::from_mut; rerunning gate.
+- clippy doc_markdown + needless_pass_by_value in tests/sverif.rs; kind() now takes &Result; rerunning gate.
