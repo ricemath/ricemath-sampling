@@ -548,45 +548,15 @@ fn to_f(v: u64) -> f64 {
     f64::from(u32::try_from(v).unwrap_or(u32::MAX))
 }
 
-/// Write one sample file for `tools/sverif/fresh_points.py --law`: the head line, then one value
-/// per line.
-fn write_law(dir: &std::path::Path, name: &str, head: &str, values: &[String]) {
-    let mut text = String::with_capacity(values.len() * 24);
-    text.push_str(head);
-    text.push('\n');
-    for v in values {
-        text.push_str(v);
-        text.push('\n');
-    }
+/// One law sampler: a draw from a fixed-seed source.
+type Law = fn(&mut rng::SplitMix64) -> Result<f64, Error>;
+
+/// Write one sample file for `tools/sverif/fresh_points.py --law`: the head line, then the values.
+fn law_file(dir: &std::path::Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>) {
+    let mut g = rng::SplitMix64::new(seed);
+    let v: Vec<String> = (0..LAW_N).map(|_| format!("{:e}", f(&mut g).expect(name))).collect();
+    let text = format!("{head}\n{}\n", v.join("\n"));
     std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
-}
-
-fn ks_file(
-    dir: &std::path::Path,
-    name: &str,
-    head: &str,
-    seed: u64,
-    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>,
-) {
-    let mut g = rng::SplitMix64::new(seed);
-    let v: Vec<String> = (0..LAW_N)
-        .map(|_| format!("{:e}", f(&mut g).expect(name)))
-        .collect();
-    write_law(dir, name, &format!("ks {head}"), &v);
-}
-
-fn chisq_file(
-    dir: &std::path::Path,
-    name: &str,
-    head: &str,
-    seed: u64,
-    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<u64, Error>,
-) {
-    let mut g = rng::SplitMix64::new(seed);
-    let v: Vec<String> = (0..LAW_N)
-        .map(|_| f(&mut g).expect(name).to_string())
-        .collect();
-    write_law(dir, name, head, &v);
 }
 
 /// Rank of a permutation of 0..n (Lehmer code).
@@ -607,12 +577,9 @@ fn subset_rank(n: u32, k: u32, members: impl Iterator<Item = u64>) -> (u64, usiz
     (r as u64, all.len())
 }
 
-fn uniform_weights(n: usize) -> String {
-    let mut s = String::from("chisqw");
-    for _ in 0..n {
-        s.push_str(" 1");
-    }
-    s
+/// Head of a chi-squared file with `n` equally likely classes.
+fn flat(n: usize) -> String {
+    format!("chisqw{}", " 1".repeat(n))
 }
 
 /// Write every law sample to a temporary folder and check it with scipy at level 1e-3.
