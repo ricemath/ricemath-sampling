@@ -3,3 +3,5 @@
 /LICENSE-APACHE
 /build/
 /*.egg-info/
+# The C library that the wheel build copies in (see tools/gate.sh and wheels.yml).
+/pyrmsampling/_lib/
