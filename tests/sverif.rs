@@ -529,3 +529,488 @@ fn conservation_and_bounds_with_fixed_seeds() {
         assert!(h >= lo && h <= draws.min(succ), "h = {h}");
     }
 }
+
+// ---- SVERIF-FIX-R2-3: law tests (D2.16, D4.6 to D4.8, D4.14) and the D4 properties ----
+
+/// Number of draws of each law sample (D2.16).
+const LAW_N: usize = 100_000;
+
+/// A source that counts the words it gives (D4.13).
+struct Tally(rng::SplitMix64, u64);
+impl RandomSource for Tally {
+    fn next_u64(&mut self) -> u64 {
+        self.1 += 1;
+        self.0.next_u64()
+    }
+}
+
+fn to_f(v: u64) -> f64 {
+    f64::from(u32::try_from(v).unwrap_or(u32::MAX))
+}
+
+/// Write one sample file for `tools/sverif/fresh_points.py --law`: the head line, then one value
+/// per line.
+fn write_law(dir: &std::path::Path, name: &str, head: &str, values: &[String]) {
+    let mut text = String::with_capacity(values.len() * 24);
+    text.push_str(head);
+    text.push('\n');
+    for v in values {
+        text.push_str(v);
+        text.push('\n');
+    }
+    std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
+}
+
+fn ks_file(
+    dir: &std::path::Path,
+    name: &str,
+    head: &str,
+    seed: u64,
+    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<f64, Error>,
+) {
+    let mut g = rng::SplitMix64::new(seed);
+    let v: Vec<String> = (0..LAW_N)
+        .map(|_| format!("{:e}", f(&mut g).expect(name)))
+        .collect();
+    write_law(dir, name, &format!("ks {head}"), &v);
+}
+
+fn chisq_file(
+    dir: &std::path::Path,
+    name: &str,
+    head: &str,
+    seed: u64,
+    mut f: impl FnMut(&mut rng::SplitMix64) -> Result<u64, Error>,
+) {
+    let mut g = rng::SplitMix64::new(seed);
+    let v: Vec<String> = (0..LAW_N)
+        .map(|_| f(&mut g).expect(name).to_string())
+        .collect();
+    write_law(dir, name, head, &v);
+}
+
+/// Rank of a permutation of 0..n (Lehmer code).
+fn perm_rank(p: &[u8]) -> u64 {
+    let mut r = 0_u64;
+    for (i, &a) in p.iter().enumerate() {
+        let smaller = p.iter().skip(i + 1).filter(|&&b| b < a).count();
+        r = r * (p.len() - i) as u64 + smaller as u64;
+    }
+    r
+}
+
+/// Rank of a k-subset of 0..n among all k-subsets in mask order; also the number of subsets.
+fn subset_rank(n: u32, k: u32, members: impl Iterator<Item = u64>) -> (u64, usize) {
+    let mask: u64 = members.map(|m| 1_u64 << m).sum();
+    let all: Vec<u64> = (0..1_u64 << n).filter(|m| m.count_ones() == k).collect();
+    let r = all.iter().position(|&m| m == mask).expect("subset");
+    (r as u64, all.len())
+}
+
+fn uniform_weights(n: usize) -> String {
+    let mut s = String::from("chisqw");
+    for _ in 0..n {
+        s.push_str(" 1");
+    }
+    s
+}
+
+/// Write every law sample to a temporary folder and check it with scipy at level 1e-3.
+/// Skipped (returns) when python3 with scipy, numpy and mpmath is not installed: the gate needs
+/// only the Python standard library.
+#[test]
+fn law_tests_ks_and_chi_squared_with_scipy() {
+    use ricemath_sampling::alias::{alias_build, alias_sample};
+    use ricemath_sampling::bernoulli::{
+        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, poisson,
+    };
+    use ricemath_sampling::gamma::fisher_f;
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
+    use ricemath_sampling::subset::{choose_sorted, reservoir_offer};
+    use ricemath_sampling::uniform::shuffle;
+    let probe = std::process::Command::new("python3")
+        .args(["-c", "import scipy, numpy, mpmath"])
+        .output();
+    if !probe.is_ok_and(|o| o.status.success()) {
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temporary folder");
+    // Continuous samplers (D2.16): kstest against the scipy cdf.
+    ks_file(&dir, "exponential", "expon scale=0.5", 7001, |g| {
+        exponential(2.0, g)
+    });
+    ks_file(&dir, "weibull", "weibull_min 1.5 scale=2", 7002, |g| {
+        weibull(1.5, 2.0, g)
+    });
+    ks_file(&dir, "gumbel", "gumbel_r loc=0.5 scale=2", 7003, |g| {
+        gumbel(0.5, 2.0, g)
+    });
+    ks_file(&dir, "logistic", "logistic loc=0.5 scale=2", 7004, |g| {
+        logistic(0.5, 2.0, g)
+    });
+    ks_file(&dir, "cauchy", "cauchy loc=-1 scale=3", 7005, |g| {
+        cauchy(-1.0, 3.0, g)
+    });
+    ks_file(&dir, "pareto", "pareto 2.5 scale=1.5", 7006, |g| {
+        pareto(2.5, 1.5, g)
+    });
+    ks_file(&dir, "standard_normal", "norm", 7007, standard_normal);
+    ks_file(&dir, "normal", "norm loc=0.5 scale=2", 7008, |g| normal(0.5, 2.0, g));
+    ks_file(&dir, "normal_tail", "truncnorm 1.5 inf", 7009, |g| {
+        normal_tail(1.5, g)
+    });
+    ks_file(&dir, "normal_truncated", "truncnorm -1 2", 7010, |g| {
+        normal_truncated(-1.0, 2.0, g)
+    });
+    ks_file(
+        &dir,
+        "normal_between",
+        "truncnorm -0.5 1.5 loc=10 scale=2",
+        7011,
+        |g| normal_between(10.0, 2.0, 9.0, 13.0, g),
+    );
+    ks_file(&dir, "gamma_small", "gamma 0.35 scale=4", 7012, |g| {
+        gamma(0.35, 4.0, g)
+    });
+    ks_file(&dir, "gamma", "gamma 2.25 scale=1.5", 7013, |g| {
+        gamma(2.25, 1.5, g)
+    });
+    ks_file(&dir, "beta", "beta 1.5 2.5", 7014, |g| beta(1.5, 2.5, g));
+    ks_file(&dir, "chi_squared", "chi2 7", 7015, |g| chi_squared(7.0, g));
+    ks_file(&dir, "student_t", "t 4", 7016, |g| student_t(4.0, g));
+    ks_file(&dir, "fisher_f", "f 5 8", 7017, |g| fisher_f(5.0, 8.0, g));
+    ks_file(&dir, "uniform_fine", "uniform", 7018, |g| Ok(uniform_fine(g)));
+    ks_file(&dir, "exponential_f32", "expon scale=0.5", 7019, |g| {
+        exponential(2.0_f32, g).map(f64::from)
+    });
+    ks_file(&dir, "standard_normal_f32", "norm", 7020, |g| {
+        standard_normal::<f32, _>(g).map(f64::from)
+    });
+    ks_file(&dir, "gamma_f32", "gamma 2.25 scale=1.5", 7021, |g| {
+        gamma(2.25_f32, 1.5, g).map(f64::from)
+    });
+    // D4.3 in law: weibull(k = 1, s) is exponential(1 / s). D4.4: chi_squared(k) is gamma(k/2, 2).
+    ks_file(&dir, "d4_3_weibull_k1", "expon scale=2", 7022, |g| {
+        weibull(1.0, 2.0, g)
+    });
+    ks_file(&dir, "d4_4_chi_squared_gamma", "gamma 3.5 scale=2", 7023, |g| {
+        chi_squared(7.0, g)
+    });
+    // D4.14: limits at a large parameter.
+    ks_file(&dir, "d4_14_student_t_large", "norm", 7024, |g| {
+        student_t(1e6, g)
+    });
+    ks_file(
+        &dir,
+        "d4_14_poisson_large",
+        "norm loc=1e7 scale=3162.2776601683795",
+        7025,
+        |g| poisson(1e7_f64, g).map(to_f),
+    );
+    // Discrete samplers (D2.16): chisquare against the scipy pmf.
+    chisq_file(&dir, "poisson", "chisq poisson 3.5", 7101, |g| {
+        poisson(3.5_f64, g)
+    });
+    chisq_file(&dir, "poisson_40", "chisq poisson 40", 7102, |g| {
+        poisson(40.0_f64, g)
+    });
+    chisq_file(&dir, "binomial", "chisq binom 12 0.3", 7103, |g| {
+        binomial(12, 0.3_f64, g)
+    });
+    chisq_file(&dir, "binomial_200", "chisq binom 200 0.6", 7104, |g| {
+        binomial(200, 0.6_f64, g)
+    });
+    chisq_file(&dir, "geometric", "chisq geom 0.2 loc=-1", 7105, |g| {
+        geometric(0.2_f64, g)
+    });
+    chisq_file(
+        &dir,
+        "hypergeometric",
+        "chisq hypergeom 50 20 35",
+        7106,
+        |g| hypergeometric(50, 20, 35, g),
+    );
+    chisq_file(&dir, "bernoulli", "chisqw 0.7 0.3", 7107, |g| {
+        bernoulli(0.3_f64, g).map(u64::from)
+    });
+    chisq_file(&dir, "bernoulli_ratio", "chisqw 4 3", 7108, |g| {
+        bernoulli_ratio(3, 7, g).map(u64::from)
+    });
+    chisq_file(&dir, "uniform_below", &uniform_weights(7), 7109, |g| {
+        uniform_below(7, g)
+    });
+    // D4.6: alias frequencies match weight / sum; a zero weight is never drawn.
+    let weights = [3_u64, 0, 1, 6, 2];
+    let (mut t, mut a, mut w) = ([0_u64; 5], [0_u32; 5], [0_u32; 5]);
+    let total = alias_build(&weights, &mut t, &mut a, &mut w).expect("build");
+    assert_eq!(total, weights.iter().sum::<u64>(), "table total");
+    chisq_file(&dir, "d4_6_alias", "chisqw 3 0 1 6 2", 7110, |g| {
+        let i = alias_sample(&t, &a, total, g)?;
+        assert_ne!(i, 1, "zero weight drawn");
+        Ok(i as u64)
+    });
+    // D4.7: shuffle gives a permutation; all 120 permutations of 5 are equally likely.
+    chisq_file(&dir, "d4_7_shuffle", &uniform_weights(120), 7111, |g| {
+        let mut p = [0_u8, 1, 2, 3, 4];
+        shuffle(&mut p, g)?;
+        let mut s = p;
+        s.sort_unstable();
+        assert_eq!(s, [0, 1, 2, 3, 4], "not a permutation");
+        Ok(perm_rank(&p))
+    });
+    // D4.8: choose_sorted gives every 3-subset of 6 with the same probability.
+    chisq_file(&dir, "d4_8_choose_sorted", &uniform_weights(20), 7112, |g| {
+        let mut out = [0_u64; 3];
+        choose_sorted(6, &mut out, g)?;
+        assert!(out.windows(2).all(|p| p[0] < p[1]) && out[2] < 6, "{out:?}");
+        Ok(subset_rank(6, 3, out.iter().copied()).0)
+    });
+    // D4.8: reservoir_offer over a stream of 8 keeps each 3-subset with the same probability.
+    chisq_file(&dir, "d4_8_reservoir", &uniform_weights(56), 7113, |g| {
+        let (mut items, mut seen) = ([0_u64; 3], 0_u64);
+        for item in 0..8 {
+            reservoir_offer(&mut items, &mut seen, item, g)?;
+        }
+        Ok(subset_rank(8, 3, items.iter().copied()).0)
+    });
+    let out = std::process::Command::new("python3")
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tools/sverif/fresh_points.py"
+        ))
+        .arg("--law")
+        .arg(&dir)
+        .output()
+        .expect("run fresh_points.py");
+    std::fs::remove_dir_all(&dir).expect("remove temporary folder");
+    let report = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "law test failed:\n{report}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(report.lines().count(), 38, "sample files checked:\n{report}");
+}
+
+/// D4.2: logistic and cauchy with the side bit flipped mirror about the location.
+#[test]
+fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
+    let step = (1_u64 << 63) / 997;
+    for i in 1..997_u64 {
+        let w = i * step;
+        for (loc, s) in [(0.5_f64, 2.0_f64), (-40.0, 0.125)] {
+            let pairs = [
+                (logistic(loc, s, &mut Fixed(w)), logistic(loc, s, &mut Fixed(w | 1 << 63))),
+                (cauchy(loc, s, &mut Fixed(w)), cauchy(loc, s, &mut Fixed(w | 1 << 63))),
+            ];
+            for (x, y) in pairs {
+                let (x, y) = (x.expect("x") - loc, y.expect("y") - loc);
+                let tol = 4.0 * f64::EPSILON * (x.abs() + loc.abs());
+                assert!((x + y).abs() <= tol, "w = {w}: {x} vs {y}");
+            }
+        }
+    }
+}
+
+/// D4.3: normal(m, s) = m + s * standard_normal and exponential(r) = exponential(1) / r for the
+/// same words, within a few ulp.
+#[test]
+fn d4_3_identities_on_the_same_words() {
+    for seed in 0..2000_u64 {
+        let z: f64 = standard_normal(&mut rng::SplitMix64::new(seed)).expect("z");
+        let (m, s) = (1.25_f64, 3.5_f64);
+        let y = normal(m, s, &mut rng::SplitMix64::new(seed)).expect("normal");
+        assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
+        let e1: f64 = exponential(1.0, &mut rng::SplitMix64::new(seed)).expect("e1");
+        let er = exponential(2.5, &mut rng::SplitMix64::new(seed)).expect("er");
+        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er} vs {e1}");
+    }
+}
+
+/// Mean and variance of 1e6 draws.
+fn moments(seed: u64, mut f: impl FnMut(&mut rng::SplitMix64) -> f64) -> (f64, f64, f64) {
+    let mut g = rng::SplitMix64::new(seed);
+    let v: Vec<f64> = (0..1_000_000).map(|_| f(&mut g)).collect();
+    let n = 1e6;
+    let mean = v.iter().sum::<f64>() / n;
+    let var = v.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (n - 1.0);
+    let m4 = v.iter().map(|x| (x - mean).powi(4)).sum::<f64>() / n;
+    (mean, var, m4)
+}
+
+/// D4.4: means and variances within 5 standard errors (1e6 draws).
+#[test]
+fn d4_4_family_moments() {
+    use ricemath_sampling::gamma::fisher_f;
+    let n = 1e6_f64;
+    let (m, v, m4) = moments(8001, |g| student_t(10.0, g).expect("t"));
+    assert!(m.abs() <= 5.0 * (v / n).sqrt(), "t mean {m}");
+    let want = 10.0 / 8.0;
+    assert!((v - want).abs() <= 5.0 * ((m4 - v * v) / n).sqrt(), "t var {v}");
+    let (m, v, _) = moments(8002, |g| beta(1.5, 2.5, g).expect("beta"));
+    assert!((m - 1.5 / 4.0).abs() <= 5.0 * (v / n).sqrt(), "beta mean {m}");
+    let (m, v, _) = moments(8003, |g| fisher_f(5.0, 12.0, g).expect("f"));
+    assert!((m - 12.0 / 10.0).abs() <= 5.0 * (v / n).sqrt(), "f mean {m}");
+    let (m, v, _) = moments(8004, |g| pareto(3.5, 2.0, g).expect("pareto"));
+    assert!((m - 3.5 * 2.0 / 2.5).abs() <= 5.0 * (v / n).sqrt(), "pareto mean {m}");
+    let (m, v, _) = moments(8005, |g| chi_squared(7.0, g).expect("chi2"));
+    assert!((m - 7.0).abs() <= 5.0 * (v / n).sqrt(), "chi2 mean {m}");
+    assert!((v - 14.0).abs() <= 0.1, "chi2 var {v}");
+}
+
+/// D4.9: weighted reservoir inclusion grows with the weight; equal weights give a uniform subset.
+#[test]
+fn d4_9_weighted_reservoir_frequencies() {
+    use ricemath_sampling::weighted_reservoir_offer;
+    let mut g = rng::SplitMix64::new(9001);
+    let mut hits = [0_u32; 5];
+    let mut subsets = [0_u32; 10];
+    for _ in 0..10_000 {
+        let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+        for (item, w) in [1.0_f64, 2.0, 3.0, 4.0, 5.0].into_iter().enumerate() {
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, item as u64, w, &mut g)
+                .expect("offer");
+        }
+        for &i in &items {
+            hits[usize::try_from(i).expect("index")] += 1;
+        }
+        let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+        for item in 0..5 {
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, 1.0, &mut g)
+                .expect("offer");
+        }
+        let r = subset_rank(5, 2, items.iter().copied()).0;
+        subsets[usize::try_from(r).expect("rank")] += 1;
+    }
+    assert!(hits.windows(2).all(|p| p[0] < p[1]), "{hits:?}");
+    // 1000 expected per subset; 5 standard errors is about 150.
+    assert!(subsets.iter().all(|&c| (850..=1150).contains(&c)), "{subsets:?}");
+}
+
+/// D4.10: one point per stratum, one per stratum in each dimension, all in [0, 1).
+#[test]
+fn d4_10_strata_buckets() {
+    let mut g = rng::SplitMix64::new(10_001);
+    for _ in 0..200 {
+        let mut out = [0.0_f64; 8];
+        stratified(&mut out, &mut g).expect("stratified");
+        let mut buckets = [0_u32; 8];
+        for x in out {
+            assert!((0.0..1.0).contains(&x), "{x}");
+            buckets[(x * 8.0).floor() as usize] += 1;
+        }
+        assert_eq!(buckets, [1; 8]);
+        let (n, dim) = (6_usize, 3_usize);
+        let mut lh = vec![0.0_f64; n * dim];
+        latin_hypercube(n, &mut lh, &mut vec![0; n], &mut g).expect("lhs");
+        for d in 0..dim {
+            let mut b = [0_u32; 6];
+            for i in 0..n {
+                let x = lh[i * dim + d];
+                assert!((0.0..1.0).contains(&x), "{x}");
+                b[(x * 6.0).floor() as usize] += 1;
+            }
+            assert_eq!(b, [1; 6], "dimension {d}");
+        }
+    }
+}
+
+/// D4.11: bernoulli, bernoulli_ratio and geometric frequencies within 5 standard errors.
+#[test]
+fn d4_11_bernoulli_frequencies() {
+    use ricemath_sampling::bernoulli::{bernoulli, bernoulli_ratio, geometric};
+    let mut g = rng::SplitMix64::new(11_001);
+    let n = 200_000_u32;
+    let nf = f64::from(n);
+    let (mut b, mut r, mut sum) = (0_u32, 0_u32, 0.0_f64);
+    for _ in 0..n {
+        b += u32::from(bernoulli(0.3_f64, &mut g).expect("b"));
+        r += u32::from(bernoulli_ratio(3, 7, &mut g).expect("r"));
+        sum += to_f(geometric(0.2_f64, &mut g).expect("geometric"));
+    }
+    let se = |p: f64| 5.0 * (p * (1.0 - p) / nf).sqrt();
+    assert!((f64::from(b) / nf - 0.3).abs() <= se(0.3), "bernoulli {b}");
+    assert!((f64::from(r) / nf - 3.0 / 7.0).abs() <= se(3.0 / 7.0), "ratio {r}");
+    let (mean, var) = (0.8 / 0.2, 0.8 / 0.04);
+    assert!((sum / nf - mean).abs() <= 5.0 * (var / nf).sqrt(), "geometric {sum}");
+}
+
+/// D4.12: L L^T = A, the multivariate normal covariance, the sphere and ball norms.
+#[test]
+fn d4_12_matrices_and_norms() {
+    use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
+    let cov = [4.0_f64, 1.2, -0.6, 1.2, 2.25, 0.3, -0.6, 0.3, 1.0];
+    let mut l = [0.0_f64; 9];
+    cholesky_lower(&cov, 3, &mut l).expect("cholesky");
+    for i in 0..3 {
+        for j in 0..3 {
+            let s: f64 = (0..3).map(|k| l[i * 3 + k] * l[j * 3 + k]).sum();
+            assert!((s - cov[i * 3 + j]).abs() <= 1e-14 * 4.0, "({i},{j}) {s}");
+        }
+    }
+    let mut g = rng::SplitMix64::new(12_001);
+    let mean = [1.0_f64, -2.0, 0.5];
+    let mut acc = [0.0_f64; 9];
+    let n = 100_000_u32;
+    for _ in 0..n {
+        let mut x = [0.0_f64; 3];
+        multivariate_normal(&mean, &l, &mut x, &mut g).expect("mvn");
+        for i in 0..3 {
+            for j in 0..3 {
+                acc[i * 3 + j] += (x[i] - mean[i]) * (x[j] - mean[j]);
+            }
+        }
+    }
+    for (i, (s, c)) in acc.iter().zip(cov).enumerate() {
+        let est = s / f64::from(n);
+        // Standard error of a covariance entry: sqrt((A_ii A_jj + A_ij^2) / n); 5 of them.
+        let (r, k) = (i / 3, i % 3);
+        let se = ((cov[r * 4] * cov[k * 4] + c * c) / f64::from(n)).sqrt();
+        assert!((est - c).abs() <= 5.0 * se, "cov[{i}] = {est}");
+    }
+    for _ in 0..10_000 {
+        let mut s = [0.0_f64; 3];
+        unit_sphere(&mut s, &mut g).expect("sphere");
+        let norm = s.iter().map(|x| x * x).sum::<f64>().sqrt();
+        assert!((norm - 1.0).abs() <= 4.0 * f64::EPSILON, "{norm}");
+        let mut b = [0.0_f64; 3];
+        unit_ball(&mut b, &mut g).expect("ball");
+        assert!(b.iter().map(|x| x * x).sum::<f64>().sqrt() <= 1.0, "{b:?}");
+    }
+}
+
+/// D4.13: the same words give the same sample; an inversion sampler takes one word.
+#[test]
+fn d4_13_determinism_and_word_counts() {
+    type Draw = fn(&mut Tally) -> Result<f64, Error>;
+    let one: [(&str, Draw); 6] = [
+        ("exponential", |g| exponential(2.0, g)),
+        ("weibull", |g| weibull(1.5, 2.0, g)),
+        ("gumbel", |g| gumbel(0.5, 2.0, g)),
+        ("logistic", |g| logistic(0.5, 2.0, g)),
+        ("cauchy", |g| cauchy(0.0, 1.0, g)),
+        ("pareto", |g| pareto(2.0, 1.5, g)),
+    ];
+    let more: [(&str, Draw); 4] = [
+        ("standard_normal", |g| standard_normal(g)),
+        ("gamma", |g| gamma(2.25, 1.5, g)),
+        ("beta", |g| beta(1.5, 2.5, g)),
+        ("student_t", |g| student_t(4.0, g)),
+    ];
+    for seed in 0..500_u64 {
+        for (name, f) in one.iter().chain(more.iter()) {
+            let mut a = Tally(rng::SplitMix64::new(seed), 0);
+            let mut b = Tally(rng::SplitMix64::new(seed), 0);
+            let (x, y) = (f(&mut a).expect(name), f(&mut b).expect(name));
+            assert_eq!(x.to_bits(), y.to_bits(), "{name} seed {seed}");
+            assert_eq!(a.1, b.1, "{name} seed {seed}: word counts differ");
+            assert!(a.1 >= 1, "{name}: no word drawn");
+        }
+        for (name, f) in &one {
+            let mut a = Tally(rng::SplitMix64::new(seed), 0);
+            f(&mut a).expect(name);
+            assert_eq!(a.1, 1, "{name} seed {seed}: one word expected");
+        }
+    }
+}
