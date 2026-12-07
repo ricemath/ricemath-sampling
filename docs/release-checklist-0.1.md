@@ -134,3 +134,40 @@ release preserves them; changes require their own work and validation.
 8. The weighted reservoir uses an `O(k)` scan for the smallest key, with no heap.
 9. Nonfinite samples give `NoValue`; results below the smallest normal value are
    returned as rounded, including underflow.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` (output on 2026-12-07):
+
+    crates.io package: 103 files, archive 465560 bytes
+
+Extra paths of the `include` list of `Cargo.toml` (also the tuple `EXTRA` of the gate step):
+
+- `docs/guide/**`: read by `tests/doc_examples.rs` (`include_str!` and `read_dir`).
+- `docs/validation-report.json`: read by `report_matches_the_committed_file` in
+  `tests/validation_report.rs`.
+- `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`,
+  `docs/perl.md`, `docs/python.md`, `docs/wasm.md` and eleven `spec/*.yaml` files: link targets
+  that `guide_and_readme_links_resolve` in `tests/doc_examples.rs` checks.
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io, crate `ricemath-sampling`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-sampling-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Push a tag `v<version>` equal to the version of `Cargo.toml`. The workflow publishes nothing
+   for a version that is already on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.45s``
+- `cargo test --offline` in a copy of `package/ricemath-sampling-0.1.0/` outside the
+  repository, last line: ``error: could not compile `ricemath-sampling` (test "stratified_grid") due to 1 previous error``.
+  The test reads `capi/include/ricemath_sampling.h` with `include_str!`. Cargo does not pack a
+  file of the nested package `capi`, so the `include` list cannot add it.
+- With that header copied into the test copy, the last line is
+  ``error: test failed, to rerun pass `--test sverif` ``: 7 tests of `tests/sverif.rs` read
+  `PLAN.md`, `wasm/js/` and the binding folders, which the package must not hold. Every other
+  test target passes. Open point for the owner: `NEEDS_OWNER.json`.
