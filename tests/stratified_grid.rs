@@ -210,8 +210,13 @@ fn consumer_build_from(executable: &std::path::Path) -> ConsumerBuild {
         .unwrap()
         .to_path_buf();
     let above = profile.parent().unwrap();
-    let target = (!above.join("CACHEDIR.TAG").exists())
-        .then(|| above.file_name().unwrap().to_string_lossy().into_owned());
+    // The target dir root holds `CACHEDIR.TAG` or `.rustc_info.json` (some Cargo versions write
+    // only one of them); a triple directory under it holds neither.
+    let is_target_dir = ["CACHEDIR.TAG", ".rustc_info.json"]
+        .iter()
+        .any(|marker| above.join(marker).exists());
+    let target =
+        (!is_target_dir).then(|| above.file_name().unwrap().to_string_lossy().into_owned());
     ConsumerBuild { profile, target }
 }
 
