@@ -306,8 +306,8 @@ fn rejection_loops_end_on_constant_sources() {
     use ricemath_sampling::normal::{normal_between, normal_truncated};
     use ricemath_sampling::{normal_tail, standard_normal};
     fn ends<T>(r: Result<T, Error>, what: &str) {
-        match r {
-            Ok(_) | Err(Error::NoConvergence { .. } | Error::NoValue { .. }) => {}
+        match r.map(drop) {
+            Ok(()) | Err(Error::NoConvergence { .. } | Error::NoValue { .. }) => {}
             Err(e) => panic!("{what}: {e:?}"),
         }
     }
