@@ -4,7 +4,7 @@ Base commit 46316b14. Date 2026-12-07. Crate `ricemath-sampling`, 20 spec files,
 
 ## Result
 
-F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements changed from SKIPPED to yes. No wrong value was found. No test was ignored before this row and none is ignored now (`cargo test --offline --test sverif -- --ignored` runs 0 tests), so no `#[ignore]` was removed. `cargo test --offline --test sverif`: 18 passed, 0 failed, 0 ignored. `tools/gate.sh`: GATE GREEN.
+F2 and F3 are closed. F1 (grade B) is still open but smaller: 15 statements changed from SKIPPED to yes. No wrong value was found. No test was ignored before this row and none is ignored now (`cargo test --offline --test sverif -- --ignored` runs 0 tests), so no `#[ignore]` was removed. `cargo test --offline --test sverif`: 18 passed, 0 failed, 0 ignored. `tools/gate.sh` (system temporary folder, `XDG_CACHE_HOME` under target/): exit 0, GATE GREEN. With `TMPDIR` under target/ the gate fails in matlab/tests/test_pkg.m (1 of 2 passed): the package build rejects an output folder inside the checkout, so the temporary folder of that test must be outside it. This is a property of the gate command, not of the crate.
 
 ## Findings
 
