@@ -215,21 +215,23 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
     stubs = stub_functions()
     for name in DONE_NAMES:
         node = stubs[name]
-        assert [a.arg for a in node.args.args] == list(inspect.signature(getattr(native, name)).parameters)
+        runtime = list(inspect.signature(getattr(native, name)).parameters)
+        assert [a.arg for a in node.args.args] == runtime
         assert not node.args.defaults
         assert not node.args.kwonlyargs
         assert not node.args.posonlyargs
 
 
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
-    """mypy --strict accepts a module that calls each exported function through the stub."""
+    """The checker mypy --strict accepts a module that calls each exported function."""
     if shutil.which("mypy") is None and importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmsampling"
     package.mkdir()
     (package / "__init__.pyi").write_text("", encoding="utf-8")
     (package / "_native_pyo3.pyi").write_text(STUB.read_text(encoding="utf-8"), encoding="utf-8")
-    calls = ["from pyrmsampling import _native_pyo3 as m", "", "def rng() -> int:", "    return 1", ""]
+    calls = ["from pyrmsampling import _native_pyo3 as m", ""]
+    calls += ["def rng() -> int:", "    return 1", ""]
     for name in DONE_NAMES:
         params = list(stub_functions()[name].args.args)
         args = []

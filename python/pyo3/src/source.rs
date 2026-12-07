@@ -61,10 +61,10 @@ impl RandomSource for PySource<'_, '_> {
 
 /// Run one core call with a Python source. A callback exception comes first, then the core error
 /// with the status that the C function gives for the C argument names `inputs`.
-pub(crate) fn run<T>(
-    rng: &Bound<'_, PyAny>,
+pub(crate) fn run<'a, 'py, T>(
+    rng: &'a Bound<'py, PyAny>,
     inputs: &[&str],
-    operation: impl FnOnce(&mut PySource<'_, '_>) -> Result<T, Error>,
+    operation: impl FnOnce(&mut PySource<'a, 'py>) -> Result<T, Error>,
 ) -> PyResult<T> {
     let mut source = PySource::new(rng);
     let result = operation(&mut source);

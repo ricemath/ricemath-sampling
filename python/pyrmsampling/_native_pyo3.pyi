@@ -1,8 +1,9 @@
-"""Stubs of pyrmsampling._native_pyo3: exception classes and the exported source modules."""
+# Stubs of pyrmsampling._native_pyo3: exception classes and the exported source modules.
 
 from collections.abc import Callable, Iterator, MutableSequence
+from typing import TypeAlias
 
-_Rng = Callable[[], int] | Iterator[int]
+_Rng: TypeAlias = Callable[[], int] | Iterator[int]
 
 class SamplingError(Exception):
     status: int
