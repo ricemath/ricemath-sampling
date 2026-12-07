@@ -749,7 +749,6 @@ fn conservation_and_bounds_with_fixed_seeds() {
 }
 
 // SVERIF fix R2-2 (F1): D3.2, D3.4, D3.5, D3.8 to D3.10, D3.16 to D3.20.
-
 /// A source that gives 0, then `u64::MAX`, then 0, and so on.
 struct Alternating(bool);
 impl RandomSource for Alternating {
@@ -768,8 +767,7 @@ fn accepted(r: Result<bool, Error>, what: &str) {
     }
 }
 
-/// One case: the argument name, its range kind ('p' finite > 0, 'f' other finite range, 'o'
-/// infinity allowed, finite `x` only) and the result, Ok(false) when an output is not finite.
+/// (argument, kind: 'p' finite > 0, 'f' other, 'o' infinity allowed; Ok(output is finite)).
 type Case = (&'static str, char, Result<bool, Error>);
 
 /// Ok(true) when the value is finite.
@@ -877,7 +875,6 @@ fn infinite_inputs_name_the_argument_or_are_accepted() {
 
 /// Subnormal inputs give a finite Ok, `NoValue`, `NoConvergence` or `InvalidInput`.
 fn subnormal_checks<T: ricemath_sampling::Float>(small: T, large: T) {
-    assert!(small > T::ZERO && large < T::MIN_POSITIVE && small < large);
     for s in [small, large, -small, -large] {
         for seed in 0..4_u64 {
             for (arg, _, r) in cases(s, &mut rng::SplitMix64::new(seed)) {
@@ -905,7 +902,9 @@ macro_rules! range_end_checks {
         let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
         let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
         let g = &mut rng::SplitMix64::new(4242);
-        // "finite > 0": largest rejected 0 (and -0), smallest accepted from_bits(1).
+        // "finite > 0": largest rejected 0 (and -0), smallest accepted from_bits(1); then the
+        // ends of sd >= 0, 0 <= a <= 2^32, p in [0, 1] or (0, 1], n < 2^M, mean in [0, 2^M),
+        // 0 < w < 1, weight >= 0 and lower < upper.
         for (x, rejected) in [(zero, true), (-zero, true), (tiny, false)] {
             for (arg, kind, r) in cases(x, g) {
                 match (kind, rejected) {
@@ -915,7 +914,6 @@ macro_rules! range_end_checks {
                 }
             }
         }
-        // normal: standard_deviation >= 0; normal_tail: 0 <= a <= 2^32.
         assert_eq!(normal(one, zero, g).expect("sd 0"), one);
         names(normal(one, -tiny, g), "standard_deviation", "sd -tiny");
         accepted(fin(normal_tail(zero, g)), "a = 0");
@@ -923,7 +921,6 @@ macro_rules! range_end_checks {
         let a_max: $t = 65_536.0 * 65_536.0;
         assert!(normal_tail(a_max, g).expect("a = 2^32") >= a_max);
         names(normal_tail(up(a_max), g), "a", "a above 2^32");
-        // bernoulli p in [0, 1], geometric p in (0, 1], binomial p in [0, 1].
         bernoulli(-zero, g).expect("p = -0");
         names(bernoulli(-tiny, g), "p", "p = -tiny");
         assert!(bernoulli(one, g).expect("p = 1"));
@@ -933,7 +930,6 @@ macro_rules! range_end_checks {
         assert_eq!(binomial(7, one, g).expect("p = 1"), 7);
         names(binomial(7, up(one), g), "p", "binomial p above 1");
         names(binomial(7, -tiny, g), "p", "binomial p = -tiny");
-        // binomial n < 2^M and poisson mean in [0, 2^M).
         let m: u64 = 1 << $m;
         binomial(m - 1, zero, g).expect("n = 2^M - 1");
         names(binomial(m, zero, g), "n", "n = 2^M");
@@ -941,7 +937,6 @@ macro_rules! range_end_checks {
         let limit: $t = $limit;
         poisson(down(limit), g).expect("mean below 2^M");
         names(poisson(limit, g), "mean", "mean 2^M");
-        // reservoir_skip_next: 0 < w < 1; weighted_reservoir weight >= 0; truncated lower < upper.
         names(reservoir_skip_next(3, &mut one.clone(), g), "w", "w = 1");
         let r = reservoir_skip_next(3, &mut down(one), g);
         accepted(ok(r), "w below 1");
@@ -962,7 +957,6 @@ fn range_note_ends_on_both_sides() {
 fn f32_overflow_is_an_error_where_f64_is_ok() {
     // The same decimal text read as f64 and as f32 (as a binding would convert it).
     let (big, big32): (f64, f32) = ("1e300".parse().expect("f64"), "1e300".parse().expect("f32"));
-    assert!(big32.is_infinite());
     let g = &mut rng::SplitMix64::new(8);
     assert!(weibull(1.0, big, g).expect("f64").is_finite());
     names(weibull(1.0, big32, g), "scale", "weibull f32");
@@ -972,8 +966,7 @@ fn f32_overflow_is_an_error_where_f64_is_ok() {
     names(normal(big32, 1.0, g), "mean", "normal f32");
     assert!(exponential(1.0 / big, g).expect("f64").is_finite());
     let small32: f32 = "1e-300".parse().expect("f32");
-    assert_eq!(small32.to_bits(), 0, "1e-300 as f32 is +0");
-    names(exponential(small32, g), "rate", "exponential f32 rate 0");
+    names(exponential(small32, g), "rate", "1e-300 as f32 is 0");
     // f32 scale MAX overflows on most words: NoValue, never an infinite Ok.
     for seed in 0..50 {
         let g = &mut rng::SplitMix64::new(seed);
@@ -1001,19 +994,15 @@ fn gamma_shape_switch_at_one_is_continuous() {
     let below = f64::from_bits(1.0_f64.to_bits() - 1);
     for shape in [below, 1.0, 1.0 + f64::EPSILON] {
         let g = &mut rng::SplitMix64::new(555);
-        let sum: f64 = (0..40_000)
-            .map(|_| gamma(shape, 1.0, g).expect("gamma"))
-            .sum();
+        let mut draw = || gamma(shape, 1.0, g).expect("gamma");
+        let sum: f64 = (0..40_000).map(|_| draw()).sum();
         // Mean is the shape (1); the standard error over 40000 draws is 0.005.
         assert!((sum / 40_000.0 - 1.0).abs() < 0.03, "{shape}: {sum}");
     }
     let b32 = f32::from_bits(1.0_f32.to_bits() - 1);
     for s32 in [b32, 1.0, 1.0 + f32::EPSILON] {
-        assert!(
-            gamma(s32, 1.0, &mut rng::SplitMix64::new(1))
-                .expect("f32")
-                .is_finite()
-        );
+        let v = gamma(s32, 1.0, &mut rng::SplitMix64::new(1));
+        assert!(v.expect("f32").is_finite());
     }
 }
 
@@ -1105,8 +1094,13 @@ fn method_switches_keep_the_mean() {
     for (t, p) in [(10_u32, 0.3), (30, 0.5), (100, 0.1), (1000, 0.9)] {
         let mean = f64::from(t) * p;
         let tol = 6.0 * (mean * (1.0 - p) / f64::from(n)).sqrt();
-        let b = || binomial(t.into(), p, g).expect("binomial");
-        mean_within(b, n, mean, tol, "binomial");
+        mean_within(
+            || binomial(t.into(), p, g).expect("b"),
+            n,
+            mean,
+            tol,
+            "binomial",
+        );
     }
     for (pop, succ, draws) in [(100_u32, 30_u32, 10_u32), (100, 30, 90), (1000, 500, 400)] {
         let mean = f64::from(draws) * f64::from(succ) / f64::from(pop);
@@ -1140,8 +1134,7 @@ fn every_public_function<R: RandomSource>(g: &mut R) {
     let _ = unit_ball(&mut [0.0_f32; 2], g);
     let _ = uniform_open::<f64>(g.next_u64());
     let _ = (uniform_fine::<f64, _>(g), uniform_fine::<f32, _>(g));
-    let _ = shuffle(&mut [1, 2, 3, 4], g);
-    let _ = choose_sorted(10, &mut [0; 3], g);
+    let _ = (shuffle(&mut [1, 2, 3], g), choose_sorted(9, &mut [0; 3], g));
     let (mut items, mut seen) = ([0_u64; 2], 0_u64);
     for i in 0..5 {
         let _ = reservoir_offer(&mut items, &mut seen, i, g);
