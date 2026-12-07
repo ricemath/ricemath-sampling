@@ -229,15 +229,30 @@ fn plan_scope_sentences_match_the_code() {
             later.push(' ');
         }
     }
-    assert!(!later.is_empty(), "the 'Later, not in 0.1' sentence is missing");
+    assert!(
+        !later.is_empty(),
+        "the 'Later, not in 0.1' sentence is missing"
+    );
     for word in [
-        "Poisson", "binomial", "hypergeometric", "truncated", "multivariate normal", "Dirichlet",
-        "alias table from float", "centred",
+        "Poisson",
+        "binomial",
+        "hypergeometric",
+        "truncated",
+        "multivariate normal",
+        "Dirichlet",
+        "alias table from float",
+        "centred",
     ] {
-        assert!(!later.contains(word), "PLAN.md lists implemented '{word}' as not in 0.1");
+        assert!(
+            !later.contains(word),
+            "PLAN.md lists implemented '{word}' as not in 0.1"
+        );
     }
     for line in plan.lines().filter(|l| l.starts_with("7. ")) {
-        assert!(!line.contains("are not in 0.1"), "item 7 still says not in 0.1");
+        assert!(
+            !line.contains("are not in 0.1"),
+            "item 7 still says not in 0.1"
+        );
     }
     for (file, name) in [
         ("bernoulli.rs", "pub fn poisson"),
