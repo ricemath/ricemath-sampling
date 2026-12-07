@@ -1,0 +1,27 @@
+# Draft spec (proposed, not in spec/); values come from tools/oracle generators, never typed by hand.
+name: shuffle_partial
+module: uniform
+status: proposed
+row: PROPOSED-SHUFFLE-PARTIAL
+functions: [shuffle_partial]
+signatures: |
+  pub fn shuffle_partial<V, R: RandomSource>(items: &mut [V], k: usize, rng: &mut R) -> Result<(), Error>
+summary: "after the call items[..k] is a uniform ordered sample of k items; shuffles only k steps, not the whole slice"
+fixture: ../data/shuffle_partial.tsv shuffle_partial
+formula: "for i in 0..k: j = i + uniform_below(len - i); swap(i, j); the same draws as the first k steps of shuffle"
+range_note: "k <= items.len() (InvalidInput k); k = 0 draws nothing"
+citations:
+  - source: "Fisher and Yates (1938); Durstenfeld (1964) (already in PROVENANCE.md; locator to be read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Python integer replay of the same swaps on the same words; prefix equals that of shuffle for the same words"
+    test: tests/shuffle_partial.rs
+  - route: X
+    what: "every draw sequence of a small case (choose 2 ordered of 4) by counting"
+    test: tests/shuffle_partial.rs
+  - route: P
+    what: "support, the same seed gives the same bits, input errors draw no word, items[k..] holds the remaining items (a permutation)"
+    test: tests/shuffle_partial.rs
+types: [f64]

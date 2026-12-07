@@ -1,0 +1,27 @@
+# Draft spec (proposed, not in spec/); values come from tools/oracle generators, never typed by hand.
+name: lognormal
+module: normal
+status: proposed
+row: PROPOSED-LOGNORMAL
+functions: [lognormal]
+signatures: |
+  pub fn lognormal<T: Float, R: RandomSource>(mu: T, sigma: T, rng: &mut R) -> Result<T, Error>
+summary: "exp(mu + sigma Z) with Z from standard_normal; the log-scale parameters"
+fixture: ../data/lognormal.tsv lognormal
+formula: "z = standard_normal(rng); y = exp(mu + sigma z); words as standard_normal, nothing more"
+range_note: "mu finite, sigma finite > 0 (InvalidInput with the name); NoValue when y is not finite"
+citations:
+  - source: "Standard definition of the log-normal law (textbook topic; no paper cited)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the stated method in mpmath at 60 digits on the same words, each decision exact"
+    test: tests/lognormal.rs
+  - route: X
+    what: "scipy.stats.lognorm quantile checks of mirror samples; numpy float64 mirror"
+    test: tests/lognormal.rs
+  - route: P
+    what: "support, the same seed gives the same bits, input errors draw no word, median of many samples near exp(mu)"
+    test: tests/lognormal.rs
+types: [f32, f64]
