@@ -607,7 +607,8 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
     let out = python().args([script, "--law"]).arg(&dir).output();
     std::fs::remove_dir_all(&dir).expect("remove temporary folder");
     let out = out.expect("run fresh_points.py");
-    let (report, err) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    let (report, err) = (text(&out.stdout), text(&out.stderr));
     assert!(out.status.success(), "law test failed:\n{report}\n{err}");
     assert_eq!(report.lines().count(), 39, "files checked:\n{report}");
 }
@@ -744,7 +745,7 @@ fn d4_3_identities_on_the_same_words() {
         assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
         let e1: f64 = exponential(1.0, &mut g(seed)).expect("e1");
         let er = exponential(2.5, &mut g(seed)).expect("er");
-        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er} vs {e1}");
+        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er}");
     }
 }
 
@@ -771,8 +772,9 @@ fn reservoir_of_2(weights: &[f64], g: &mut impl RandomSource) -> [u64; 2] {
 /// True when the `n` points lie in [0, 1) with one in each stratum `[j / n, (j + 1) / n)`.
 fn one_per_stratum(xs: impl Iterator<Item = f64>, n: u32) -> bool {
     let stratum = |x: f64| (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count();
-    let in_range = |x: &f64| (0.0..1.0).contains(x);
-    let mut seen: Vec<usize> = xs.map(|x| if in_range(&x) { stratum(x) } else { usize::MAX }).collect();
+    // A point outside [0, 1) is dropped, so the count no longer matches.
+    let inside = xs.filter(|x| (0.0..1.0).contains(x));
+    let mut seen: Vec<usize> = inside.map(stratum).collect();
     seen.sort_unstable();
     seen.into_iter().eq(0..usize::try_from(n).expect("n"))
 }
@@ -813,7 +815,8 @@ fn d4_12_matrices_and_norms() {
         let llt: f64 = (0..3).map(|k| l[i * 3 + k] * l[j * 3 + k]).sum();
         assert!((llt - c).abs() <= 1e-14 * 4.0, "L L^T ({i},{j}) {llt}");
         // Standard error of a covariance entry: sqrt((A_ii A_jj + A_ij^2) / n); 5 of them.
-        let (est, se) = (s / f64::from(n), ((cov[i * 4] * cov[j * 4] + c * c) / f64::from(n)).sqrt());
+        let est = s / f64::from(n);
+        let se = ((cov[i * 4] * cov[j * 4] + c * c) / f64::from(n)).sqrt();
         assert!((est - c).abs() <= 5.0 * se, "cov[{ij}] = {est}");
     }
     let norm = |v: &[f64; 3]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
@@ -821,7 +824,8 @@ fn d4_12_matrices_and_norms() {
         let (mut s, mut b) = ([0.0_f64; 3], [0.0_f64; 3]);
         unit_sphere(&mut s, &mut g).expect("sphere");
         unit_ball(&mut b, &mut g).expect("ball");
-        assert!((norm(&s) - 1.0).abs() <= 4.0 * f64::EPSILON && norm(&b) <= 1.0, "{s:?} {b:?}");
+        let ok = (norm(&s) - 1.0).abs() <= 4.0 * f64::EPSILON && norm(&b) <= 1.0;
+        assert!(ok, "{s:?} {b:?}");
     }
 }
 
