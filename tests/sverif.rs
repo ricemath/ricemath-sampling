@@ -732,35 +732,30 @@ fn d4_2_side_bit_mirrors_logistic_and_cauchy() {
 /// same words, within a few ulp.
 #[test]
 fn d4_3_identities_on_the_same_words() {
+    let g = |seed| rng::SplitMix64::new(seed);
+    let (m, s) = (1.25_f64, 3.5_f64);
     for seed in 0..2000_u64 {
-        let z: f64 = standard_normal(&mut rng::SplitMix64::new(seed)).expect("z");
-        let (m, s) = (1.25_f64, 3.5_f64);
-        let y = normal(m, s, &mut rng::SplitMix64::new(seed)).expect("normal");
+        let z: f64 = standard_normal(&mut g(seed)).expect("z");
+        let y = normal(m, s, &mut g(seed)).expect("normal");
         assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
-        let e1: f64 = exponential(1.0, &mut rng::SplitMix64::new(seed)).expect("e1");
-        let er = exponential(2.5, &mut rng::SplitMix64::new(seed)).expect("er");
-        assert!(
-            (er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(),
-            "{er} vs {e1}"
-        );
+        let e1: f64 = exponential(1.0, &mut g(seed)).expect("e1");
+        let er = exponential(2.5, &mut g(seed)).expect("er");
+        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er} vs {e1}");
     }
 }
 
 /// D4.9: weighted reservoir inclusion grows with the weight 1 to 5 (equal weights: law test).
 #[test]
 fn d4_9_weighted_reservoir_frequencies() {
-    let mut g = rng::SplitMix64::new(9001);
-    let mut hits = [0_u32; 5];
-    for _ in 0..10_000 {
-        for i in reservoir_of_2(&[1.0, 2.0, 3.0, 4.0, 5.0], &mut g) {
-            hits[usize::try_from(i).expect("index")] += 1;
-        }
+    let (mut g, mut hits) = (rng::SplitMix64::new(9001), [0_u32; 5]);
+    for i in (0..10_000).flat_map(|_| reservoir_of_2(&[1.0, 2.0, 3.0, 4.0, 5.0], &mut g)) {
+        hits[usize::try_from(i).expect("index")] += 1;
     }
     assert!(hits.windows(2).all(|p| p[0] < p[1]), "{hits:?}");
 }
 
 /// The 2 items that `weighted_reservoir_offer` keeps from a stream with the given weights.
-fn reservoir_of_2(weights: &[f64], g: &mut rng::SplitMix64) -> [u64; 2] {
+fn reservoir_of_2(weights: &[f64], g: &mut impl RandomSource) -> [u64; 2] {
     let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
     for (item, &w) in (0_u64..).zip(weights) {
         ricemath_sampling::weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, w, g)
@@ -772,15 +767,8 @@ fn reservoir_of_2(weights: &[f64], g: &mut rng::SplitMix64) -> [u64; 2] {
 /// True when the `n` points lie in [0, 1) with one in each stratum `[j / n, (j + 1) / n)`.
 fn one_per_stratum(xs: impl Iterator<Item = f64>, n: u32) -> bool {
     let stratum = |x: f64| (1..n).filter(|&j| f64::from(j) / f64::from(n) <= x).count();
-    let mut seen: Vec<usize> = xs
-        .map(|x| {
-            if (0.0..1.0).contains(&x) {
-                stratum(x)
-            } else {
-                usize::MAX
-            }
-        })
-        .collect();
+    let in_range = |x: &f64| (0.0..1.0).contains(x);
+    let mut seen: Vec<usize> = xs.map(|x| if in_range(&x) { stratum(x) } else { usize::MAX }).collect();
     seen.sort_unstable();
     seen.into_iter().eq(0..usize::try_from(n).expect("n"))
 }
@@ -795,12 +783,8 @@ fn d4_10_strata_buckets() {
         assert!(one_per_stratum(out.into_iter(), 8), "{out:?}");
         let mut lh = [0.0_f64; 18];
         latin_hypercube(6, &mut lh, &mut [0; 6], &mut g).expect("lhs");
-        for d in 0..3 {
-            assert!(
-                one_per_stratum(lh.iter().skip(d).step_by(3).copied(), 6),
-                "{lh:?}"
-            );
-        }
+        let dim = |d| one_per_stratum(lh.iter().skip(d).step_by(3).copied(), 6);
+        assert!((0..3).all(dim), "{lh:?}");
     }
 }
 
@@ -809,81 +793,46 @@ fn d4_10_strata_buckets() {
 fn d4_12_matrices_and_norms() {
     use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
     let cov = [4.0_f64, 1.2, -0.6, 1.2, 2.25, 0.3, -0.6, 0.3, 1.0];
-    let mut l = [0.0_f64; 9];
+    let (mut l, mut acc, mut g) = ([0.0_f64; 9], [0.0_f64; 9], rng::SplitMix64::new(12_001));
     cholesky_lower(&cov, 3, &mut l).expect("cholesky");
-    for i in 0..3 {
-        for j in 0..3 {
-            let s: f64 = (0..3).map(|k| l[i * 3 + k] * l[j * 3 + k]).sum();
-            assert!((s - cov[i * 3 + j]).abs() <= 1e-14 * 4.0, "({i},{j}) {s}");
-        }
-    }
-    let mut g = rng::SplitMix64::new(12_001);
     let mean = [1.0_f64, -2.0, 0.5];
-    let mut acc = [0.0_f64; 9];
     let n = 100_000_u32;
     for _ in 0..n {
         let mut x = [0.0_f64; 3];
         multivariate_normal(&mean, &l, &mut x, &mut g).expect("mvn");
-        for i in 0..3 {
-            for j in 0..3 {
-                acc[i * 3 + j] += (x[i] - mean[i]) * (x[j] - mean[j]);
-            }
+        for (ij, a) in acc.iter_mut().enumerate() {
+            *a += (x[ij / 3] - mean[ij / 3]) * (x[ij % 3] - mean[ij % 3]);
         }
     }
-    for (i, (s, c)) in acc.iter().zip(cov).enumerate() {
-        let est = s / f64::from(n);
+    for (ij, (s, c)) in acc.iter().zip(cov).enumerate() {
+        let (i, j) = (ij / 3, ij % 3);
+        let llt: f64 = (0..3).map(|k| l[i * 3 + k] * l[j * 3 + k]).sum();
+        assert!((llt - c).abs() <= 1e-14 * 4.0, "L L^T ({i},{j}) {llt}");
         // Standard error of a covariance entry: sqrt((A_ii A_jj + A_ij^2) / n); 5 of them.
-        let (r, k) = (i / 3, i % 3);
-        let se = ((cov[r * 4] * cov[k * 4] + c * c) / f64::from(n)).sqrt();
-        assert!((est - c).abs() <= 5.0 * se, "cov[{i}] = {est}");
+        let (est, se) = (s / f64::from(n), ((cov[i * 4] * cov[j * 4] + c * c) / f64::from(n)).sqrt());
+        assert!((est - c).abs() <= 5.0 * se, "cov[{ij}] = {est}");
     }
+    let norm = |v: &[f64; 3]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
     for _ in 0..10_000 {
-        let mut s = [0.0_f64; 3];
+        let (mut s, mut b) = ([0.0_f64; 3], [0.0_f64; 3]);
         unit_sphere(&mut s, &mut g).expect("sphere");
-        let norm = s.iter().map(|x| x * x).sum::<f64>().sqrt();
-        assert!((norm - 1.0).abs() <= 4.0 * f64::EPSILON, "{norm}");
-        let mut b = [0.0_f64; 3];
         unit_ball(&mut b, &mut g).expect("ball");
-        assert!(b.iter().map(|x| x * x).sum::<f64>().sqrt() <= 1.0, "{b:?}");
+        assert!((norm(&s) - 1.0).abs() <= 4.0 * f64::EPSILON && norm(&b) <= 1.0, "{s:?} {b:?}");
     }
 }
 
-/// D4.13: the same words give the same sample; an inversion sampler takes one word.
+/// D4.13: the same words give the same sample and word count (every continuous law sampler); an
+/// inversion sampler takes one side word, then the words of one uniform_fine (its stub doc).
 #[test]
 fn d4_13_determinism_and_word_counts() {
-    type Draw = fn(&mut Tally) -> Result<f64, Error>;
-    // The first 6 are inversion samplers.
-    let draws: [Draw; 10] = [
-        |g| exponential(2.0, g),
-        |g| weibull(1.5, 2.0, g),
-        |g| gumbel(0.5, 2.0, g),
-        |g| logistic(0.5, 2.0, g),
-        |g| cauchy(0.0, 1.0, g),
-        |g| pareto(2.0, 1.5, g),
-        |g| standard_normal(g),
-        |g| gamma(2.25, 1.5, g),
-        |g| beta(1.5, 2.5, g),
-        |g| student_t(4.0, g),
-    ];
     for seed in 0..500_u64 {
-        // Stub doc of inversion: one side word, then the words of one uniform_fine.
-        let mut u = rng::SplitMix64::new(seed);
-        u.next_u64();
-        let mut u = Tally(u, 0);
+        let mut u = tally(Some(0), seed);
         let _: f64 = uniform_fine(&mut u);
-        for (i, f) in draws.iter().enumerate() {
-            let mut a = Tally(rng::SplitMix64::new(seed), 0);
-            let mut b = Tally(rng::SplitMix64::new(seed), 0);
-            let (x, y) = (f(&mut a).expect("a"), f(&mut b).expect("b"));
-            assert_eq!(
-                (x.to_bits(), a.1),
-                (y.to_bits(), b.1),
-                "draw {i} seed {seed}"
-            );
-            assert!(
-                a.1 >= 1 && (i >= 6 || a.1 == 1 + u.1),
-                "draw {i} seed {seed}"
-            );
+        for (i, (name, _, f)) in continuous_laws().into_iter().enumerate() {
+            let (mut a, mut b) = (tally(None, seed), tally(None, seed));
+            let (x, y) = (f(&mut a).expect(name), f(&mut b).expect(name));
+            assert_eq!((x.to_bits(), a.2), (y.to_bits(), b.2), "{name} seed {seed}");
+            assert!(a.2 >= 1 && (i >= 6 || a.2 == u.2), "{name} seed {seed}");
         }
     }
 }
