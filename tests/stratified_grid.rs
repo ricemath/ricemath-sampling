@@ -194,6 +194,64 @@ fn main() {
 }
 "#;
 
+/// Where the consumer finds the crate library, and the target it must compile for.
+struct ConsumerBuild {
+    profile: std::path::PathBuf,
+    target: Option<String>,
+}
+
+/// Reads the build of this test binary from its own path: the profile directory is the nearest
+/// ancestor that holds Cargo's `.cargo-lock`; it is `<target-dir>/<profile>` on the host and
+/// `<target-dir>/<triple>/<profile>` with `--target`.
+fn consumer_build_from(executable: &std::path::Path) -> ConsumerBuild {
+    let profile = executable
+        .ancestors()
+        .find(|directory| directory.join(".cargo-lock").is_file())
+        .unwrap()
+        .to_path_buf();
+    let above = profile.parent().unwrap();
+    let target = (!above.join("CACHEDIR.TAG").exists())
+        .then(|| above.file_name().unwrap().to_string_lossy().into_owned());
+    ConsumerBuild { profile, target }
+}
+
+fn consumer_build() -> ConsumerBuild {
+    consumer_build_from(&std::env::current_exe().unwrap())
+}
+
+/// Reads `CARGO_TARGET_<TRIPLE>_<KEY>`, the setting Cargo itself uses for that target.
+fn target_setting(target: &str, key: &str) -> Option<String> {
+    let triple = target.to_uppercase().replace(['-', '.'], "_");
+    std::env::var(format!("CARGO_TARGET_{triple}_{key}"))
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+}
+
+// Given a test binary built with or without `--target`, the consumer build uses its profile
+// directory and its target triple (a cross build keeps its libraries under the triple).
+#[test]
+fn consumer_build_follows_the_test_binary_target() {
+    let base = std::env::temp_dir().join(format!("stratified-grid-layout-{}", std::process::id()));
+    let target_dir = base.join("target");
+    let cross = target_dir.join("s390x-unknown-linux-gnu/debug/build/ricemath-sampling/0/out");
+    let host = target_dir.join("debug/deps");
+    std::fs::create_dir_all(&cross).unwrap();
+    std::fs::create_dir_all(&host).unwrap();
+    std::fs::write(target_dir.join("CACHEDIR.TAG"), "Signature: 8a477f597d28d172789f06886806bc55\n")
+        .unwrap();
+    std::fs::write(target_dir.join("s390x-unknown-linux-gnu/debug/.cargo-lock"), "").unwrap();
+    std::fs::write(target_dir.join("debug/.cargo-lock"), "").unwrap();
+    let build = consumer_build_from(&cross.join("stratified_grid-0"));
+    assert_eq!(build.profile, target_dir.join("s390x-unknown-linux-gnu/debug"));
+    assert_eq!(build.target.as_deref(), Some("s390x-unknown-linux-gnu"));
+    let build = consumer_build_from(&host.join("stratified_grid-0"));
+    assert_eq!(build.profile, target_dir.join("debug"));
+    assert_eq!(build.target, None);
+    std::fs::remove_dir_all(&base).unwrap();
+    let own = consumer_build();
+    assert!(own.profile.join("deps").is_dir());
+}
+
 // Given either legacy Rust name, compiling a consumer reports its canonical replacement.
 #[test]
 fn rust_names_preserve_fixture_bits_and_report_replacements() {
