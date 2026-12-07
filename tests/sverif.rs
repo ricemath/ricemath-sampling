@@ -768,6 +768,7 @@ fn to_f(v: u64) -> f64 {
     f64::from(u32::try_from(v).unwrap_or(u32::MAX))
 }
 
+use std::fmt::Write as _;
 use std::path::Path;
 type Res = Result<f64, Error>;
 /// One law sampler: a draw from a fixed-seed source.
@@ -778,7 +779,7 @@ type Law = fn(&mut Tally) -> Res;
 fn law_file(dir: &Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut Tally) -> Res) {
     let (mut g, mut text) = (tally(None, seed), format!("{head}\n"));
     for _ in 0..100_000 {
-        text += &format!("{:e}\n", f(&mut g).expect(name));
+        writeln!(text, "{:e}", f(&mut g).expect(name)).expect("format");
     }
     std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
 }
@@ -812,7 +813,11 @@ fn flat(n: usize) -> String {
 fn law_tests_ks_and_chi_squared_with_scipy() {
     let python = || std::process::Command::new("python3");
     let check = ["-c", "import scipy, numpy, mpmath"];
-    if !python().args(check).output().is_ok_and(|o| o.status.success()) {
+    if !python()
+        .args(check)
+        .output()
+        .is_ok_and(|o| o.status.success())
+    {
         return;
     }
     let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
@@ -871,7 +876,7 @@ fn continuous_laws() -> [(&'static str, &'static str, Law); 25] {
 }
 
 /// Discrete samplers (D2.16, D4.6 to D4.8): chisquare against the scipy pmf or the weights.
-fn discrete_law_files(dir: &std::path::Path) {
+fn discrete_law_files(dir: &Path) {
     use ricemath_sampling::alias::{alias_build, alias_sample};
     use ricemath_sampling::bernoulli::{
         bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, poisson,
@@ -963,7 +968,10 @@ fn d4_3_identities_on_the_same_words() {
         assert!((y - (m + s * z)).abs() <= 4.0 * f64::EPSILON * (m.abs() + (s * z).abs()));
         let e1: f64 = exponential(1.0, &mut g(seed)).expect("e1");
         let er = exponential(2.5, &mut g(seed)).expect("er");
-        assert!((er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(), "{er}");
+        assert!(
+            (er - e1 / 2.5).abs() <= 4.0 * f64::EPSILON * er.abs(),
+            "{er}"
+        );
     }
 }
 
@@ -1048,7 +1056,7 @@ fn d4_12_matrices_and_norms() {
 }
 
 /// D4.13: the same words give the same sample and word count (every continuous law sampler); an
-/// inversion sampler takes one side word, then the words of one uniform_fine (its stub doc).
+/// inversion sampler takes one side word, then the words of one `uniform_fine` (its stub doc).
 #[test]
 fn d4_13_determinism_and_word_counts() {
     for seed in 0..500_u64 {
