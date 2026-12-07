@@ -53,7 +53,7 @@ the existing bindings are generated from the specs (to be checked by the row).
 
 ## Draft specs
 
-Six drafts are in `docs/sverif/proposed/` (`status: proposed`, same fields as `spec/`). They are not in
+Five drafts are in `docs/sverif/proposed/` (`status: proposed`, same fields as `spec/`). They are not in
 `spec/`, so `tools/check_specs.py` does not read them.
 
 ## Ranked list (best first) and what to decide before work starts
@@ -63,6 +63,5 @@ Six drafts are in `docs/sverif/proposed/` (`status: proposed`, same fields as `s
 3. `laplace` (`proposed/laplace.yaml`): decide that it sits in `inversion.rs` with the same deep-tail form (side bit, `p = uniform_fine / 2`).
 4. `negative_binomial` (`proposed/negative_binomial.yaml`): decide the real `r` and the draw order (the gamma words, then the Poisson words).
 5. `shuffle_partial` (`proposed/shuffle_partial.yaml`): decide that the prefix equals that of `shuffle` for the same words.
-6. `von_mises` (`proposed/von_mises.yaml`): decide the proposal (wrapped Cauchy) and read the paper first; the largest of the six.
 
-Not drafted, in order of value: 7 `gamma_rate` (decide the name), 8 `alias_sample_many` (decide the word order), 9 `weighted_choose_k` (decide the output order), 10 public generator (owner decision 1 of the seed), 11 `zipf`, 12 `multivariate_t`, 13 `latin_hypercube_maximin`, 14 `stable`, 15 `wishart`, 16 `orthogonal_array`, 17 sobol and halton (another crate).
+Not drafted, in order of value: 6 `von_mises` (decide the proposal, wrapped Cauchy, and read the paper first; the largest), 7 `gamma_rate` (decide the name), 8 `alias_sample_many` (decide the word order), 9 `weighted_choose_k` (decide the output order), 10 public generator (owner decision 1 of the seed), 11 `zipf`, 12 `multivariate_t`, 13 `latin_hypercube_maximin`, 14 `stable`, 15 `wishart`, 16 `orthogonal_array`, 17 sobol and halton (another crate).
