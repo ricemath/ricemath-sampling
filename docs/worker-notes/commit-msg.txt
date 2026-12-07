@@ -1,3 +1,24 @@
-SAMPLING-NPM-PACKAGE-AND-TRUSTED-PUBLISH-JOB: npm package files, load() with no argument, npm.yml (wip)
+SAMPLING-NPM-PACKAGE-AND-TRUSTED-PUBLISH-JOB: npm package @ricemath/sampling and trusted publish job
+
+- wasm/js/package.json: no "private"; version 0.1.0 (root Cargo.toml); "files", publishConfig,
+  repository (directory wasm/js), engines node >=22.
+- wasm/js/sampling.js and .d.ts: load() with no argument loads sampling.wasm next to sampling.js
+  (node:fs/promises + fileURLToPath for file: URLs, fetch otherwise); load(bytes) unchanged.
+- wasm/build-npm.sh: cargo build --release --target wasm32-unknown-unknown, copies the .wasm and
+  LICENSE-MIT, LICENSE-APACHE, NOTICE into wasm/js/ (all git-ignored).
+- wasm/js/README.md, docs/wasm.md npm section.
+- .github/workflows/npm.yml: tags npm-v* and workflow_dispatch, id-token: write, npm@11, build,
+  replay, package test, npm publish --access public; no token secret; actions pinned by sha.
+- wasm/tests/package.mjs: npm pack, offline install, load() and load(bytes) against a fixture row.
+
+npm pack file list (@ricemath/sampling@0.1.0, 8 files):
+  LICENSE-APACHE
+  LICENSE-MIT
+  NOTICE
+  README.md
+  package.json
+  sampling.d.ts
+  sampling.js
+  sampling.wasm
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
