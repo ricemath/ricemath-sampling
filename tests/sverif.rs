@@ -2647,3 +2647,42 @@ fn d4_13_word_counts_of_the_other_samplers() {
     r.expect("zero weight");
     assert_eq!(g.1, 0);
 }
+
+#[test]
+fn d2_14_f32_against_rounded_f64_on_the_same_words() {
+    type Pair = (
+        &'static str,
+        fn(&mut rng::SplitMix64) -> Result<f64, Error>,
+        fn(&mut rng::SplitMix64) -> Result<f32, Error>,
+    );
+    let pairs: [Pair; 6] = [
+        (
+            "exponential",
+            |g| exponential(1.5, g),
+            |g| exponential(1.5, g),
+        ),
+        (
+            "logistic",
+            |g| logistic(0.5, 2.0, g),
+            |g| logistic(0.5, 2.0, g),
+        ),
+        ("cauchy", |g| cauchy(0.5, 2.0, g), |g| cauchy(0.5, 2.0, g)),
+        ("gumbel", |g| gumbel(0.5, 2.0, g), |g| gumbel(0.5, 2.0, g)),
+        ("pareto", |g| pareto(2.0, 3.0, g), |g| pareto(2.0, 3.0, g)),
+        (
+            "weibull",
+            |g| weibull(1.5, 2.0, g),
+            |g| weibull(1.5, 2.0, g),
+        ),
+    ];
+    let eps = f64::from(f32::EPSILON);
+    for (name, f64_law, f32_law) in pairs {
+        for seed in 0..2_000_u64 {
+            let x = f64_law(&mut rng::SplitMix64::new(seed)).expect(name);
+            let y = f64::from(f32_law(&mut rng::SplitMix64::new(seed)).expect(name));
+            // The f32 sample may differ from the rounded f64 sample by the 64 eps scale bound.
+            let tol = 64.0 * eps * x.abs().max(1.0);
+            assert!((y - x).abs() <= tol, "{name} seed {seed}: f32 {y}, f64 {x}");
+        }
+    }
+}
