@@ -550,15 +550,19 @@ fn to_f(v: u64) -> f64 {
     f64::from(u32::try_from(v).unwrap_or(u32::MAX))
 }
 
+use std::path::Path;
+type Res = Result<f64, Error>;
 /// One law sampler: a draw from a fixed-seed source.
-type Law = fn(&mut Tally) -> Result<f64, Error>;
+type Law = fn(&mut Tally) -> Res;
 
 /// Write 1e5 draws (D2.16) to a sample file for `tools/sverif/fresh_points.py --law`: the head
 /// line, then the values.
-fn law_file(dir: &std::path::Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut Tally) -> Result<f64, Error>) {
-    let mut g = tally(None, seed);
-    let v: Vec<String> = (0..100_000).map(|_| format!("{:e}", f(&mut g).expect(name))).collect();
-    std::fs::write(dir.join(format!("{name}.txt")), format!("{head}\n{}\n", v.join("\n"))).expect("write sample");
+fn law_file(dir: &Path, name: &str, head: &str, seed: u64, mut f: impl FnMut(&mut Tally) -> Res) {
+    let (mut g, mut text) = (tally(None, seed), format!("{head}\n"));
+    for _ in 0..100_000 {
+        text += &format!("{:e}\n", f(&mut g).expect(name));
+    }
+    std::fs::write(dir.join(format!("{name}.txt")), text).expect("write sample");
 }
 
 /// Rank of a permutation of 0..n (Lehmer code).
@@ -589,8 +593,8 @@ fn flat(n: usize) -> String {
 #[test]
 fn law_tests_ks_and_chi_squared_with_scipy() {
     let python = || std::process::Command::new("python3");
-    let probe = python().args(["-c", "import scipy, numpy, mpmath"]).output();
-    if !probe.is_ok_and(|o| o.status.success()) {
+    let check = ["-c", "import scipy, numpy, mpmath"];
+    if !python().args(check).output().is_ok_and(|o| o.status.success()) {
         return;
     }
     let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
