@@ -42,7 +42,18 @@ builds Linux, macOS and Windows wheels with maturin-action as an artifact.
 
 ### Call overhead: ctypes and pyo3
 
-CALL_OVERHEAD_NOTE
+A ctypes call converts each argument, builds a C callback for the random words and decodes the
+status and detail in Python; a pyo3 call does this in compiled code. One measurement on the
+release wheel (x86_64 Linux, CPython 3.14, `timeit`, best of 5 runs of 200000 calls, with other
+builds running on the machine, so only the ratio is meaningful):
+
+| Call | ctypes | pyo3 | ratio |
+| --- | --- | --- | --- |
+| `uniform_open(bits)` | 21476 ns | 328 ns | 65 |
+| `exponential(1.5, rng)` with an iterator of words | 28514 ns | 5822 ns | 4.9 |
+
+The pyo3 gain is largest for calls without a random-word source; with a source, the Python
+iterator or callable is called for each word in both layers.
 
 ## Why ctypes
 
