@@ -529,3 +529,632 @@ fn conservation_and_bounds_with_fixed_seeds() {
         assert!(h >= lo && h <= draws.min(succ), "h = {h}");
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// SVERIF fix R2-2 (finding F1): infinity, subnormal and range end tests (D3.2, D3.4, D3.5,
+// D3.8 to D3.10, D3.16 to D3.20).
+// ---------------------------------------------------------------------------------------------
+
+/// A source that gives 0, then u64::MAX, then 0, and so on.
+struct Alternating(bool);
+impl RandomSource for Alternating {
+    fn next_u64(&mut self) -> u64 {
+        self.0 = !self.0;
+        if self.0 {
+            0
+        } else {
+            u64::MAX
+        }
+    }
+}
+
+/// Ok must hold a finite value; an error must be NoValue, InvalidInput or NoConvergence.
+fn sane<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>, what: &str) {
+    match r {
+        Ok(v) => assert!(v.is_finite(), "{what}: Ok({v:?}) is not finite"),
+        Err(Error::NoValue { .. } | Error::InvalidInput { .. } | Error::NoConvergence { .. }) => {}
+        Err(e) => panic!("{what}: {e:?}"),
+    }
+}
+
+/// The value is accepted: Ok (finite) or NoValue, never InvalidInput.
+fn accepted<T: ricemath_sampling::Float + core::fmt::Debug>(r: Result<T, Error>, what: &str) {
+    match r {
+        Ok(v) => assert!(v.is_finite(), "{what}: Ok({v:?}) is not finite"),
+        Err(Error::NoValue { .. } | Error::NoConvergence { .. }) => {}
+        Err(e) => panic!("{what}: expected accepted, got {e:?}"),
+    }
+}
+
+macro_rules! infinity_checks {
+    ($t:ty) => {{
+        use ricemath_sampling::alias::alias_weights_from_float;
+        use ricemath_sampling::bernoulli::{binomial, geometric, multinomial, poisson};
+        use ricemath_sampling::gamma::{dirichlet, fisher_f};
+        use ricemath_sampling::normal::{
+            cholesky_lower, multivariate_normal, normal_between, normal_truncated,
+        };
+        use ricemath_sampling::subset::reservoir_skip_next;
+        use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+        use ricemath_sampling::bernoulli;
+        let one: $t = 1.0;
+        let zero: $t = 0.0;
+        let mut c = Counting(0);
+        for x in [<$t>::INFINITY, <$t>::NEG_INFINITY] {
+            let t = stringify!($t);
+            names(exponential(x, &mut c), "rate", t);
+            names(weibull(x, one, &mut c), "shape", t);
+            names(weibull(one, x, &mut c), "scale", t);
+            names(gumbel(x, one, &mut c), "location", t);
+            names(gumbel(zero, x, &mut c), "scale", t);
+            names(logistic(x, one, &mut c), "location", t);
+            names(logistic(zero, x, &mut c), "scale", t);
+            names(cauchy(x, one, &mut c), "location", t);
+            names(cauchy(zero, x, &mut c), "scale", t);
+            names(pareto(x, one, &mut c), "shape", t);
+            names(pareto(one, x, &mut c), "scale", t);
+            names(gamma(x, one, &mut c), "shape", t);
+            names(gamma(one, x, &mut c), "scale", t);
+            names(beta(x, one, &mut c), "a", t);
+            names(beta(one, x, &mut c), "b", t);
+            names(chi_squared(x, &mut c), "degrees_of_freedom", t);
+            names(student_t(x, &mut c), "degrees_of_freedom", t);
+            names(fisher_f(x, one, &mut c), "d1", t);
+            names(fisher_f(one, x, &mut c), "d2", t);
+            names(dirichlet(&[one, x], &mut [zero; 2], &mut c), "alpha", t);
+            names(normal(x, one, &mut c), "mean", t);
+            names(normal(zero, x, &mut c), "standard_deviation", t);
+            names(normal_tail(x, &mut c), "a", t);
+            names(normal_between(x, one, zero, one, &mut c), "mean", t);
+            names(normal_between(zero, x, zero, one, &mut c), "std_dev", t);
+            names(poisson(x, &mut c), "mean", t);
+            names(binomial(5, x, &mut c), "p", t);
+            names(bernoulli(x, &mut c), "p", t);
+            names(geometric(x, &mut c), "p", t);
+            names(multinomial(5, &[one, x], &mut [0; 2], &mut c), "weights", t);
+            let mut w = x;
+            names(reservoir_skip_next(3, &mut w, &mut c), "w", t);
+            names(
+                weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 7, x, &mut c),
+                "weight",
+                t,
+            );
+            names(alias_weights_from_float(&[one, x], &mut [0; 2]), "weights", t);
+            names(
+                cholesky_lower(&[one, zero, zero, x], 2, &mut [zero; 4]),
+                "covariance",
+                t,
+            );
+            names(
+                multivariate_normal(&[zero, x], &[one, zero, zero, one], &mut [zero; 2], &mut c),
+                "mean",
+                t,
+            );
+        }
+        assert_eq!(c.0, 0, "a word was drawn before an infinity check");
+        // normal_truncated and normal_between: the range_note allows infinite ends.
+        let inf = <$t>::INFINITY;
+        let mut g = rng::SplitMix64::new(77);
+        for (lo, hi) in [(-inf, inf), (-inf, -one), (one, inf), (zero, inf)] {
+            let v = normal_truncated(lo, hi, &mut g).expect("infinite end allowed");
+            assert!(v.is_finite() && v >= lo && v <= hi, "{lo} {hi}: {v}");
+            let v = normal_between(zero, one, lo, hi, &mut g).expect("infinite end allowed");
+            assert!(v.is_finite() && v >= lo && v <= hi, "{lo} {hi}: {v}");
+        }
+        names(normal_truncated(inf, inf, &mut g), "upper", "inf, inf");
+        names(normal_truncated(-inf, -inf, &mut g), "upper", "-inf, -inf");
+    }};
+}
+
+#[test]
+fn infinite_inputs_name_the_argument_or_are_accepted() {
+    infinity_checks!(f64);
+    infinity_checks!(f32);
+}
+
+macro_rules! subnormal_checks {
+    ($t:ty, $small:expr, $large:expr) => {{
+        use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
+        use ricemath_sampling::bernoulli::{binomial, geometric, multinomial, poisson};
+        use ricemath_sampling::gamma::{dirichlet, fisher_f};
+        use ricemath_sampling::normal::{
+            cholesky_lower, multivariate_normal, normal_between, normal_truncated,
+        };
+        use ricemath_sampling::subset::reservoir_skip_next;
+        use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+        let one: $t = 1.0;
+        let zero: $t = 0.0;
+        let small: $t = <$t>::from_bits($small);
+        let large: $t = <$t>::from_bits($large);
+        assert!(small > zero && large < <$t>::MIN_POSITIVE && !large.is_normal());
+        for s in [small, large, -small, -large] {
+            for seed in 0..4_u64 {
+                let g = &mut rng::SplitMix64::new(seed);
+                sane(exponential(s, g), "exponential");
+                sane(weibull(s, one, g), "weibull shape");
+                sane(weibull(one, s, g), "weibull scale");
+                sane(gumbel(s, one, g), "gumbel loc");
+                sane(gumbel(zero, s, g), "gumbel scale");
+                sane(logistic(s, one, g), "logistic loc");
+                sane(logistic(zero, s, g), "logistic scale");
+                sane(cauchy(s, one, g), "cauchy loc");
+                sane(cauchy(zero, s, g), "cauchy scale");
+                sane(pareto(s, one, g), "pareto shape");
+                sane(pareto(one, s, g), "pareto scale");
+                sane(gamma(s, one, g), "gamma shape");
+                sane(gamma(one, s, g), "gamma scale");
+                sane(beta(s, one, g), "beta a");
+                sane(beta(one, s, g), "beta b");
+                sane(chi_squared(s, g), "chi_squared");
+                sane(student_t(s, g), "student_t");
+                sane(fisher_f(s, one, g), "fisher_f d1");
+                sane(fisher_f(one, s, g), "fisher_f d2");
+                sane(normal(s, one, g), "normal mean");
+                sane(normal(zero, s, g), "normal sd");
+                sane(normal_tail(s, g), "normal_tail");
+                sane(normal_truncated(s, one, g), "truncated lo");
+                sane(normal_truncated(zero, s, g), "truncated hi");
+                sane(normal_between(s, one, zero, one, g), "between mean");
+                sane(normal_between(zero, s, zero, one, g), "between sd");
+                sane(normal_between(zero, one, zero, s, g), "between hi");
+                let mut p = [zero; 2];
+                match dirichlet(&[s, one], &mut p, g) {
+                    Ok(()) => assert!(p.iter().all(|v| v.is_finite()), "dirichlet {p:?}"),
+                    Err(e) => sane::<$t>(Err(e), "dirichlet"),
+                }
+                let _ = poisson(s, g).map_err(|e| sane::<$t>(Err(e), "poisson"));
+                let _ = binomial(9, s, g).map_err(|e| sane::<$t>(Err(e), "binomial"));
+                let _ = bernoulli(s, g).map_err(|e| sane::<$t>(Err(e), "bernoulli"));
+                let _ = geometric(s, g).map_err(|e| sane::<$t>(Err(e), "geometric"));
+                let _ = multinomial(9, &[s, one], &mut [0; 2], g)
+                    .map_err(|e| sane::<$t>(Err(e), "multinomial"));
+                let mut w = s;
+                let _ = reservoir_skip_next(3, &mut w, g)
+                    .map_err(|e| sane::<$t>(Err(e), "skip_next"));
+                let mut keys = [zero; 2];
+                let _ = weighted_reservoir_offer(&mut [0; 2], &mut keys, &mut 0, 1, s, g)
+                    .map_err(|e| sane::<$t>(Err(e), "weighted_reservoir"));
+                assert!(keys.iter().all(|k| !k.is_nan()), "weighted keys {keys:?}");
+                let _ = alias_weights_from_float(&[s, one], &mut [0; 2])
+                    .map_err(|e| sane::<$t>(Err(e), "alias_weights"));
+                let _ = alias_build_float(&[s, one], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2])
+                    .map_err(|e| sane::<$t>(Err(e), "alias_build_float"));
+                let mut l = [zero; 4];
+                match cholesky_lower(&[s, zero, zero, one], 2, &mut l) {
+                    Ok(()) => assert!(l.iter().all(|v| v.is_finite()), "cholesky {l:?}"),
+                    Err(e) => sane::<$t>(Err(e), "cholesky"),
+                }
+                let mut out = [zero; 2];
+                match multivariate_normal(&[s, zero], &[one, zero, zero, s], &mut out, g) {
+                    Ok(()) => assert!(out.iter().all(|v| v.is_finite()), "mvn {out:?}"),
+                    Err(e) => sane::<$t>(Err(e), "multivariate_normal"),
+                }
+            }
+        }
+    }};
+}
+
+#[test]
+fn subnormal_inputs_never_give_nan_as_ok() {
+    subnormal_checks!(f64, 1, 0x000F_FFFF_FFFF_FFFF);
+    subnormal_checks!(f32, 1, 0x007F_FFFF);
+}
+
+macro_rules! range_end_checks {
+    ($t:ty, $m:expr) => {{
+        use ricemath_sampling::bernoulli::{binomial, geometric, poisson};
+        use ricemath_sampling::gamma::fisher_f;
+        use ricemath_sampling::normal::{normal_between, normal_truncated};
+        use ricemath_sampling::subset::reservoir_skip_next;
+        use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+        let one: $t = 1.0;
+        let zero: $t = 0.0;
+        let tiny: $t = <$t>::from_bits(1);
+        let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
+        let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
+        let g = &mut rng::SplitMix64::new(4242);
+        // "finite > 0": largest rejected 0 (and -0), smallest accepted from_bits(1).
+        for (bad, name) in [(zero, "0"), (-zero, "-0")] {
+            names(exponential(bad, g), "rate", name);
+            names(weibull(bad, one, g), "shape", name);
+            names(weibull(one, bad, g), "scale", name);
+            names(gumbel(zero, bad, g), "scale", name);
+            names(logistic(zero, bad, g), "scale", name);
+            names(cauchy(zero, bad, g), "scale", name);
+            names(pareto(bad, one, g), "shape", name);
+            names(pareto(one, bad, g), "scale", name);
+            names(gamma(bad, one, g), "shape", name);
+            names(gamma(one, bad, g), "scale", name);
+            names(beta(bad, one, g), "a", name);
+            names(beta(one, bad, g), "b", name);
+            names(chi_squared(bad, g), "degrees_of_freedom", name);
+            names(student_t(bad, g), "degrees_of_freedom", name);
+            names(fisher_f(bad, one, g), "d1", name);
+            names(fisher_f(one, bad, g), "d2", name);
+            names(normal_between(zero, bad, zero, one, g), "std_dev", name);
+            names(geometric(bad, g), "p", name);
+        }
+        accepted(exponential(tiny, g), "exponential");
+        accepted(weibull(tiny, one, g), "weibull shape");
+        accepted(weibull(one, tiny, g), "weibull scale");
+        accepted(gumbel(zero, tiny, g), "gumbel");
+        accepted(logistic(zero, tiny, g), "logistic");
+        accepted(cauchy(zero, tiny, g), "cauchy");
+        accepted(pareto(tiny, one, g), "pareto shape");
+        accepted(pareto(one, tiny, g), "pareto scale");
+        accepted(gamma(tiny, one, g), "gamma shape");
+        accepted(gamma(one, tiny, g), "gamma scale");
+        accepted(beta(tiny, one, g), "beta a");
+        accepted(beta(one, tiny, g), "beta b");
+        accepted(chi_squared(tiny, g), "chi_squared");
+        accepted(student_t(tiny, g), "student_t");
+        accepted(fisher_f(tiny, one, g), "fisher_f d1");
+        accepted(fisher_f(one, tiny, g), "fisher_f d2");
+        accepted(normal_between(zero, tiny, zero, one, g), "between sd");
+        assert!(matches!(geometric(tiny, g), Ok(_) | Err(Error::NoValue { .. })));
+        // normal: standard_deviation >= 0; normal_tail: 0 <= a <= 2^32.
+        assert_eq!(normal(one, zero, g).expect("sd 0"), one);
+        names(normal(one, -tiny, g), "standard_deviation", "sd -tiny");
+        accepted(normal_tail(zero, g), "a = 0");
+        names(normal_tail(-tiny, g), "a", "a = -tiny");
+        let a_max: $t = 4_294_967_296.0;
+        let v = normal_tail(a_max, g).expect("a = 2^32");
+        assert!(v >= a_max, "{v}");
+        names(normal_tail(up(a_max), g), "a", "a above 2^32");
+        // bernoulli p in [0, 1], geometric p in (0, 1], binomial p in [0, 1].
+        bernoulli(zero, g).expect("p = 0");
+        bernoulli(-zero, g).expect("p = -0");
+        names(bernoulli(-tiny, g), "p", "p = -tiny");
+        assert!(bernoulli(one, g).expect("p = 1"));
+        names(bernoulli(up(one), g), "p", "p above 1");
+        assert_eq!(geometric(one, g).expect("p = 1"), 0);
+        names(geometric(up(one), g), "p", "geometric p above 1");
+        assert_eq!(binomial(7, one, g).expect("p = 1"), 7);
+        assert_eq!(binomial(7, zero, g).expect("p = 0"), 0);
+        names(binomial(7, up(one), g), "p", "binomial p above 1");
+        names(binomial(7, -tiny, g), "p", "binomial p = -tiny");
+        // binomial n < 2^M and poisson mean in [0, 2^M).
+        let m: u64 = 1 << $m;
+        binomial(m - 1, zero, g).expect("n = 2^M - 1");
+        names(binomial(m, zero, g), "n", "n = 2^M");
+        assert_eq!(poisson(zero, g).expect("mean 0"), 0);
+        names(poisson(-tiny, g), "mean", "mean -tiny");
+        let limit = m as $t;
+        poisson(down(limit), g).expect("mean below 2^M");
+        names(poisson(limit, g), "mean", "mean 2^M");
+        // reservoir_skip_next: 0 < w < 1.
+        for bad in [zero, one] {
+            let mut w = bad;
+            names(reservoir_skip_next(3, &mut w, g), "w", "w end");
+        }
+        for good in [tiny, down(one)] {
+            let mut w = good;
+            match reservoir_skip_next(3, &mut w, g) {
+                Ok(_) | Err(Error::NoValue { .. }) => {}
+                other => panic!("w = {good}: {other:?}"),
+            }
+        }
+        // weighted_reservoir weight finite >= 0.
+        weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 1, zero, g).expect("0");
+        names(
+            weighted_reservoir_offer(&mut [0; 2], &mut [zero; 2], &mut 0, 1, -tiny, g),
+            "weight",
+            "weight -tiny",
+        );
+        // normal_truncated: lower < upper.
+        let v = normal_truncated(down(one), one, g).expect("lower just below upper");
+        assert!(v >= down(one) && v <= one);
+        names(normal_truncated(one, one, g), "upper", "lower = upper");
+    }};
+}
+
+#[test]
+fn range_note_ends_on_both_sides() {
+    range_end_checks!(f64, 53);
+    range_end_checks!(f32, 24);
+}
+
+#[test]
+fn f32_overflow_is_an_error_where_f64_is_ok() {
+    let big = 1e300_f64;
+    #[allow(clippy::cast_possible_truncation)]
+    let big32 = big as f32;
+    assert!(big32.is_infinite());
+    let g = &mut rng::SplitMix64::new(8);
+    assert!(weibull(1.0, big, g).expect("f64").is_finite());
+    names(weibull(1.0, big32, g), "scale", "weibull f32");
+    assert!(gamma(1.0, big, g).expect("f64").is_finite());
+    names(gamma(1.0, big32, g), "scale", "gamma f32");
+    assert!(normal(big, 1.0, g).expect("f64").is_finite());
+    names(normal(big32, 1.0, g), "mean", "normal f32");
+    assert!(exponential(1.0 / big, g).expect("f64").is_finite());
+    #[allow(clippy::cast_possible_truncation)]
+    let small32 = (1.0 / big) as f32;
+    names(exponential(small32, g), "rate", "exponential f32 rate 0");
+    // f32 scale MAX overflows on most words: NoValue, never an infinite Ok.
+    for seed in 0..50 {
+        let g = &mut rng::SplitMix64::new(seed);
+        accepted(normal(0.0, f32::MAX, g), "normal f32 MAX");
+        accepted(exponential(f32::MIN_POSITIVE, g), "exponential f32 tiny rate");
+    }
+}
+
+#[test]
+fn ziggurat_tail_and_normal_tail_beyond_12_5() {
+    let g = &mut rng::SplitMix64::new(99);
+    let (mut big, mut mid, mut small) = (0, 0, 0);
+    for _ in 0..200_000 {
+        let z: f64 = standard_normal(g).expect("z");
+        assert!(z.is_finite());
+        let a = z.abs();
+        if a > 3.5 {
+            big += 1;
+        } else if a > 1.0 {
+            mid += 1;
+        } else {
+            small += 1;
+        }
+    }
+    // P(|z| > 3.5) = 4.65e-4: about 93 of 200000.
+    assert!(big > 40 && big < 160, "tail count {big}");
+    assert!(mid > 0 && small > 0);
+    for a in [12.5_f64, 13.0, 40.0] {
+        for _ in 0..100 {
+            let v = normal_tail(a, g).expect("tail");
+            assert!(v >= a && v.is_finite(), "{a}: {v}");
+        }
+    }
+    let v = normal_tail(12.5_f32, g).expect("tail f32");
+    assert!(v >= 12.5);
+}
+
+#[test]
+fn gamma_shape_switch_at_one_is_continuous() {
+    let below = f64::from_bits(1.0_f64.to_bits() - 1);
+    let above = f64::from_bits(1.0_f64.to_bits() + 1);
+    let n = 40_000;
+    let mut means = Vec::new();
+    for shape in [below, 1.0, above] {
+        let g = &mut rng::SplitMix64::new(555);
+        let mut sum = 0.0;
+        for _ in 0..n {
+            let v = gamma(shape, 1.0, g).expect("gamma");
+            assert!(v.is_finite() && v >= 0.0);
+            sum += v;
+        }
+        means.push(sum / f64::from(n));
+    }
+    // Mean is the shape (1); the standard error over 40000 draws is 0.005.
+    for m in &means {
+        assert!((m - 1.0).abs() < 0.03, "{means:?}");
+    }
+    let f_below = f32::from_bits(1.0_f32.to_bits() - 1);
+    let f_above = f32::from_bits(1.0_f32.to_bits() + 1);
+    for shape in [f_below, 1.0, f_above] {
+        let g = &mut rng::SplitMix64::new(1);
+        assert!(gamma(shape, 1.0, g).expect("f32").is_finite());
+    }
+}
+
+#[test]
+fn stratified_and_latin_hypercube_ends() {
+    let g = &mut rng::SplitMix64::new(6);
+    names(stratified::<f64, _>(&mut [], g), "out", "stratified 0");
+    let mut one = [9.0_f64];
+    stratified(&mut one, g).expect("one sample");
+    assert!((0.0..1.0).contains(&one[0]));
+    names(latin_hypercube::<f64, _>(0, &mut [], &mut [], g), "n", "lh n 0");
+    assert!(matches!(
+        latin_hypercube::<f64, _>(2, &mut [], &mut [0; 2], g),
+        Err(Error::InvalidInput { .. })
+    ));
+    let mut out = [0.0_f64; 3];
+    latin_hypercube(1, &mut out, &mut [0], g).expect("n 1, 3 dims");
+    assert!(out.iter().all(|v| (0.0..1.0).contains(v)));
+    names(latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 1], g), "perm", "short perm");
+    names(latin_hypercube(2, &mut [0.0_f64; 4], &mut [0; 3], g), "perm", "long perm");
+    assert!(matches!(
+        latin_hypercube(2, &mut [0.0_f64; 3], &mut [0; 2], g),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+    assert!(matches!(
+        latin_hypercube(2, &mut [0.0_f32; 5], &mut [0; 2], g),
+        Err(Error::InvalidInput { name: "out", .. })
+    ));
+}
+
+#[test]
+fn weighted_reservoir_ends() {
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    let mut c = Counting(0);
+    let (mut items, mut keys, mut len) = ([0_u64; 2], [0.0_f64; 2], 0_usize);
+    weighted_reservoir_offer(&mut items, &mut keys, &mut len, 5, 0.0, &mut c).expect("weight 0");
+    assert_eq!(c.0, 0, "weight 0 drew a word");
+    assert_eq!(len, 0, "weight 0 entered the reservoir");
+    for bad in [-1.0, f64::NAN, f64::INFINITY, -f64::from_bits(1)] {
+        names(
+            weighted_reservoir_offer(&mut items, &mut keys, &mut len, 5, bad, &mut c),
+            "weight",
+            "bad weight",
+        );
+    }
+    let g = &mut rng::SplitMix64::new(3);
+    weighted_reservoir_offer(&mut items, &mut keys, &mut len, 5, f64::from_bits(1), g)
+        .expect("subnormal weight");
+    assert!(keys.iter().all(|k| !k.is_nan()));
+    names(
+        weighted_reservoir_offer::<f64, _>(&mut [], &mut [], &mut 0, 5, 1.0, g),
+        "items",
+        "capacity 0",
+    );
+}
+
+#[test]
+fn d1_4_range_ends() {
+    use ricemath_sampling::bernoulli::{binomial, hypergeometric, multinomial, poisson};
+    use ricemath_sampling::gamma::dirichlet;
+    use ricemath_sampling::normal::{cholesky_lower, normal_truncated, unit_sphere};
+    let mut c = Counting(0);
+    assert_eq!(poisson(0.0_f64, &mut c).expect("mean 0"), 0);
+    assert_eq!(binomial(0, 0.5_f64, &mut c).expect("n 0"), 0);
+    assert_eq!(binomial(9, 0.0_f64, &mut c).expect("p 0"), 0);
+    assert_eq!(binomial(9, 1.0_f64, &mut c).expect("p 1"), 9);
+    assert_eq!(hypergeometric(10, 4, 0, &mut c).expect("draws 0"), 0);
+    assert_eq!(hypergeometric(10, 4, 10, &mut c).expect("all"), 4);
+    assert_eq!(c.0, 0, "an endpoint drew a word");
+    let g = &mut rng::SplitMix64::new(17);
+    let mut out = [0_u64; 3];
+    multinomial(50, &[2.0_f64, 3.0, 5.0], &mut out, g).expect("sum 10");
+    assert_eq!(out.iter().sum::<u64>(), 50);
+    let mut p = [0.0_f64; 3];
+    dirichlet(&[0.1, 0.2, 0.05], &mut p, g).expect("alpha below 1");
+    assert!(p.iter().all(|v| (0.0..=1.0).contains(v)));
+    assert!((p.iter().sum::<f64>() - 1.0).abs() < 1e-12, "{p:?}");
+    names(
+        cholesky_lower(&[1.0_f64, 2.0, 2.0, 1.0], 2, &mut [0.0; 4]),
+        "covariance",
+        "not positive definite",
+    );
+    names(normal_truncated(2.0_f64, 2.0, g), "upper", "a = b");
+    for _ in 0..100 {
+        let v = normal_truncated(30.0_f64, 31.0, g).expect("far tail");
+        assert!((30.0..=31.0).contains(&v));
+        let v = normal_truncated(-31.0_f32, -30.0, g).expect("far tail f32");
+        assert!((-31.0..=-30.0).contains(&v));
+    }
+    names(unit_sphere::<f64, _>(&mut [], g), "out", "dimension 0");
+    let mut one = [0.0_f64];
+    unit_sphere(&mut one, g).expect("dimension 1");
+    assert!(one[0] == 1.0 || one[0] == -1.0, "{one:?}");
+}
+
+#[test]
+fn method_switches_keep_the_mean() {
+    use ricemath_sampling::bernoulli::{binomial, hypergeometric, poisson};
+    let g = &mut rng::SplitMix64::new(31);
+    let n = 20_000_u32;
+    for mean in [0.5_f64, 5.0, 9.9, 10.1, 15.0, 29.9, 30.1, 100.0, 1e4] {
+        let s: u64 = (0..n).map(|_| poisson(mean, g).expect("poisson")).sum();
+        let m = s as f64 / f64::from(n);
+        let se = (mean / f64::from(n)).sqrt();
+        assert!((m - mean).abs() < 6.0 * se, "poisson {mean}: {m}");
+    }
+    for (trials, p) in [(10_u64, 0.3_f64), (30, 0.5), (100, 0.1), (1000, 0.4), (1000, 0.9)] {
+        let s: u64 = (0..n).map(|_| binomial(trials, p, g).expect("binomial")).sum();
+        let mean = trials as f64 * p;
+        let se = (mean * (1.0 - p) / f64::from(n)).sqrt();
+        let m = s as f64 / f64::from(n);
+        assert!((m - mean).abs() < 6.0 * se, "binomial {trials} {p}: {m}");
+    }
+    for (pop, succ, draws) in [(100_u64, 30_u64, 10_u64), (100, 30, 90), (1000, 500, 400)] {
+        let s: u64 = (0..n)
+            .map(|_| hypergeometric(pop, succ, draws, g).expect("hypergeometric"))
+            .sum();
+        let mean = draws as f64 * succ as f64 / pop as f64;
+        let m = s as f64 / f64::from(n);
+        assert!((m - mean).abs() < 0.05 * mean.max(1.0), "hyper {pop} {succ} {draws}: {m}");
+    }
+}
+
+/// Calls every public function once with valid inputs; any result is fine, a panic is not.
+#[allow(deprecated)]
+fn every_public_function<R: RandomSource>(g: &mut R) {
+    use ricemath_sampling::alias::{alias_build, alias_build_float, alias_sample, alias_weights_from_float};
+    use ricemath_sampling::bernoulli::{
+        bernoulli, bernoulli_ratio, binomial, geometric, hypergeometric, multinomial, poisson,
+    };
+    use ricemath_sampling::gamma::{dirichlet, fisher_f};
+    use ricemath_sampling::normal::{
+        cholesky_lower, multivariate_normal, normal_between, normal_truncated, unit_ball,
+        unit_sphere,
+    };
+    use ricemath_sampling::stratified::{
+        jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
+        latin_hypercube_centred, latin_hypercube_centred_f32,
+    };
+    use ricemath_sampling::subset::{
+        choose_sorted, reservoir_offer, reservoir_skip_next, reservoir_skip_start,
+    };
+    use ricemath_sampling::uniform::{shuffle, uniform_open};
+    use ricemath_sampling::weighted_reservoir::weighted_reservoir_offer;
+    let _ = exponential(1.5_f64, g);
+    let _ = weibull(1.5_f64, 2.0, g);
+    let _ = gumbel(0.0_f64, 2.0, g);
+    let _ = logistic(0.0_f32, 2.0, g);
+    let _ = cauchy(0.0_f64, 1.0, g);
+    let _ = pareto(2.0_f32, 1.0, g);
+    let _ = standard_normal::<f64, _>(g);
+    let _ = normal(0.0_f32, 1.0, g);
+    let _ = normal_tail(3.0_f64, g);
+    let _ = normal_truncated(-1.0_f64, 2.0, g);
+    let _ = normal_truncated(5.0_f32, 9.0, g);
+    let _ = normal_between(0.0_f64, 1.0, -2.0, 0.5, g);
+    let _ = gamma(0.3_f64, 1.0, g);
+    let _ = gamma(3.0_f32, 1.0, g);
+    let _ = beta(0.5_f64, 2.0, g);
+    let _ = chi_squared(3.0_f64, g);
+    let _ = student_t(2.5_f32, g);
+    let _ = fisher_f(3.0_f64, 4.0, g);
+    let _ = dirichlet(&[0.5_f64, 2.0, 1.0], &mut [0.0; 3], g);
+    let _ = poisson(0.7_f64, g);
+    let _ = poisson(80.0_f64, g);
+    let _ = binomial(20, 0.3_f64, g);
+    let _ = binomial(5000, 0.6_f32, g);
+    let _ = bernoulli(0.3_f64, g);
+    let _ = bernoulli_ratio(3, 7, g);
+    let _ = geometric(0.2_f64, g);
+    let _ = hypergeometric(100, 40, 30, g);
+    let _ = multinomial(30, &[1.0_f64, 2.0, 3.0], &mut [0; 3], g);
+    let (mut t, mut a, mut w) = ([0_u64; 3], [0_u32; 3], [0_u32; 3]);
+    if let Ok(total) = alias_build(&[3, 1, 2], &mut t, &mut a, &mut w) {
+        let _ = alias_sample(&t, &a, total, g);
+    }
+    let _ = alias_weights_from_float(&[0.5_f64, 1.5], &mut [0; 2]);
+    let mut s = [0_u64; 2];
+    if let Ok(total) = alias_build_float(&[0.5_f32, 1.5], &mut s, &mut t[..2], &mut a[..2], &mut w[..2]) {
+        let _ = alias_sample(&t[..2], &a[..2], total, g);
+    }
+    let mut l = [0.0_f64; 4];
+    let _ = cholesky_lower(&[2.0, 0.5, 0.5, 1.0], 2, &mut l);
+    let _ = multivariate_normal(&[0.0, 1.0], &l, &mut [0.0; 2], g);
+    let _ = unit_sphere(&mut [0.0_f64; 3], g);
+    let _ = unit_ball(&mut [0.0_f32; 2], g);
+    let _ = uniform_open::<f64>(g.next_u64());
+    let _ = uniform_fine::<f64, _>(g);
+    let _ = uniform_fine::<f32, _>(g);
+    let _ = uniform_below(10, g);
+    let _ = shuffle(&mut [1, 2, 3, 4], g);
+    let _ = choose_sorted(10, &mut [0; 3], g);
+    let mut items = [0_u64; 2];
+    let mut seen = 0_u64;
+    for i in 0..5 {
+        let _ = reservoir_offer(&mut items, &mut seen, i, g);
+    }
+    if let Ok(mut wv) = reservoir_skip_start::<f64, _>(3, g) {
+        if wv > 0.0 && wv < 1.0 {
+            let _ = reservoir_skip_next(3, &mut wv, g);
+        }
+    }
+    let _ = reservoir_skip_next(3, &mut 0.5_f32, g);
+    let (mut keys, mut len) = ([0.0_f64; 2], 0_usize);
+    for i in 0..4 {
+        let _ = weighted_reservoir_offer(&mut items, &mut keys, &mut len, i, 1.5, g);
+    }
+    let _ = stratified(&mut [0.0_f64; 4], g);
+    let _ = latin_hypercube(3, &mut [0.0_f64; 6], &mut [0; 3], g);
+    let _ = latin_hypercube_centered(3, &mut [0.0_f64; 6], &mut [0; 3], g);
+    let _ = latin_hypercube_centered_f32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
+    let _ = latin_hypercube_centred(3, &mut [0.0_f64; 6], &mut [0; 3], g);
+    let _ = latin_hypercube_centred_f32(3, &mut [0.0_f32; 6], &mut [0; 3], g);
+    let _ = jittered_grid(2, 2, &mut [0.0_f64; 8], g);
+}
+
+#[test]
+fn degenerate_sources_make_no_function_panic() {
+    assert!(cfg!(debug_assertions) || true);
+    for w in [0_u64, u64::MAX, 1, 1 << 63, 0x5555_5555_5555_5555] {
+        every_public_function(&mut Fixed(w));
+    }
+    every_public_function(&mut Alternating(false));
+    every_public_function(&mut Alternating(true));
+}
