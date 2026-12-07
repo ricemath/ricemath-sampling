@@ -15,8 +15,8 @@ PYTHON = Path(__file__).resolve().parents[1]
 
 # The stand-in: None blocks the import; "complete" gives every public name; "partial" gives one.
 PRELUDE = """
-import json, sys, types
-case = sys.argv[1]
+import json, os, sys, types
+case = os.environ["PYRMSAMPLING_SWITCH_CASE"]
 if case == "blocked":
     sys.modules["pyrmsampling._native_pyo3"] = None
 else:
@@ -48,8 +48,9 @@ print(json.dumps({
 def run(case: str) -> dict:
     """Import the package in a fresh interpreter with the stand-in of `case`; return its report."""
     env = dict(os.environ, PYTHONPATH=str(PYTHON), PYTHONDONTWRITEBYTECODE="1")
+    env["PYRMSAMPLING_SWITCH_CASE"] = case
     done = subprocess.run(
-        [sys.executable, "-c", PRELUDE, case],
+        [sys.executable, "-c", PRELUDE],
         capture_output=True,
         text=True,
         check=False,
