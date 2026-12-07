@@ -1,4 +1,4 @@
-# Files that setup.py copies or setuptools writes during a wheel build.
+# Files that the wheel build copies next to pyproject.toml (licences) or writes.
 /LICENSE-MIT
 /LICENSE-APACHE
 /build/
