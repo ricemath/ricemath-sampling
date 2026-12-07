@@ -13,7 +13,7 @@ import datetime as dt
 import importlib
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Any, Protocol, TextIO
+from typing import TYPE_CHECKING, Protocol, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -82,11 +82,19 @@ class FloatType(Protocol):
         ...
 
 
+class Arith(Protocol):
+    """The arithmetic of a sampler: c converts one value to the sampler type."""
+
+    def c(self, v: float) -> float:
+        """Return v as a value of the sampler type."""
+        ...
+
+
 class DrawSampler(Protocol):
     """The members of a sampler of tools/oracle/methods.py used here."""
 
     decisions: list
-    a: Any
+    a: Arith
 
     def fine(self) -> float:
         """Return a fine uniform draw."""
@@ -621,7 +629,7 @@ def d14_rows(typ: FloatType) -> list:
     return rows
 
 
-def d14_text(v: Any) -> str:
+def d14_text(v: float) -> str:
     """Return one output as text: an integer exactly, a float with 17 digits."""
     if isinstance(v, int):
         return str(v)
