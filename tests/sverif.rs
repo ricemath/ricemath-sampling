@@ -9,6 +9,10 @@ mod rng;
 use ricemath_sampling::inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 use ricemath_sampling::uniform::uniform_below;
 use ricemath_sampling::{Error, RandomSource};
+use ricemath_sampling::{
+    beta, chi_squared, gamma, latin_hypercube, normal, normal_tail, standard_normal, stratified,
+    student_t, uniform_fine,
+};
 
 struct Fixed(u64);
 impl RandomSource for Fixed {
@@ -35,10 +39,11 @@ where
             continue;
         }
         let seed: u64 = f[2].parse().expect("seed");
-        let a = conv(f[3]);
+        let a = if f[3] == "-" { conv("1") } else { conv(f[3]) };
         let b = if f[4] == "-" { conv("1") } else { conv(f[4]) };
         let o: f64 = f[5].parse().expect("o");
         let scale: f64 = f[6].parse().expect("scale");
+        let index: usize = f[8].parse().expect("index");
         let mut g = rng::SplitMix64::new(seed);
         let got = match f[0] {
             "exponential" => exponential(a, &mut g),
@@ -47,6 +52,25 @@ where
             "logistic" => logistic(a, b, &mut g),
             "cauchy" => cauchy(a, b, &mut g),
             "pareto" => pareto(a, b, &mut g),
+            "standard_normal" => standard_normal(&mut g),
+            "normal" => normal(a, b, &mut g),
+            "normal_tail" => normal_tail(a, &mut g),
+            "gamma" => gamma(a, b, &mut g),
+            "beta" => beta(a, b, &mut g),
+            "chi_squared" => chi_squared(a, &mut g),
+            "student_t" => student_t(a, &mut g),
+            "uniform_fine" => Ok(uniform_fine(&mut g)),
+            "stratified" => {
+                let n: usize = f[3].parse().expect("n");
+                let mut out = vec![conv("0"); n];
+                stratified(&mut out, &mut g).map(|()| out[index])
+            }
+            "latin_hypercube" => {
+                let n: usize = f[3].parse().expect("n");
+                let dim: usize = f[4].parse().expect("dim");
+                let mut out = vec![conv("0"); n * dim];
+                latin_hypercube(n, &mut out, &mut vec![0; n], &mut g).map(|()| out[index])
+            }
             other => panic!("unknown function {other}"),
         };
         count += 1;
@@ -67,7 +91,7 @@ fn fresh_points_f64() {
             f64::EPSILON,
             |s| s.parse::<f64>().expect("f64"),
             |v| v
-        ) >= 20
+        ) >= 100
     );
 }
 
@@ -79,8 +103,73 @@ fn fresh_points_f32() {
             f64::from(f32::EPSILON),
             |s| s.parse::<f32>().expect("f32"),
             f64::from
-        ) >= 20
+        ) >= 100
     );
+}
+
+/// Every function of the tsv has at least 3 rows for each type, and no row is a fixture row.
+#[test]
+fn fresh_points_cover_functions_and_are_not_fixtures() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let text = std::fs::read_to_string(format!("{dir}/tests/sverif/generated/fresh_points.tsv"))
+        .expect("tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    let mut points = Vec::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        *counts.entry((f[0], f[1])).or_insert(0_usize) += 1;
+        points.push((f[0], f[1], f[2], f[3], f[4]));
+    }
+    for fname in [
+        "exponential",
+        "weibull",
+        "gumbel",
+        "logistic",
+        "cauchy",
+        "pareto",
+        "standard_normal",
+        "normal",
+        "normal_tail",
+        "gamma",
+        "beta",
+        "chi_squared",
+        "student_t",
+        "uniform_fine",
+        "stratified",
+        "latin_hypercube",
+    ] {
+        for typ in ["f64", "f32"] {
+            let n = counts.get(&(fname, typ)).copied().unwrap_or(0);
+            assert!(n >= 3, "{fname} {typ}: {n} rows");
+        }
+    }
+    let round = |typ: &str, v: &str| -> u64 {
+        if v == "-" {
+            return 0;
+        }
+        if typ == "f32" {
+            u64::from(v.parse::<f32>().expect("f32").to_bits())
+        } else {
+            v.parse::<f64>().expect("f64").to_bits()
+        }
+    };
+    for (name, typ) in [("values.tsv", "f64"), ("values_f32.tsv", "f32")] {
+        let fx = std::fs::read_to_string(format!("{dir}/tests/fixtures/{name}")).expect("fixture");
+        for line in fx.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let args: Vec<&str> = if f[2] == "-" {
+                vec![]
+            } else {
+                f[2].split(',').collect()
+            };
+            for p in points.iter().filter(|p| p.0 == f[0] && p.1 == typ) {
+                let same = round(typ, p.3) == args.first().map_or(0, |v| round(typ, v))
+                    && round(typ, p.4) == args.get(1).map_or(0, |v| round(typ, v));
+                let seed_hit = f[1].contains(&format!("/s{}/", p.2));
+                assert!(!(same && seed_hit), "fixture row repeated: {line}");
+            }
+        }
+    }
 }
 
 #[test]
@@ -266,5 +355,177 @@ fn plan_scope_sentences_match_the_code() {
     ] {
         let text = std::fs::read_to_string(format!("{root}/src/{file}")).expect("src");
         assert!(text.contains(name), "{file} lacks {name}");
+    }
+}
+
+/// A source that counts the words it gives.
+struct Counting(u64);
+impl RandomSource for Counting {
+    fn next_u64(&mut self) -> u64 {
+        self.0 += 1;
+        0
+    }
+}
+
+fn names<T: core::fmt::Debug>(r: Result<T, Error>, want: &str, what: &str) {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, want, "{what}"),
+        other => panic!("{what}: expected InvalidInput {want}, got {other:?}"),
+    }
+}
+
+#[test]
+fn nan_is_invalid_and_draws_no_word_for_every_float_function() {
+    use ricemath_sampling::bernoulli::{binomial, geometric, multinomial, poisson};
+    use ricemath_sampling::gamma::{beta, chi_squared, dirichlet, fisher_f, gamma, student_t};
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
+    use ricemath_sampling::subset::reservoir_skip_next;
+    use ricemath_sampling::{bernoulli, normal, normal_tail};
+    let nan = f64::NAN;
+    let mut c = Counting(0);
+    names(exponential(nan, &mut c), "rate", "exponential");
+    names(weibull(nan, 1.0, &mut c), "shape", "weibull shape");
+    names(weibull(1.0, nan, &mut c), "scale", "weibull scale");
+    names(gumbel(nan, 1.0, &mut c), "location", "gumbel loc");
+    names(gumbel(0.0, nan, &mut c), "scale", "gumbel scale");
+    names(logistic(nan, 1.0, &mut c), "location", "logistic loc");
+    names(logistic(0.0, nan, &mut c), "scale", "logistic scale");
+    names(cauchy(nan, 1.0, &mut c), "location", "cauchy loc");
+    names(cauchy(0.0, nan, &mut c), "scale", "cauchy scale");
+    names(pareto(nan, 1.0, &mut c), "shape", "pareto shape");
+    names(pareto(1.0, nan, &mut c), "scale", "pareto scale");
+    names(gamma(nan, 1.0, &mut c), "shape", "gamma shape");
+    names(gamma(1.0, nan, &mut c), "scale", "gamma scale");
+    names(beta(nan, 1.0, &mut c), "a", "beta a");
+    names(beta(1.0, nan, &mut c), "b", "beta b");
+    names(
+        chi_squared(nan, &mut c),
+        "degrees_of_freedom",
+        "chi_squared",
+    );
+    names(student_t(nan, &mut c), "degrees_of_freedom", "student_t");
+    names(fisher_f(nan, 1.0, &mut c), "d1", "fisher_f d1");
+    names(fisher_f(1.0, nan, &mut c), "d2", "fisher_f d2");
+    names(
+        dirichlet(&[1.0, nan], &mut [0.0; 2], &mut c),
+        "alpha",
+        "dirichlet",
+    );
+    names(normal(nan, 1.0, &mut c), "mean", "normal mean");
+    names(normal(0.0, nan, &mut c), "standard_deviation", "normal sd");
+    names(normal_tail(nan, &mut c), "a", "normal_tail");
+    names(normal_truncated(nan, 1.0, &mut c), "lower", "truncated lo");
+    names(normal_truncated(0.0, nan, &mut c), "upper", "truncated hi");
+    names(
+        normal_between(nan, 1.0, 0.0, 1.0, &mut c),
+        "mean",
+        "between mean",
+    );
+    names(
+        normal_between(0.0, nan, 0.0, 1.0, &mut c),
+        "std_dev",
+        "between sd",
+    );
+    names(poisson(nan, &mut c), "mean", "poisson");
+    names(binomial(5, nan, &mut c), "p", "binomial");
+    names(bernoulli(nan, &mut c), "p", "bernoulli");
+    names(geometric(nan, &mut c), "p", "geometric");
+    names(
+        multinomial(5, &[1.0, nan], &mut [0; 2], &mut c),
+        "weights",
+        "multinomial",
+    );
+    let mut w = f64::NAN;
+    names(reservoir_skip_next(3, &mut w, &mut c), "w", "skip_next");
+    names(exponential(f32::NAN, &mut c), "rate", "exponential f32");
+    names(gamma(f32::NAN, 1.0_f32, &mut c), "shape", "gamma f32");
+    names(
+        normal(0.0_f32, f32::NAN, &mut c),
+        "standard_deviation",
+        "normal f32",
+    );
+    assert_eq!(c.0, 0, "a word was drawn before the check");
+}
+
+#[test]
+fn rejection_loops_end_on_constant_sources() {
+    use ricemath_sampling::gamma::{beta, chi_squared, gamma, student_t};
+    use ricemath_sampling::normal::{normal_between, normal_truncated};
+    use ricemath_sampling::{normal_tail, standard_normal};
+    fn ends<T>(r: Result<T, Error>, what: &str) {
+        match r.map(drop) {
+            Ok(()) | Err(Error::NoConvergence { .. } | Error::NoValue { .. }) => {}
+            Err(e) => panic!("{what}: {e:?}"),
+        }
+    }
+    for w in [0_u64, u64::MAX, 1 << 63, 1] {
+        ends(standard_normal::<f64, _>(&mut Fixed(w)), "standard_normal");
+        ends(normal_tail(3.0_f64, &mut Fixed(w)), "normal_tail");
+        ends(normal_tail(0.0_f64, &mut Fixed(w)), "normal_tail 0");
+        ends(normal_truncated(0.5_f64, 9.0, &mut Fixed(w)), "truncated");
+        ends(
+            normal_truncated(-1.0_f64, 1.0, &mut Fixed(w)),
+            "truncated mid",
+        );
+        ends(
+            normal_between(0.0_f64, 1.0, 2.0, 3.0, &mut Fixed(w)),
+            "between",
+        );
+        for shape in [1e-3_f64, 0.5, 1.0, 2.5, 1e6] {
+            ends(gamma(shape, 1.0, &mut Fixed(w)), "gamma");
+            ends(chi_squared(shape, &mut Fixed(w)), "chi_squared");
+            ends(student_t(shape, &mut Fixed(w)), "student_t");
+            ends(beta(shape, 2.0, &mut Fixed(w)), "beta");
+        }
+        ends(gamma(2.5_f32, 1.0, &mut Fixed(w)), "gamma f32");
+        ends(standard_normal::<f32, _>(&mut Fixed(w)), "normal f32");
+    }
+}
+
+#[test]
+fn inversion_samplers_are_monotone_in_the_word() {
+    fn sorted(name: &str, v: &[f64]) {
+        let up = v.windows(2).all(|p| p[0] <= p[1]);
+        let down = v.windows(2).all(|p| p[0] >= p[1]);
+        assert!(up || down, "{name} is not sorted: {v:?}");
+    }
+    // The top bit of the word picks the side; on each side the sample is monotone.
+    fn run(name: &str, f: impl Fn(u64) -> Result<f64, Error>) {
+        let step = (1_u64 << 63) / 201;
+        for side in [0_u64, 1 << 63] {
+            let v: Vec<f64> = (1..=200_u64)
+                .map(|i| f(side + i * step).expect("value"))
+                .collect();
+            sorted(name, &v);
+        }
+    }
+    run("exponential", |w| exponential(2.0, &mut Fixed(w)));
+    run("weibull", |w| weibull(1.5, 2.0, &mut Fixed(w)));
+    run("gumbel", |w| gumbel(0.5, 2.0, &mut Fixed(w)));
+    run("logistic", |w| logistic(0.5, 2.0, &mut Fixed(w)));
+    run("pareto", |w| pareto(2.0, 1.5, &mut Fixed(w)));
+    run("cauchy", |w| cauchy(0.0, 1.0, &mut Fixed(w)));
+}
+
+#[test]
+fn conservation_and_bounds_with_fixed_seeds() {
+    use ricemath_sampling::bernoulli::{hypergeometric, multinomial};
+    use ricemath_sampling::gamma::dirichlet;
+    let mut g = rng::SplitMix64::new(2026);
+    let weights = [0.5_f64, 0.0, 2.0, 1.5];
+    let alpha = [0.3_f64, 1.0, 4.0];
+    for _ in 0..1000 {
+        let mut out = [0_u64; 4];
+        multinomial(37, &weights, &mut out, &mut g).expect("multinomial");
+        assert_eq!(out.iter().sum::<u64>(), 37);
+        assert_eq!(out[1], 0, "zero weight drawn");
+        let mut p = [0.0_f64; 3];
+        dirichlet(&alpha, &mut p, &mut g).expect("dirichlet");
+        assert!(p.iter().all(|&x| (0.0..=1.0).contains(&x)));
+        assert!((p.iter().sum::<f64>() - 1.0).abs() <= 1e-12, "{p:?}");
+        let (pop, succ, draws) = (50_u64, 20_u64, 35_u64);
+        let h = hypergeometric(pop, succ, draws, &mut g).expect("hypergeometric");
+        let lo = (draws + succ).saturating_sub(pop);
+        assert!(h >= lo && h <= draws.min(succ), "h = {h}");
     }
 }

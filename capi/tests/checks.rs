@@ -148,6 +148,48 @@ macro_rules! null_case {
         }
     }; check() }};
 }
+#[rustfmt::skip]
+fn extra_null_rows() -> (Vec<&'static str>, usize) {
+    let (mut rows, mut calls) = (Vec::new(), 0);
+    let mut source = Source { state: 1, calls: 0 };
+    let ctx = ptr::from_mut(&mut source).cast();
+    let (mut f64s, mut f32s, mut items, mut seen, mut out64) = ([123.0_f64; 2], [123.0_f32; 2], [77_u64; 2], 0_u64, 123_u64);
+    let (mut threshold, mut alias, mut work) = ([1_u64; 2], [0_u32; 2], [0_u32; 2]);
+    null_case!(rows, calls, source, rm_sampling_normal_truncated(lower: val(1.0), upper: val(2.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_normal_truncated_f32(lower: val(1.0), upper: val(2.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_normal_between(mean: val(1.0), std_dev: val(1.0), lower: val(0.0), upper: val(2.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_normal_between_f32(mean: val(1.0), std_dev: val(1.0), lower: val(0.0), upper: val(2.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_fisher_f(d1: val(1.0), d2: val(1.0), out: ptr(f64s.as_mut_ptr()), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_fisher_f_f32(d1: val(1.0), d2: val(1.0), out: ptr(f32s.as_mut_ptr()), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_dirichlet(alpha: ptr(f64s.as_mut_ptr()), alpha_len: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_dirichlet_f32(alpha: ptr(f32s.as_mut_ptr()), alpha_len: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_poisson(mean: val(1.0), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_poisson_f32(mean: val(1.0), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_binomial(n: val(1), p: val(0.5), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_binomial_f32(n: val(1), p: val(0.5), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_multinomial(n: val(1), weights: ptr(f64s.as_mut_ptr()), weights_len: val(1), out: ptr(ptr::from_mut(&mut out64)), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_multinomial_f32(n: val(1), weights: ptr(f32s.as_mut_ptr()), weights_len: val(1), out: ptr(ptr::from_mut(&mut out64)), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_jittered_grid(k: val(1), d: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_jittered_grid_f32(k: val(1), d: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_reservoir_skip_start(k: val(1), out: ptr(f64s.as_mut_ptr()), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_reservoir_skip_start_f32(k: val(1), out: ptr(f32s.as_mut_ptr()), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_reservoir_skip_next(k: val(1), w: ptr(f64s.as_mut_ptr()), out: ptr(ptr::from_mut(&mut out64)), slot: ptr(ptr::from_mut(&mut seen)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_reservoir_skip_next_f32(k: val(1), w: ptr(f32s.as_mut_ptr()), out: ptr(ptr::from_mut(&mut out64)), slot: ptr(ptr::from_mut(&mut seen)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_unit_sphere(out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_unit_sphere_f32(out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_unit_ball(out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_unit_ball_f32(out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_cholesky_lower(covariance: ptr(f64s.as_mut_ptr()), covariance_len: val(1), n: val(1), lower: ptr(f64s.as_mut_ptr()), lower_len: val(1)));
+    null_case!(rows, calls, source, rm_sampling_cholesky_lower_f32(covariance: ptr(f32s.as_mut_ptr()), covariance_len: val(1), n: val(1), lower: ptr(f32s.as_mut_ptr()), lower_len: val(1)));
+    null_case!(rows, calls, source, rm_sampling_multivariate_normal(mean: ptr(f64s.as_mut_ptr()), mean_len: val(1), lower: ptr(f64s.as_mut_ptr()), lower_len: val(1), out: ptr(f64s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_multivariate_normal_f32(mean: ptr(f32s.as_mut_ptr()), mean_len: val(1), lower: ptr(f32s.as_mut_ptr()), lower_len: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    null_case!(rows, calls, source, rm_sampling_alias_weights_from_float(weights: ptr(f64s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), out: ptr(work.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_alias_weights_from_float_f32(weights: ptr(f32s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), out: ptr(work.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_alias_build_float(weights: ptr(f64s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
+    null_case!(rows, calls, source, rm_sampling_alias_build_float_f32(weights: ptr(f32s.as_mut_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
+    null_case!(rows, calls, source, rm_sampling_hypergeometric(population: val(2), successes: val(1), draws: val(1), out: ptr(ptr::from_mut(&mut out64)), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    (rows, calls)
+}
 #[test]
 #[rustfmt::skip]
 fn required_null_pointers() {
@@ -205,16 +247,19 @@ fn required_null_pointers() {
     null_case!(rows, calls, source, rm_sampling_stratified_f32(out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube_centered_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    let (extra_rows, extra_calls) = extra_null_rows();
+    rows.extend(extra_rows);
+    calls += extra_calls;
     let header = include_str!("../include/ricemath_sampling.h");
     let declarations: Vec<_> = header.lines().filter_map(|line| {
         let (_, rest) = line.split_once(" rm_sampling_")?;
         let (name, _) = rest.split_once('(')?;
         Some(format!("rm_sampling_{name}"))
     }).filter(|name| !["rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_version"].contains(&name.as_str()) && !name.contains('"')).collect();
-    assert_eq!(rows.len() + 33, declarations.len());
+    assert_eq!(rows.len(), declarations.len());
     rows.sort_unstable(); rows.dedup();
-    assert_eq!(rows.len() + 33, declarations.len());
-    assert_eq!(declarations.iter().filter(|name| !rows.contains(&name.as_str())).count(), 33);
+    assert_eq!(rows.len(), declarations.len());
+    assert_eq!(declarations.iter().filter(|name| !rows.contains(&name.as_str())).count(), 0);
     println!("null C calls: {calls}; exports: {}", rows.len());
 }
 unsafe extern "C" fn constant(_: *mut c_void) -> u64 {
