@@ -20,6 +20,9 @@ use crate::uniform::{RandomSource, uniform_fine};
 /// `T`; sufficiently small weights can produce a negative infinite key, which is retained
 /// only while the reservoir has free space.
 ///
+/// `f32`: the keys are `f32` and the fine uniform stops at `f32::MIN_POSITIVE`, so a key overflows to negative infinity at larger weights than in `f64`.
+/// Citation: Efraimidis and Spirakis (2006), Weighted random sampling with a reservoir (`read: none`, locator `missing`).
+///
 /// # Usage
 ///
 /// Use for a stream sample without replacement with unequal relative weights;

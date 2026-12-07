@@ -281,6 +281,9 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// Dirichlet sample: draw `g_i = gamma(alpha[i], 1)` in index order and divide by their sum.
 /// Components lie in `[0, 1]`, sum to 1 up to rounding, and can underflow to zero.
 /// Check nonempty `alpha`, finite positive components, then matching `out` length before draws.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: gamma-ratio construction (`spec/dirichlet.yaml`) (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Use it to draw a random split into proportions, one per entry of `alpha`.
 /// `out` has the same length as `alpha`. For two parts use [`beta`].
@@ -333,6 +336,9 @@ pub fn dirichlet<T: Float, R: RandomSource>(
 /// Fisher F sample: `(chi_squared(d1) / d1) / (chi_squared(d2) / d2)`.
 /// The chi-squared of `d1` is drawn first. `d1` and `d2` must be finite and `> 0`,
 /// checked in that order before any draw. A finite sample is `>= 0`.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: gamma-ratio construction (`spec/dirichlet.yaml`) (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Use it to draw a ratio of two scaled variances; `d1` and `d2` are the degrees of freedom.
 /// Common mistake: swapping `d1` and `d2`, which inverts the shape.

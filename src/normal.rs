@@ -315,6 +315,9 @@ fn truncated_core<T: Float, R: RandomSource>(lo: T, hi: T, rng: &mut R) -> Resul
 /// drawn until it is in range; otherwise the uniform proposal accepts when
 /// `ln(v) <= -z^2 / 2`. The method follows Robert (1995); no text was read.
 ///
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Robert (1995), Simulation of truncated normal variables (`read: none`, locator `missing`).
+///
 /// # Usage
 ///
 /// Use it for a standard normal value limited to `[lower, upper]`. An end may be infinite.
@@ -365,6 +368,9 @@ pub fn normal_truncated<T: Float, R: RandomSource>(
 /// The ends are standardised, `(end - mean) / std_dev`, and [`normal_truncated`] is drawn;
 /// the result is `mean + std_dev * z`, limited to `[lower, upper]`. `mean` must be finite and
 /// `std_dev` finite and above 0; both are checked first.
+///
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Robert (1995), Simulation of truncated normal variables (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -443,6 +449,9 @@ fn set_entry<T: Float>(items: &mut [T], index: usize, value: T) -> Result<(), Er
 /// `L_ij = s / L_jj`; for `j = i` the pivot `s` must be above 0 and `L_ii = sqrt(s)`. The
 /// part above the diagonal is set to 0.
 ///
+/// `f32` or `f64`: the factorisation is computed in the type `T` and draws nothing; prefer `f64` for a covariance that is nearly singular.
+/// Citation: Cholesky factorisation (`spec/multivariate_normal.yaml`) (`read: none`, locator `missing`).
+///
 /// # Usage
 ///
 /// Use it once for a covariance matrix, then pass `lower` to [`multivariate_normal`] for
@@ -518,6 +527,9 @@ pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> 
 /// sum from `j = 0` up). The loop order keeps the `z_j` with `j < i` in `out` until they are
 /// used, so no scratch is needed. `lower` is row-major `n` by `n`; only the part on and
 /// under the diagonal is read.
+///
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Cholesky factorisation and the affine map of standard normal values (`spec/multivariate_normal.yaml`) (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -595,6 +607,9 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
 /// A uniform direction on the unit sphere in `out.len()` dimensions.
 /// Draw normals in index order, compute their squared norm with compensated summation,
 /// and divide by its square root. A zero norm retries the entire vector.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Muller (1959), CACM (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Supply 1 through `u32::MAX` entries. For volume samples use [`unit_ball`].
 /// # Errors
@@ -636,6 +651,9 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
 }
 /// A uniform point in the unit ball in `out.len()` dimensions.
 /// Draw [`unit_sphere`], then one word for [`uniform_open`]; scale by `exp(ln(U) / d)`.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Muller (1959), CACM (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Supply 1 through `u32::MAX` entries. A uniform radius would bias samples to the center.
 /// # Errors

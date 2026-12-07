@@ -164,6 +164,9 @@ pub fn reservoir_offer<R: RandomSource>(
 }
 
 /// Start Li's Algorithm L with `W = exp(ln(uniform_fine) / k)`.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Li (1994), ACM TOMS, Algorithm L (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Fill a reservoir with the first `k` stream items, then retain this weight
 /// between calls to [`reservoir_skip_next`]. Counts and weight are dimensionless.
@@ -188,6 +191,9 @@ pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> R
 }
 
 /// Advance Algorithm L: draw a geometric skip, a slot below `k`, then update `W`.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: Li (1994), ACM TOMS, Algorithm L (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Initialize with [`reservoir_skip_start`]. Skip the returned number of stream
 /// items, then place the next item in the returned reservoir slot. Keep `k` fixed.
