@@ -53,12 +53,27 @@ OTHER = {
 }
 # Index functions: (function, [n, dim] sets); the row is output value `index` of one call.
 STRATA = {"stratified": [[6.0, 0.0], [9.0, 0.0]], "latin_hypercube": [[5.0, 2.0], [7.0, 3.0]]}
+# Exact functions (SVERIF-FIX-R2-1): seeds DSEEDS, none in tests/fixtures/ (fixtures use small
+# seeds and seed_for words). Integer-only functions have type `int`.
+DSEEDS = (900301, 900302, 900303)
+BELOW_N = [7, 1000003, (1 << 63) + 5]
+SHUFFLE_N = [3, 9, 30]
+RATIOS = [(5, 7), (3, 1000003), (123456789, 1 << 40)]
+ALIAS_W = [[4, 1, 6, 2], [1, 2, 3, 4, 5, 6, 7, 8, 9], [10**12, 3, 77]]
+CHOOSE = [(20, 4), (500, 6), (1 << 40, 3)]
+RESERVOIR = [(8, 3), (50, 5), (300, 2)]
+PROBS = [0.3, 0.6, 0.0125, 2.0**-10 + 2.0**-30]
+GEOM_P = [0.2, 0.05, 0.6, 2e-4]
+WEIGHTED = [(2, [2.5, 0.5, 7.0, 1.25, 3.0]), (1, [0.2, 0.3, 0.1]), (3, [1.5] * 8 + [0.0, 4.0])]
+# D2.6: standard_normal rows for each ziggurat branch of the first word (seeds from 900401).
+BRANCH_SEED0 = 900401
 
 
 class FloatType(Protocol):
     """The members of a float type of tools/oracle/methods.py used here."""
 
     name: str
+    m: int
     max: float
     tiny: float
 
@@ -156,6 +171,101 @@ def other_rows(typ: FloatType, used: set) -> list:
     return rows
 
 
+def j(v: list) -> str:
+    """Return a list as text joined by ';'."""
+    return ";".join(repr(x) if isinstance(x, float) else str(x) for x in v) if v else "-"
+
+
+def exact_rows(typ: FloatType) -> list:
+    """Return the rows of the exact functions with a float type (o: the exact result)."""
+    rows = []
+    for seed in DSEEDS:
+        bits = m.SplitMix64(seed).next()
+        v = m.uniform_open_value(bits, typ.m)
+        rows.append(("uniform_open", typ.name, seed, [], repr(float(v)), 0))
+    for p in PROBS:
+        pt = typ.round(p)
+        for seed in DSEEDS:
+            out = m.bernoulli_words(pt, typ, m.SplitMix64(seed))
+            rows.append(("bernoulli", typ.name, seed, [pt], str(int(out)), 0))
+    for p in GEOM_P:
+        pt = typ.round(p)
+        for seed in DSEEDS:
+            s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
+            g, margin = s.geometric(s.a.c(pt))
+            f = m.Sampler(m.Arith(typ.name), typ, m.SplitMix64(seed), [], [])
+            gf, _ = f.geometric(f.a.c(pt))
+            if gf == g and margin >= MARGIN[typ.name]:
+                rows.append(("geometric", typ.name, seed, [pt], str(g), 0))
+    for k, raw in WEIGHTED:
+        w = [typ.round(v) for v in raw]
+        for seed in DSEEDS:
+            s = m.Sampler(m.Arith("mp"), typ, m.SplitMix64(seed), [], [])
+            items = s.weighted_reservoir([s.a.c(v) for v in w], k)
+            f = m.Sampler(m.Arith(typ.name), typ, m.SplitMix64(seed), [], [])
+            fitems = f.weighted_reservoir([f.a.c(v) for v in w], k)
+            if items == fitems and all(mg >= MARGIN[typ.name] for _, mg in s.decisions):
+                rows.append(("weighted_reservoir_offer", typ.name, seed, [w, k], j(items), 0))
+    return rows
+
+
+def int_rows() -> list:
+    """Return the rows of the integer-only functions (type `int`, o: the exact result)."""
+    rows = []
+    for seed in DSEEDS:
+        rows.extend(
+            ("uniform_below", "int", seed, [n], str(m.below(n, m.SplitMix64(seed))), 0)
+            for n in BELOW_N
+        )
+        for n in SHUFFLE_N:
+            items = list(range(n))
+            m.shuffle(items, m.SplitMix64(seed))
+            rows.append(("shuffle", "int", seed, [n], j(items), 0))
+        for num, den in RATIOS:
+            out = m.below(den, m.SplitMix64(seed)) < num
+            rows.append(("bernoulli_ratio", "int", seed, [num, den], str(int(out)), 0))
+        for n, k in CHOOSE:
+            rows.append(("choose_sorted", "int", seed, [n, k],
+                         j(m.choose_sorted(n, k, m.SplitMix64(seed))), 0))
+        for n, k in RESERVOIR:
+            rows.append(("reservoir_offer", "int", seed, [n, k],
+                         j(m.reservoir(n, k, m.SplitMix64(seed))), 0))
+        for w in ALIAS_W:
+            total, th, al = m.alias_build(w)
+            v = m.alias_sample(th, al, total, m.SplitMix64(seed))
+            rows.append(("alias_sample", "int", seed, [w], str(v), 0))
+    for w in ALIAS_W:
+        total, th, al = m.alias_build(w)
+        rows.append(("alias_build", "int", 0, [w], j([total, *th, *al]), 0))
+    return rows
+
+
+def branch_seeds(typ: FloatType) -> dict:
+    """Return 3 seeds for each ziggurat branch (rect, wedge, tail) of the first word."""
+    found: dict = {"rect": [], "wedge": [], "tail": []}
+    seed = BRANCH_SEED0
+    while any(len(v) < 3 for v in found.values()):
+        w = m.SplitMix64(seed).next()
+        i = w & 0xFF
+        x = mpmath.ldexp(w >> (64 - typ.m), -typ.m) * mpmath.mpf(typ.round(ZIG[0][i]))
+        b = "rect" if x < mpmath.mpf(typ.round(ZIG[0][i + 1])) else ("tail" if i == 0 else "wedge")
+        if len(found[b]) < 3:
+            found[b].append(seed)
+        seed += 1
+    return found
+
+
+def branch_rows(typ: FloatType) -> list:
+    """Return standard_normal rows for each ziggurat branch, with the branch name."""
+    rows = []
+    for b, seeds in branch_seeds(typ).items():
+        for seed in seeds:
+            r = point_row(typ, "standard_normal", [], seed)
+            if r is not None:
+                rows.append((*r, b))
+    return rows
+
+
 def main() -> None:
     """Write the table."""
     ap = argparse.ArgumentParser()
@@ -184,6 +294,8 @@ def main() -> None:
                     scale = float(abs(value)) + sum(abs(a) for a in args) * (1.0 + lp)
                     rows.append((fn, typ.name, seed, args, float(value), scale, 0))
         rows.extend(other_rows(typ, used))
+        rows.extend(branch_rows(typ))
+    exact = [r for typ in (m.F64, m.F32) for r in exact_rows(typ)] + int_rows()
     out = pathlib.Path(ns.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     up = "none" if ns.upstream_src is None else "given"
@@ -196,11 +308,21 @@ def main() -> None:
             "# route O at 60 digits; seed = SplitMix64 seed, draw 0; index = output position "
             "(stratified, latin_hypercube: a = n, b = dim); o has 17 significant digits\n"
         )
-        fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\tindex\n")
-        for fn, t, seed, args, o, scale, idx in rows:
+        fh.write(
+            "# exact rows (scale 0): o is the exact result, a list joined by ';' (alias_build: "
+            "total, threshold, alias; uniform_open: the value of the first word of the seed); "
+            "type int: integer arguments only; branch: ziggurat branch of the first word\n"
+        )
+        fh.write("function\ttype\tseed\ta\tb\to\tscale\tupstream\tindex\tbranch\n")
+        for fn, t, seed, args, o, scale, idx, *br in rows:
             a = repr(args[0]) if args else "-"
             b = repr(args[1]) if len(args) > 1 else "-"
-            fh.write(f"{fn}\t{t}\t{seed}\t{a}\t{b}\t{o:.16e}\t{scale:.6e}\t-\t{idx}\n")
+            bn = br[0] if br else "-"
+            fh.write(f"{fn}\t{t}\t{seed}\t{a}\t{b}\t{o:.16e}\t{scale:.6e}\t-\t{idx}\t{bn}\n")
+        for fn, t, seed, args, o, idx in exact:
+            a = j(args[0]) if args and isinstance(args[0], list) else (j(args[:1]) if args else "-")
+            b = j(args[1:2]) if len(args) > 1 else "-"
+            fh.write(f"{fn}\t{t}\t{seed}\t{a}\t{b}\t{o}\t0\t-\t{idx}\t-\n")
 
 
 if __name__ == "__main__":
