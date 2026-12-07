@@ -9,6 +9,10 @@ mod rng;
 use ricemath_sampling::inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 use ricemath_sampling::uniform::uniform_below;
 use ricemath_sampling::{Error, RandomSource};
+use ricemath_sampling::{
+    beta, chi_squared, gamma, latin_hypercube, normal, normal_tail, standard_normal, stratified,
+    student_t, uniform_fine,
+};
 
 struct Fixed(u64);
 impl RandomSource for Fixed {
@@ -35,10 +39,11 @@ where
             continue;
         }
         let seed: u64 = f[2].parse().expect("seed");
-        let a = conv(f[3]);
+        let a = if f[3] == "-" { conv("1") } else { conv(f[3]) };
         let b = if f[4] == "-" { conv("1") } else { conv(f[4]) };
         let o: f64 = f[5].parse().expect("o");
         let scale: f64 = f[6].parse().expect("scale");
+        let index: usize = f[8].parse().expect("index");
         let mut g = rng::SplitMix64::new(seed);
         let got = match f[0] {
             "exponential" => exponential(a, &mut g),
@@ -47,6 +52,25 @@ where
             "logistic" => logistic(a, b, &mut g),
             "cauchy" => cauchy(a, b, &mut g),
             "pareto" => pareto(a, b, &mut g),
+            "standard_normal" => standard_normal(&mut g),
+            "normal" => normal(a, b, &mut g),
+            "normal_tail" => normal_tail(a, &mut g),
+            "gamma" => gamma(a, b, &mut g),
+            "beta" => beta(a, b, &mut g),
+            "chi_squared" => chi_squared(a, &mut g),
+            "student_t" => student_t(a, &mut g),
+            "uniform_fine" => Ok(uniform_fine(&mut g)),
+            "stratified" => {
+                let n: usize = f[3].parse::<f64>().expect("n") as usize;
+                let mut out = vec![conv("0"); n];
+                stratified(&mut out, &mut g).map(|()| out[index])
+            }
+            "latin_hypercube" => {
+                let n: usize = f[3].parse::<f64>().expect("n") as usize;
+                let dim: usize = f[4].parse::<f64>().expect("dim") as usize;
+                let mut out = vec![conv("0"); n * dim];
+                latin_hypercube(n, &mut out, &mut vec![0; n], &mut g).map(|()| out[index])
+            }
             other => panic!("unknown function {other}"),
         };
         count += 1;
@@ -67,7 +91,7 @@ fn fresh_points_f64() {
             f64::EPSILON,
             |s| s.parse::<f64>().expect("f64"),
             |v| v
-        ) >= 20
+        ) >= 100
     );
 }
 
@@ -79,8 +103,73 @@ fn fresh_points_f32() {
             f64::from(f32::EPSILON),
             |s| s.parse::<f32>().expect("f32"),
             f64::from
-        ) >= 20
+        ) >= 100
     );
+}
+
+/// Every function of the tsv has at least 3 rows for each type, and no row is a fixture row.
+#[test]
+fn fresh_points_cover_functions_and_are_not_fixtures() {
+    let dir = env!("CARGO_MANIFEST_DIR");
+    let text = std::fs::read_to_string(format!("{dir}/tests/sverif/generated/fresh_points.tsv"))
+        .expect("tsv");
+    let mut counts = std::collections::BTreeMap::new();
+    let mut points = Vec::new();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        *counts.entry((f[0], f[1])).or_insert(0_usize) += 1;
+        points.push((f[0], f[1], f[2], f[3], f[4]));
+    }
+    for fname in [
+        "exponential",
+        "weibull",
+        "gumbel",
+        "logistic",
+        "cauchy",
+        "pareto",
+        "standard_normal",
+        "normal",
+        "normal_tail",
+        "gamma",
+        "beta",
+        "chi_squared",
+        "student_t",
+        "uniform_fine",
+        "stratified",
+        "latin_hypercube",
+    ] {
+        for typ in ["f64", "f32"] {
+            let n = counts.get(&(fname, typ)).copied().unwrap_or(0);
+            assert!(n >= 3, "{fname} {typ}: {n} rows");
+        }
+    }
+    let round = |typ: &str, v: &str| -> u64 {
+        if v == "-" {
+            return 0;
+        }
+        if typ == "f32" {
+            u64::from(v.parse::<f32>().expect("f32").to_bits())
+        } else {
+            v.parse::<f64>().expect("f64").to_bits()
+        }
+    };
+    for (name, typ) in [("values.tsv", "f64"), ("values_f32.tsv", "f32")] {
+        let fx = std::fs::read_to_string(format!("{dir}/tests/fixtures/{name}")).expect("fixture");
+        for line in fx.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let args: Vec<&str> = if f[2] == "-" {
+                vec![]
+            } else {
+                f[2].split(',').collect()
+            };
+            for p in points.iter().filter(|p| p.0 == f[0] && p.1 == typ) {
+                let same = round(typ, p.3) == args.first().map_or(0, |v| round(typ, v))
+                    && round(typ, p.4) == args.get(1).map_or(0, |v| round(typ, v));
+                let seed_hit = f[1].contains(&format!("/s{}/", p.2));
+                assert!(!(same && seed_hit), "fixture row repeated: {line}");
+            }
+        }
+    }
 }
 
 #[test]
