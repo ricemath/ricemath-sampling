@@ -80,7 +80,7 @@ def other_rows(typ, used: set) -> list:
     for fn, sets in OTHER.items():
         for params in sets:
             args = [typ.round(p) for p in params]
-            if (fn, tuple(args)) in used:
+            if args and (fn, tuple(args)) in used:
                 continue
             for seed in FSEEDS:
                 try:
