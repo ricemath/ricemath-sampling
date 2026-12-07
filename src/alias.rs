@@ -313,6 +313,9 @@ pub fn alias_sample<R: RandomSource>(
 /// Returns `InvalidInput` named `weights` for an empty slice, invalid value, or all-zero input;
 /// returns `InvalidInput` named `scaled` when output length differs.
 ///
+/// `f32` or `f64`: each weight is converted exactly, so an `f32` and an `f64` slice of the same values give the same integer weights.
+/// Citation: none; the conversion was derived for this crate (`spec/alias_float.yaml`).
+///
 /// # Usage
 ///
 /// Use the returned integer weights with [`alias_build`]. Caller provides `scaled` with the
@@ -404,6 +407,9 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
 /// # Errors
 ///
 /// Returns input errors from [`alias_weights_from_float`] or [`alias_build`].
+///
+/// `f32` or `f64`: each weight is converted exactly and the table is integer, so an `f32` and an `f64` slice of the same values give the same table.
+/// Citation: none; the conversion was derived for this crate (`spec/alias_float.yaml`).
 ///
 /// # Usage
 ///

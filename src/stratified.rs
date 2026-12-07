@@ -15,6 +15,9 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// Values lie in their respective strata (subject to floating point rounding); the tails
 /// are bounded by the open uniform grid, so there is no tail beyond the strata.
 ///
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
+///
 /// # Usage
 ///
 /// Use for ordered, dimensionless samples covering the unit interval; use
@@ -62,6 +65,9 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// For each coordinate, `perm` is reset to `0..n`, shuffled, then row `i` receives
 /// `(perm[i] + U) / n` with `U = uniform_open`. This gives one value in each stratum per
 /// coordinate, subject to floating point rounding. The tails are bounded within the strata.
+///
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
 ///
 /// # Usage
 ///
@@ -136,6 +142,9 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 ///
 /// Each coordinate uses a shuffled stratum and its midpoint `(2 * stratum + 1) / (2 * n)`.
 /// One shuffle is performed per coordinate; this method draws no uniform values.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Use it for a space-filling design where each point sits at the middle of its stratum.
 /// `out` holds `n * d` values and `perm` holds `n` entries (scratch space).
@@ -215,6 +224,9 @@ pub fn latin_hypercube_centered_f32<R: RandomSource>(
 }
 
 /// Deprecated spelling of [`latin_hypercube_centered`].
+/// `f32` or `f64`: as [`latin_hypercube_centered`].
+/// Citation: `McKay`, Beckman and Conover (1979) (`read: none`, locator `missing`).
+///
 /// # Usage
 /// Call [`latin_hypercube_centered`] instead; this forwards to it.
 /// # Errors
@@ -259,6 +271,9 @@ pub fn latin_hypercube_centred_f32<R: RandomSource>(
 /// Fills `out` with a jittered grid in `[0, 1)^d`, in lexicographic cell order.
 ///
 /// The last coordinate changes fastest. Each coordinate is `(cell + uniform_open) / k`.
+/// `f32` or `f64`: the same method and the same order of the draws, computed in the type `T`; `f32` keeps about 7 significant digits, so prefer `f64` for far tails and for many digits.
+/// Citation: none (`spec/stratified_grid.yaml`).
+///
 /// # Usage
 /// Use it for one random point in each cell of a `k^d` grid; `out` holds `k^d * d` values.
 /// Common mistake: the point count is `k^d`, which grows fast with `d`; use
