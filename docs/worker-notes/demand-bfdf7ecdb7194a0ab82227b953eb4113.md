@@ -1,0 +1,4 @@
+# demand-bfdf7ecd worker notes
+
+Goal: fix bloat finding (687 added lines in tests/sverif.rs vs 4d2d0620, limit 400).
+Plan: compact the R2-2 tests with table-driven helpers, keep every criterion covered, run sverif test and gate.
