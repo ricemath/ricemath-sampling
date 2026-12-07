@@ -251,7 +251,11 @@ fn nan_is_invalid_and_draws_no_word_for_every_float_function() {
     names(gamma(1.0, nan, &mut c), "scale", "gamma scale");
     names(beta(nan, 1.0, &mut c), "a", "beta a");
     names(beta(1.0, nan, &mut c), "b", "beta b");
-    names(chi_squared(nan, &mut c), "degrees_of_freedom", "chi_squared");
+    names(
+        chi_squared(nan, &mut c),
+        "degrees_of_freedom",
+        "chi_squared",
+    );
     names(student_t(nan, &mut c), "degrees_of_freedom", "student_t");
     names(fisher_f(nan, 1.0, &mut c), "d1", "fisher_f d1");
     names(fisher_f(1.0, nan, &mut c), "d2", "fisher_f d2");
@@ -301,21 +305,21 @@ fn rejection_loops_end_on_constant_sources() {
     use ricemath_sampling::gamma::{beta, chi_squared, gamma, student_t};
     use ricemath_sampling::normal::{normal_between, normal_truncated};
     use ricemath_sampling::{normal_tail, standard_normal};
-    fn ends<T: core::fmt::Debug>(r: Result<T, Error>, what: &str) {
-        assert!(
-            matches!(
-                r,
-                Ok(_) | Err(Error::NoConvergence { .. }) | Err(Error::NoValue { .. })
-            ),
-            "{what}: {r:?}"
-        );
+    fn ends<T>(r: Result<T, Error>, what: &str) {
+        match r {
+            Ok(_) | Err(Error::NoConvergence { .. } | Error::NoValue { .. }) => {}
+            Err(e) => panic!("{what}: {e:?}"),
+        }
     }
     for w in [0_u64, u64::MAX, 1 << 63, 1] {
         ends(standard_normal::<f64, _>(&mut Fixed(w)), "standard_normal");
         ends(normal_tail(3.0_f64, &mut Fixed(w)), "normal_tail");
         ends(normal_tail(0.0_f64, &mut Fixed(w)), "normal_tail 0");
         ends(normal_truncated(0.5_f64, 9.0, &mut Fixed(w)), "truncated");
-        ends(normal_truncated(-1.0_f64, 1.0, &mut Fixed(w)), "truncated mid");
+        ends(
+            normal_truncated(-1.0_f64, 1.0, &mut Fixed(w)),
+            "truncated mid",
+        );
         ends(
             normal_between(0.0_f64, 1.0, 2.0, 3.0, &mut Fixed(w)),
             "between",
