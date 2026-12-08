@@ -151,7 +151,7 @@ pub fn reservoir_offer<R: RandomSource>(
         }
     } else {
         let j = uniform_below(*seen + 1, rng)?;
-        if j <= k {
+        if j < k {
             if let Ok(i) = usize::try_from(j) {
                 if let Some(slot) = items.get_mut(i) {
                     *slot = item;

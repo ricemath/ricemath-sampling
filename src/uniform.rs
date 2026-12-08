@@ -147,7 +147,7 @@ pub fn uniform_fine<T: Float, R: RandomSource>(rng: &mut R) -> T {
     }
     let z = i32::try_from(zeros.min(cap)).unwrap_or(0);
     let t = rng.next_u64() >> (65 - m);
-    let sig = (1_u64 << (m - 1)) ^ t;
+    let sig = (1_u64 << (m - 1)) | t;
     exact_from_u64::<T>(sig).scale_pow2(1 - digits::<T>() - z - 1)
 }
 
@@ -201,7 +201,7 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
         return Err(invalid("n", "must be at least 1"));
     }
     let (mut hi, mut lo) = halves(u128::from(rng.next_u64()) * u128::from(n));
-    if lo <= n {
+    if lo < n {
         let t = n.wrapping_neg() % n;
         let mut rounds = 1;
         while lo < t {

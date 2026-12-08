@@ -230,7 +230,7 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
         let word = rng.next_u64();
         let digits = probability_word(sig, frac_bits, index);
         if word != digits {
-            return Ok(word <= digits);
+            return Ok(word < digits);
         }
         let covered = index.saturating_add(1).saturating_mul(64);
         if covered >= frac_bits {
@@ -391,7 +391,7 @@ pub fn hypergeometric<R: RandomSource>(
             break;
         }
         if marked == remaining {
-            hits *= count - index;
+            hits += count - index;
             break;
         }
         let hit = u64::from(bernoulli_ratio(marked, remaining, rng)?);
