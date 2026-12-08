@@ -6,6 +6,16 @@ from collections.abc import Callable, Iterator, MutableSequence
 from types import ModuleType
 
 from . import _errors
+from ._errors import (
+    ErrorKind,
+    InvalidInputError,
+    NoConvergenceError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    SamplingError,
+    UnknownError,
+)
 from ._functions import PUBLIC as CTYPES_PUBLIC
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
@@ -48,8 +58,8 @@ __all__ = [
     "__version__",
     "latin_hypercube_centred",
     "latin_hypercube_centred_f32",
+    *PUBLIC,
 ]
-__all__ += list(PUBLIC)
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(ERROR_SOURCE, name) for name in ERROR_NAMES})
