@@ -2,8 +2,6 @@
 //! has the user sections in order and holds no text about the work on the repository.
 #![cfg(test)]
 
-mod common;
-
 const README: &str = include_str!("../README.md");
 
 /// The byte offset of a line that is exactly `heading`, or `None`.
@@ -44,7 +42,9 @@ fn user_sections_are_in_order() {
     let citations = heading_at("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "Install before Example");
     assert!(example < citations, "Example before Citations and licence");
-    let add = README.find("cargo add ricemath-sampling").expect("cargo add line");
+    let add = README
+        .find("cargo add ricemath-sampling")
+        .expect("cargo add line");
     assert!(install < add && add < example, "cargo add is in Install");
     assert!(README.contains("ricemath-sampling = \"0.1\""));
 }
@@ -92,7 +92,8 @@ fn other_languages_follow_the_example() {
         let body = body.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(body.contains(&format!("]({doc})")), "{heading} links {doc}");
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{heading} has a status"
         );
         last = at;
