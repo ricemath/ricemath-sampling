@@ -1,0 +1,10 @@
+SAMPLING-MUTANTS-6: boundary tests and equivalence notes for 16 mutants
+
+All 16 mutants not caught in bernoulli, float, alias, uniform and subset are
+equivalent (OR on disjoint bits, a dead branch of hypergeometric, compares
+behind a guard). docs/mutants/6-bernoulli-float.md lists them and the 8
+TIMEOUT mutants with the iteration limit of each loop.
+tests/mutants_6_bernoulli_float.rs pins the boundaries used by the reasons.
+No line of src/ is changed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
