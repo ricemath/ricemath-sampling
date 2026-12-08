@@ -13,3 +13,4 @@ Plan: run tools/gate.sh, find failing node test, fix within scope, commit.
 - 2026-12-08T00:08:30Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: docs/worker-notes/demand-f0f0dd09b0e34ae2a21dc483cc6a1b67.md, wasm/tests/check-types.mjs.
 - 2026-12-08T00:09:30Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: docs/worker-notes/demand-f0f0dd09b0e34ae2a21dc483cc6a1b67.md, wasm/tests/check-types.mjs.
 - tools/gate.sh: GATE GREEN; package.mjs rerun. Done.
+- package.mjs: 2/2 pass in 1.4 s after copying the built wasm and licence files into wasm/js (git-ignored). Done.
