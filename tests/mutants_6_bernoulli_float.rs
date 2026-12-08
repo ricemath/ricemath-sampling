@@ -8,8 +8,6 @@
 //! Every expected value is exact integer or binary arithmetic, worked out in the comments.
 #![cfg(test)]
 
-mod common;
-
 use ricemath_sampling::alias::alias_weights_from_float;
 use ricemath_sampling::bernoulli::{hypergeometric, multinomial};
 use ricemath_sampling::uniform::BELOW_ROUND_LIMIT;
@@ -92,11 +90,11 @@ fn reservoir_offer_index_equal_to_length_keeps_items() {
 }
 
 // subset.rs `j += 1` (TIMEOUT mutant `*=`): k = n gives j = 0 at the start; the loop must
-// still stop after n words.
+// still stop after n words. The word u64::MAX gives uniform_below(j + 1) = j with no reject.
 #[test]
 fn choose_sorted_full_selection_stops_after_n_words() {
     let mut out = [0_u64; 4];
-    let mut rng = Fixed::new(0);
+    let mut rng = Fixed::new(u64::MAX);
     assert_eq!(choose_sorted(4, &mut out, &mut rng), Ok(()));
     assert_eq!(out, [0, 1, 2, 3]);
     assert_eq!(rng.drawn, 4);
@@ -104,13 +102,14 @@ fn choose_sorted_full_selection_stops_after_n_words() {
 
 // bernoulli.rs `hits += count - index`: count and marked are at most population / 2 and
 // remaining = population - index > population / 2 for index < count, so marked == remaining
-// is never true in the loop. The result stays in the support for every small input.
+// is never true in the loop. The result stays in the support for every small input. The
+// words 2^63 + 1 and u64::MAX give a low part of at least n, so uniform_below never rejects.
 #[test]
 fn hypergeometric_stays_in_its_support() {
     for population in 0_u64..=9 {
         for successes in 0..=population {
             for draws in 0..=population {
-                for word in [0, 1 << 63, u64::MAX] {
+                for word in [(1 << 63) + 1, u64::MAX] {
                     let mut rng = Fixed::new(word);
                     let hits = hypergeometric(population, successes, draws, &mut rng).unwrap();
                     let low = (successes + draws).saturating_sub(population);
@@ -135,7 +134,8 @@ fn multinomial_zero_weights_and_zero_left_draw_no_word() {
 }
 
 // alias.rs line of `discarded` (mutant `bits >= 0`): 1.0 scales to 2^63 (2^64 would reach the
-// limit), and 2^-70 then needs 133 bits below the point, so it becomes 0 and is counted lost.
+// limit), so 2^-70 (significand 2^52) is shifted right by 59 bits: it becomes 0 and is counted
+// lost.
 #[test]
 fn alias_weights_from_float_counts_a_discarded_weight() {
     let tiny = f64::from_bits(0x3B90_0000_0000_0000); // 2^-70
