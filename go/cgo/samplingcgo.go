@@ -133,12 +133,12 @@ func StandardNormalF32(rng sampling.RandomSource) (float32, error) {
 }
 
 // Normal calls the corresponding Rust sampler; see package sampling for its input contract.
-func Normal(mean float64, standardDeviation float64, rng sampling.RandomSource) (float64, error) {
+func Normal(mean, standardDeviation float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](1, rng, mean, standardDeviation, 0)
 }
 
 // NormalF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func NormalF32(mean float32, standardDeviation float32, rng sampling.RandomSource) (float32, error) {
+func NormalF32(mean, standardDeviation float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](1, rng, mean, standardDeviation, 0)
 }
 
@@ -163,72 +163,72 @@ func ExponentialF32(rate float32, rng sampling.RandomSource) (float32, error) {
 }
 
 // Weibull calls the corresponding Rust sampler; see package sampling for its input contract.
-func Weibull(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Weibull(shape, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](4, rng, shape, scale, 0)
 }
 
 // WeibullF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func WeibullF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func WeibullF32(shape, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](4, rng, shape, scale, 0)
 }
 
 // Gumbel calls the corresponding Rust sampler; see package sampling for its input contract.
-func Gumbel(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Gumbel(location, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](5, rng, location, scale, 0)
 }
 
 // GumbelF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func GumbelF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func GumbelF32(location, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](5, rng, location, scale, 0)
 }
 
 // Logistic calls the corresponding Rust sampler; see package sampling for its input contract.
-func Logistic(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Logistic(location, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](6, rng, location, scale, 0)
 }
 
 // LogisticF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func LogisticF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func LogisticF32(location, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](6, rng, location, scale, 0)
 }
 
 // Cauchy calls the corresponding Rust sampler; see package sampling for its input contract.
-func Cauchy(location float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Cauchy(location, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](7, rng, location, scale, 0)
 }
 
 // CauchyF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func CauchyF32(location float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func CauchyF32(location, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](7, rng, location, scale, 0)
 }
 
 // Pareto calls the corresponding Rust sampler; see package sampling for its input contract.
-func Pareto(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Pareto(shape, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](8, rng, shape, scale, 0)
 }
 
 // ParetoF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func ParetoF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func ParetoF32(shape, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](8, rng, shape, scale, 0)
 }
 
 // Gamma calls the corresponding Rust sampler; see package sampling for its input contract.
-func Gamma(shape float64, scale float64, rng sampling.RandomSource) (float64, error) {
+func Gamma(shape, scale float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](9, rng, shape, scale, 0)
 }
 
 // GammaF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func GammaF32(shape float32, scale float32, rng sampling.RandomSource) (float32, error) {
+func GammaF32(shape, scale float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](9, rng, shape, scale, 0)
 }
 
 // Beta calls the corresponding Rust sampler; see package sampling for its input contract.
-func Beta(a float64, b float64, rng sampling.RandomSource) (float64, error) {
+func Beta(a, b float64, rng sampling.RandomSource) (float64, error) {
 	return sample[float64](10, rng, a, b, 0)
 }
 
 // BetaF32 calls the corresponding Rust sampler; see package sampling for its input contract.
-func BetaF32(a float32, b float32, rng sampling.RandomSource) (float32, error) {
+func BetaF32(a, b float32, rng sampling.RandomSource) (float32, error) {
 	return sample[float32](10, rng, a, b, 0)
 }
 
@@ -297,7 +297,7 @@ func GeometricF32(p float32, rng sampling.RandomSource) (uint64, error) {
 }
 
 // BernoulliRatio calls the corresponding Rust sampler; see package sampling for its input contract.
-func BernoulliRatio(numerator uint64, denominator uint64, rng sampling.RandomSource) (bool, error) {
+func BernoulliRatio(numerator, denominator uint64, rng sampling.RandomSource) (bool, error) {
 	var out C.int32_t
 	err := invoke(rng, "numerator,denominator,next_u64,ctx,out,detail", func(next C.rm_sampling_next_u64, ctx unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_bernoulli_ratio(C.uint64_t(numerator), C.uint64_t(denominator), next, ctx, &out, d)
@@ -348,7 +348,7 @@ func WeightedReservoirOfferF32(items []uint64, keys []float32, length *int, item
 }
 
 // AliasBuild calls the corresponding Rust sampler; see package sampling for its input contract.
-func AliasBuild(weights []uint64, threshold []uint64, alias []uint32, work []uint32) (uint64, error) {
+func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, error) {
 	return scalar[uint64](nil, "weights,weights_len,threshold,threshold_len,alias,alias_len,work,work_len,out,detail", func(out unsafe.Pointer, _ C.rm_sampling_next_u64, _ unsafe.Pointer, d *C.rm_sampling_error_detail) C.int32_t {
 		return C.rm_sampling_alias_build((*C.uint64_t)(pointer(weights)), C.size_t(len(weights)), (*C.uint64_t)(pointer(threshold)), C.size_t(len(threshold)), (*C.uint32_t)(pointer(alias)), C.size_t(len(alias)), (*C.uint32_t)(pointer(work)), C.size_t(len(work)), (*C.uint64_t)(out), d)
 	})

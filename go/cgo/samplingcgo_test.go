@@ -33,7 +33,7 @@ func must[T any](v T, err error) T {
 	return v
 }
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func seeded(v string) (*source, int) {
+func seeded(v string) (src *source, start int) {
 	r, index := &source{}, 0
 	for _, p := range strings.Split(v, "/") {
 		if len(p) < 2 {
@@ -134,7 +134,8 @@ func adapt(function any, name string) draw {
 		values := f.Call(args)
 		last := values[len(values)-1]
 		if last.Type().Implements(reflect.TypeFor[error]()) && !last.IsNil() {
-			return 0, last.Interface().(error)
+			err, _ := last.Interface().(error)
+			return 0, err
 		}
 		if buffer.IsValid() {
 			return buffer.Index(int(a[len(a)-1])).Float(), nil
@@ -247,7 +248,9 @@ func TestCallbackPanic(t *testing.T) {
 			t.Error("lost source panic")
 		}
 	}()
-	_, _ = StandardNormal(panicSource{})
+	if _, err := StandardNormal(panicSource{}); err != nil {
+		t.Errorf("StandardNormal: %v", err)
+	}
 }
 
 func benchmark(b *testing.B, cgo, stratified bool) {
@@ -354,7 +357,8 @@ func TestBufferAndIntegerAgreement(t *testing.T) {
 					if v.IsNil() {
 						result[i] = "-"
 					} else {
-						result[i] = kind(v.Interface().(error))
+						err, _ := v.Interface().(error)
+						result[i] = kind(err)
 					}
 				} else {
 					result[i] = v.Interface()

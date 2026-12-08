@@ -30,7 +30,7 @@ func tan[T Float](x T) T              { return T(math.Tan(float64(x))) }
 func powf[T Float](x, y T) T          { return T(math.Pow(float64(x), float64(y))) }
 func scalePow2[T Float](x T, n int) T { return T(math.Ldexp(float64(x), n)) }
 func digits[T Float]() int            { return choose(is32[T](), 24, 53) }
-func decompose[T Float](v T) (uint64, int) {
+func decompose[T Float](v T) (significand uint64, exponent2 int) {
 	if !isFinite(v) || abs(v) <= 0 {
 		return 0, 0
 	}
