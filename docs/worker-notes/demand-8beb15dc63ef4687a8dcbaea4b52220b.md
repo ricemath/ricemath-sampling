@@ -1,1 +1,2 @@
 Plan: replace liboctave-dev with octave-dev in gate-setup.sh; run tools/gate.sh.
+- 2026-12-08T21:09:01Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-setup.sh, docs/worker-notes/demand-8beb15dc63ef4687a8dcbaea4b52220b.md.
