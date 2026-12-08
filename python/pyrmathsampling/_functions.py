@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from inspect import Parameter, Signature
 from operator import index
-from typing import SupportsIndex
+from typing import Any, SupportsIndex
 
 from ._errors import check
 from ._native import CALLBACK, KINDS, LIB, PROTOTYPES, Detail
@@ -137,7 +137,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
 
         def draw(_context: object) -> int:
             try:
-                source = bound["rng"]
+                source: Any = bound["rng"]
                 return source_word(source() if callable(source) else next(source))
             except Exception as error:
                 logging.getLogger(__name__).exception("Random source callback failed")

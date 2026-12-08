@@ -177,7 +177,7 @@ def test_signatures() -> None:
     for name, parameters_ in PART2_FUNCTIONS.items():
         for suffix in ("", "_f32"):
             symbol = name + suffix
-            assert symbol in sampling.__all__
+            assert symbol in vars(sampling)["__all__"]
             if symbol.startswith("weighted_reservoir_offer"):
                 assert any(
                     isinstance(node, ast.AnnAssign) and node.target.id == symbol

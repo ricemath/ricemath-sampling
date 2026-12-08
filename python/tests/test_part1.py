@@ -161,7 +161,7 @@ def test_metadata() -> None:
             assert signatures[name + suffix] == list(
                 inspect.signature(getattr(sampling, name + suffix)).parameters
             )
-    assert all(name in stub.read_text() for name in sampling.__all__)
+    assert all(name in stub.read_text() for name in vars(sampling)["__all__"])
     assert 'version = "' + sampling.__version__ + '"' in Path("Cargo.toml").read_text()
 
 
