@@ -8,7 +8,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
-import pyrmsampling as sampling
+import pyrmathsampling as sampling
 import pytest
 
 # Input tags: b = integer bits, n = numeric integer, f = float, r = random words;
@@ -273,14 +273,14 @@ def test_results_environment_required() -> None:
 
 
 def native_pyo3() -> ModuleType:
-    """Import pyrmsampling._native_pyo3; skip without it unless RICEMATH_SAMPLING_PYO3=1."""
+    """Import pyrmathsampling._native_pyo3; skip without it unless RICEMATH_SAMPLING_PYO3=1."""
     try:
-        return importlib.import_module("pyrmsampling._native_pyo3")
+        return importlib.import_module("pyrmathsampling._native_pyo3")
     except ImportError:
         if os.environ.get("RICEMATH_SAMPLING_PYO3") == "1":
             raise
         pytest.skip(
-            "pyrmsampling._native_pyo3 is not built (the wheel step sets RICEMATH_SAMPLING_PYO3)"
+            "pyrmathsampling._native_pyo3 is not built (the wheel step sets RICEMATH_SAMPLING_PYO3)"
         )
 
 

@@ -1,5 +1,5 @@
 //! Source module `uniform`: `uniform_open`, `uniform_fine`, `uniform_below` and `shuffle`, each
-//! with its `_f32` form, as `pyrmsampling._functions.PUBLIC`.
+//! with its `_f32` form, as `pyrmathsampling._functions.PUBLIC`.
 
 use pyo3::prelude::*;
 use pyo3::types::PySlice;

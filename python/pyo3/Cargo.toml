@@ -1,9 +1,9 @@
 [package]
-name = "pyrmsampling-pyo3"
+name = "pyrmathsampling-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Python module pyrmsampling._native_pyo3: the sampling crate through pyo3 (abi3, Python 3.11 and later)."
+description = "Python module pyrmathsampling._native_pyo3: the sampling crate through pyo3 (abi3, Python 3.11 and later)."
 license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false

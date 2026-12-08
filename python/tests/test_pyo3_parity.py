@@ -1,4 +1,4 @@
-"""Parity of pyrmsampling._native_pyo3 with the ctypes functions of pyrmsampling (part b).
+"""Parity of pyrmathsampling._native_pyo3 with the ctypes functions of pyrmathsampling (part b).
 
 Plain pytest (owner rule 0 of 2026-12-07: no pytest-bdd in this project). The test names follow
 the scenarios of the task: every public name exists, signatures are equal, f64 and f32 forms,
@@ -20,13 +20,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmsampling._errors import SamplingError
-from pyrmsampling._functions import PUBLIC
+from pyrmathsampling._errors import SamplingError
+from pyrmathsampling._functions import PUBLIC
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 TARGET = ROOT / "target" / "pyo3"
-STUB = ROOT / "python" / "pyrmsampling" / "_native_pyo3.pyi"
+STUB = ROOT / "python" / "pyrmathsampling" / "_native_pyo3.pyi"
 
 # The source modules that the pyo3 module exports so far, with their ctypes base names.
 DONE = {
@@ -67,7 +67,7 @@ def native() -> ModuleType:
     assert build.returncode == 0, build.stderr
     suffix = "dylib" if sys.platform == "darwin" else "so"
     path = TARGET / "debug" / f"lib_native_pyo3.{suffix}"
-    spec = importlib.util.spec_from_file_location("pyrmsampling._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathsampling._native_pyo3", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -242,11 +242,11 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
     if not (shutil.which("mypy") or importlib.util.find_spec("mypy")):
         pytest.skip("mypy is not installed")
-    package = tmp_path / "pyrmsampling"
+    package = tmp_path / "pyrmathsampling"
     package.mkdir()
     (package / "__init__.pyi").write_text("", encoding="utf-8")
     (package / "_native_pyo3.pyi").write_text(STUB.read_text(encoding="utf-8"), encoding="utf-8")
-    calls = ["from pyrmsampling import _native_pyo3 as m", ""]
+    calls = ["from pyrmathsampling import _native_pyo3 as m", ""]
     calls += ["def rng() -> int:", "    return 1", ""]
     for name in DONE_NAMES:
         params = stub_functions()[name].args.args.copy()
