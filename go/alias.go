@@ -50,7 +50,7 @@ func AliasBuild(weights, threshold []uint64, alias, work []uint32) (uint64, erro
 	return total, nil
 }
 
-func aliasPair(weights, threshold []uint64, alias, work []uint32, total uint64, small, large int) (int, int) {
+func aliasPair(weights, threshold []uint64, alias, work []uint32, total uint64, small, large int) (nextSmall, nextLarge int) {
 	n := len(weights)
 	var hi, lo uint64
 	rest := false
