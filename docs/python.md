@@ -38,7 +38,8 @@ cp LICENSE-MIT LICENSE-APACHE python/
 `python/pyproject.toml` sets the build backend to maturin with `bindings = "pyo3"`,
 `module-name = "pyrmathsampling._native_pyo3"` and the pyo3 feature `abi3-py311`; its
 `include` puts `pyrmathsampling/_lib/*` into the wheel. The workflow `.github/workflows/wheels.yml`
-builds Linux, macOS and Windows wheels with maturin-action as an artifact.
+builds Linux, macOS and Windows wheels with maturin-action and, on a `py-v*` tag, publishes them
+to PyPI (see `docs/python-release.md`).
 
 ### Call overhead: ctypes and pyo3
 
