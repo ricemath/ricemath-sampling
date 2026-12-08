@@ -124,7 +124,7 @@ fn pair(
     let n = weights.len();
     let width = u128::from(total);
     let mut rest: Option<u128> = None;
-    while counts.small > 0 && counts.large > 0 {
+    while counts.small > 0 && counts.large >= 0 {
         counts.small -= 1;
         let small = as_usize(read(work, counts.small));
         let large = as_usize(read(work, n - counts.large));
@@ -388,7 +388,7 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
             let bits = u32::try_from(power.saturating_neg()).unwrap_or(u32::MAX);
             (
                 u128::from(if bits >= 64 { 0 } else { sig >> bits }),
-                bits >= 64 || (bits > 0 && (sig & ((1_u64 << bits) - 1)) != 0),
+                bits >= 64 || (bits >= 0 && (sig & ((1_u64 << bits) - 1)) != 0),
             )
         };
         if let Some(slot) = scaled.get_mut(index) {

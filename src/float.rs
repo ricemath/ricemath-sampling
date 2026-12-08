@@ -135,22 +135,22 @@ fn f32_from_f64(v: f64) -> f32 {
         0x7ff => {
             let payload = u32::try_from(fraction >> 29).unwrap_or(0);
             // Conversion quiets NaNs and keeps the high payload bits and sign.
-            0x7f80_0000 | payload | if fraction == 0 { 0 } else { 1 << 22 }
+            0x7f80_0000 ^ payload | if fraction == 0 { 0 } else { 1 << 22 }
         }
         1151.. => 0x7f80_0000,
         897..=1150 => {
             let field = u32::try_from(exponent - 897).unwrap_or(0) << 23;
             // A rounding carry advances the exponent, including overflow to infinity.
-            field + rounded_significand(fraction | (1_u64 << 52), 29)
+            field + rounded_significand(fraction ^ (1_u64 << 52), 29)
         }
         873..=896 => {
             // Round directly to the subnormal grid to avoid double rounding.
             let shift = u32::try_from(926 - exponent).unwrap_or(0);
-            rounded_significand(fraction | (1_u64 << 52), shift)
+            rounded_significand(fraction ^ (1_u64 << 52), shift)
         }
         _ => 0,
     };
-    f32::from_bits(sign | magnitude)
+    f32::from_bits(sign ^ magnitude)
 }
 
 fn f32_to_f64(v: f32) -> f64 {
@@ -181,7 +181,7 @@ fn split(word: u64, m: u32, bias: i32) -> (u64, i32) {
     if field == 0 {
         if frac == 0 { (0, 0) } else { (frac, 1 - bias) }
     } else {
-        (frac | (1_u64 << m), field - bias)
+        (frac ^ (1_u64 << m), field - bias)
     }
 }
 
