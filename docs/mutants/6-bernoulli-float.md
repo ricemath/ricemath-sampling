@@ -1,4 +1,4 @@
-Not caught before this row: 16. Killed by this row: 0. Listed as equivalent: 16.
+Not caught before this row: 16; killed by this row: 0; listed as equivalent: 16.
 
 # Mutants of bernoulli, float, alias, uniform and subset
 
@@ -9,7 +9,7 @@ tests pass with the real code and with each equivalent mutant.
 
 ## Equivalent mutants (16)
 
-| Location | Mutation | Why it is equal |
+| Location | Mutation | Reason |
 |---|---|---|
 | src/alias.rs:127 (`pair`) | `counts.large > 0` to `>= 0` | The areas `w_i n` are exact `u128` integers whose sum is `n W`, so the large stack is empty only when the small stack is empty too, and `counts.large == 0` with `counts.small > 0` never occurs. |
 | src/alias.rs:391 (`alias_weights_from_float`) | `bits > 0` to `bits >= 0` | This branch has `power < 0`, so `bits = -power >= 1` and `bits > 0` is always true. |
