@@ -15,7 +15,7 @@ ERROR_NAMES = ("SamplingError", *(cls.__name__ for cls in _errors.ERRORS))
 
 
 def load_pyo3() -> ModuleType | None:
-    """Return pyrmsampling._native_pyo3 when it imports and has every public name, else None."""
+    """Return pyrmathsampling._native_pyo3 when it imports and has every public name, else None."""
     try:
         module = importlib.import_module(__name__ + "._native_pyo3")
     except ImportError:

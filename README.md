@@ -16,7 +16,7 @@ Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `SAMPLING-PYTHON-PYO3-PYRMSAMPLING-2`
+- `SAMPLING-PYTHON-PYO3-PYRMATHSAMPLING-2`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
@@ -196,8 +196,8 @@ See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable
 
 ## Python
 
-The package `python/pyrmsampling` uses standard-library `ctypes` to call the C library.
-Its PyPI package is `pyrmsampling` (`pip install pyrmsampling`). See [docs/python.md](docs/python.md) for setup,
+The package `python/pyrmathsampling` uses standard-library `ctypes` to call the C library.
+Its PyPI package is `pyrmathsampling` (`pip install pyrmathsampling`). See [docs/python.md](docs/python.md) for setup,
 the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
