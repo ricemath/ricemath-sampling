@@ -161,7 +161,7 @@ method. It does not measure the statistical quality of your random source. The r
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python (package
-`pyrmsampling`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+`pyrmathsampling`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 

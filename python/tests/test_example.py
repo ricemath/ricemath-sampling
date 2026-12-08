@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmsampling as sampling
+import pyrmathsampling as sampling
 
 ROOT = Path(__file__).resolve().parents[2]
 

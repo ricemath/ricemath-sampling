@@ -1,4 +1,4 @@
-# Stubs of pyrmsampling._native_pyo3: exception classes and the exported source modules.
+# Stubs of pyrmathsampling._native_pyo3: exception classes and the exported source modules.
 
 from collections.abc import Callable, Iterator, MutableSequence
 from typing import TypeAlias

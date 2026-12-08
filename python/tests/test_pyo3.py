@@ -10,8 +10,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmsampling import _errors
-from pyrmsampling._native import Detail
+from pyrmathsampling import _errors
+from pyrmathsampling._native import Detail
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -49,11 +49,11 @@ def build() -> subprocess.CompletedProcess:
 
 @pytest.fixture(scope="module")
 def native(build: subprocess.CompletedProcess) -> ModuleType:
-    """Load the built module as pyrmsampling._native_pyo3."""
+    """Load the built module as pyrmathsampling._native_pyo3."""
     assert build.returncode == 0, build.stderr
     suffix = "dylib" if sys.platform == "darwin" else "so"
     path = TARGET / "debug" / f"lib_native_pyo3.{suffix}"
-    spec = importlib.util.spec_from_file_location("pyrmsampling._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathsampling._native_pyo3", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -79,7 +79,7 @@ def test_pyo3_package_is_excluded_from_the_workspace() -> None:
     ).stdout
     members = json.loads(out)["workspace_members"]
     assert members
-    assert not [m for m in members if "python/pyo3" in m or "pyrmsampling-pyo3" in m]
+    assert not [m for m in members if "python/pyo3" in m or "pyrmathsampling-pyo3" in m]
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
     assert workspace["exclude"] == ["python/pyo3"]
     assert workspace["members"] == ["capi", "wasm"]
@@ -113,7 +113,7 @@ def test_error_classes_match_errors_py(native: ModuleType) -> None:
     for name in NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__ == name
-        assert ours.__module__ == "pyrmsampling._native_pyo3"
+        assert ours.__module__ == "pyrmathsampling._native_pyo3"
         assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
         assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__]
     assert [cls.__name__ for cls in native.ERRORS] == NAMES[1:]

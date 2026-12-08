@@ -8,9 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmsampling as sampling
+import pyrmathsampling as sampling
 import pytest
-from pyrmsampling._functions import FUNCTIONS
+from pyrmathsampling._functions import FUNCTIONS
 
 
 def number(bits: str) -> float:
@@ -161,7 +161,7 @@ def test_metadata() -> None:
             assert signatures[name + suffix] == list(
                 inspect.signature(getattr(sampling, name + suffix)).parameters
             )
-    assert all(name in stub.read_text() for name in sampling.__all__)
+    assert all(name in stub.read_text() for name in vars(sampling)["__all__"])
     assert 'version = "' + sampling.__version__ + '"' in Path("Cargo.toml").read_text()
 
 
@@ -170,7 +170,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     env = os.environ | {"RICEMATH_SAMPLING_LIB": str(missing)}
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmsampling"],
+        [sys.executable, "-c", "import pyrmathsampling"],
         env=env,
         capture_output=True,
         text=True,
