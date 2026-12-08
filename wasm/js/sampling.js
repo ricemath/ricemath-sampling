@@ -234,8 +234,12 @@ export async function load(source) {
     /** @type {Record<string, ((...args: unknown[]) => Decoded) | typeof call>} */
     const api = { call };
     for (const [member, name] of TABLE) api[member] = /** @param {...unknown} a */ (...a) => call(name, a);
-    /** @deprecated Use latinHypercubeCentered. */
-    api.latinHypercubeCentred = /** @param {...unknown} a */ (...a) => api.latinHypercubeCentered(...a);
+    /**
+     * Same native function as latinHypercubeCentered (TABLE row 'latin_hypercube_centered'): calls
+     * `call` directly, so no spread into the union type of the `api` members is needed.
+     * @deprecated Use latinHypercubeCentered.
+     */
+    api.latinHypercubeCentred = /** @param {...unknown} a */ (...a) => call('latin_hypercube_centered', a);
     return Object.freeze(api);
   };
 
