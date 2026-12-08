@@ -1,2 +1,3 @@
 # demand-ffcbda55
 Plan: fix the tsc TS2556 site in wasm/js/sampling.js (spread arg typed), keep draw order and arithmetic, lower baseline if listed, run gate.
+- tsc 7.0.2 already clean; fixed TS2556 site line 238 (spread into union) by calling call('latin_hypercube_centered', a). baseline.txt has no sampling.js line. Next: gate.
