@@ -2,3 +2,4 @@ Task: fix failing gate (node test assertion strictEqual true) for npm package ro
 Plan: run tools/gate.sh, find failing node test, fix within scope, commit.
 - 2026-12-07T23:58:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f0f0dd09b0e34ae2a21dc483cc6a1b67.md.
 - 2026-12-07T23:59:25Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f0f0dd09b0e34ae2a21dc483cc6a1b67.md.
+- 2026-12-08T00:00:26Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-f0f0dd09b0e34ae2a21dc483cc6a1b67.md.
