@@ -4,3 +4,4 @@ Plan: fix the tsc TS2556 site in wasm/js/sampling.js (spread arg typed), keep dr
 - 2026-12-08T01:48:57Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ffcbda55a56f453ea4ee4c35ad92f8bd.md, wasm/js/sampling.js.
 - 2026-12-08T01:49:57Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ffcbda55a56f453ea4ee4c35ad92f8bd.md, wasm/js/sampling.js.
 - 2026-12-08T01:50:57Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-ffcbda55a56f453ea4ee4c35ad92f8bd.md, wasm/js/sampling.js.
+- 2026-12-08T01:51:58Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-ffcbda55a56f453ea4ee4c35ad92f8bd.md, wasm/js/sampling.js.
