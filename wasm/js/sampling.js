@@ -164,12 +164,37 @@ const text = (bytes) => new TextDecoder().decode(bytes.subarray(0, bytes.indexOf
  * }} SamplingExports
  */
 
+/** File name of the module packaged next to this file (wasm/build-npm.sh copies it). */
+const PACKAGED = 'sampling.wasm';
+
 /**
- * Load the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Bytes of the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * The module names are in variables so that the type check needs no Node types.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packaged() {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === 'file:') {
+    const fsName = 'node:fs/promises';
+    const urlName = 'node:url';
+    /** @type {{ readFile: (path: string) => Promise<Uint8Array> }} */
+    const fs = await import(fsName);
+    /** @type {{ fileURLToPath: (url: URL) => string }} */
+    const nodeUrl = await import(urlName);
+    return fs.readFile(nodeUrl.fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw bad(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Load the module. With no argument, load the .wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const input = source === undefined ? await packaged() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module, {});
   const e = /** @type {SamplingExports} */ (instance.exports);
   /** @param {number} ptr */

@@ -1,5 +1,5 @@
 // Checks that wasm/js/sampling.d.ts names what sampling.js exports, that `Functions` equals the
-// members of `f64`, and that package.json is private with no dependencies.
+// members of `f64`, and that package.json is public (published as @ricemath/sampling) with no dependencies.
 // Usage: node check-types.mjs [module.wasm]  (the module is read from target/wasm/sampling.wasm)
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -27,7 +27,8 @@ assert.deepEqual(declared, Object.keys(m.f64).sort(), 'Functions differs from th
 assert.deepEqual(declared, Object.keys(m.f32).sort(), 'Functions differs from the members of f32');
 
 const pkg = JSON.parse(readFileSync(new URL('package.json', dir), 'utf8'));
-assert.equal(pkg.private, true, 'package.json must be private');
+assert.ok(!('private' in pkg), 'package.json must not be private: it is the npm package @ricemath/sampling');
+assert.equal(pkg.name, '@ricemath/sampling', 'package.json name');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.ok(!(key in pkg) || Object.keys(pkg[key]).length === 0, `package.json has ${key}`);
 }

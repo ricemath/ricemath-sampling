@@ -76,4 +76,5 @@ export interface Sampling {
   readonly f64: Functions;
   readonly f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sampling>;
+/** Load the module; with no argument, load the sampling.wasm file packaged next to sampling.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sampling>;
