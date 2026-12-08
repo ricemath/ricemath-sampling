@@ -140,7 +140,10 @@ fn multinomial_zero_weights_and_zero_left_draw_no_word() {
 fn alias_weights_from_float_counts_a_discarded_weight() {
     let tiny = f64::from_bits(0x3B90_0000_0000_0000); // 2^-70
     let mut scaled = [5_u64; 2];
-    assert_eq!(alias_weights_from_float(&[1.0_f64, tiny], &mut scaled), Ok(1));
+    assert_eq!(
+        alias_weights_from_float(&[1.0_f64, tiny], &mut scaled),
+        Ok(1)
+    );
     assert_eq!(scaled, [1_u64 << 63, 0]);
 }
 
