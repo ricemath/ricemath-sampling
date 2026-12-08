@@ -1,5 +1,26 @@
 # ricemath-sampling: random sampling in Rust
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 21:09:52 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 110
+Commits to the 500 close: 390
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 112 | 3 | 2 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `SAMPLING-PYTHON-PYO3-PYRMSAMPLING-2`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Generate random numbers from the normal (Gaussian), exponential, gamma, beta, Weibull and other
 distributions, and draw random subsets, weighted choices and Latin hypercube samples, in `f32` and `f64`,
 for engineers and scientists who need reproducible samples (inversion, Marsaglia and Tsang ziggurat and
@@ -175,8 +196,8 @@ See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable
 
 ## Python
 
-The package `python/ricemath_sampling` uses standard-library `ctypes` to call the C library.
-It is not published; no wheel is distributed. See [docs/python.md](docs/python.md) for setup,
+The package `python/pyrmsampling` uses standard-library `ctypes` to call the C library.
+Its PyPI package is `pyrmsampling` (`pip install pyrmsampling`). See [docs/python.md](docs/python.md) for setup,
 the API, thread rules and a checked example.
 
 A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).

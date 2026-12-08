@@ -11,6 +11,8 @@ from ._errors import UnknownError as UnknownError
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
+# "pyo3" when the compiled module is in use, else "ctypes".
+BACKEND: str
 
 def uniform_open(bits: int) -> float: ...
 def uniform_open_f32(bits: int) -> float: ...

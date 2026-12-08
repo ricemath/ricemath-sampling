@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/sampling",
   "version": "0.1.0",
-  "private": true,
   "description": "JavaScript wrapper of the ricemath sampling WebAssembly module.",
   "type": "module",
   "main": "sampling.js",
@@ -11,6 +10,26 @@
       "types": "./sampling.d.ts",
       "default": "./sampling.js"
     }
+  },
+  "files": [
+    "sampling.js",
+    "sampling.d.ts",
+    "sampling.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-sampling-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

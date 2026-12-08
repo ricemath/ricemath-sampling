@@ -134,3 +134,40 @@ release preserves them; changes require their own work and validation.
 8. The weighted reservoir uses an `O(k)` scan for the smallest key, with no heap.
 9. Nonfinite samples give `NoValue`; results below the smallest normal value are
    returned as rounded, including underflow.
+
+## crates.io package
+
+Gate step `crates.io package: file list and size` (output on 2026-12-07):
+
+    crates.io package: 70 files, archive 375068 bytes
+
+Extra paths of the `include` list of `Cargo.toml` (the tuple `EXTRA` of the gate step): none.
+
+Files left out of the package with a `"!/tests/<file>.rs"` entry of `include` (owner answer
+2026-12-07: the package holds the tests of the crate's functions, not the tests of the
+repository):
+
+- `tests/doc_examples.rs`: reads `docs/guide/` and checks the links of the guide and the
+  README to `docs/*.md` and `spec/*.yaml`.
+- `tests/stratified_grid.rs`: reads `capi/include/ricemath_sampling.h`, a file of the nested
+  package `capi` that cargo does not pack.
+- `tests/sverif.rs`: reads `PLAN.md`, `wasm/js/` and the Go, Perl and Python folders.
+- `tests/validation_report.rs`: compares the report with the committed
+  `docs/validation-report.json`.
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io, crate `ricemath-sampling`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-sampling-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Push a tag `v<version>` equal to the version of `Cargo.toml`. The workflow publishes nothing
+   for a version that is already on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 18s``
+- `cargo test --offline` in a copy of `package/ricemath-sampling-0.1.0/` outside the
+  repository, last line: `all doctests ran in 1.29s; merged doctests compilation took 1.08s`
+  (every test target passed).

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_sampling as sampling
+import pyrmsampling as sampling
 
 ROOT = Path(__file__).resolve().parents[2]
 

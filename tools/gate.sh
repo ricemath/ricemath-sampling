@@ -96,6 +96,63 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json: creator orcid must be empty")
 CHECK
 
+step "crates.io package: file list and size"
+python3 -I - <<'CHECK'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Paths of the include list of Cargo.toml outside src/, tests/ and examples/ that a test reads.
+EXTRA = ()
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    raise SystemExit(f"cargo package --list failed: {error}") from None
+if result.returncode != 0:
+    raise SystemExit(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+listed = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+for path in listed:
+    if not allowed(path):
+        raise SystemExit(f"crates.io package: path not allowed: {path}")
+for path in REQUIRED:
+    if path not in listed:
+        raise SystemExit(f"crates.io package: required file missing: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in listed:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    raise SystemExit(f"crates.io package: archive is {size} bytes, limit {LIMIT}")
+print(f"crates.io package: {len(listed)} files, archive {size} bytes")
+CHECK
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -226,6 +283,34 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
+require_tool maturin
+python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmsampling/_lib", ignore_errors=True)'
+cargo build --offline --locked $J --release -p ricemath-sampling-capi
+mkdir -p python/pyrmsampling/_lib
+cp target/release/libricemath_sampling_capi.so python/pyrmsampling/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release --locked --offline $J --compatibility linux --target-dir ../target/pyo3 -i python3 -o ../target/wheels)
+WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmsampling-0.1.0-cp311-abi3-*.whl' | sort)
+[ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "expected exactly one wheel in target/wheels"
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmsampling-0.1.0-cp311-abi3-*.whl"
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
+  || fail "wheel has no pyrmsampling/_lib/ library: $WHEELS"
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmsampling/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in names) or "pyrmsampling/_native.py" not in names)' "$WHEELS" \
+  || fail "wheel lacks the pyo3 module or the ctypes layer: $WHEELS"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$WHEELS"
+(
+  cd target/wheel-venv
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    ./bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmsampling; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmsampling.__file__).resolve().parents)' \
+    || fail "pyrmsampling was not imported from target/wheel-venv"
+  # The compiled module of the wheel must import from the venv; the package uses it (BACKEND pyo3)
+  # once it has every public name, else the ctypes layer (see docs/python.md).
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmsampling, pyrmsampling._native_pyo3 as m; print("pyrmsampling backend:", pyrmsampling.BACKEND); sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(m.__file__).resolve().parents or (pyrmsampling.BACKEND == "pyo3") != (pyrmsampling.NATIVE_PYO3 is m))' \
+    || fail "pyrmsampling._native_pyo3 of the wheel was not imported from target/wheel-venv"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"

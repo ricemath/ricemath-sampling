@@ -8,9 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmsampling as sampling
 import pytest
-import ricemath_sampling as sampling
-from ricemath_sampling._functions import FUNCTIONS
+from pyrmsampling._functions import FUNCTIONS
 
 
 def number(bits: str) -> float:
@@ -170,7 +170,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     env = os.environ | {"RICEMATH_SAMPLING_LIB": str(missing)}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_sampling"],
+        [sys.executable, "-c", "import pyrmsampling"],
         env=env,
         capture_output=True,
         text=True,

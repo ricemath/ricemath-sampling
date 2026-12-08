@@ -1,0 +1,40 @@
+# The wheel is built by maturin: it holds the pyo3 module pyrmsampling._native_pyo3 (abi3) and the
+# ctypes layer with the C library of capi/ in pyrmsampling/_lib/ (the build copies it there first).
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmsampling"
+version = "0.1.0"
+description = "Reproducible random sampling (normal, gamma, beta, reservoir and more): a pyo3 module and a ctypes layer over the ricemath-sampling C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-sampling-rust"
+
+[tool.maturin]
+manifest-path = "pyo3/Cargo.toml"
+bindings = "pyo3"
+module-name = "pyrmsampling._native_pyo3"
+python-source = "."
+features = ["pyo3/abi3-py311"]
+# The C library of the ctypes layer; it is not in git, so it is named here.
+include = [{ path = "pyrmsampling/_lib/*", format = "wheel" }]
+exclude = ["pyrmsampling/__pycache__/**"]

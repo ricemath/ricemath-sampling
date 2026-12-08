@@ -97,6 +97,7 @@ Exports:
 
 - `STATUS`: frozen object with the C kinds (`OK` 0 to `UNKNOWN_ERROR` 6) and `BAD_CALL: 100`.
 - `SamplingError extends Error`: fields `status` (full code), `code` (kind name, for example `invalid_input`), `input` (the `field` of the detail record) and `reason`.
+- `load()` with no argument loads `sampling.wasm` next to `sampling.js` (the npm package @ricemath/sampling ships it; `wasm/build-npm.sh` builds it and copies it there): Node reads the file, a browser fetches it.
 - `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It resolves to `{ version, exports, functionNames, f64, f32 }`. A function number is the index of its name in `functionNames`.
 
 `f64` and `f32` call the f64 and f32 exports. Each has `call(name, args)` and one camelCase member per function. `args` of `call` is the flat slot list: numbers for f64 slots, BigInt for `U` slots. A member takes the arguments of the table above in order; a counted list `[x]` is one array (the count prefix is added), `x...` is one array, and `R` is an array of BigInt words. Memory views are made after each export call. An unknown name, a wrong argument type or count throws status 100 without a call. A failed call throws `SamplingError`. Integer results are BigInt. A function with several results returns a frozen object: `aliasBuild` gives `total`, `threshold`, `alias`, `work`; `aliasBuildFloat` adds `scaled`; `aliasWeightsFromFloat` gives `lost`, `scaled`; `reservoirOffer` gives `items`, `seen`; `weightedReservoirOffer` gives `items`, `keys`, `len`; `reservoirSkipNext` gives `w`, `skip`, `slot`. Other results are a number, a BigInt or a frozen array.
@@ -151,6 +152,17 @@ Node 22 or later. Read the `.wasm` file, pass the bytes to `load` from `wasm/js/
 ```sh
 node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm
 ```
+
+## npm package
+
+`wasm/js/` is the npm package @ricemath/sampling (`npm install @ricemath/sampling`). The package holds
+`sampling.js`, `sampling.d.ts`, `sampling.wasm`, `README.md`, `LICENSE-MIT`, `LICENSE-APACHE` and
+`NOTICE`; with it, `load()` needs no argument. `wasm/build-npm.sh` builds the module and copies it and
+the licence files into `wasm/js/` (git-ignored; a built `.wasm` file is never committed). Then
+`node --test wasm/tests/package.mjs` packs the folder with `npm pack`, installs the tarball offline into
+a temporary folder, and compares a result of `load()` and of `load(bytes)` with the recorded fixture
+results. The workflow `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted
+publishing (OIDC, `id-token: write`); it uses no token secret.
 
 ## Rules
 

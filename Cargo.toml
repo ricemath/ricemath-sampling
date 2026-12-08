@@ -9,20 +9,19 @@ readme = "README.md"
 keywords = ["random", "sampling", "distribution", "monte-carlo", "latin-hypercube"]
 categories = ["algorithms", "science", "mathematics", "simulation", "no-std"]
 repository = "https://github.com/ricemath/ricemath-sampling-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package: the crate and its release files only. The "!" entries leave out
+# tests that check the repository (documents, PLAN.md, the capi header, other language
+# folders); they cannot build or pass in the packed copy. See docs/release-checklist-0.1.md.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/stratified_grid.rs", "!/tests/sverif.rs",
+    "!/tests/validation_report.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_sampling"
 
@@ -43,6 +42,7 @@ workspace = true
 # lint standard v1 (tools/lint/check_lints.py compares them).
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

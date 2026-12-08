@@ -8,7 +8,7 @@ import (
 	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
 )
 
-func aliasBuffers(n int) ([]uint64, []uint32, []uint32) {
+func aliasBuffers(n int) (threshold []uint64, alias, work []uint32) {
 	return make([]uint64, n), make([]uint32, n), make([]uint32, n)
 }
 

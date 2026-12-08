@@ -1,0 +1,7 @@
+# Files that the wheel build copies next to pyproject.toml (licences) or writes.
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/
+# The C library that the wheel build copies in (see tools/gate.sh and wheels.yml).
+/pyrmsampling/_lib/

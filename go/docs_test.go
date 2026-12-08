@@ -114,7 +114,11 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			if indexed, ok := value.(*ast.IndexExpr); ok {
 				value = indexed.X
 			}
-			goName := value.(*ast.Ident).Name
+			ident, ok := value.(*ast.Ident)
+			if !ok {
+				t.Fatalf("docs table: value %T is not an identifier", value)
+			}
+			goName := ident.Name
 			if !strings.Contains(doc, "`"+goName+"`") {
 				t.Errorf("docs/go.md: missing function %s", goName)
 			}
