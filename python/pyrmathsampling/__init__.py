@@ -58,8 +58,9 @@ __all__ = [
     "__version__",
     "latin_hypercube_centred",
     "latin_hypercube_centred_f32",
-    *PUBLIC,
 ]
+# The generated function names are added at run time; pyright cannot follow this operation.
+__all__ += list(PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(ERROR_SOURCE, name) for name in ERROR_NAMES})

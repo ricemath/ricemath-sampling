@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from inspect import Parameter, Signature
 from operator import index
-from typing import Any
+from typing import SupportsIndex
 
 from ._errors import check
 from ._native import CALLBACK, KINDS, LIB, PROTOTYPES, Detail
@@ -178,7 +178,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
     return invoke
 
 
-def source_word(value: Any) -> int:
+def source_word(value: SupportsIndex) -> int:
     """Reject random words outside the C unsigned integer range."""
     word = index(value)
     if not 0 <= word < 1 << 64:
