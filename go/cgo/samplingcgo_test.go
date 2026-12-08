@@ -134,8 +134,9 @@ func adapt(function any, name string) draw {
 		values := f.Call(args)
 		last := values[len(values)-1]
 		if last.Type().Implements(reflect.TypeFor[error]()) && !last.IsNil() {
-			err, _ := last.Interface().(error)
-			return 0, err
+			if err, ok := last.Interface().(error); ok {
+				return 0, err
+			}
 		}
 		if buffer.IsValid() {
 			return buffer.Index(int(a[len(a)-1])).Float(), nil
@@ -357,8 +358,9 @@ func TestBufferAndIntegerAgreement(t *testing.T) {
 					if v.IsNil() {
 						result[i] = "-"
 					} else {
-						err, _ := v.Interface().(error)
-						result[i] = kind(err)
+						if err, ok := v.Interface().(error); ok {
+							result[i] = kind(err)
+						}
 					}
 				} else {
 					result[i] = v.Interface()

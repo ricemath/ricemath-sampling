@@ -7,13 +7,7 @@ package samplingcgo
 */
 import "C"
 
-import (
-	"runtime/cgo"
-	"unsafe"
-)
-
-// rawPointer names unsafe.Pointer once, so the cgo calls of samplingcgo.go need no second unsafe import.
-type rawPointer = unsafe.Pointer
+import "runtime/cgo"
 
 //export rmGoNext
 func rmGoNext(handle C.uintptr_t) (word C.uint64_t) {
