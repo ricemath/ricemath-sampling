@@ -1,8 +1,8 @@
 """Check that python/README.md is correct, runs and is fit for the PyPI page."""
 
-import contextlib
-import io
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,12 +15,11 @@ def test_example_output_matches() -> None:
     """Run the first python block and compare its output with the block after it."""
     match = re.search(r"```python\n(.*?)```\n+```text\n(.*?)```", README, re.DOTALL)
     assert match is not None
-    if str(PYTHON_DIR) not in sys.path:
-        sys.path.insert(0, str(PYTHON_DIR))
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        exec(compile(match.group(1), "README.md", "exec"), {"__name__": "__readme__"})
-    assert buffer.getvalue() == match.group(2)
+    env = {**os.environ, "PYTHONPATH": str(PYTHON_DIR)}
+    done = subprocess.run(  # 
+        [sys.executable, "-c", match.group(1)], env=env, capture_output=True, text=True, check=True
+    )
+    assert done.stdout == match.group(2)
 
 
 def test_pyproject_uses_readme_file() -> None:
