@@ -41,7 +41,7 @@ This test replays the fixture results through the pyo3 module of the wheel.
 ## How a release is made
 
 1. Set `version` in `python/pyproject.toml`.
-2. Push the tag `py-v<version>` (for example `py-v0.1.0`).
+2. Push the tag `py-v<version>` (for example `py-v0.1.1`).
 3. The job `wheels` builds and tests the five wheels.
 4. The job `publish` checks that the version equals the tag. Then it uploads the wheels to PyPI.
 
