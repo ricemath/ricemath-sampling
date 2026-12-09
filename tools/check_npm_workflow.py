@@ -1,0 +1,193 @@
+"""Check .github/workflows/npm.yml with plain text rules (standard library only).
+
+The workflow publishes @ricemath/sampling to npm. It must publish only on a tag npm-v<version>
+from the environment npm. A manual run (workflow_dispatch) must only do a dry run. The rules:
+the tag pattern is npm-v*; every npm publish without --dry-run sits in a job that runs only on
+a npm-v tag and uses environment npm; a step checks the tag against the package version; every
+uses: line is pinned by a 40-hex commit sha with a version comment.
+Run with --self-test to check that each rule rejects a bad file.
+
+Usage: python3 -I tools/check_npm_workflow.py [FILE]
+"""
+
+import pathlib
+import re
+import sys
+
+WORKFLOW = pathlib.Path(".github/workflows/npm.yml")
+PIN = re.compile(
+    r"^\s*(?:-\s+)?uses:\s+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[-A-Za-z0-9_./]+)?"
+    r"@[0-9a-f]{40} # v\d+(?:\.\d+)*\s*$"
+)
+USES = re.compile(r"^\s*(?:-\s+)?uses:")
+JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
+PUBLISH = re.compile(r"\bnpm publish\b")
+TAG_PATTERN = re.compile(r"^    tags: \[\s*['\"]?npm-v\*['\"]?\s*\]\s*$")
+TAG_LINE = re.compile(r"^\s*tags:")
+TAG_IF = re.compile(r"github\.ref_type == 'tag'")
+NPM_TAG_IF = re.compile(r"startsWith\(github\.ref_name, 'npm-v'\)")
+ENVIRONMENT = re.compile(r"^    environment: npm\s*$", re.M)
+JOB_IF = re.compile(r"^    if:(.*)$", re.M)
+VERSION_CHECK = 'npm-v$version'
+
+
+def split_jobs(lines):
+    """Return a list of (job name, first line index, lines of the job)."""
+    jobs = []
+    current = None
+    in_jobs = False
+    for index, line in enumerate(lines):
+        if re.match(r"^\S", line):
+            in_jobs = line.rstrip() == "jobs:"
+            current = None
+            continue
+        match = JOB.match(line) if in_jobs else None
+        if match:
+            current = (match.group(1), index, [])
+            jobs.append(current)
+        elif current is not None:
+            current[2].append(line)
+    return jobs
+
+
+def check(text, path="npm.yml"):
+    """Return a list of 'path:line: message' errors for the workflow text."""
+    lines = text.split("\n")
+    errors = []
+
+    tag_lines = [i for i, line in enumerate(lines) if TAG_LINE.match(line)]
+    if not tag_lines:
+        errors.append(f"{path}: on.push needs a tags line with the pattern npm-v*")
+    for i in tag_lines:
+        if not TAG_PATTERN.match(lines[i]):
+            errors.append(f"{path}:{i + 1}: the tag pattern must be npm-v* only")
+
+    if not any(VERSION_CHECK in line for line in lines):
+        errors.append(
+            f"{path}: missing the tag/version check (the tag must be npm-v + the version "
+            "of wasm/js/package.json)"
+        )
+
+    for job_name, _start, body in split_jobs(lines):
+        job_text = "\n".join(body)
+        job_if = next((m.group(1) for m in JOB_IF.finditer(job_text)), "")
+        gated = bool(TAG_IF.search(job_if) and NPM_TAG_IF.search(job_if))
+        env_ok = bool(ENVIRONMENT.search(job_text))
+        for offset, line in enumerate(body):
+            if PUBLISH.search(line) and "--dry-run" not in line:
+                line_no = _start + 1 + offset + 1
+                if not gated:
+                    errors.append(
+                        f"{path}:{line_no}: npm publish without --dry-run can run on "
+                        f"workflow_dispatch (job {job_name} must run only on a npm-v tag)"
+                    )
+                if not env_ok:
+                    errors.append(
+                        f"{path}:{line_no}: the publish in job {job_name} has no "
+                        "environment: npm"
+                    )
+
+    for i, line in enumerate(lines):
+        if USES.match(line) and not PIN.match(line):
+            errors.append(
+                f"{path}:{i + 1}: action must be pinned by a 40-character commit sha "
+                "with a version comment"
+            )
+    return errors
+
+
+GOOD = """name: npm
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check the tag against the package version
+        if: github.ref_type == 'tag'
+        run: |
+          if [ "$GITHUB_REF_NAME" != "npm-v$version" ]; then exit 1; fi
+      - name: Dry run
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - run: npm publish --provenance --access public
+"""
+
+
+def self_test():
+    """Check that the good file passes and that each bad file fails with its rule."""
+    cases = [
+        ("good file passes", GOOD, None),
+        (
+            "publish on dispatch",
+            GOOD.replace("if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
+                         "if: always()", 1)
+            .replace("    environment: npm\n", "", 1)
+            .replace("  publish:", "  build2:\n    runs-on: x\n    steps:\n"
+                     "      - run: npm publish --access public\n  publish:", 1),
+            "npm publish without --dry-run",
+        ),
+        (
+            "no environment",
+            GOOD.replace("    environment: npm\n", "", 1),
+            "has no environment: npm",
+        ),
+        (
+            "wrong tag pattern",
+            GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
+            "tag pattern must be npm-v*",
+        ),
+        (
+            "no tag version check",
+            GOOD.replace('"npm-v$version"', '"v"'),
+            "missing the tag/version check",
+        ),
+        (
+            "unpinned action",
+            GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+                         "actions/checkout@v4"),
+            "pinned by a 40-character commit sha",
+        ),
+    ]
+    failed = []
+    for name, text, expect in cases:
+        errors = check(text, "self-test")
+        if expect is None:
+            if errors:
+                failed.append(f"{name}: unexpected errors {errors}")
+        elif not any(expect in error for error in errors):
+            failed.append(f"{name}: expected an error with '{expect}', got {errors}")
+    if failed:
+        for message in failed:
+            print(f"check_npm_workflow self-test: {message}", file=sys.stderr)
+        return 1
+    print("check_npm_workflow self-test: ok")
+    return 0
+
+
+def main(argv):
+    if argv[1:2] == ["--self-test"]:
+        return self_test()
+    path = pathlib.Path(argv[1]) if len(argv) > 1 else WORKFLOW
+    errors = check(path.read_text(), str(path))
+    for error in errors:
+        print(f"check_npm_workflow: {error}", file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
