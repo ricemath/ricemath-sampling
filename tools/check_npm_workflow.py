@@ -66,30 +66,46 @@ def check_tags(lines: list[str], path: str) -> list[str]:
     return errors
 
 
+def job_errors(job: Job, path: str) -> list[str]:
+    """Return the errors for one job: publish gating and environment for each real publish."""
+    job_name, start, body = job
+    job_text = "\n".join(body)
+    match = JOB_IF.search(job_text)
+    job_if = match.group(1) if match else ""
+    gated = bool(TAG_IF.search(job_if) and NPM_TAG_IF.search(job_if))
+    env_ok = bool(ENVIRONMENT.search(job_text))
+    publish_lines = [
+        start + offset + 2
+        for offset, line in enumerate(body)
+        if PUBLISH.search(line) and "--dry-run" not in line
+    ]
+    return [
+        message
+        for line_no in publish_lines
+        for message in (
+            []
+            if gated
+            else [
+                f"{path}:{line_no}: npm publish without --dry-run can run on "
+                f"workflow_dispatch (job {job_name} must run only on a npm-v tag)"
+            ]
+        )
+        + (
+            []
+            if env_ok
+            else [
+                f"{path}:{line_no}: the publish in job {job_name} has no "
+                "environment: npm"
+            ]
+        )
+    ]
+
+
 def check_jobs(lines: list[str], path: str) -> list[str]:
     """Check that every npm publish without --dry-run is gated and has environment npm."""
-    errors: list[str] = []
-    for job_name, start, body in split_jobs(lines):
-        job_text = "\n".join(body)
-        match = JOB_IF.search(job_text)
-        job_if = match.group(1) if match else ""
-        gated = bool(TAG_IF.search(job_if) and NPM_TAG_IF.search(job_if))
-        env_ok = bool(ENVIRONMENT.search(job_text))
-        for offset, line in enumerate(body):
-            if not PUBLISH.search(line) or "--dry-run" in line:
-                continue
-            line_no = start + offset + 2
-            if not gated:
-                errors.append(
-                    f"{path}:{line_no}: npm publish without --dry-run can run on "
-                    f"workflow_dispatch (job {job_name} must run only on a npm-v tag)"
-                )
-            if not env_ok:
-                errors.append(
-                    f"{path}:{line_no}: the publish in job {job_name} has no "
-                    "environment: npm"
-                )
-    return errors
+    return [
+        error for job in split_jobs(lines) for error in job_errors(job, path)
+    ]
 
 
 def check_pins(lines: list[str], path: str) -> list[str]:
