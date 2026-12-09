@@ -24,7 +24,10 @@ def check_text(name: str, text: str) -> list[str]:
     errors: list[str] = []
     for number, line in enumerate(text.splitlines(), start=1):
         if BAD_PYPI_PIN in line:
-            errors.append(f"{name}:{number}: pypa/gh-action-pypi-publish is pinned to a commit that does not exist; use 7245906fb61fa33a13554f9d5fb856fe61758086 (# v1.14.3)")
+            errors.append(
+                f"{name}:{number}: pypa/gh-action-pypi-publish is pinned to a commit "
+                "that does not exist; use 7245906fb61fa33a13554f9d5fb856fe61758086 (# v1.14.3)"
+            )
         match = USES_LINE.match(line)
         if not match:
             continue
