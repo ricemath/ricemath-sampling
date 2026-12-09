@@ -33,7 +33,10 @@ def check_text(name: str, text: str) -> list[str]:
             continue
         ref = SHA_REF.match(match.group(1).strip("\"'"))
         if ref and not SHA_OK.match(ref.group(1)):
-            errors.append(f"{name}:{number}: uses: ref '{ref.group(1)}' is not a 40-character lowercase hex commit")
+            errors.append(
+                f"{name}:{number}: uses: ref '{ref.group(1)}' is not a 40-character "
+                "lowercase hex commit"
+            )
     return errors
 
 
@@ -41,10 +44,14 @@ def self_test() -> int:
     """Each rule must reject its bad file and accept the correct one."""
     good = (
         "jobs:\n  publish:\n    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
+        " # v1.14.3\n"
         "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
     )
-    bad_pin = good.replace("7245906fb61fa33a13554f9d5fb856fe61758086", "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b")
+    bad_pin = good.replace(
+        "7245906fb61fa33a13554f9d5fb856fe61758086",
+        "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b",
+    )
     short_sha = good.replace("3d3c42e5aac5ba805825da76410c181273ba90b1", "3d3c42e")
     cases = (
         ("bad pin", bad_pin, False),
