@@ -9,6 +9,7 @@ comment on every uses: line. Run with --self-test to check that each rule reject
 import pathlib
 import re
 import sys
+import tempfile
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
 ML = re.MULTILINE
@@ -214,7 +215,7 @@ def self_test(text: str) -> list[str]:
 
 
 def other_workflow_errors(directory: pathlib.Path) -> list[str]:
-    """Return retired-runner errors of every workflow file in directory except the wheels workflow."""
+    """Return retired-runner errors of the workflow files in directory, except the wheels file."""
     errors: list[str] = []
     for path in sorted(directory.iterdir()):
         if path.suffix in (".yml", ".yaml") and path != WORKFLOW:
@@ -225,9 +226,7 @@ def other_workflow_errors(directory: pathlib.Path) -> list[str]:
 
 
 def self_test_other_workflows() -> list[str]:
-    """Return the failures of the scan of the other workflow files: a retired runner must be rejected."""
-    import tempfile
-
+    """Return the failures of the other-file scan: a retired runner must be rejected."""
     failures = []
     with tempfile.TemporaryDirectory() as tmp:
         folder = pathlib.Path(tmp)
