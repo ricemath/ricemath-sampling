@@ -1,6 +1,7 @@
 """Given the PyPI page documents, when they are read, then links, URLs and examples are right."""
 
 import re
+import runpy
 import sys
 import tomllib
 from pathlib import Path
@@ -63,7 +64,7 @@ def test_forbidden_strings_are_absent(path: Path) -> None:
 
 
 @pytest.mark.parametrize("name", ["python-install.md", "python-notes.md"])
-def test_python_blocks_run(name: str) -> None:
+def test_python_blocks_run(name: str, tmp_path: Path) -> None:
     """Given a python block, then it runs without an error, unless it starts with # not run."""
     text = (ROOT / "docs" / name).read_text(encoding="utf-8")
     blocks = FENCE.findall(text)
@@ -73,4 +74,6 @@ def test_python_blocks_run(name: str) -> None:
     for block in blocks:
         if block.startswith("# not run"):
             continue
-        exec(compile(block, name, "exec"), {"__name__": "__doc_block__"})  # noqa: S102
+        script = tmp_path / "block.py"
+        script.write_text(block, encoding="utf-8")
+        runpy.run_path(str(script))
