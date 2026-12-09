@@ -1632,4 +1632,31 @@ All checks passed!
 ........................................................................ [ 26%]
 ........................................................................ [ 52%]
 ........................................................................ [ 79%]
-............................s.........................ss
+............................s.........................ss.                [100%]
+270 passed, 3 skipped in 30.14s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+    Finished `release` profile [optimized] target(s) in 0.01s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathsampling-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 18.98s
+📦 Including files matching "pyrmathsampling/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathsampling-0.1.1-cp311-abi3-linux_x86_64.whl
