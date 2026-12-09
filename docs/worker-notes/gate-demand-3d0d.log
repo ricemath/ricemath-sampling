@@ -1615,3 +1615,21 @@ ok  	github.com/ricemath/ricemath-sampling-rust/go/cgo	0.015s
    Compiling ricemath-sampling-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/wasm)
     Finished `release` profile [optimized] target(s) in 6.06s
 types check: 3 value exports and 47 functions match
+wasm edge table: 40 calls; short buffer checked; 9 fresh words
+wasm replay: 7293 fixture rows with equal bits
+Python centered aliases: 82 fixture rows
+WASM centered aliases: 82 fixture rows
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 79%]
+............................s.........................ss
