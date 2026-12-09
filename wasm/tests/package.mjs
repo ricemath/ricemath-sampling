@@ -79,7 +79,12 @@ test('package.json repository, homepage, bugs and version match the root Cargo.t
   assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field "repository.directory" is not "wasm/js"');
   assert.ok(pkg.homepage?.startsWith(repo), 'package.json field "homepage" does not start with the Cargo.toml "repository"');
   assert.ok(pkg.bugs?.url?.startsWith(repo), 'package.json field "bugs.url" does not start with the Cargo.toml "repository"');
-  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field "keywords" is missing');
+  assert.equal(repo, 'https://github.com/ricemath/ricemath-sampling', 'Cargo.toml field "repository" is not https://github.com/ricemath/ricemath-sampling');
+  const cargoKeywords = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^keywords = \[([^\]]*)\]/m);
+  assert.ok(cargoKeywords, 'Cargo.toml: no "keywords" field in the root package');
+  const expectedKeywords = [...cargoKeywords[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).concat(['webassembly', 'wasm']);
+  assert.ok(Array.isArray(pkg.keywords), 'package.json field "keywords" is missing');
+  assert.deepEqual(pkg.keywords, expectedKeywords, 'package.json field "keywords" is not the Cargo.toml keywords plus "webassembly" and "wasm"');
   const cargoVersion = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version = "([^"]+)"/m)?.[1];
   assert.equal(pkg.version, cargoVersion, 'package.json field "version" does not equal the Cargo.toml version');
 });
