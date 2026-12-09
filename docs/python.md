@@ -6,7 +6,7 @@
 module `pyrmathsampling._native_pyo3` (abi3, CPython 3.11 and later) and a standard-library-only
 ctypes layer over the C library. Its PyPI name is `pyrmathsampling`. A platform wheel, built with
 maturin, holds both: the compiled module `pyrmathsampling/_native_pyo3.abi3.so` (`.pyd` on Windows)
-and the C library in `pyrmathsampling/_lib/`. This repository does not upload wheels.
+and the C library in `pyrmathsampling/_lib/`.
 
 The wheel uses the compiled pyo3 module. `import pyrmathsampling` imports
 `pyrmathsampling._native_pyo3` when it is present and has every public name and error class; else it
@@ -23,6 +23,9 @@ pip install pyrmathsampling
 ```python
 import pyrmathsampling
 ```
+
+The package needs Python 3.11 or later. Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64
+and arm64) and Windows (x86_64). A wheel has no runtime dependency.
 
 To build a wheel from the checkout (cargo and `maturin` are needed), copy the C library and the
 licences next to `python/pyproject.toml`, then run maturin there (as `tools/gate.sh` does):

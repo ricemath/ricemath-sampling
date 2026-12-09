@@ -1,0 +1,45 @@
+"""Check that python/README.md is correct, runs and is fit for the PyPI page."""
+
+import contextlib
+import io
+import re
+import runpy
+import sys
+from pathlib import Path
+
+PYTHON_DIR = Path(__file__).resolve().parents[1]
+README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
+PYPROJECT = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_example_output_matches(tmp_path: Path) -> None:
+    """Run the first python block and compare its output with the block after it."""
+    match = re.search(r"```python\n(.*?)```\n+```text\n(.*?)```", README, re.DOTALL)
+    assert match is not None
+    if str(PYTHON_DIR) not in sys.path:
+        sys.path.insert(0, str(PYTHON_DIR))
+    script = tmp_path / "readme_example.py"
+    script.write_text(match.group(1), encoding="utf-8")
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        runpy.run_path(str(script))
+    assert buffer.getvalue() == match.group(2)
+
+
+def test_pyproject_uses_readme_file() -> None:
+    """Point the package metadata at the readme file."""
+    assert 'readme = "README.md"' in PYPROJECT
+
+
+def test_links_are_absolute() -> None:
+    """PyPI does not resolve relative links."""
+    targets = re.findall(r"\]\(([^)]*)\)", README)
+    targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
+    assert targets
+    assert all(target.startswith("https://") for target in targets)
+
+
+def test_no_repository_text() -> None:
+    """Keep work-tracking words and placeholders off the package page."""
+    for text in ("factory-progress", "dev-0", "owner", "path/to/"):
+        assert text not in README
