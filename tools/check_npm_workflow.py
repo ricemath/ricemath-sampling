@@ -55,9 +55,11 @@ def check_tags(lines: list[str], path: str) -> list[str]:
     tag_lines = [i for i, line in enumerate(lines) if TAG_LINE.match(line)]
     if not tag_lines:
         errors.append(f"{path}: on.push needs a tags line with the pattern npm-v*")
-    for i in tag_lines:
-        if not TAG_PATTERN.match(lines[i]):
-            errors.append(f"{path}:{i + 1}: the tag pattern must be npm-v* only")
+    errors.extend(
+        f"{path}:{i + 1}: the tag pattern must be npm-v* only"
+        for i in tag_lines
+        if not TAG_PATTERN.match(lines[i])
+    )
     if not any(VERSION_CHECK in line for line in lines):
         errors.append(
             f"{path}: missing the tag/version check (the tag must be npm-v + the version "
@@ -67,7 +69,7 @@ def check_tags(lines: list[str], path: str) -> list[str]:
 
 
 def publish_problems(
-    path: str, job_name: str, line_no: int, gated: bool, env_ok: bool
+    path: str, job_name: str, line_no: int, *, gated: bool, env_ok: bool
 ) -> list[str]:
     """Return the problems of one npm publish line: not gated, or no environment npm."""
     dispatch_text = (
@@ -95,7 +97,9 @@ def job_errors(job: Job, path: str) -> list[str]:
     return [
         problem
         for line_no in publish_lines
-        for problem in publish_problems(path, job_name, line_no, gated, env_ok)
+        for problem in publish_problems(
+            path, job_name, line_no, gated=gated, env_ok=env_ok
+        )
     ]
 
 
