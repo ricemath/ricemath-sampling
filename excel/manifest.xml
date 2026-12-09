@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- https://localhost:3000/ is a sideload placeholder; serve the build output there. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
-  <Id>be7bf134-81e2-4d92-9cc8-136cf5ca3274</Id><Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
+  <Id>be7bf134-81e2-4d92-9cc8-136cf5ca3274</Id><Version>0.1.1.0</Version><ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ricemath sampling"/>
   <Description DefaultValue="Sampling functions from caller-provided random words."/>
   <Hosts><Host Name="Workbook"/></Hosts>

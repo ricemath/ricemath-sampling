@@ -20,6 +20,12 @@ The owner must register the trusted publisher on PyPI first, with these fields:
 Make the GitHub environment `pypi` in the repository `ricemath/ricemath-sampling` too.
 Without the trusted publisher, the publish job fails.
 
+## Version
+
+The Python version follows the crate version (`version` in the root `Cargo.toml`). The first PyPI
+release is 0.1.1 and its tag is `py-v0.1.1`. The gate fails when `python/pyproject.toml` and
+`Cargo.toml` state different versions.
+
 ## How to cut a release
 
 1. Set `version` in `python/pyproject.toml` to the new version `X.Y.Z`.

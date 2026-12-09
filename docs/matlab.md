@@ -26,7 +26,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-sampling');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-sampling-0.1.0.tar.gz` as an absolute path outside the checkout. It checks the Cargo version and stages the
+`build_pkg(out_dir, mex_file)` returns `ricemath-sampling-0.1.1.tar.gz` as an absolute path outside the checkout. It checks the Cargo version and stages the
 helper, namespace, MEX, DESCRIPTION, INDEX from `--list`, and both licences. Staging is cleaned on return or failure; the archive remains in `out_dir`. Building
 requires Python 3; use does not. In later sessions, run `pkg load ricemath-sampling`; remove with `pkg uninstall ricemath-sampling`.
 
