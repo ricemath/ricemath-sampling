@@ -292,6 +292,9 @@ test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/sampling.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "WebAssembly: README of the npm page, example output and links"
+RICEMATH_SAMPLING_WASM="$PWD/target/wasm/sampling.wasm" node --test wasm/tests/readme.mjs
+
 step "Python: package name prefix is pyrmath"
 # The old prefix is written in two parts so that this file does not name it.
 a='py''rm'
