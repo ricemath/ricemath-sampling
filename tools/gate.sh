@@ -68,6 +68,10 @@ step "action pins: no old pypa publish pin, 40-hex sha on every uses: line"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
 
+step "npm workflow: tag npm-v* publishes from environment npm, manual run is a dry run, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'CHECK'
 import json
