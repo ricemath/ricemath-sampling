@@ -155,6 +155,16 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
+
+
+def check_retired_runners(text: str, errors: list[str]) -> None:
+    """Reject the retired GitHub runners macos-13 and macos-14 (use macos-15-intel and macos-15)."""
+    for number, line in enumerate(text.splitlines(), 1):
+        if RETIRED_RUNNER.search(line):
+            errors.append(f"line {number}: retired runner macos-13 or macos-14, use macos-15-intel or macos-15")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -163,10 +173,13 @@ def check(text: str) -> list[str]:
     check_trigger(top, errors)
     check_jobs(jobs, errors)
     check_pins(lines, errors)
+    check_retired_runners(text, errors)
     return errors
 
 
 MUTATIONS = (
+    ("os: macos-15-intel,", "os: macos-13,"),
+    ("os: macos-15,", "os: macos-14,"),
     ('tags: ["py-v*"]', 'tags: ["v*"]'),
     ('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]'),
     ("  workflow_dispatch:\n", ""),
@@ -211,6 +224,11 @@ def main() -> int:
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
     errors = check(text)
+    for path in sorted(pathlib.Path(".github/workflows").iterdir()):
+        if path.suffix in (".yml", ".yaml") and path != WORKFLOW:
+            retired: list[str] = []
+            check_retired_runners(path.read_text(encoding="utf-8"), retired)
+            errors.extend(f"{path}: {error}" for error in retired)
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
