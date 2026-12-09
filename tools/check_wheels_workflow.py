@@ -209,6 +209,34 @@ def self_test(text: str) -> list[str]:
             failures.append(f"mutation source not found: {old!r}")
         elif not check(text.replace(old, new, 1)):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
+    failures.extend(self_test_other_workflows())
+    return failures
+
+
+def other_workflow_errors(directory: pathlib.Path) -> list[str]:
+    """Return retired-runner errors of every workflow file in directory except the wheels workflow."""
+    errors: list[str] = []
+    for path in sorted(directory.iterdir()):
+        if path.suffix in (".yml", ".yaml") and path != WORKFLOW:
+            retired: list[str] = []
+            check_retired_runners(path.read_text(encoding="utf-8"), retired)
+            errors.extend(f"{path}: {error}" for error in retired)
+    return errors
+
+
+def self_test_other_workflows() -> list[str]:
+    """Return the failures of the scan of the other workflow files: a retired runner must be rejected."""
+    import tempfile
+
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = pathlib.Path(tmp)
+        (folder / "other.yml").write_text("runs-on: macos-14\n", encoding="utf-8")
+        if not other_workflow_errors(folder):
+            failures.append("other workflow file naming macos-14 is not rejected")
+        (folder / "other.yml").write_text("runs-on: macos-15\n", encoding="utf-8")
+        if other_workflow_errors(folder):
+            failures.append("other workflow file naming macos-15 is rejected")
     return failures
 
 
@@ -224,11 +252,7 @@ def main() -> int:
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
     errors = check(text)
-    for path in sorted(pathlib.Path(".github/workflows").iterdir()):
-        if path.suffix in (".yml", ".yaml") and path != WORKFLOW:
-            retired: list[str] = []
-            check_retired_runners(path.read_text(encoding="utf-8"), retired)
-            errors.extend(f"{path}: {error}" for error in retired)
+    errors.extend(other_workflow_errors(pathlib.Path(".github/workflows")))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:
