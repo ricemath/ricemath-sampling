@@ -162,7 +162,7 @@ def check_retired_runners(text: str, errors: list[str]) -> None:
     """Reject the retired GitHub runners macos-13 and macos-14 (use macos-15-intel and macos-15)."""
     for number, line in enumerate(text.splitlines(), 1):
         if RETIRED_RUNNER.search(line):
-            errors.append(f"line {number}: retired runner macos-13 or macos-14, use macos-15-intel or macos-15")
+            errors.append(f"line {number}: retired runner macos-13 or macos-14")
 
 
 def check(text: str) -> list[str]:
