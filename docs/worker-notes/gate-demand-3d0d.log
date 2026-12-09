@@ -1496,3 +1496,96 @@ test weighted_frequency ... ok
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
 
    Doc-tests ricemath_sampling
+
+running 48 tests
+test src/alias.rs - alias::alias_sample (line 254) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli (line 199) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli_ratio (line 267) ... ok
+test src/alias.rs - alias::alias_weights_from_float (line 326) ... ok
+test src/alias.rs - alias::alias_build (line 187) ... ok
+test src/bernoulli.rs - bernoulli::geometric (line 317) ... ok
+test src/bernoulli.rs - bernoulli::binomial (line 108) ... ok
+test src/alias.rs - alias::alias_build_float (line 421) ... ok
+test src/bernoulli.rs - bernoulli::hypergeometric (line 361) ... ok
+test src/bernoulli.rs - bernoulli::poisson (line 41) ... ok
+test src/bernoulli.rs - bernoulli::multinomial (line 420) ... ok
+test src/gamma.rs - gamma::chi_squared (line 202) ... ok
+test src/gamma.rs - gamma::dirichlet (line 296) ... ok
+test src/gamma.rs - gamma::beta (line 147) ... ok
+test src/gamma.rs - gamma::gamma (line 100) ... ok
+test src/gamma.rs - gamma::fisher_f (line 350) ... ok
+test src/inversion.rs - inversion::exponential (line 109) ... ok
+test src/inversion.rs - inversion::cauchy (line 278) ... ok
+test src/inversion.rs - inversion::gumbel (line 191) ... ok
+test src/gamma.rs - gamma::student_t (line 251) ... ok
+test src/inversion.rs - inversion::logistic (line 232) ... ok
+test src/inversion.rs - inversion::pareto (line 319) ... ok
+test src/inversion.rs - inversion::weibull (line 150) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/normal.rs - normal::normal_between (line 387) ... ok
+test src/normal.rs - normal::multivariate_normal (line 549) ... ok
+test src/lib.rs - (line 17) ... ok
+test src/normal.rs - normal::cholesky_lower (line 471) ... ok
+test src/normal.rs - normal::normal_tail (line 211) ... ok
+test src/normal.rs - normal::normal_truncated (line 335) ... ok
+test src/normal.rs - normal::normal (line 153) ... ok
+test src/normal.rs - normal::standard_normal (line 87) ... ok
+test src/normal.rs - normal::unit_ball (line 663) ... ok
+test src/normal.rs - normal::unit_sphere (line 619) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered (line 155) ... ok
+test src/stratified.rs - stratified::latin_hypercube (line 89) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered_f32 (line 207) ... ok
+test src/stratified.rs - stratified::stratified (line 34) ... ok
+test src/stratified.rs - stratified::jittered_grid (line 284) ... ok
+test src/subset.rs - subset::choose_sorted (line 58) ... ok
+test src/uniform.rs - uniform::shuffle (line 242) ... ok
+test src/subset.rs - subset::reservoir_offer (line 119) ... ok
+test src/subset.rs - subset::reservoir_skip_start (line 177) ... ok
+test src/uniform.rs - uniform::uniform_below (line 183) ... ok
+test src/subset.rs - subset::reservoir_skip_next (line 208) ... ok
+test src/uniform.rs - uniform::uniform_open (line 74) ... ok
+test src/weighted_reservoir.rs - weighted_reservoir::weighted_reservoir_offer (line 44) ... ok
+test src/uniform.rs - uniform::uniform_fine (line 115) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.69s; merged doctests compilation took 0.67s
+
+== cargo doc, warnings are errors
+    Checking ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+ Documenting ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+    Checking ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/capi)
+ Documenting ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/capi)
+ Documenting ricemath-sampling-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/target/doc/ricemath_sampling/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+1088 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+   Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.65s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
