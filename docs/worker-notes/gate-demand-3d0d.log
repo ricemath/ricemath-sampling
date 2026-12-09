@@ -2563,3 +2563,276 @@ warning: called from
     test_pkg at line 8 column 9
 
 test_pkg.m: 2 of 2 passed
+MATLAB replay: 7293 rows, 0 differences, 17.011 seconds
+test_replay.m: 2 of 2 passed
+test_shapes.m: 3 of 3 passed
+MATLAB build and tests: 34 seconds
+
+== Excel: functions.json matches the JSDoc
+Excel functions.json: 0 seconds
+
+== Excel: tsc --strict --noEmit
+Excel tsc: 5 seconds
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+Excel eslint and prettier: 5 seconds
+
+== Excel: manifest check
+Excel manifest: 1 seconds
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then all 46 functions match
+ok 1 - Given JSDoc, when metadata is checked, then all 46 functions match
+  ---
+  duration_ms: 66.742365
+  type: 'test'
+  ...
+# Subtest: Given edited inputs, when checked, then stale metadata and bad manifests fail
+ok 2 - Given edited inputs, when checked, then stale metadata and bad manifests fail
+  ---
+  duration_ms: 565.908441
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registered, then the map has exactly its function ids
+ok 3 - Given metadata, when registered, then the map has exactly its function ids
+  ---
+  duration_ms: 20.034058
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Office is ready, then all functions associate and errors map
+ok 4 - Given wasm, when Office is ready, then all functions associate and errors map
+  ---
+  duration_ms: 52.194436
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then every required resource exists
+ok 5 - Given tsc, when built, then every required resource exists
+  ---
+  duration_ms: 2340.703187
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 1.868614
+  type: 'test'
+  ...
+# Subtest: four custom functions replay the f64 wrapper
+ok 7 - four custom functions replay the f64 wrapper
+  ---
+  duration_ms: 5.51496
+  type: 'test'
+  ...
+# Subtest: exhausted random words report VALUE
+ok 8 - exhausted random words report VALUE
+  ---
+  duration_ms: 1.055538
+  type: 'test'
+  ...
+# Subtest: invalid integers and core inputs name the input with NUM
+ok 9 - invalid integers and core inputs name the input with NUM
+  ---
+  duration_ms: 1.071661
+  type: 'test'
+  ...
+# Subtest: error kinds, factory and unrelated exceptions
+ok 10 - error kinds, factory and unrelated exceptions
+  ---
+  duration_ms: 1.267063
+  type: 'test'
+  ...
+# Subtest: Given the wasm module, when the example runs, then its output equals the document
+ok 11 - Given the wasm module, when the example runs, then its output equals the document
+  ---
+  duration_ms: 193.881848
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names the line
+ok 12 - Given a changed output line, when compared, then the failure names the line
+  ---
+  duration_ms: 6.846075
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then the source and every function id are present
+ok 13 - Given the document, when checked, then the source and every function id are present
+  ---
+  duration_ms: 4.480229
+  type: 'test'
+  ...
+# Subtest: chi_squared: two inputs match wrapper bits and Excel shape
+ok 14 - chi_squared: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 7.078638
+  type: 'test'
+  ...
+# Subtest: student_t: two inputs match wrapper bits and Excel shape
+ok 15 - student_t: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.168135
+  type: 'test'
+  ...
+# Subtest: dirichlet: two inputs match wrapper bits and Excel shape
+ok 16 - dirichlet: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 2.378661
+  type: 'test'
+  ...
+# Subtest: fisher_f: two inputs match wrapper bits and Excel shape
+ok 17 - fisher_f: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.834038
+  type: 'test'
+  ...
+# Subtest: poisson: two inputs match wrapper bits and Excel shape
+ok 18 - poisson: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.166156
+  type: 'test'
+  ...
+# Subtest: binomial: two inputs match wrapper bits and Excel shape
+ok 19 - binomial: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.009417
+  type: 'test'
+  ...
+# Subtest: bernoulli: two inputs match wrapper bits and Excel shape
+ok 20 - bernoulli: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.890939
+  type: 'test'
+  ...
+# Subtest: bernoulli_ratio: two inputs match wrapper bits and Excel shape
+ok 21 - bernoulli_ratio: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.909638
+  type: 'test'
+  ...
+# Subtest: geometric: two inputs match wrapper bits and Excel shape
+ok 22 - geometric: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.001724
+  type: 'test'
+  ...
+# Subtest: hypergeometric: two inputs match wrapper bits and Excel shape
+ok 23 - hypergeometric: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.202664
+  type: 'test'
+  ...
+# Subtest: multinomial: two inputs match wrapper bits and Excel shape
+ok 24 - multinomial: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.93269
+  type: 'test'
+  ...
+# Subtest: stratified: two inputs match wrapper bits and Excel shape
+ok 25 - stratified: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.818175
+  type: 'test'
+  ...
+# Subtest: latin_hypercube: two inputs match wrapper bits and Excel shape
+ok 26 - latin_hypercube: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.884889
+  type: 'test'
+  ...
+# Subtest: latin_hypercube_centered: two inputs match wrapper bits and Excel shape
+ok 27 - latin_hypercube_centered: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.988858
+  type: 'test'
+  ...
+# Subtest: latin_hypercube_centred: two inputs match wrapper bits and Excel shape
+ok 28 - latin_hypercube_centred: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.767387
+  type: 'test'
+  ...
+# Subtest: jittered_grid: two inputs match wrapper bits and Excel shape
+ok 29 - jittered_grid: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 1.230887
+  type: 'test'
+  ...
+# Subtest: choose_sorted: two inputs match wrapper bits and Excel shape
+ok 30 - choose_sorted: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.743258
+  type: 'test'
+  ...
+# Subtest: reservoir_offer: two inputs match wrapper bits and Excel shape
+ok 31 - reservoir_offer: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.897549
+  type: 'test'
+  ...
+# Subtest: reservoir_skip_start: two inputs match wrapper bits and Excel shape
+ok 32 - reservoir_skip_start: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.661101
+  type: 'test'
+  ...
+# Subtest: reservoir_skip_next: two inputs match wrapper bits and Excel shape
+ok 33 - reservoir_skip_next: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.792788
+  type: 'test'
+  ...
+# Subtest: weighted_reservoir_offer: two inputs match wrapper bits and Excel shape
+ok 34 - weighted_reservoir_offer: two inputs match wrapper bits and Excel shape
+  ---
+  duration_ms: 0.846883
+  type: 'test'
+  ...
+# Subtest: invalid inputs from all five modules map to NUM
+ok 35 - invalid inputs from all five modules map to NUM
+  ---
+  duration_ms: 1.237915
+  type: 'test'
+  ...
+# Subtest: integer validation, empty slices, boolean endpoints and large result text
+ok 36 - integer validation, empty slices, boolean endpoints and large result text
+  ---
+  duration_ms: 1.140893
+  type: 'test'
+  ...
+# Subtest: unexpected fixture slots fail instead of silently skipping replay
+ok 37 - unexpected fixture slots fail instead of silently skipping replay
+  ---
+  duration_ms: 3.257434
+  type: 'test'
+  ...
+# excel replay: 372 lines with equal bits
+# excel replay: 3582 rows outside the numeric-cell ABI
+# Subtest: every representable f64 R line gives equal bits or the mapped error
+ok 38 - every representable f64 R line gives equal bits or the mapped error
+  ---
+  duration_ms: 444.174502
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3247.174173
+Excel Node tests: 3 seconds
+
+== Excel: add-in build
+Excel build: 2 seconds
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+   Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.23s
+XLL static library: 5 seconds
+
+== XLL: cross build with -Werror
