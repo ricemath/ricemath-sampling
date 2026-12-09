@@ -46,7 +46,7 @@ await test("Given edited inputs, when checked, then stale metadata and bad manif
       ["excel/src/functions.html", "missing.html", /missing.html/i],
       ["</OfficeApp>", "</Broken>", /XML/i],
       ["ricemath</ProviderName>", "rice&math</ProviderName>", /XML/i],
-      ["0.1.0.0", "0.2.0.0", /version/i],
+      ["0.1.1.0", "0.2.1.0", /version/i],
     ] as const) {
       await writeFile(join(dir, "manifest.xml"), manifest.replace(before, after));
       check("check-manifest", message);
