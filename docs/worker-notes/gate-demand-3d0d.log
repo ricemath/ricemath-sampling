@@ -1607,3 +1607,11 @@ ok  	github.com/ricemath/ricemath-sampling-rust/go/cgo	0.015s
 ?   	github.com/ricemath/ricemath-sampling-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work)
+   Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/capi)
+   Compiling ricemath-sampling-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.06s
+types check: 3 value exports and 47 functions match
