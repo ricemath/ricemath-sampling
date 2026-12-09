@@ -16,7 +16,7 @@ def test_example_output_matches() -> None:
     match = re.search(r"```python\n(.*?)```\n+```text\n(.*?)```", README, re.DOTALL)
     assert match is not None
     env = {**os.environ, "PYTHONPATH": str(PYTHON_DIR)}
-    done = subprocess.run(  # 
+    done = subprocess.run(
         [sys.executable, "-c", match.group(1)], env=env, capture_output=True, text=True, check=True
     )
     assert done.stdout == match.group(2)
