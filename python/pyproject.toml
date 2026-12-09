@@ -30,6 +30,10 @@ classifiers = [
 Homepage = "https://github.com/ricemath/ricemath-sampling"
 Documentation = "https://github.com/ricemath/ricemath-sampling/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-sampling"
+Install = "https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md"
 Issues = "https://github.com/ricemath/ricemath-sampling/issues"
 
 [tool.maturin]
