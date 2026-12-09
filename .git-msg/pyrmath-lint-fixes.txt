@@ -1,0 +1,7 @@
+SAMPLING-PYPI-NAME-PYRMATH: fix post-check lint findings in pyrmathsampling
+
+- Import the error classes statically in __init__.py so __all__ names resolve.
+- Keep the generated-name __all__ extension with a documented pyright ignore.
+- source_word takes SupportsIndex; reservoir output read is guarded for None.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

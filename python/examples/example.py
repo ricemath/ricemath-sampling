@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmsampling as sampling
+import pyrmathsampling as sampling
 
 
 class SplitMix64:

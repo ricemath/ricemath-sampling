@@ -1,7 +1,7 @@
-//! The Python module `pyrmsampling._native_pyo3`: the sampling crate through pyo3.
+//! The Python module `pyrmathsampling._native_pyo3`: the sampling crate through pyo3.
 //!
 //! Part (a) holds the exception classes only. They have the names, the bases, the fields and the
-//! status numbers of `python/pyrmsampling/_errors.py`, and a core error maps to the class that
+//! status numbers of `python/pyrmathsampling/_errors.py`, and a core error maps to the class that
 //! the ctypes layer raises for the same C status. The sampling functions are grouped by source
 //! module, one Rust module each, with the names and parameter names of the ctypes package.
 
@@ -17,7 +17,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_sampling::Error;
 
 /// The full name of the module; the classes give it as `__module__`.
-const MODULE: &str = "pyrmsampling._native_pyo3";
+const MODULE: &str = "pyrmathsampling._native_pyo3";
 
 /// The names of the C error kinds, indexed by kind (as `rm_sampling_error_kind_name`).
 const KIND_NAMES: [&str; 7] = [

@@ -5,6 +5,7 @@ import logging
 from collections.abc import Callable
 from inspect import Parameter, Signature
 from operator import index
+from typing import Any, SupportsIndex
 
 from ._errors import check
 from ._native import CALLBACK, KINDS, LIB, PROTOTYPES, Detail
@@ -136,7 +137,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
 
         def draw(_context: object) -> int:
             try:
-                source = bound["rng"]
+                source: Any = bound["rng"]
                 return source_word(source() if callable(source) else next(source))
             except Exception as error:
                 logging.getLogger(__name__).exception("Random source callback failed")
@@ -164,9 +165,10 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
         if failures:
             raise failures[0]
         check(code, detail)
+        value = output.value if output is not None else None
         if name == "reservoir_skip_next":
-            return output.value, slot.value
-        return output.value if output is not None else None
+            return value, slot.value
+        return value
 
     invoke.__name__, invoke.__doc__, invoke.__signature__ = (
         name + suffix,
@@ -176,7 +178,7 @@ def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
     return invoke
 
 
-def source_word(value: object) -> int:
+def source_word(value: SupportsIndex) -> int:
     """Reject random words outside the C unsigned integer range."""
     word = index(value)
     if not 0 <= word < 1 << 64:

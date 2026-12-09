@@ -6,9 +6,9 @@ import os
 import struct
 from pathlib import Path
 
-import pyrmsampling as sampling
+import pyrmathsampling as sampling
 import pytest
-from pyrmsampling._functions import PART2_FUNCTIONS
+from pyrmathsampling._functions import PART2_FUNCTIONS
 
 
 def number(bits: int) -> float:
@@ -177,7 +177,7 @@ def test_signatures() -> None:
     for name, parameters_ in PART2_FUNCTIONS.items():
         for suffix in ("", "_f32"):
             symbol = name + suffix
-            assert symbol in sampling.__all__
+            assert symbol in vars(sampling)["__all__"]
             if symbol.startswith("weighted_reservoir_offer"):
                 assert any(
                     isinstance(node, ast.AnnAssign) and node.target.id == symbol

@@ -1,0 +1,7 @@
+SAMPLING-PYPI-NAME-PYRMATH: rename the Python package prefix to pyrmath
+
+Rename pyrmsampling to pyrmathsampling everywhere: folder python/pyrmathsampling/,
+PyPI name, pyo3 module, wheel names, environment variables and documents.
+Add gate step "Python: package name prefix is pyrmath" that fails on the old prefix.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

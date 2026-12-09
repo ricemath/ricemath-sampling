@@ -1,5 +1,5 @@
 //! Source module `inversion`: `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy` and
-//! `pareto`, each with its `_f32` form, as `pyrmsampling._functions.PUBLIC`.
+//! `pareto`, each with its `_f32` form, as `pyrmathsampling._functions.PUBLIC`.
 
 use pyo3::prelude::*;
 use ricemath_sampling::inversion;

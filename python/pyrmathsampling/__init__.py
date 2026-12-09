@@ -6,6 +6,16 @@ from collections.abc import Callable, Iterator, MutableSequence
 from types import ModuleType
 
 from . import _errors
+from ._errors import (
+    ErrorKind,
+    InvalidInputError,
+    NoConvergenceError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    SamplingError,
+    UnknownError,
+)
 from ._functions import PUBLIC as CTYPES_PUBLIC
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
@@ -15,7 +25,7 @@ ERROR_NAMES = ("SamplingError", *(cls.__name__ for cls in _errors.ERRORS))
 
 
 def load_pyo3() -> ModuleType | None:
-    """Return pyrmsampling._native_pyo3 when it imports and has every public name, else None."""
+    """Return pyrmathsampling._native_pyo3 when it imports and has every public name, else None."""
     try:
         module = importlib.import_module(__name__ + "._native_pyo3")
     except ImportError:
@@ -49,7 +59,8 @@ __all__ = [
     "latin_hypercube_centred",
     "latin_hypercube_centred_f32",
 ]
-__all__ += list(PUBLIC)
+# The generated function names are added at run time; pyright cannot follow this operation.
+__all__ += list(PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]
 globals().update(PUBLIC)
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(ERROR_SOURCE, name) for name in ERROR_NAMES})

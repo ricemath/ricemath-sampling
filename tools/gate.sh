@@ -60,6 +60,18 @@ for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
 done
 shopt -u nullglob
 
+step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins"
+python3 -I tools/check_wheels_workflow.py
+python3 -I tools/check_wheels_workflow.py --self-test
+
+step "action pins: no old pypa publish pin, 40-hex sha on every uses: line"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
+step "npm workflow: tag npm-v* publishes from environment npm, manual run is a dry run, pins"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'CHECK'
 import json
@@ -276,6 +288,13 @@ test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/sampling.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+# The old prefix is written in two parts so that this file does not name it.
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -285,18 +304,18 @@ cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixt
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
-python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmsampling/_lib", ignore_errors=True)'
+python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmathsampling/_lib", ignore_errors=True)'
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
-mkdir -p python/pyrmsampling/_lib
-cp target/release/libricemath_sampling_capi.so python/pyrmsampling/_lib/
+mkdir -p python/pyrmathsampling/_lib
+cp target/release/libricemath_sampling_capi.so python/pyrmathsampling/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --release --locked --offline $J --compatibility linux --target-dir ../target/pyo3 -i python3 -o ../target/wheels)
-WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmsampling-0.1.0-cp311-abi3-*.whl' | sort)
+WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmathsampling-0.1.0-cp311-abi3-*.whl' | sort)
 [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "expected exactly one wheel in target/wheels"
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmsampling-0.1.0-cp311-abi3-*.whl"
-python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
-  || fail "wheel has no pyrmsampling/_lib/ library: $WHEELS"
-python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmsampling/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in names) or "pyrmsampling/_native.py" not in names)' "$WHEELS" \
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmathsampling-0.1.0-cp311-abi3-*.whl"
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
+  || fail "wheel has no pyrmathsampling/_lib/ library: $WHEELS"
+python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in names) or "pyrmathsampling/_native.py" not in names)' "$WHEELS" \
   || fail "wheel lacks the pyo3 module or the ctypes layer: $WHEELS"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$WHEELS"
@@ -304,12 +323,12 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force
   cd target/wheel-venv
   env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     ./bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
-  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmsampling; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmsampling.__file__).resolve().parents)' \
-    || fail "pyrmsampling was not imported from target/wheel-venv"
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmathsampling; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmathsampling.__file__).resolve().parents)' \
+    || fail "pyrmathsampling was not imported from target/wheel-venv"
   # The compiled module of the wheel must import from the venv; the package uses it (BACKEND pyo3)
   # once it has every public name, else the ctypes layer (see docs/python.md).
-  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmsampling, pyrmsampling._native_pyo3 as m; print("pyrmsampling backend:", pyrmsampling.BACKEND); sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(m.__file__).resolve().parents or (pyrmsampling.BACKEND == "pyo3") != (pyrmsampling.NATIVE_PYO3 is m))' \
-    || fail "pyrmsampling._native_pyo3 of the wheel was not imported from target/wheel-venv"
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmathsampling, pyrmathsampling._native_pyo3 as m; print("pyrmathsampling backend:", pyrmathsampling.BACKEND); sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(m.__file__).resolve().parents or (pyrmathsampling.BACKEND == "pyo3") != (pyrmathsampling.NATIVE_PYO3 is m))' \
+    || fail "pyrmathsampling._native_pyo3 of the wheel was not imported from target/wheel-venv"
 )
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)

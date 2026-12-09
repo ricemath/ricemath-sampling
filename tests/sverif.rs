@@ -1954,9 +1954,9 @@ fn binding_function_names_agree_or_are_documented() {
         .collect();
     let cgo = repo_text("go/cgo/samplingcgo.go");
     let cgo_doc = repo_text("go/cgo/doc.go");
-    let py = repo_text("python/pyrmsampling/_functions.py")
-        + &repo_text("python/pyrmsampling/__init__.py");
-    let pyi = repo_text("python/pyrmsampling/__init__.pyi");
+    let py = repo_text("python/pyrmathsampling/_functions.py")
+        + &repo_text("python/pyrmathsampling/__init__.py");
+    let pyi = repo_text("python/pyrmathsampling/__init__.pyi");
     let mut missing = Vec::new();
     let mut cgo_excluded = Vec::new();
     for n in &names {
