@@ -64,6 +64,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "action pins: no old pypa publish pin, 40-hex sha on every uses: line"
+python3 -I tools/check_action_pins.py
+python3 -I tools/check_action_pins.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'CHECK'
 import json
