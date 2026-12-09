@@ -220,7 +220,7 @@ gamma 1.0804774217617457
 alias total 10 3 3 2 1 2
 choose_sorted 0 1 4
 stratified_f32 0.0233568996 0.422236621 0.739331305 0.768263459
-pareto 2 no_value 0.1.0 inversion result is not finite
+pareto 2 no_value 0.1.1 inversion result is not finite
 ```
 
 ## Additional gamma, count, design and reservoir calls
