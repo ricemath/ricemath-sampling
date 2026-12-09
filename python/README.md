@@ -13,6 +13,10 @@ pip install pyrmathsampling
 The package needs Python 3.11 or later. Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and
 arm64) and Windows (x86_64). A wheel has no runtime dependency.
 
+Read the [install guide](https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-install.md), the
+[wheel notes](https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-wheels.md) and the
+[notes for Python users](https://github.com/ricemath/ricemath-sampling/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
