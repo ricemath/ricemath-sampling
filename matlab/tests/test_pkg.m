@@ -11,7 +11,7 @@ function test_pkg(folder, archive)
         assert(strncmp(which('ricemath_sampling_mex'), folder, numel(folder)));
         assert(strncmp(which('ricemath.sampling.uniform_open'), folder, numel(folder)));
         assert(isa(ricemath.sampling.uniform_open(uint64(0)), 'double'));
-        assert(ricemath.sampling.version(), '0.1.0');
+        assert(ricemath.sampling.version(), '0.1.1');
         pkg('unload', 'ricemath-sampling');
         clear ricemath_sampling_mex ricemath_sampling_call;
         return
@@ -31,7 +31,7 @@ function test_pkg(folder, archive)
     assert(numel(entries) == 3, 'staging directory was not removed');
     inspect = fullfile(folder, 'inspect');
     untar(archive, inspect);
-    package = fullfile(inspect, 'ricemath-sampling-0.1.0');
+    package = fullfile(inspect, 'ricemath-sampling-0.1.1');
     for name = {'DESCRIPTION', 'LICENSE-MIT', 'LICENSE-APACHE', 'COPYING', 'INDEX'}
         assert(isfile(fullfile(package, name{1})), ['missing ', name{1}]);
     end

@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains `Math::RiceMath::Sampling` version 0.1.0. It is not on CPAN.
+`perl/` contains `Math::RiceMath::Sampling` version 0.1.1. It is not on CPAN.
 The distribution can be built locally; nothing is uploaded by the gate.
 
 ## Why this route

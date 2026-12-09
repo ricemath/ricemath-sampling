@@ -9,6 +9,7 @@ comment on every uses: line. Run with --self-test to check that each rule reject
 import pathlib
 import re
 import sys
+import tempfile
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
 ML = re.MULTILINE
@@ -155,6 +156,16 @@ def check_pins(lines: list[str], errors: list[str]) -> None:
         errors.append("remove the 'owner: confirm the SHA' comment")
 
 
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
+
+
+def check_retired_runners(text: str, errors: list[str]) -> None:
+    """Reject the retired GitHub runners macos-13 and macos-14 (use macos-15-intel and macos-15)."""
+    for number, line in enumerate(text.splitlines(), 1):
+        if RETIRED_RUNNER.search(line):
+            errors.append(f"line {number}: retired runner macos-13 or macos-14")
+
+
 def check(text: str) -> list[str]:
     """Return the errors of the workflow text (empty when it is correct)."""
     lines = text.splitlines()
@@ -163,10 +174,13 @@ def check(text: str) -> list[str]:
     check_trigger(top, errors)
     check_jobs(jobs, errors)
     check_pins(lines, errors)
+    check_retired_runners(text, errors)
     return errors
 
 
 MUTATIONS = (
+    ("os: macos-15-intel,", "os: macos-13,"),
+    ("os: macos-15,", "os: macos-14,"),
     ('tags: ["py-v*"]', 'tags: ["v*"]'),
     ('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]'),
     ("  workflow_dispatch:\n", ""),
@@ -196,6 +210,32 @@ def self_test(text: str) -> list[str]:
             failures.append(f"mutation source not found: {old!r}")
         elif not check(text.replace(old, new, 1)):
             failures.append(f"mutation not rejected: {old!r} -> {new!r}")
+    failures.extend(self_test_other_workflows())
+    return failures
+
+
+def other_workflow_errors(directory: pathlib.Path) -> list[str]:
+    """Return retired-runner errors of the workflow files in directory, except the wheels file."""
+    errors: list[str] = []
+    for path in sorted(directory.iterdir()):
+        if path.suffix in (".yml", ".yaml") and path != WORKFLOW:
+            retired: list[str] = []
+            check_retired_runners(path.read_text(encoding="utf-8"), retired)
+            errors.extend(f"{path}: {error}" for error in retired)
+    return errors
+
+
+def self_test_other_workflows() -> list[str]:
+    """Return the failures of the other-file scan: a retired runner must be rejected."""
+    failures = []
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = pathlib.Path(tmp)
+        (folder / "other.yml").write_text("runs-on: macos-14\n", encoding="utf-8")
+        if not other_workflow_errors(folder):
+            failures.append("other workflow file naming macos-14 is not rejected")
+        (folder / "other.yml").write_text("runs-on: macos-15\n", encoding="utf-8")
+        if other_workflow_errors(folder):
+            failures.append("other workflow file naming macos-15 is rejected")
     return failures
 
 
@@ -211,6 +251,7 @@ def main() -> int:
         print(f"check_wheels_workflow self-test: {len(MUTATIONS)} mutations rejected")
         return 0
     errors = check(text)
+    errors.extend(other_workflow_errors(pathlib.Path(".github/workflows")))
     for error in errors:
         print(f"gate: ERROR: {WORKFLOW}: {error}", file=sys.stderr)
     if errors:

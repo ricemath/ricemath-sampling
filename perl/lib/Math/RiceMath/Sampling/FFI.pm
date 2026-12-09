@@ -24,7 +24,7 @@ use File::Basename                  qw(dirname);
 use File::Spec                      ();
 use Math::RiceMath::Sampling::Error ();
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 # Loaded when this module runs, not when it compiles: a syntax check needs no FFI::Platypus.
 require FFI::Platypus;

@@ -64,6 +64,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "python version equals crate version"
+python3 -I tools/check_python_version.py
+python3 -I tools/check_python_version.py --self-test
+
 step "action pins: no old pypa publish pin, 40-hex sha on every uses: line"
 python3 -I tools/check_action_pins.py
 python3 -I tools/check_action_pins.py --self-test
@@ -310,9 +314,9 @@ mkdir -p python/pyrmathsampling/_lib
 cp target/release/libricemath_sampling_capi.so python/pyrmathsampling/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --release --locked --offline $J --compatibility linux --target-dir ../target/pyo3 -i python3 -o ../target/wheels)
-WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmathsampling-0.1.0-cp311-abi3-*.whl' | sort)
+WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmathsampling-0.1.1-cp311-abi3-*.whl' | sort)
 [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "expected exactly one wheel in target/wheels"
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmathsampling-0.1.0-cp311-abi3-*.whl"
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmathsampling-0.1.1-cp311-abi3-*.whl"
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
   || fail "wheel has no pyrmathsampling/_lib/ library: $WHEELS"
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in names) or "pyrmathsampling/_native.py" not in names)' "$WHEELS" \

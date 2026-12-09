@@ -10,8 +10,8 @@ The wheel platform tag comes from maturin on the runner. The workflow does not s
 |---|---|---|---|---|
 | Linux | x86_64 | `ubuntu-24.04` | `x86_64-unknown-linux-gnu` | `cp311-abi3`, manylinux |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `aarch64-unknown-linux-gnu` | `cp311-abi3`, manylinux |
-| macOS | x86_64 | `macos-13` | `x86_64-apple-darwin` | `cp311-abi3`, macosx x86_64 |
-| macOS | arm64 | `macos-14` | `aarch64-apple-darwin` | `cp311-abi3`, macosx arm64 |
+| macOS | x86_64 | `macos-15-intel` | `x86_64-apple-darwin` | `cp311-abi3`, macosx x86_64 |
+| macOS | arm64 | `macos-15` | `aarch64-apple-darwin` | `cp311-abi3`, macosx arm64 |
 | Windows | x86_64 | `windows-2022` | `x86_64-pc-windows-msvc` | `cp311-abi3`, win_amd64 |
 
 The workflow builds no musllinux wheel and no `py3-none` wheel.
@@ -41,7 +41,7 @@ This test replays the fixture results through the pyo3 module of the wheel.
 ## How a release is made
 
 1. Set `version` in `python/pyproject.toml`.
-2. Push the tag `py-v<version>` (for example `py-v0.1.0`).
+2. Push the tag `py-v<version>` (for example `py-v0.1.1`).
 3. The job `wheels` builds and tests the five wheels.
 4. The job `publish` checks that the version equals the tag. Then it uploads the wheels to PyPI.
 

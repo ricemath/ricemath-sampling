@@ -179,7 +179,7 @@ The gate runs `wasm/js/example.mjs` and compares its output with the block below
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0, 45 functions
+version 0.1.1, 45 functions
 standardNormal 1.6004459762362668
 exponential 0.46402251474585177
 uniformBelow "6n"
