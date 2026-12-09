@@ -66,6 +66,19 @@ def check_tags(lines: list[str], path: str) -> list[str]:
     return errors
 
 
+def publish_problems(
+    path: str, job_name: str, line_no: int, gated: bool, env_ok: bool
+) -> list[str]:
+    """Return the problems of one npm publish line: not gated, or no environment npm."""
+    dispatch_text = (
+        f"{path}:{line_no}: npm publish without --dry-run can run on "
+        f"workflow_dispatch (job {job_name} must run only on a npm-v tag)"
+    )
+    env_text = f"{path}:{line_no}: the publish in job {job_name} has no environment: npm"
+    candidates = [(not gated, dispatch_text), (not env_ok, env_text)]
+    return [message for failed, message in candidates if failed]
+
+
 def job_errors(job: Job, path: str) -> list[str]:
     """Return the errors for one job: publish gating and environment for each real publish."""
     job_name, start, body = job
@@ -80,24 +93,9 @@ def job_errors(job: Job, path: str) -> list[str]:
         if PUBLISH.search(line) and "--dry-run" not in line
     ]
     return [
-        message
+        problem
         for line_no in publish_lines
-        for message in (
-            []
-            if gated
-            else [
-                f"{path}:{line_no}: npm publish without --dry-run can run on "
-                f"workflow_dispatch (job {job_name} must run only on a npm-v tag)"
-            ]
-        )
-        + (
-            []
-            if env_ok
-            else [
-                f"{path}:{line_no}: the publish in job {job_name} has no "
-                "environment: npm"
-            ]
-        )
+        for problem in publish_problems(path, job_name, line_no, gated, env_ok)
     ]
 
 
