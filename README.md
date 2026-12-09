@@ -1,58 +1,41 @@
-# ricemath-sampling: random sampling in Rust
+# ricemath-sampling
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate makes random samples from the normal (Gaussian), exponential, gamma, beta, Weibull and other
+distributions. It also draws random subsets, weighted choices and Latin hypercube samples. It is for
+engineers and scientists who need reproducible samples. The methods are inversion, the Marsaglia and
+Tsang ziggurat and gamma methods, the Walker and Vose alias table, and reservoir sampling.
 
-Updated: 2026-12-07 21:09:52 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 110
-Commits to the 500 close: 390
+You give the random bits: the crate has no random number generator of its own.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 112 | 3 | 2 | 1 |
+- `f32` and `f64`.
+- The same bits on every platform: the 64-bit words of your source fix each sample.
+- `no_std`.
+- No allocation: you give the slices.
+- No unsafe code.
+- One dependency (`libm`).
 
-Last 10 merged tasks:
-- None recorded.
+## Install
 
-In work now:
-- `SAMPLING-PYTHON-PYO3-PYRMATHSAMPLING-2`
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Generate random numbers from the normal (Gaussian), exponential, gamma, beta, Weibull and other
-distributions, and draw random subsets, weighted choices and Latin hypercube samples, in `f32` and `f64`,
-for engineers and scientists who need reproducible samples (inversion, Marsaglia and Tsang ziggurat and
-gamma, Walker and Vose alias table, reservoir sampling).
-
-You give the random bits: the crate has no random number generator of its own. A sample is fixed bit for
-bit by the 64-bit words of your source, on every platform. `no_std`, no allocation, no unsafe code, one
-dependency (`libm`).
-
-## What you can compute
-
-- [Uniform random numbers, unbiased integers and a shuffle](docs/guide/uniform-random-numbers-integers-and-shuffle.md)
-- [Exponential, Weibull, Gumbel, logistic, Cauchy and Pareto samples by inversion](docs/guide/inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md)
-- [Normal (Gaussian) random numbers and the normal tail, by ziggurat](docs/guide/normal-random-numbers-with-ziggurat.md)
-- [Gamma, beta, chi-squared and Student t samples](docs/guide/gamma-beta-chi-squared-student-t-samples.md)
-- [Bernoulli trials, geometric, Poisson and binomial counts](docs/guide/bernoulli-binomial-poisson-geometric-samples.md)
-- [Weighted random choice with an alias table](docs/guide/weighted-random-choice-with-alias-table.md)
-- [Random subsets, reservoir sampling and weighted reservoir sampling](docs/guide/random-subsets-and-reservoir-sampling.md)
-- [Latin hypercube and stratified sampling](docs/guide/latin-hypercube-and-stratified-sampling.md)
-
-## Install and draw a normal random number in Rust
-
-The package `ricemath-sampling` is not on crates.io yet (`publish = false`). Use a local copy of the
-repository:
-
-```toml
-[dependencies]
-ricemath-sampling = { path = "../ricemath-sampling" }
+```sh
+cargo add ricemath-sampling
 ```
 
-The most common task is a normal sample with a given mean and standard deviation. The counter below only
-makes the example repeatable. It is not a good random generator: use your own.
+Or add this line to the `[dependencies]` table of your Cargo.toml:
+
+```toml
+ricemath-sampling = "0.1"
+```
+
+For `no_std`, turn off the default feature `std`:
+
+```toml
+ricemath-sampling = { version = "0.1", default-features = false }
+```
+
+## Example
+
+This example draws a normal sample with a given mean and standard deviation. The counter only makes the
+example repeatable. It is not a good random generator: use your own.
 
 ```rust
 use ricemath_sampling::{RandomSource, normal};
@@ -68,11 +51,22 @@ let x: f64 = normal(10.0, 2.0, &mut rng).unwrap(); // mean 10, standard deviatio
 assert!(x.is_finite());
 ```
 
-## Function index
+## What you can calculate
 
-These are all the public functions at the crate root. `rng` is your `&mut` [`RandomSource`]. `T` is
-`f32` or `f64`. The crate is unit-neutral: "unit of x" means any unit you choose (m, s, Pa, ...), and
-"no unit" means a pure number. All functions except `uniform_open` and `uniform_fine` return a `Result`.
+- [Uniform random numbers, unbiased integers and a shuffle](docs/guide/uniform-random-numbers-integers-and-shuffle.md)
+- [Exponential, Weibull, Gumbel, logistic, Cauchy and Pareto samples by inversion](docs/guide/inversion-sampling-exponential-weibull-gumbel-logistic-cauchy-pareto.md)
+- [Normal (Gaussian) random numbers and the normal tail, by ziggurat](docs/guide/normal-random-numbers-with-ziggurat.md)
+- [Gamma, beta, chi-squared and Student t samples](docs/guide/gamma-beta-chi-squared-student-t-samples.md)
+- [Bernoulli trials, geometric, Poisson and binomial counts](docs/guide/bernoulli-binomial-poisson-geometric-samples.md)
+- [Weighted random choice with an alias table](docs/guide/weighted-random-choice-with-alias-table.md)
+- [Random subsets, reservoir sampling and weighted reservoir sampling](docs/guide/random-subsets-and-reservoir-sampling.md)
+- [Latin hypercube and stratified sampling](docs/guide/latin-hypercube-and-stratified-sampling.md)
+
+## Functions
+
+The table shows all the public functions at the crate root. `rng` is your `&mut` [`RandomSource`]. `T` is
+`f32` or `f64`. The crate is unit-neutral: "unit of x" means any unit you choose (m, s, Pa, ...). "No
+unit" means a pure number. All functions except `uniform_open` and `uniform_fine` return a `Result`.
 
 [`RandomSource`]: src/uniform.rs
 
@@ -106,23 +100,24 @@ These are all the public functions at the crate root. `rng` is your `&mut` [`Ran
 | `stratified` | fills `out` with one value per stratum of [0, 1), no unit | `out` (its length is n), `rng` | Stratified sampling |
 | `latin_hypercube` | fills `out` with n points of [0, 1)^d, point by point, no unit | `n` (points), `out` (n × d), `perm` (length n), `rng` | Latin hypercube (McKay, Beckman and Conover) |
 
-Poisson and binomial counts are public as `poisson` and `binomial` in the module
-`ricemath_sampling::bernoulli`. They are not at the crate root.
+The module `ricemath_sampling::bernoulli` has the public functions `poisson` and `binomial` for Poisson
+and binomial counts. They are not at the crate root.
 
-## Handle errors and input rules
+## Errors and input rules
 
 Functions return `ricemath_sampling::Error`, a `#[non_exhaustive]` enum:
 
-- `InvalidInput { name, reason }`: an input is NaN, infinite, outside its domain, or a slice has the wrong
-  length. `name` is the argument name. Inputs are checked in argument order, before any draw.
-  (`alias_sample` can also report a bad `alias` entry after its draws.)
-- `NoValue { reason }`: the result is not a value of the type. This can come from `exponential`, `weibull`,
-  `gumbel`, `logistic`, `cauchy`, `pareto`, `normal`, `gamma`, `beta`, `chi_squared`, `student_t` (not
-  finite) and `geometric` (not below 2^64).
-- `NoConvergence { reason }`: a rejection loop reached its limit (64 words for `uniform_below`, 1000 rounds
-  for the normal and gamma loops). This can come from `uniform_below`, `shuffle`, `bernoulli_ratio`,
-  `alias_sample`, `choose_sorted`, `reservoir_offer`, `latin_hypercube`, `standard_normal`, `normal`,
-  `normal_tail`, `gamma`, `beta`, `chi_squared` and `student_t`.
+- `InvalidInput { name, reason }`: an input is NaN, infinite or outside its domain, or a slice has the
+  wrong length. `name` is the argument name. The crate checks the inputs in argument order, before any
+  draw. (`alias_sample` can also report a bad `alias` entry after its draws.)
+- `NoValue { reason }`: the result is not a value of the type. `exponential`, `weibull`, `gumbel`,
+  `logistic`, `cauchy`, `pareto`, `normal`, `gamma`, `beta`, `chi_squared` and `student_t` give it when
+  the result is not finite. `geometric` gives it when the result is not below 2^64.
+- `NoConvergence { reason }`: a rejection loop reached its limit. The limit is 64 words for
+  `uniform_below`, and 1000 rounds for the normal and gamma loops. These functions can give it:
+  `uniform_below`, `shuffle`, `bernoulli_ratio`, `alias_sample`, `choose_sorted`, `reservoir_offer`,
+  `latin_hypercube`, `standard_normal`, `normal`, `normal_tail`, `gamma`, `beta`, `chi_squared` and
+  `student_t`.
 
 ```rust
 use ricemath_sampling::{Error, RandomSource, exponential};
@@ -139,30 +134,74 @@ assert!(matches!(
 ));
 ```
 
-**`f32` and `f64`:** float functions are generic over the sealed trait `Float`, which only `f32` and `f64`
-implement. The type of your parameters or your output variable selects it.
+## Number types and no_std
 
-**`no_std`:** turn off the default feature `std`. The crate allocates nothing; you pass the slices.
+**`f32` and `f64`:** the float functions are generic over the sealed trait `Float`. Only `f32` and `f64`
+implement it. The type of your parameters or of your output variable selects it.
 
-```toml
-[dependencies]
-ricemath-sampling = { path = "../ricemath-sampling", default-features = false }
-```
+**`no_std`:** turn off the default feature `std` (see [Install](#install)). The crate allocates nothing.
+You give the slices.
 
 ## Accuracy and validation
 
-[docs/validation-report.json](docs/validation-report.json) replays 2685 fixture rows (100 of them error
-rows) for the 27 root functions. Route O is the same method in mpmath at 60 digits or in Python integers;
-route X is scipy or a numpy mirror (2095 values); route P is property tests. The largest route O difference
-of a float sampler is 4.847e-1 in units of `eps * scale` (the fixture bound is `k * eps * scale`); integer
-results match exactly. This measures agreement with the stated method, not statistical quality of your
-random source. `poisson` and `binomial` are not in this report; their tests are in
-`tests/poisson_binomial.rs`.
+[docs/validation-report.json](docs/validation-report.json) replays 2685 fixture rows (100 of them are
+error rows) for the 27 root functions. There are three validation routes:
 
-## Citations
+- Route O is the same method in mpmath at 60 digits or in Python integers.
+- Route X is scipy or a numpy mirror (2095 values).
+- Route P is property tests.
 
-The crate records every source below as `read: none` (no source text was read) with the locator `missing`.
-The methods were written from the mathematics; see `PROVENANCE.md` and `NOTICE`.
+The largest route O difference of a float sampler is 4.847e-1 in units of `eps * scale`. The fixture
+bound is `k * eps * scale`. Integer results agree exactly. This measures agreement with the stated
+method. It does not measure the statistical quality of your random source. The report does not include
+`poisson` and `binomial`; their tests are in `tests/poisson_binomial.rs`.
+
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (package
+`pyrmathsampling`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library over this crate (`capi/`). Status: complete, not
+yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper over this crate
+(`wasm/`). Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`). Status: complete, not yet
+published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`perl/`). Status:
+complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in over the WebAssembly module for Excel
+(`excel/`). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in
+(`excel-xll/`). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave
+(`matlab/`). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+The crate records every source below as `read: none` (no source text was read) with the locator
+`missing`. The methods were written from the mathematics. See `PROVENANCE.md` and `NOTICE`.
 
 | Method | Source |
 |---|---|
@@ -179,35 +218,4 @@ The methods were written from the mathematics; see `PROVENANCE.md` and `NOTICE`.
 | Weighted reservoir | Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir |
 | Latin hypercube | McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code |
 
-## C library
-
-The C library `capi/` gives every sampler to C with the bits of the Rust result; the caller
-supplies the random source as a function pointer. It uses `unsafe` only at the C boundary,
-while the Rust crate has no unsafe code, and it is not published.
-See [docs/c-api.md](docs/c-api.md) for build commands, the interface and a runnable example.
-
-A pure Go port of every function is in `go/` (package `sampling`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
-## JavaScript and WebAssembly
-
-The directory `wasm/` builds the samplers as a WebAssembly module, and `wasm/js/sampling.js` is a small
-ES module that calls it from Node or a browser with the bits of the Rust result. It is not published.
-See [docs/wasm.md](docs/wasm.md) for the build command, the rules and a runnable example.
-
-## Python
-
-The package `python/pyrmathsampling` uses standard-library `ctypes` to call the C library.
-Its PyPI package is `pyrmathsampling` (`pip install pyrmathsampling`). See [docs/python.md](docs/python.md) for setup,
-the API, thread rules and a checked example.
-
-A Perl binding through FFI::Platypus is in `perl/`; see [docs/perl.md](docs/perl.md).
-
-MATLAB/Octave functions are in `matlab/`; see [docs/matlab.md](docs/matlab.md).
-
-The Excel add-in is in `excel/`; see [docs/excel.md](docs/excel.md).
-
-The Excel XLL is in `excel-xll/`; see [docs/excel-xll.md](docs/excel-xll.md).
-
-## Licence
-
-MIT OR Apache-2.0.
+Licence: MIT OR Apache-2.0.
