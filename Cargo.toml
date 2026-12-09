@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["random", "sampling", "distribution", "monte-carlo", "latin-hypercube"]
 categories = ["algorithms", "science", "mathematics", "simulation", "no-std"]
-repository = "https://github.com/ricemath/ricemath-sampling-rust"
+repository = "https://github.com/ricemath/ricemath-sampling"
 # The crates.io package: the crate and its release files only. The "!" entries leave out
 # tests that check the repository (documents, PLAN.md, the capi header, other language
 # folders); they cannot build or pass in the packed copy. See docs/release-checklist-0.1.md.
