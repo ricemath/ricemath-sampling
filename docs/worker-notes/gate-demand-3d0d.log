@@ -2842,3 +2842,17 @@ XLL cross build: 11 seconds
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/excel-xll/src/xll.c.
 78405 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/excel-xll/tests/harness.c.
+159376 warnings generated.
+XLL analyzers: 33 seconds
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-119414-79fc5ebe9bf74be990c3e0a760f99897/demand-3d0d5f1306a042a1aba2d39ae1af43bc-20261209-091326/work/target/xll/wine'
+=SAMPLING.UNIFORM_OPEN(2^52) | 0.000244140625
+=SAMPLING.EXPONENTIAL(2,A1:D1) | 6.10537848241e-05
+=SAMPLING.BERNOULLI(0.75,A1:D1) | 1
+=SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
+XLL replay: 3886 replayed, 50 integers above 2^53 skipped, 3357 other precision/unregistered, 0 differences
+XLL: 44 registrations and UDF valid/invalid checks: 0 failures
+XLL wine harness: 16 seconds
+
+GATE GREEN
