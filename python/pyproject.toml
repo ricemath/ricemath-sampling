@@ -7,7 +7,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathsampling"
 version = "0.1.0"
-description = "Reproducible random sampling (normal, gamma, beta, reservoir and more): a pyo3 module and a ctypes layer over the ricemath-sampling C library."
+description = "Reproducible random sampling for Python: normal, gamma, beta, reservoir and more, from your own random words."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -27,7 +27,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-sampling-rust"
+Homepage = "https://github.com/ricemath/ricemath-sampling"
+Documentation = "https://github.com/ricemath/ricemath-sampling/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-sampling"
+Issues = "https://github.com/ricemath/ricemath-sampling/issues"
 
 [tool.maturin]
 manifest-path = "pyo3/Cargo.toml"

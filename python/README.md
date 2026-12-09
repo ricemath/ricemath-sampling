@@ -28,7 +28,9 @@ except sampling.InvalidInputError as error:
 ```
 
 ```text
-OUTPUT
+0.5000000000000001
+13.200891952472533
+InvalidInputError rate
 ```
 
 ## What you can calculate

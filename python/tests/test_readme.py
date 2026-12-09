@@ -19,7 +19,7 @@ def test_example_output_matches() -> None:
         sys.path.insert(0, str(PYTHON_DIR))
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        exec(compile(match.group(1), "README.md", "exec"), {"__name__": "__readme__"})  # noqa: S102
+        exec(compile(match.group(1), "README.md", "exec"), {"__name__": "__readme__"})
     assert buffer.getvalue() == match.group(2)
 
 
