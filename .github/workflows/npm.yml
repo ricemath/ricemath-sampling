@@ -9,6 +9,8 @@ on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 permissions:
   contents: read
 jobs:
@@ -31,6 +33,8 @@ jobs:
           mkdir -p target/wasm
           cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/sampling.wasm target/wasm/fixture_results.tsv
+      - name: Build the C API library for the package tests
+        run: cargo build --locked --release -p ricemath-sampling-capi
       - name: Test the package
         run: node --test wasm/tests/package.mjs
       - name: Check the tag against the package version
