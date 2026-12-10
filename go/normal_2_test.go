@@ -11,7 +11,11 @@ func floatList[T Float](s string) []T {
 
 func replayGroup[T Float](t *testing.T, file string, rows int, calls map[string]func(string, string) (T, error)) {
 	for name, call := range calls {
-		report := runReplay(t.Errorf, repoPath(t, file+choose(is32[T](), "_f32.tsv", ".tsv")), name, call, checkFloat[T])
+		path := file + choose(is32[T](), "_f32.tsv", ".tsv")
+		if strings.HasPrefix(file, "tests/") {
+			path = repoPath(t, path)
+		}
+		report := runReplay(t.Errorf, path, name, call, checkFloat[T])
 		t.Logf("%s %s: %+v", file, name, report)
 		rows -= report.Rows
 	}

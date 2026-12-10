@@ -260,7 +260,7 @@ func benchmark(b *testing.B, cgo, stratified bool) {
 		name = "stratified"
 	}
 	var row []string
-	for _, r := range must(fixture.Read("../../tests/fixtures/values.tsv")).Rows {
+	for _, r := range must(fixture.Read("../testdata/fixtures/values.tsv")).Rows {
 		if r[0] == name && r[3] == "-" {
 			row = r
 			break
