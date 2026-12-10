@@ -1564,3 +1564,15 @@ all doctests ran in 1.09s; merged doctests compilation took 1.06s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+docs_test.go:138:21: G304: Potential file inclusion via variable (gosec)
+	return string(must(os.ReadFile(name)))
+	                   ^
+docs_test.go:269:23: G304: Potential file inclusion via variable (gosec)
+		body := string(must(os.ReadFile(path)))
+		                    ^
+docs_test.go:169:146: `Licence` is a misspelling of `License` (misspell)
+	for _, heading := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"} {
+	                                                                                                                                                ^
+3 issues:
+* gosec: 2
+* misspell: 1
