@@ -1587,3 +1587,58 @@ ok  	ricemath.com/sampling/cgo	0.029s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/sampling	0.102s
+?   	ricemath.com/sampling/cgo	[no test files]
+?   	ricemath.com/sampling/internal/fixture	[no test files]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work)
+   Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/capi)
+   Compiling ricemath-sampling-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/wasm)
+    Finished `release` profile [optimized] target(s) in 8.94s
+types check: 3 value exports and 47 functions match
+wasm edge table: 40 calls; short buffer checked; 9 fresh words
+wasm replay: 7293 fixture rows with equal bits
+Python centered aliases: 82 fixture rows
+WASM centered aliases: 82 fixture rows
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: README of the npm page, example output and links
+TAP version 13
+# Subtest: the sections are in the order of the row
+ok 1 - the sections are in the order of the row
+  ---
+  duration_ms: 3.724797
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names ricemath-sampling-rust
+ok 2 - every link starts with https:// and no line names ricemath-sampling-rust
+  ---
+  duration_ms: 2.721621
+  type: 'test'
+  ...
+# Subtest: the first Node example runs and prints the output of its comments
+ok 3 - the first Node example runs and prints the output of its comments
+  ---
+  duration_ms: 105.588372
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 245.507138
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
