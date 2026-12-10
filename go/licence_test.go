@@ -1,0 +1,39 @@
+package sampling
+
+import (
+	"bytes"
+	"io/fs"
+	"os"
+	"testing"
+)
+
+var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
+
+// TestLicenceFilesPresent: each LICENSE file is in the module folder and is not empty.
+func TestLicenceFilesPresent(t *testing.T) {
+	for _, name := range licenceNames {
+		data, err := fs.ReadFile(os.DirFS("."), name)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if len(data) == 0 {
+			t.Errorf("%s: empty", name)
+		}
+	}
+}
+
+// TestLicenceFilesEqualRoot: each copy equals the root file (skips outside a clone).
+func TestLicenceFilesEqualRoot(t *testing.T) {
+	for _, name := range licenceNames {
+		root := repoFile(t, name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if !bytes.Equal(root, data) {
+			t.Errorf("%s: differs from the root file", name)
+		}
+	}
+}
