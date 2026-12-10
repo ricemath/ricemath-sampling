@@ -1564,3 +1564,6 @@ all doctests ran in 0.90s; merged doctests compilation took 0.86s
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
