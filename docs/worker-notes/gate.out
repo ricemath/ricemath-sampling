@@ -61,3 +61,563 @@ ok 10 - missing tool gofumpt fails before builds
   duration_ms: 19.527663
   type: 'test'
   ...
+# Subtest: missing tool goimports fails before builds
+ok 11 - missing tool goimports fails before builds
+  ---
+  duration_ms: 17.635213
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before builds
+ok 12 - missing tool golangci-lint fails before builds
+  ---
+  duration_ms: 17.970689
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before builds
+ok 13 - missing tool mh_lint fails before builds
+  ---
+  duration_ms: 12.485392
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before builds
+ok 14 - missing tool mh_metric fails before builds
+  ---
+  duration_ms: 12.237241
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before builds
+ok 15 - missing tool mh_style fails before builds
+  ---
+  duration_ms: 16.201886
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before builds
+ok 16 - missing tool mkoctfile fails before builds
+  ---
+  duration_ms: 18.834126
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before builds
+ok 17 - missing tool node fails before builds
+  ---
+  duration_ms: 18.647001
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before builds
+ok 18 - missing tool octave fails before builds
+  ---
+  duration_ms: 24.18384
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before builds
+ok 19 - missing tool perl fails before builds
+  ---
+  duration_ms: 15.891884
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before builds
+ok 20 - missing tool perlcritic fails before builds
+  ---
+  duration_ms: 16.94799
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before builds
+ok 21 - missing tool perltidy fails before builds
+  ---
+  duration_ms: 16.219625
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before builds
+ok 22 - missing tool prove fails before builds
+  ---
+  duration_ms: 16.705626
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before builds
+ok 23 - missing tool python3 fails before builds
+  ---
+  duration_ms: 21.028361
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before builds
+ok 24 - missing tool ruff fails before builds
+  ---
+  duration_ms: 18.158234
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before builds
+ok 25 - missing tool rustup fails before builds
+  ---
+  duration_ms: 15.994851
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before builds
+ok 26 - missing tool staticcheck fails before builds
+  ---
+  duration_ms: 15.626076
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before builds
+ok 27 - missing tool tsc fails before builds
+  ---
+  duration_ms: 18.551415
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before builds
+ok 28 - missing tool wine fails before builds
+  ---
+  duration_ms: 20.772092
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before builds
+ok 29 - missing tool x86_64-w64-mingw32-gcc fails before builds
+  ---
+  duration_ms: 18.893496
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before builds
+ok 30 - missing tool eslint fails before builds
+  ---
+  duration_ms: 47.881095
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before builds
+ok 31 - missing tool prettier fails before builds
+  ---
+  duration_ms: 35.792809
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before builds
+ok 32 - missing target thumbv7em-none-eabihf fails before builds
+  ---
+  duration_ms: 17.579039
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before builds
+ok 33 - missing target wasm32-unknown-unknown fails before builds
+  ---
+  duration_ms: 23.352869
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before builds
+ok 34 - missing target x86_64-pc-windows-gnu fails before builds
+  ---
+  duration_ms: 30.781943
+  type: 'test'
+  ...
+# Subtest: rustup failure is explicit
+ok 35 - rustup failure is explicit
+  ---
+  duration_ms: 20.666666
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before builds
+ok 36 - missing module FFI::Platypus fails before builds
+  ---
+  duration_ms: 32.905888
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before builds
+ok 37 - missing module Test2::V0 fails before builds
+  ---
+  duration_ms: 32.077211
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before builds
+ok 38 - missing module pytest fails before builds
+  ---
+  duration_ms: 38.670966
+  type: 'test'
+  ...
+# Subtest: missing Office.js package @types/node fails
+ok 39 - missing Office.js package @types/node fails
+  ---
+  duration_ms: 34.589424
+  type: 'test'
+  ...
+# Subtest: missing Office.js package typescript-eslint fails
+ok 40 - missing Office.js package typescript-eslint fails
+  ---
+  duration_ms: 40.158656
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt fails
+ok 41 - missing Rust component rustfmt fails
+  ---
+  duration_ms: 34.995488
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails
+ok 42 - missing Rust component clippy fails
+  ---
+  duration_ms: 41.094492
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@v4 fails
+ok 43 - invalid workflow action actions/checkout@v4 fails
+  ---
+  duration_ms: 50.75238
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 44 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 58.164317
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 45 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 56.39691
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz \# v4 fails
+ok 46 - invalid workflow action actions/checkout@zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz \# v4 fails
+  ---
+  duration_ms: 43.781008
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+ok 47 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+  ---
+  duration_ms: 43.323918
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts no workflows
+ok 48 - workflow validation accepts no workflows
+  ---
+  duration_ms: 71.59976
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts a full commit hash
+ok 49 - workflow validation accepts a full commit hash
+  ---
+  duration_ms: 77.000768
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts a full commit hash
+ok 50 - workflow validation accepts a full commit hash
+  ---
+  duration_ms: 84.144173
+  type: 'test'
+  ...
+# Subtest: only repository-file guards retain skip paths
+ok 51 - only repository-file guards retain skip paths
+  ---
+  duration_ms: 0.90604
+  type: 'test'
+  ...
+# Subtest: gate shell syntax is valid
+ok 52 - gate shell syntax is valid
+  ---
+  duration_ms: 36.407692
+  type: 'test'
+  ...
+# Subtest: Wine receives a Windows DLL path and preserves exit status 0
+ok 53 - Wine receives a Windows DLL path and preserves exit status 0
+  ---
+  duration_ms: 7.162824
+  type: 'test'
+  ...
+# Subtest: Wine receives a Windows DLL path and preserves exit status 17
+ok 54 - Wine receives a Windows DLL path and preserves exit status 17
+  ---
+  duration_ms: 6.796905
+  type: 'test'
+  ...
+# Subtest: XLL links the GCC runtime statically for Wine and Excel
+ok 55 - XLL links the GCC runtime statically for Wine and Excel
+  ---
+  duration_ms: 13.484764
+  type: 'test'
+  ...
+# Subtest: release files pass with empty owner fields
+ok 56 - release files pass with empty owner fields
+  ---
+  duration_ms: 48.476008
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff doi fails the release check
+ok 57 - filled CITATION.cff doi fails the release check
+  ---
+  duration_ms: 53.558069
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff date-released fails the release check
+ok 58 - filled CITATION.cff date-released fails the release check
+  ---
+  duration_ms: 71.861367
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff orcid fails the release check
+ok 59 - filled CITATION.cff orcid fails the release check
+  ---
+  duration_ms: 48.912155
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json doi fails the release check
+ok 60 - invalid .zenodo.json doi fails the release check
+  ---
+  duration_ms: 58.097087
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json publication_date fails the release check
+ok 61 - invalid .zenodo.json publication_date fails the release check
+  ---
+  duration_ms: 51.061995
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json orcid fails the release check
+ok 62 - invalid .zenodo.json orcid fails the release check
+  ---
+  duration_ms: 63.183658
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json title fails the release check
+ok 63 - invalid .zenodo.json title fails the release check
+  ---
+  duration_ms: 77.343061
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json license fails the release check
+ok 64 - invalid .zenodo.json license fails the release check
+  ---
+  duration_ms: 64.143566
+  type: 'test'
+  ...
+# Subtest: CI provisions prerequisites and runs the gate on pushes and pull requests
+ok 65 - CI provisions prerequisites and runs the gate on pushes and pull requests
+  ---
+  duration_ms: 25.703153
+  type: 'test'
+  ...
+# Subtest: explicit empty citation fields and a nested creator orcid pass
+ok 66 - explicit empty citation fields and a nested creator orcid pass
+  ---
+  duration_ms: 76.318255
+  type: 'test'
+  ...
+# Subtest: a filled nested citation orcid fails
+ok 67 - a filled nested citation orcid fails
+  ---
+  duration_ms: 52.264536
+  type: 'test'
+  ...
+# Subtest: malformed Zenodo JSON fails
+ok 68 - malformed Zenodo JSON fails
+  ---
+  duration_ms: 257.961228
+  type: 'test'
+  ...
+# Subtest: the crates.io package list of this repository passes
+ok 69 - the crates.io package list of this repository passes
+  ---
+  duration_ms: 469.103279
+  type: 'test'
+  ...
+# Subtest: an extra package path fails and is named
+ok 70 - an extra package path fails and is named
+  ---
+  duration_ms: 242.596023
+  type: 'test'
+  ...
+# Subtest: a package without LICENSE-MIT fails
+ok 71 - a package without LICENSE-MIT fails
+  ---
+  duration_ms: 184.46752
+  type: 'test'
+  ...
+# Subtest: a failing cargo package fails the step
+ok 72 - a failing cargo package fails the step
+  ---
+  duration_ms: 95.330199
+  type: 'test'
+  ...
+# Subtest: the release workflow publishes by tag through trusted publishing only
+ok 73 - the release workflow publishes by tag through trusted publishing only
+  ---
+  duration_ms: 1.159232
+  type: 'test'
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3631.950318
+
+== workflow actions are pinned by full commit hash
+
+== wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins
+.github/workflows/wheels.yml: trigger, jobs, permissions, version check and pins are correct
+check_wheels_workflow self-test: 18 mutations rejected
+
+== python version equals crate version
+
+== action pins: no old pypa publish pin, 40-hex sha on every uses: line
+action pins ok in 4 workflow file(s)
+check_action_pins self-test ok
+
+== npm workflow: tag npm-v* publishes from environment npm, manual run is a dry run, pins
+check_npm_workflow self-test: ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 74 files, archive 380261 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 20 specs, 48 functions, 48 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.18s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok (3 changes found)
+
+== function docs: Usage, Examples, See also (and Errors) on every public function
+function docs ok
+self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.09s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/capi/examples/example.c.
+1753 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/capi/tests/smoke.c.
+6112 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sampling/f50bb21a8fca7d93/out/ricemath_sampling-f50bb21a8fca7d93)
+
+running 12 tests
+test error::tests::errors_display ... ok
+test bernoulli::tests::multinomial_sum_keeps_the_lost_low_bits ... ok
+test error::tests::invalid_names_the_argument ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::decompose_and_floor ... ok
+test float::tests::floor_conversion_preserves_range_and_exact_integers ... ok
+test float::tests::libm_functions_are_used ... ok
+test tests::the_table_has_its_ends ... ok
+test tests::version_is_set ... ok
+test uniform::tests::a_zero_source_ends ... ok
+test uniform::tests::exact_conversion ... ok
+test float::tests::conversion_rounds_at_normal_subnormal_and_overflow_boundaries ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/alias.rs (target/debug/build/ricemath-sampling/bf5bcde5d6a0f557/out/alias-bf5bcde5d6a0f557)
+
+running 5 tests
+test input_errors_name_the_argument ... ok
+test table_probabilities_match_weights ... ok
+test replay_fixtures ... ok
+test zero_weights_are_never_drawn ... ok
+test frequencies_of_one_two_three_four ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/alias_float.rs (target/debug/build/ricemath-sampling/70f5a075c384efdc/out/alias_float-70f5a075c384efdc)
+
+running 4 tests
+test invalid_float_weights_name_weights ... ok
+test alias_float_functions_are_available ... ok
+test frequencies_and_power_of_two_scaling ... ok
+test fixture_file_has_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/bernoulli.rs (target/debug/build/ricemath-sampling/5d24bbd30c0451a0/out/bernoulli-5d24bbd30c0451a0)
+
+running 6 tests
+test ends_draw_no_word ... ok
+test bad_inputs_name_the_argument ... ok
+test a_tiny_probability_is_false ... ok
+test replay_integers ... ok
+test geometric_mean_is_near_three_and_one_is_zero ... ok
+test frequencies_stay_within_five_deviations ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/dirichlet.rs (target/debug/build/ricemath-sampling/2f40ace9b24074ba/out/dirichlet-2f40ace9b24074ba)
+
+running 2 tests
+test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sampling/cd48d23e31343a76/out/doc_examples-cd48d23e31343a76)
+
+running 14 tests
+test bernoulli_binomial_poisson_geometric_samples_block_1 ... ok
+test gamma_beta_chi_squared_student_t_samples_block_1 ... ok
+test guide_index_lists_every_page ... ok
+test inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1 ... ok
+test normal_random_numbers_with_ziggurat_block_1 ... ok
+test random_subsets_and_reservoir_sampling_block_1 ... ok
+test guide_and_readme_links_resolve ... ok
+test readme_errors ... ok
+test readme_quick_start ... ok
+test latin_hypercube_and_stratified_sampling_block_1 ... ok
+test weighted_random_choice_with_alias_table_block_1 ... ok
+test uniform_random_numbers_integers_and_shuffle_block_1 ... ok
+test guide_rust_blocks_match_runnable_tests ... ok
+test guide_uniform_exactness ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-sampling/afdc1af0e6eff0d8/out/gamma-afdc1af0e6eff0d8)
+
+running 4 tests
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/hypergeometric.rs (target/debug/build/ricemath-sampling/b4ad999889dd0c59/out/hypergeometric-b4ad999889dd0c59)
+
+running 3 tests
+test endpoints_validation_and_rejection_limit ... ok
+test replay_every_row ... ok
+test support_moments_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+
+     Running tests/inversion.rs (target/debug/build/ricemath-sampling/1953eb92d15acbc9/out/inversion-1953eb92d15acbc9)
+
+running 8 tests
+test gumbel_replay ... ok
+test logistic_replay ... ok
+test exponential_replay ... ok
+test pareto_replay ... ok
+test cauchy_replay ... ok
+test weibull_replay ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/multinomial.rs (target/debug/build/ricemath-sampling/15b9cffcf4f1abce/out/multinomial-15b9cffcf4f1abce)
+
+running 3 tests
+test binomial_errors_pass_through ... ok
+test replay ... ok
