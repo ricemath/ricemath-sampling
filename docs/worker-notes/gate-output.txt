@@ -1662,4 +1662,26 @@ All checks passed!
 ........................................................................ [ 26%]
 ........................................................................ [ 52%]
 ........................................................................ [ 79%]
-..............
+............................s.........................ss.                [100%]
+270 passed, 3 skipped in 37.94s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+    Finished `release` profile [optimized] target(s) in 0.02s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
