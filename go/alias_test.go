@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 func aliasBuffers(n int) (threshold []uint64, alias, work []uint32) {
@@ -65,7 +65,7 @@ func checkAliasFloatRow[T Float](t *testing.T, row []string) {
 }
 
 func TestAliasWeightsFromFloatAliasBuildFloatFixtures(t *testing.T) {
-	table := must(fixture.Read("../tests/data/alias_float.tsv"))
+	table := must(fixture.Read(repoPath(t, "tests/data/alias_float.tsv")))
 	require(t, len(table.Rows) == 52, len(table.Rows))
 	for _, row := range table.Rows {
 		if row[1] == "f32" {

@@ -1,9 +1,8 @@
 package sampling
 
 import (
+	"io/fs"
 	"maps"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -53,7 +52,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	seen := map[string]bool{}
 	for _, module := range []string{"alias", "bernoulli", "gamma", "inversion", "normal", "stratified", "subset", "uniform", "weighted_reservoir"} {
-		text := strings.SplitN(string(must(os.ReadFile(filepath.Clean("../src/"+module+".rs")))), "#[cfg(test)]", 2)[0]
+		text := strings.SplitN(string(must(fs.ReadFile(repoDir(t, "src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
 			name := strings.Replace(match[1], deprecatedCenteredName, "latin_hypercube_centered", 1)
 			if strings.HasPrefix(name, "latin_hypercube_centered_f") {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	sampling "github.com/ricemath/ricemath-sampling-rust/go"
+	sampling "ricemath.com/sampling"
 )
 
 // exampleSource repeats the fixture source in replay_test.go, starting at seed 1.

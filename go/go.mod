@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-sampling-rust/go
+module ricemath.com/sampling
 
 go 1.24

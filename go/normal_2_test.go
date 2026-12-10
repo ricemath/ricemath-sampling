@@ -11,7 +11,11 @@ func floatList[T Float](s string) []T {
 
 func replayGroup[T Float](t *testing.T, file string, rows int, calls map[string]func(string, string) (T, error)) {
 	for name, call := range calls {
-		report := runReplay(t.Errorf, file+choose(is32[T](), "_f32.tsv", ".tsv"), name, call, checkFloat[T])
+		path := file + choose(is32[T](), "_f32.tsv", ".tsv")
+		if strings.HasPrefix(file, "tests/") {
+			path = repoPath(t, path)
+		}
+		report := runReplay(t.Errorf, path, name, call, checkFloat[T])
 		t.Logf("%s %s: %+v", file, name, report)
 		rows -= report.Rows
 	}
@@ -25,7 +29,7 @@ func scalarReplay[T Float](draw func([]T, RandomSource) (T, error)) func(string,
 }
 
 func truncatedReplay[T Float](t *testing.T) {
-	replayGroup(t, "../data/normal_truncated", 164, map[string]func(string, string) (T, error){
+	replayGroup(t, "tests/data/normal_truncated", 164, map[string]func(string, string) (T, error){
 		"normal_truncated": scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalTruncated(a[0], a[1], r) }),
 		"normal_between":   scalarReplay(func(a []T, r RandomSource) (T, error) { return NormalBetween(a[0], a[1], a[2], a[3], r) }),
 	})
