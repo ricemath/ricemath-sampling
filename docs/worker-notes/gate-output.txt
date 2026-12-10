@@ -2580,3 +2580,18 @@ MATLAB C lint: 11 seconds
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.03s
 test_docs.m: 2 of 2 passed
+test_errors.m: 4 of 4 passed
+test_part1.m: 5 of 5 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_sampling_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 8 column 9
+
+test_pkg.m: 2 of 2 passed
