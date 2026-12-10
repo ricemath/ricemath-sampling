@@ -2577,3 +2577,4 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 8 column 9
 
+test_pkg.m: 2 of 2 passed
