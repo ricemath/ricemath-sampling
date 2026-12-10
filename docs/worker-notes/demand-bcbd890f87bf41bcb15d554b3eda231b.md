@@ -1,1 +1,2 @@
 Plan: move package comment to go/doc.go; write README, INSTALL, CHANGELOG, CONTRIBUTING in go/; update docs/go.md and README.md; add docs tests a-e.
+- 2026-12-10T07:48:41Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-bcbd890f87bf41bcb15d554b3eda231b.md, go/doc.go, go/sampling.go.
