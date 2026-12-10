@@ -1315,3 +1315,147 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 3 tests
 test endpoints_and_checks ... ok
 test replay ... ok
+test moments_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sampling/f664c68afbdf13d6/out/readme_for_users-f664c68afbdf13d6)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test introduction_comes_first ... ok
+test user_sections_are_in_order ... ok
+test no_repository_work_text ... ok
+test other_languages_follow_the_example ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sampling/91321d13faad9b39/out/replay_guard-91321d13faad9b39)
+
+running 7 tests
+test a_naive_shuffle_fails ... ok
+test a_missing_or_wrong_error_fails ... ok
+test a_biased_integer_method_fails ... ok
+test the_correct_functions_pass ... ok
+test a_function_without_rows_fails ... ok
+test a_uniform_from_53_bits_fails_the_fine_rows ... ok
+test one_unit_in_the_last_place_fails ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/reservoir_skip.rs (target/debug/build/ricemath-sampling/db68ec50f933b222/out/reservoir_skip-db68ec50f933b222)
+
+running 3 tests
+test geometric_overflow_leaves_weight_unchanged ... ok
+test generated_replay_and_errors ... ok
+test inclusion_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/sphere.rs (target/debug/build/ricemath-sampling/eacb5666a9ab5503/out/sphere-eacb5666a9ab5503)
+
+running 2 tests
+test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.47s
+
+     Running tests/stratified.rs (target/debug/build/ricemath-sampling/8d5775d5e42b47ca/out/stratified-8d5775d5e42b47ca)
+
+running 3 tests
+test invalid_argument_names ... ok
+test fixtures ... ok
+test strata_ranges_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/stratified_grid.rs (target/debug/build/ricemath-sampling/f83d6f0fce23b161/out/stratified_grid-f83d6f0fce23b161)
+
+running 6 tests
+test centered_and_grid_properties ... ok
+test invalid_arguments ... ok
+test consumer_build_follows_the_test_binary_target ... ok
+test c_header_marks_legacy_replacements ... ok
+test fixtures_f64_and_f32 ... ok
+test rust_names_preserve_fixture_bits_and_report_replacements ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+     Running tests/subset.rs (target/debug/build/ricemath-sampling/3e964f25fa1b7a0d/out/subset-3e964f25fa1b7a0d)
+
+running 3 tests
+test replay_fixtures ... ok
+test subset_support_and_frequencies ... ok
+test reservoir_frequencies_and_input_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sampling/0f91b83f009e32d3/out/sverif-0f91b83f009e32d3)
+
+running 67 tests
+test bernoulli_ends ... ok
+test constant_sources_do_not_loop ... ok
+test choose_sorted_and_shuffle_edges ... ok
+test d1_4_range_ends ... ok
+test alias_edges_and_zero_weight_never_drawn ... ok
+test d2_2_uniform_fine_formula_and_leading_zero_word ... ok
+test d2_3_uniform_below_rejection_branch ... ok
+test binding_docs_name_every_function_and_error ... ok
+test d2_14_f32_against_the_rounded_f64_result ... ok
+test d3_15_subnormal_p_and_the_float_below_one ... ok
+test d2_14_f32_against_rounded_f64_on_the_same_words ... ok
+test d2_13_fresh_points_of_the_d1_4_functions ... ok
+test d3_1_nan_for_alias_and_weighted_reservoir_floats ... ok
+test d3_3_zero_scale_of_the_other_functions ... ok
+test binding_function_names_agree_or_are_documented ... ok
+test d3_9_ziggurat_words_per_branch ... ok
+test conservation_and_bounds_with_fixed_seeds ... ok
+test d3_6_largest_finite_scale_of_the_other_functions ... ok
+test d4_10_strata_buckets ... ok
+test d4_13_word_counts_of_the_other_samplers ... ok
+test d4_2_side_bit_mirrors_logistic_and_cauchy ... ok
+test d4_3_identities_on_the_same_words ... ok
+test d4_6_alias_per_index_probability_from_the_table ... ok
+test d3_19_normal_truncated_switches ... ok
+test d5_15_edge_inputs_give_the_table_error_kind ... ok
+test d5_16_short_buffer_names_the_argument ... ok
+test d4_9_weighted_reservoir_frequencies ... ok
+test d4_13_determinism_and_word_counts ... ok
+test expected_values_do_not_come_from_the_crate ... ok
+test f32_overflow_is_an_error_where_f64_is_ok ... ok
+test fixture_variant_parser_reads_seed_and_index ... ok
+test float_trait_has_the_g2_items ... ok
+test fresh_exact_points ... ok
+test fresh_points_cover_exact_functions_and_branches ... ok
+test d3_19_reservoir_skip_switch ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test fresh_points_cover_functions_and_are_not_fixtures ... ok
+test infinite_inputs_name_the_argument_or_are_accepted ... ok
+test inversion_samplers_are_monotone_in_the_word ... ok
+test largest_finite_scale_never_gives_infinity ... ok
+test d3_10_gamma_switch_ks_at_one ... ok
+test gamma_shape_switch_at_one_is_continuous ... ok
+test mutant_docs_count_every_missed_mutant_with_a_reason ... ok
+test nan_is_invalid_and_draws_no_word_for_every_float_function ... ok
+test nan_is_invalid_before_any_draw ... ok
+test pareto_tiny_shape_overflows_to_no_value ... ok
+test plan_scope_sentences_match_the_code ... ok
+test public_function_docs_state_range_units_and_f32_rule ... ok
+test degenerate_sources_make_no_function_panic ... ok
+test range_note_ends_on_both_sides ... ok
+test sampler_module_headers_give_the_draw_order ... ok
+test spec_citations_are_listed_in_provenance ... ok
+test d4_12_matrices_and_norms ... ok
+test stratified_and_latin_hypercube_ends ... ok
+test test_tolerance_is_not_wider_than_the_fixture_k ... ok
+test uniform_below_edges ... ok
+test weighted_reservoir_ends ... ok
+test zero_and_negative_scale_name_the_first_bad_argument ... ok
+test rejection_loops_end_on_constant_sources ... ok
+test spec_signatures_are_in_the_module_and_generic_over_float ... ok
+test ziggurat_tail_and_normal_tail_beyond_12_5 ... ok
+test d3_19_switches_chi_squared ... ok
+test d7_6_scratch_copy_mutants_fail_their_tests ... ok
+test d1_4_fresh_points_are_not_in_fixtures_or_data ... ok
+test method_switches_keep_the_mean ... ok
