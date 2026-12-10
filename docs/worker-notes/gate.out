@@ -1344,3 +1344,223 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 2 tests
 test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.21s
+
+     Running tests/stratified.rs (target/debug/build/ricemath-sampling/8d5775d5e42b47ca/out/stratified-8d5775d5e42b47ca)
+
+running 3 tests
+test invalid_argument_names ... ok
+test fixtures ... ok
+test strata_ranges_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/stratified_grid.rs (target/debug/build/ricemath-sampling/f83d6f0fce23b161/out/stratified_grid-f83d6f0fce23b161)
+
+running 6 tests
+test centered_and_grid_properties ... ok
+test c_header_marks_legacy_replacements ... ok
+test invalid_arguments ... ok
+test consumer_build_follows_the_test_binary_target ... ok
+test fixtures_f64_and_f32 ... ok
+test rust_names_preserve_fixture_bits_and_report_replacements ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/subset.rs (target/debug/build/ricemath-sampling/3e964f25fa1b7a0d/out/subset-3e964f25fa1b7a0d)
+
+running 3 tests
+test replay_fixtures ... ok
+test subset_support_and_frequencies ... ok
+test reservoir_frequencies_and_input_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sampling/0f91b83f009e32d3/out/sverif-0f91b83f009e32d3)
+
+running 67 tests
+test bernoulli_ends ... ok
+test choose_sorted_and_shuffle_edges ... ok
+test constant_sources_do_not_loop ... ok
+test d1_4_range_ends ... ok
+test d2_14_f32_against_the_rounded_f64_result ... ok
+test d2_2_uniform_fine_formula_and_leading_zero_word ... ok
+test d2_3_uniform_below_rejection_branch ... ok
+test d2_13_fresh_points_of_the_d1_4_functions ... ok
+test d3_15_subnormal_p_and_the_float_below_one ... ok
+test conservation_and_bounds_with_fixed_seeds ... ok
+test d2_14_f32_against_rounded_f64_on_the_same_words ... ok
+test alias_edges_and_zero_weight_never_drawn ... ok
+test d3_1_nan_for_alias_and_weighted_reservoir_floats ... ok
+test d3_3_zero_scale_of_the_other_functions ... ok
+test binding_docs_name_every_function_and_error ... ok
+test d3_6_largest_finite_scale_of_the_other_functions ... ok
+test binding_function_names_agree_or_are_documented ... ok
+test d3_9_ziggurat_words_per_branch ... ok
+test d4_10_strata_buckets ... ok
+test d4_13_word_counts_of_the_other_samplers ... ok
+test d4_2_side_bit_mirrors_logistic_and_cauchy ... ok
+test d4_3_identities_on_the_same_words ... ok
+test d4_6_alias_per_index_probability_from_the_table ... ok
+test d3_19_normal_truncated_switches ... ok
+test d5_15_edge_inputs_give_the_table_error_kind ... ok
+test d5_16_short_buffer_names_the_argument ... ok
+test d4_9_weighted_reservoir_frequencies ... ok
+test d3_19_reservoir_skip_switch ... ok
+test expected_values_do_not_come_from_the_crate ... ok
+test f32_overflow_is_an_error_where_f64_is_ok ... ok
+test fixture_variant_parser_reads_seed_and_index ... ok
+test float_trait_has_the_g2_items ... ok
+test fresh_exact_points ... ok
+test d3_10_gamma_switch_ks_at_one ... ok
+test fresh_points_cover_exact_functions_and_branches ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+test fresh_points_cover_functions_and_are_not_fixtures ... ok
+test infinite_inputs_name_the_argument_or_are_accepted ... ok
+test inversion_samplers_are_monotone_in_the_word ... ok
+test largest_finite_scale_never_gives_infinity ... ok
+test d4_13_determinism_and_word_counts ... ok
+test gamma_shape_switch_at_one_is_continuous ... ok
+test mutant_docs_count_every_missed_mutant_with_a_reason ... ok
+test nan_is_invalid_and_draws_no_word_for_every_float_function ... ok
+test nan_is_invalid_before_any_draw ... ok
+test pareto_tiny_shape_overflows_to_no_value ... ok
+test plan_scope_sentences_match_the_code ... ok
+test public_function_docs_state_range_units_and_f32_rule ... ok
+test range_note_ends_on_both_sides ... ok
+test rejection_loops_end_on_constant_sources ... ok
+test sampler_module_headers_give_the_draw_order ... ok
+test spec_citations_are_listed_in_provenance ... ok
+test spec_signatures_are_in_the_module_and_generic_over_float ... ok
+test stratified_and_latin_hypercube_ends ... ok
+test test_tolerance_is_not_wider_than_the_fixture_k ... ok
+test uniform_below_edges ... ok
+test weighted_reservoir_ends ... ok
+test zero_and_negative_scale_name_the_first_bad_argument ... ok
+test degenerate_sources_make_no_function_panic ... ok
+test d4_12_matrices_and_norms ... ok
+test ziggurat_tail_and_normal_tail_beyond_12_5 ... ok
+test d3_19_switches_chi_squared ... ok
+test d7_6_scratch_copy_mutants_fail_their_tests ... ok
+test d1_4_fresh_points_are_not_in_fixtures_or_data ... ok
+test method_switches_keep_the_mean ... ok
+test law_tests_ks_and_chi_squared_with_scipy ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.19s
+
+     Running tests/uniform.rs (target/debug/build/ricemath-sampling/96aa313a0e70a9be/out/uniform-96aa313a0e70a9be)
+
+running 8 tests
+test uniform_open_ends_and_symmetry ... ok
+test the_test_generator_matches_the_oracle ... ok
+test replay_integers ... ok
+test uniform_below_range_bias_and_errors ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test uniform_fine_range_and_binades ... ok
+test shuffle_is_a_uniform_permutation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-sampling/00659f55b54a9e0a/out/validation_report-00659f55b54a9e0a)
+
+running 1 test
+test report_matches_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/weighted_reservoir.rs (target/debug/build/ricemath-sampling/4d3ae97ef5044c29/out/weighted_reservoir-4d3ae97ef5044c29)
+
+running 5 tests
+test reservoir_unique_and_bounded ... ok
+test invalid_inputs_name_argument ... ok
+test zero_weight_draws_nothing ... ok
+test fixture_replay ... ok
+test weighted_frequency ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+   Doc-tests ricemath_sampling
+
+running 48 tests
+test src/alias.rs - alias::alias_build_float (line 421) ... ok
+test src/bernoulli.rs - bernoulli::geometric (line 317) ... ok
+test src/alias.rs - alias::alias_weights_from_float (line 326) ... ok
+test src/bernoulli.rs - bernoulli::binomial (line 108) ... ok
+test src/bernoulli.rs - bernoulli::hypergeometric (line 361) ... ok
+test src/bernoulli.rs - bernoulli::multinomial (line 420) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli (line 199) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli_ratio (line 267) ... ok
+test src/gamma.rs - gamma::beta (line 147) ... ok
+test src/bernoulli.rs - bernoulli::poisson (line 41) ... ok
+test src/gamma.rs - gamma::dirichlet (line 296) ... ok
+test src/gamma.rs - gamma::chi_squared (line 202) ... ok
+test src/alias.rs - alias::alias_sample (line 254) ... ok
+test src/gamma.rs - gamma::student_t (line 251) ... ok
+test src/gamma.rs - gamma::fisher_f (line 350) ... ok
+test src/gamma.rs - gamma::gamma (line 100) ... ok
+test src/inversion.rs - inversion::cauchy (line 278) ... ok
+test src/alias.rs - alias::alias_build (line 187) ... ok
+test src/inversion.rs - inversion::gumbel (line 191) ... ok
+test src/inversion.rs - inversion::logistic (line 232) ... ok
+test src/inversion.rs - inversion::pareto (line 319) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/normal.rs - normal::normal (line 153) ... ok
+test src/normal.rs - normal::normal_between (line 387) ... ok
+test src/normal.rs - normal::cholesky_lower (line 471) ... ok
+test src/inversion.rs - inversion::exponential (line 109) ... ok
+test src/lib.rs - (line 17) ... ok
+test src/normal.rs - normal::normal_truncated (line 335) ... ok
+test src/normal.rs - normal::standard_normal (line 87) ... ok
+test src/normal.rs - normal::multivariate_normal (line 549) ... ok
+test src/inversion.rs - inversion::weibull (line 150) ... ok
+test src/normal.rs - normal::unit_ball (line 663) ... ok
+test src/stratified.rs - stratified::stratified (line 34) ... ok
+test src/normal.rs - normal::unit_sphere (line 619) ... ok
+test src/stratified.rs - stratified::latin_hypercube (line 89) ... ok
+test src/normal.rs - normal::normal_tail (line 211) ... ok
+test src/stratified.rs - stratified::jittered_grid (line 284) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered (line 155) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered_f32 (line 207) ... ok
+test src/subset.rs - subset::choose_sorted (line 58) ... ok
+test src/subset.rs - subset::reservoir_skip_next (line 208) ... ok
+test src/subset.rs - subset::reservoir_offer (line 119) ... ok
+test src/uniform.rs - uniform::uniform_open (line 74) ... ok
+test src/uniform.rs - uniform::uniform_fine (line 115) ... ok
+test src/subset.rs - subset::reservoir_skip_start (line 177) ... ok
+test src/uniform.rs - uniform::uniform_below (line 183) ... ok
+test src/weighted_reservoir.rs - weighted_reservoir::weighted_reservoir_offer (line 44) ... ok
+test src/uniform.rs - uniform::shuffle (line 242) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.09s; merged doctests compilation took 1.06s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/target/doc/ricemath_sampling/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.14s
+
+== C library: C99 smoke test
+1088 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.11s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
