@@ -3,8 +3,6 @@ package sampling
 import (
 	"io/fs"
 	"maps"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"

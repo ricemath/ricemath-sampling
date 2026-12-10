@@ -3,7 +3,6 @@ package sampling
 import (
 	"errors"
 	"math"
-	"os"
 	"slices"
 	"strings"
 	"testing"
