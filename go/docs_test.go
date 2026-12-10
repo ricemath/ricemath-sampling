@@ -229,8 +229,9 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 
 func TestGoDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	fenceFree := regexp.MustCompile("(?s)```.*?```")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(fenceFree.ReplaceAllString(goFile(t, name), ""), -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
