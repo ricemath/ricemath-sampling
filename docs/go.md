@@ -1,6 +1,6 @@
 # Go library
 
-`go/` ports every public Rust sampling function using only the Go standard library. Callers supply random words and buffers. Nothing is published.
+`go/` ports every public Rust sampling function using only the Go standard library. Callers supply random words and buffers. Each release is the git tag `go/v<version>`.
 
 ## Status
 
@@ -20,13 +20,13 @@
 
 Use Go 1.24 or newer. Module `ricemath.com/sampling`, package `sampling`, has no third-party modules, `require` directives or `go.sum`.
 
-Until publication, use a clone with this in your application's `go.mod`; replace `/absolute/path/to/clone` with its location:
+Install from the module proxy:
 
-```go
-require ricemath.com/sampling v0.0.0
-
-replace ricemath.com/sampling => /absolute/path/to/clone/go
+```sh
+go get ricemath.com/sampling@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 `Float` is the type set `~float32 | ~float64`, including named types. Choose `sampling.UniformOpen[float32](bits)` or `[float64](bits)`. Functions such as `StandardNormal` need an explicit type; most infer it from arguments.
 

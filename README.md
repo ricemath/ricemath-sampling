@@ -180,6 +180,8 @@ JavaScript: `npm install @ricemath/sampling` (Node 22 or later). See [docs/wasm.
 The repository of this crate also contains a complete port for Go (`go/`). Status: complete, not yet
 published. See [docs/go.md](docs/go.md).
 
+Install: `go get ricemath.com/sampling@latest`. Documentation: https://pkg.go.dev/ricemath.com/sampling
+
 ### Perl
 
 The repository of this crate also contains a binding over the C library for Perl (`perl/`). Status:
