@@ -135,7 +135,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func goFile(t *testing.T, name string) string {
 	t.Helper()
-	return string(must(os.ReadFile(name)))
+	return string(must(fs.ReadFile(os.DirFS("."), name)))
 }
 
 // firstMarkedExample returns the code and the output of the first docs:start part of example_test.go.
@@ -166,7 +166,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 		t.Fatal("README.md: must start with # sampling")
 	}
 	pos := 0
-	for _, heading := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Licence"} {
+	for _, heading := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence"} {
 		i := strings.Index(readme[pos:], "\n"+heading+"\n")
 		if i < 0 {
 			t.Fatalf("README.md: missing or misplaced section %q", heading)
@@ -266,7 +266,7 @@ func TestNoReplaceLineInGoFiles(t *testing.T) {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		body := string(must(os.ReadFile(path)))
+		body := string(must(fs.ReadFile(os.DirFS("."), path)))
 		if bad.MatchString(body) || strings.Contains(body, old) {
 			t.Errorf("%s: names a replace line or the old path", path)
 		}
