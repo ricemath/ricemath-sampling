@@ -5,3 +5,4 @@ Plan: move package comment to go/doc.go; write README, INSTALL, CHANGELOG, CONTR
 - 2026-12-10T07:51:42Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-bcbd890f87bf41bcb15d554b3eda231b.md, go/doc.go, go/sampling.go.
 - 2026-12-10T07:52:42Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-bcbd890f87bf41bcb15d554b3eda231b.md, go/doc.go, go/sampling.go.
 - 2026-12-10T07:53:43Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-bcbd890f87bf41bcb15d554b3eda231b.md, go/doc.go, go/sampling.go.
+- 2026-12-10T07:54:43Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-bcbd890f87bf41bcb15d554b3eda231b.md, go/doc.go, go/sampling.go.
