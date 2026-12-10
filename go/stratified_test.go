@@ -27,11 +27,11 @@ func stratifiedReplay[T Float](t *testing.T) {
 		rows int
 		grid bool
 	}{
-		{choose(is32[T](), "values_f32.tsv", "values.tsv"), 78, false},
-		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 213, true},
+		{"testdata/fixtures/" + choose(is32[T](), "values_f32.tsv", "values.tsv"), 78, false},
+		{repoPath(t, "tests/data/"+choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv")), 213, true},
 	} {
 		report := replayReport{}
-		for _, row := range must(fixture.Read("testdata/fixtures/" + tc.file)).Rows {
+		for _, row := range must(fixture.Read(tc.file)).Rows {
 			if row[0] != "stratified" && row[0] != "latin_hypercube" && !tc.grid {
 				continue
 			}
@@ -127,7 +127,6 @@ func TestLatinHypercubeCenteredDocumentation(t *testing.T) {
 	source, err := os.ReadFile("stratified.go")
 	requireSampling(t, err == nil, err)
 	requireSampling(t, strings.Contains(string(source), "Deprecated: Use LatinHypercubeCentered instead."), "missing Go deprecation marker")
-	guide, err := os.ReadFile("../docs/go.md")
-	requireSampling(t, err == nil, err)
+	guide := repoFile(t, "docs/go.md")
 	requireSampling(t, strings.Contains(string(guide), "`LatinHypercubeCentred[T]` is a deprecated forwarding alias"), "missing guide alias")
 }

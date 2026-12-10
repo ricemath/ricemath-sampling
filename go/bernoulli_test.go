@@ -76,7 +76,7 @@ func TestPoissonBinomialHypergeometricMultinomialReplay(t *testing.T) {
 		rows int
 	}{{"hypergeometric", 360}, {"poisson_binomial", 572}, {"multinomial", 128}} {
 		report := replayReport{}
-		for _, line := range strings.Split(string(must(os.ReadFile("../tests/data/"+tc.file+".tsv"))), "\n") {
+		for _, line := range strings.Split(string(repoFile(t, "tests/data/"+tc.file+".tsv")), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue
 			}

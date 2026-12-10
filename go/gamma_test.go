@@ -12,7 +12,7 @@ func gammaReplay[T Float](t *testing.T) {
 		"chi_squared": scalarReplay(func(a []T, r RandomSource) (T, error) { return ChiSquared(a[0], r) }),
 		"student_t":   scalarReplay(func(a []T, r RandomSource) (T, error) { return StudentT(a[0], r) }),
 	})
-	replayGroup(t, "../data/dirichlet", choose(is32[T](), 134, 136), map[string]func(string, string) (T, error){
+	replayGroup(t, "tests/data/dirichlet", choose(is32[T](), 134, 136), map[string]func(string, string) (T, error){
 		"fisher_f": scalarReplay(func(a []T, r RandomSource) (T, error) { return FisherF(a[0], a[1], r) }),
 		"dirichlet": func(v, a string) (T, error) {
 			r, _ := seeded(v)

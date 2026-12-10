@@ -13,14 +13,14 @@ import (
 	"ricemath.com/sampling/internal/fixture"
 )
 
-func TestModule(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestModuleVersionMatchesCargo(t *testing.T) {
+	cargo := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
+}
+
+func TestModule(t *testing.T) {
 	mod, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
