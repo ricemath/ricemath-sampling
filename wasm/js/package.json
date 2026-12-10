@@ -25,9 +25,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-sampling-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-sampling.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-sampling/issues"
+  },
+  "keywords": ["random", "sampling", "distribution", "monte-carlo", "latin-hypercube", "webassembly", "wasm"],
   "engines": {
     "node": ">=22"
   },

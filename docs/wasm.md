@@ -135,6 +135,14 @@ try {
 }
 ```
 
+## Install from npm
+
+```sh
+npm install @ricemath/sampling
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/sampling. The package source is in https://github.com/ricemath/ricemath-sampling.
+
 ## Build
 
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then build the module:

@@ -7,10 +7,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,6 +58,37 @@ test('package.json is ready for publishing', () => {
   assert.equal(pkg.publishConfig.access, 'public');
 });
 
+/** The root Cargo.toml field `repository` (the GitHub URL of the project). */
+function cargoRepository() {
+  const m = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^repository = "([^"]+)"/m);
+  assert.ok(m, 'Cargo.toml: no "repository" field in the root package');
+  return m[1];
+}
+
+/** Lists the files of a folder tree, relative to the folder. */
+function walk(dir, base = dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    return e.isDirectory() ? walk(p, base) : [relative(base, p)];
+  });
+}
+
+test('package.json repository, homepage, bugs and version match the root Cargo.toml', () => {
+  const repo = cargoRepository();
+  assert.equal(pkg.repository?.url, `git+${repo}.git`, 'package.json field "repository.url" does not equal "git+" + Cargo.toml "repository" + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field "repository.directory" is not "wasm/js"');
+  assert.ok(pkg.homepage?.startsWith(repo), 'package.json field "homepage" does not start with the Cargo.toml "repository"');
+  assert.ok(pkg.bugs?.url?.startsWith(repo), 'package.json field "bugs.url" does not start with the Cargo.toml "repository"');
+  assert.equal(repo, 'https://github.com/ricemath/ricemath-sampling', 'Cargo.toml field "repository" is not https://github.com/ricemath/ricemath-sampling');
+  const cargoKeywords = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^keywords = \[([^\]]*)\]/m);
+  assert.ok(cargoKeywords, 'Cargo.toml: no "keywords" field in the root package');
+  const expectedKeywords = [...cargoKeywords[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]).concat(['webassembly', 'wasm']);
+  assert.ok(Array.isArray(pkg.keywords), 'package.json field "keywords" is missing');
+  assert.deepEqual(pkg.keywords, expectedKeywords, 'package.json field "keywords" is not the Cargo.toml keywords plus "webassembly" and "wasm"');
+  const cargoVersion = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^version = "([^"]+)"/m)?.[1];
+  assert.equal(pkg.version, cargoVersion, 'package.json field "version" does not equal the Cargo.toml version');
+});
+
 test('npm pack tarball installs offline; load() and load(bytes) give the recorded result', async () => {
   for (const f of ['sampling.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(js, f)), `wasm/js/${f} is missing: run wasm/build-npm.sh first`);
@@ -70,6 +101,13 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     assert.ok(listed.includes('sampling.wasm'), 'the tarball has no sampling.wasm');
     assert.deepEqual(listed.filter((f) => !allowed.has(f)), [], 'the tarball has files outside "files"');
     assert.deepEqual(listed, [...allowed].sort(), 'the tarball misses a file of "files"');
+    const extracted = join(work, 'extracted');
+    mkdirSync(extracted);
+    execFileSync('tar', ['-xzf', join(work, packed[0].filename), '-C', extracted]);
+    for (const f of walk(extracted)) {
+      const text = readFileSync(join(extracted, f), 'latin1');
+      assert.ok(!text.includes('ricemath-sampling-rust'), `tarball file ${f} contains "ricemath-sampling-rust"`);
+    }
 
     const app = join(work, 'app');
     mkdirSync(app);
