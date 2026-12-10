@@ -4,13 +4,13 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 type splitMix64 struct{ state uint64 }
@@ -73,7 +73,11 @@ func errorMatches(want string, err error) bool {
 func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayReport) bool) replayReport {
 	report := replayReport{}
 	var failures []string
-	for _, r := range must(fixture.Read("../tests/fixtures/" + name)).Rows {
+	path := name
+	if !filepath.IsAbs(name) {
+		path = "testdata/fixtures/" + name
+	}
+	for _, r := range must(fixture.Read(path)).Rows {
 		if r[0] != function {
 			continue
 		}
@@ -201,7 +205,7 @@ func TestD516ShortBufferGivesAnErrorAndKeepsTheNextElement(t *testing.T) {
 // tests/sverif/generated/fresh_points.tsv (seeds outside the fixtures); the Rust test
 // fresh_exact_points checks Rust against the same rows, so equal values mean equal bits.
 func TestD510FreshWordsEqualRust(t *testing.T) {
-	text := must(os.ReadFile("../tests/sverif/generated/fresh_points.tsv"))
+	text := repoFile(t, "tests/sverif/generated/fresh_points.tsv")
 	count := 0
 	for _, line := range strings.Split(string(text), "\n") {
 		f := strings.Split(line, "\t")

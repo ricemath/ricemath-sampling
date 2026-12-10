@@ -40,7 +40,7 @@ func docOutputDifference(doc, want string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := must(os.ReadFile("example_test.go"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "example_test.go", source, parser.ParseComments))
@@ -96,7 +96,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	fset := token.NewFileSet()
 	file := must(parser.ParseFile(fset, "weighted_reservoir_test.go", nil, 0))
 	count := 0

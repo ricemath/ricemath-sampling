@@ -18,14 +18,14 @@
 
 ## Use
 
-Use Go 1.24 or newer. Module `github.com/ricemath/ricemath-sampling-rust/go`, package `sampling`, has no third-party modules, `require` directives or `go.sum`.
+Use Go 1.24 or newer. Module `ricemath.com/sampling`, package `sampling`, has no third-party modules, `require` directives or `go.sum`.
 
 Until publication, use a clone with this in your application's `go.mod`; replace `/absolute/path/to/clone` with its location:
 
 ```go
-require github.com/ricemath/ricemath-sampling-rust/go v0.0.0
+require ricemath.com/sampling v0.0.0
 
-replace github.com/ricemath/ricemath-sampling-rust/go => /absolute/path/to/clone/go
+replace ricemath.com/sampling => /absolute/path/to/clone/go
 ```
 
 `Float` is the type set `~float32 | ~float64`, including named types. Choose `sampling.UniformOpen[float32](bits)` or `[float64](bits)`. Functions such as `StandardNormal` need an explicit type; most infer it from arguments.
@@ -172,7 +172,7 @@ invalid input rate: must be finite and positive
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-sampling-rust/go/cgo` as `samplingcgo`. First build the Rust static library from the repository root:
+Import `ricemath.com/sampling/cgo` as `samplingcgo`. First build the Rust static library from the repository root:
 
 ```sh
 cargo build --release -p ricemath-sampling-capi
