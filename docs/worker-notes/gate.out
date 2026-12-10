@@ -1671,3 +1671,41 @@ All checks passed!
    Compiling once_cell v1.21.4
    Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work)
    Compiling pyo3-macros v0.30.1
+   Compiling pyrmathsampling-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 32.11s
+📦 Including files matching "pyrmathsampling/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathsampling-0.1.1-cp311-abi3-linux_x86_64.whl
+......                                                                   [100%]
+6 passed in 2.75s
+pyrmathsampling backend: ctypes
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Sampling/Error.pm syntax OK
+perl/lib/Math/RiceMath/Sampling/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Sampling.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+Name "Math::RiceMath::Sampling::ARGUMENTS" used only once: possible typo at perl/t/lib/Replay.pm line 182.
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Sampling/Error.pm source OK
+perl/lib/Math/RiceMath/Sampling/FFI.pm source OK
+perl/lib/Math/RiceMath/Sampling.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
