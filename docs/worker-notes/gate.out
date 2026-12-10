@@ -2847,3 +2847,13 @@ Excel build: 3 seconds
    Compiling libm v0.2.16
    Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work)
    Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.13s
+XLL static library: 5 seconds
+
+== XLL: cross build with -Werror
+XLL cross build: 14 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/excel-xll/src/xll.c.
+78405 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/excel-xll/tests/harness.c.
