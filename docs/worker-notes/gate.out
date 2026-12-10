@@ -494,3 +494,294 @@ self-test ok
 1753 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/capi/tests/smoke.c.
 6112 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sampling/f50bb21a8fca7d93/out/ricemath_sampling-f50bb21a8fca7d93)
+
+running 12 tests
+test error::tests::invalid_names_the_argument ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test bernoulli::tests::multinomial_sum_keeps_the_lost_low_bits ... ok
+test error::tests::errors_display ... ok
+test float::tests::floor_conversion_preserves_range_and_exact_integers ... ok
+test uniform::tests::exact_conversion ... ok
+test tests::version_is_set ... ok
+test uniform::tests::a_zero_source_ends ... ok
+test float::tests::conversion_rounds_at_normal_subnormal_and_overflow_boundaries ... ok
+test tests::the_table_has_its_ends ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::decompose_and_floor ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/alias.rs (target/debug/build/ricemath-sampling/bf5bcde5d6a0f557/out/alias-bf5bcde5d6a0f557)
+
+running 5 tests
+test input_errors_name_the_argument ... ok
+test table_probabilities_match_weights ... ok
+test zero_weights_are_never_drawn ... ok
+test replay_fixtures ... ok
+test frequencies_of_one_two_three_four ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/alias_float.rs (target/debug/build/ricemath-sampling/70f5a075c384efdc/out/alias_float-70f5a075c384efdc)
+
+running 4 tests
+test invalid_float_weights_name_weights ... ok
+test alias_float_functions_are_available ... ok
+test frequencies_and_power_of_two_scaling ... ok
+test fixture_file_has_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/bernoulli.rs (target/debug/build/ricemath-sampling/5d24bbd30c0451a0/out/bernoulli-5d24bbd30c0451a0)
+
+running 6 tests
+test a_tiny_probability_is_false ... ok
+test ends_draw_no_word ... ok
+test bad_inputs_name_the_argument ... ok
+test replay_integers ... ok
+test frequencies_stay_within_five_deviations ... ok
+test geometric_mean_is_near_three_and_one_is_zero ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/dirichlet.rs (target/debug/build/ricemath-sampling/2f40ace9b24074ba/out/dirichlet-2f40ace9b24074ba)
+
+running 2 tests
+test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sampling/cd48d23e31343a76/out/doc_examples-cd48d23e31343a76)
+
+running 14 tests
+test bernoulli_binomial_poisson_geometric_samples_block_1 ... ok
+test gamma_beta_chi_squared_student_t_samples_block_1 ... ok
+test guide_index_lists_every_page ... ok
+test latin_hypercube_and_stratified_sampling_block_1 ... ok
+test random_subsets_and_reservoir_sampling_block_1 ... ok
+test readme_errors ... ok
+test readme_quick_start ... ok
+test guide_and_readme_links_resolve ... ok
+test inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1 ... ok
+test normal_random_numbers_with_ziggurat_block_1 ... ok
+test uniform_random_numbers_integers_and_shuffle_block_1 ... ok
+test weighted_random_choice_with_alias_table_block_1 ... ok
+test guide_rust_blocks_match_runnable_tests ... ok
+test guide_uniform_exactness ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-sampling/afdc1af0e6eff0d8/out/gamma-afdc1af0e6eff0d8)
+
+running 4 tests
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/hypergeometric.rs (target/debug/build/ricemath-sampling/b4ad999889dd0c59/out/hypergeometric-b4ad999889dd0c59)
+
+running 3 tests
+test endpoints_validation_and_rejection_limit ... ok
+test replay_every_row ... ok
+test support_moments_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.88s
+
+     Running tests/inversion.rs (target/debug/build/ricemath-sampling/1953eb92d15acbc9/out/inversion-1953eb92d15acbc9)
+
+running 8 tests
+test gumbel_replay ... ok
+test logistic_replay ... ok
+test cauchy_replay ... ok
+test exponential_replay ... ok
+test weibull_replay ... ok
+test pareto_replay ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/multinomial.rs (target/debug/build/ricemath-sampling/15b9cffcf4f1abce/out/multinomial-15b9cffcf4f1abce)
+
+running 3 tests
+test binomial_errors_pass_through ... ok
+test replay ... ok
+test properties ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+
+     Running tests/multivariate_normal.rs (target/debug/build/ricemath-sampling/d8056968fcd78e0b/out/multivariate_normal-d8056968fcd78e0b)
+
+running 2 tests
+test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/mutants_1_bernoulli_alias.rs (target/debug/build/ricemath-sampling/4d94690b2f2a8f3b/out/mutants_1_bernoulli_alias-4d94690b2f2a8f3b)
+
+running 11 tests
+test cholesky_rejects_a_zero_pivot ... ok
+test bernoulli_stops_when_no_digits_remain ... ok
+test uniform_below_stops_after_the_round_limit ... ok
+test decompose_ignores_the_sign ... ok
+test uniform_fine_stops_on_zero_words ... ok
+test truncated_width_between_the_two_limits_uses_the_uniform_proposal ... ok
+test reference_source_forwards_the_word ... ok
+test alias_weights_from_float_sum_reaching_two_pow_64_exactly ... ok
+test poisson_sum_equal_to_mean_counts_the_event ... ok
+test unit_sphere_sum_of_squares_is_compensated ... ok
+test alias_build_equal_to_mean_weight_and_exact_remainder ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_stratified_weighted_reservoir.rs (target/debug/build/ricemath-sampling/24a3f6898764a054/out/mutants_2_stratified_weighted_reservoir-24a3f6898764a054)
+
+running 5 tests
+test jittered_grid_cell_count_limit_is_exclusive ... ok
+test weighted_reservoir_equal_new_key_does_not_replace ... ok
+test choose_sorted_stops_after_k_steps ... ok
+test latin_hypercube_centered_rejects_empty_out ... ok
+test weighted_reservoir_tie_for_smallest_key_replaces_first_slot ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_3_bernoulli_alias.rs (target/debug/build/ricemath-sampling/336d65493bd33ee6/out/mutants_3_bernoulli_alias-336d65493bd33ee6)
+
+running 5 tests
+test gamma_zero_proposal_draws_no_acceptance_uniform ... ok
+test poisson_equal_gamma_split_uses_binomial_branch ... ok
+test normal_zero_at_top_layer_rejects_equal_wedge_height ... ok
+test gamma_equal_log_acceptance_threshold_rejects ... ok
+test replay_normal_boundary_reference_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_subset.rs (target/debug/build/ricemath-sampling/c8327c13dc59ff29/out/mutants_4_subset-c8327c13dc59ff29)
+
+running 4 tests
+test reservoir_first_post_fill_rejection_preserves_state ... ok
+test reservoir_full_boundary_replaces_only_valid_slots ... ok
+test replay_subset_reference_rows ... ok
+test choose_sorted_single_slot_finishes_after_one_draw ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_bernoulli.rs (target/debug/build/ricemath-sampling/e1484c17f2f7a2f9/out/mutants_5_float_bernoulli-e1484c17f2f7a2f9)
+
+running 7 tests
+test uniform_fine_f64_stops_counting_zero_words_at_the_cap ... ok
+test uniform_fine_f32_stops_counting_zero_words_at_the_cap ... ok
+test f32_from_f64_overflows_to_infinity_from_exponent_1151 ... ok
+test f32_from_f64_keeps_the_high_nan_payload_bits ... ok
+test uniform_below_stops_after_the_round_limit ... ok
+test choose_sorted_full_subset_draws_one_word_per_slot ... ok
+test replay_uniform_below_reference_rows ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_bernoulli_float.rs (target/debug/build/ricemath-sampling/f6ce43e7a87aadf8/out/mutants_6_bernoulli_float-f6ce43e7a87aadf8)
+
+running 10 tests
+test alias_weights_from_float_rejects_all_zero_weights ... ok
+test hypergeometric_stays_in_its_support ... ok
+test alias_build_pairs_until_both_stacks_are_done ... ok
+test multinomial_zero_weights_and_zero_left_draw_no_word ... ok
+test alias_weights_from_float_counts_a_discarded_weight ... ok
+test uniform_below_stops_at_the_round_limit ... ok
+test uniform_below_low_part_equal_to_n_is_accepted ... ok
+test reservoir_offer_index_equal_to_length_keeps_items ... ok
+test uniform_fine_all_zero_words_stop_at_the_cap ... ok
+test choose_sorted_full_selection_stops_after_n_words ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_bernoulli_float.rs (target/debug/build/ricemath-sampling/89371a5c7f70a10f/out/mutants_7_bernoulli_float-89371a5c7f70a10f)
+
+running 1 test
+test multinomial_zero_weight_gets_no_trial_when_its_suffix_sum_overflows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normal.rs (target/debug/build/ricemath-sampling/ed6903b8d7f45903/out/normal-ed6903b8d7f45903)
+
+running 5 tests
+test round_limit_is_1000 ... ok
+test replay_f32 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/normal_truncated.rs (target/debug/build/ricemath-sampling/13a1a8402073a5e6/out/normal_truncated-13a1a8402073a5e6)
+
+running 4 tests
+test input_errors_draw_nothing ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test route_p ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/poisson_binomial.rs (target/debug/build/ricemath-sampling/9ac1da823958ab58/out/poisson_binomial-9ac1da823958ab58)
+
+running 3 tests
+test endpoints_and_checks ... ok
+test replay ... ok
+test moments_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.90s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sampling/1f09532fb1bbeda4/out/readme_for_users-1f09532fb1bbeda4)
+
+running 5 tests
+test first_line_is_the_crate_name ... ok
+test user_sections_are_in_order ... ok
+test no_repository_work_text ... ok
+test other_languages_follow_the_example ... ok
+test introduction_comes_first ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sampling/99cbbbbe5807db1f/out/replay_guard-99cbbbbe5807db1f)
+
+running 7 tests
+test a_biased_integer_method_fails ... ok
+test a_naive_shuffle_fails ... ok
+test a_missing_or_wrong_error_fails ... ok
+test a_uniform_from_53_bits_fails_the_fine_rows ... ok
+test a_function_without_rows_fails ... ok
+test the_correct_functions_pass ... ok
+test one_unit_in_the_last_place_fails ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/reservoir_skip.rs (target/debug/build/ricemath-sampling/699e302bd7676c74/out/reservoir_skip-699e302bd7676c74)
+
+running 3 tests
+test geometric_overflow_leaves_weight_unchanged ... ok
+test generated_replay_and_errors ... ok
+test inclusion_and_repeatability ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/sphere.rs (target/debug/build/ricemath-sampling/300d3dde89668e60/out/sphere-300d3dde89668e60)
+
+running 2 tests
+test replay_data_files ... ok
