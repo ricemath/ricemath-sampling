@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 type splitMix64 struct{ state uint64 }
@@ -73,7 +73,7 @@ func errorMatches(want string, err error) bool {
 func runReplay[V any](t replayLogger, name, function string, f func(string, string) (V, error), check func(V, []string, *replayReport) bool) replayReport {
 	report := replayReport{}
 	var failures []string
-	for _, r := range must(fixture.Read("../tests/fixtures/" + name)).Rows {
+	for _, r := range must(fixture.Read("testdata/fixtures/" + name)).Rows {
 		if r[0] != function {
 			continue
 		}

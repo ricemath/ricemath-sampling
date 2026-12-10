@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package samplingcgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	sampling "github.com/ricemath/ricemath-sampling-rust/go"
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	sampling "ricemath.com/sampling"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 // The replay source is copied from the pure Go fixture helper, not production code.
@@ -181,7 +181,7 @@ func TestAgreement(t *testing.T) {
 		if f32 {
 			file, eps = "values_f32.tsv", 0x1p-23
 		}
-		table := must(fixture.Read("../../tests/fixtures/" + file))
+		table := must(fixture.Read("../testdata/fixtures/" + file))
 		native, pure := calls(f32, true), calls(f32, false)
 		rows, equal := 0, 0
 		for _, row := range table.Rows {

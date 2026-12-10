@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 func aliasBuffers(n int) (threshold []uint64, alias, work []uint32) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 func TestModule(t *testing.T) {
@@ -25,7 +25,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-sampling-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/sampling\n\ngo 1.24\n" {
 		t.Fatalf("unexpected go.mod: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -85,7 +85,7 @@ func TestFixtureTables(t *testing.T) {
 		{"values_f32.tsv", 1090, "function variant args error o o_dec scale k x"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", tc.name))
+			table, err := fixture.Read(filepath.Join("testdata", "fixtures", tc.name))
 			if err != nil {
 				t.Fatal(err)
 			}

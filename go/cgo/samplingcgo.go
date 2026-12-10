@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package samplingcgo
 
@@ -40,7 +40,7 @@ import (
 	"runtime/cgo"
 	"strings"
 
-	sampling "github.com/ricemath/ricemath-sampling-rust/go"
+	sampling "ricemath.com/sampling"
 )
 
 type callState struct {

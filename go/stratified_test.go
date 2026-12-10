@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sampling-rust/go/internal/fixture"
+	"ricemath.com/sampling/internal/fixture"
 )
 
 // Deprecated fixture alias; preserve the generated keys.
@@ -31,7 +31,7 @@ func stratifiedReplay[T Float](t *testing.T) {
 		{"../data/" + choose(is32[T](), "stratified_grid_f32.tsv", "stratified_grid.tsv"), 213, true},
 	} {
 		report := replayReport{}
-		for _, row := range must(fixture.Read("../tests/fixtures/" + tc.file)).Rows {
+		for _, row := range must(fixture.Read("testdata/fixtures/" + tc.file)).Rows {
 			if row[0] != "stratified" && row[0] != "latin_hypercube" && !tc.grid {
 				continue
 			}
