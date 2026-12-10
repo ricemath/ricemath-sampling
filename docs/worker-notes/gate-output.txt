@@ -1459,3 +1459,130 @@ test d3_19_switches_chi_squared ... ok
 test d7_6_scratch_copy_mutants_fail_their_tests ... ok
 test d1_4_fresh_points_are_not_in_fixtures_or_data ... ok
 test method_switches_keep_the_mean ... ok
+test law_tests_ks_and_chi_squared_with_scipy ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.35s
+
+     Running tests/uniform.rs (target/debug/build/ricemath-sampling/96aa313a0e70a9be/out/uniform-96aa313a0e70a9be)
+
+running 8 tests
+test uniform_open_ends_and_symmetry ... ok
+test the_test_generator_matches_the_oracle ... ok
+test uniform_below_range_bias_and_errors ... ok
+test replay_integers ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test shuffle_is_a_uniform_permutation ... ok
+test uniform_fine_range_and_binades ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-sampling/00659f55b54a9e0a/out/validation_report-00659f55b54a9e0a)
+
+running 1 test
+test report_matches_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/weighted_reservoir.rs (target/debug/build/ricemath-sampling/4d3ae97ef5044c29/out/weighted_reservoir-4d3ae97ef5044c29)
+
+running 5 tests
+test reservoir_unique_and_bounded ... ok
+test zero_weight_draws_nothing ... ok
+test invalid_inputs_name_argument ... ok
+test fixture_replay ... ok
+test weighted_frequency ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+   Doc-tests ricemath_sampling
+
+running 48 tests
+test src/alias.rs - alias::alias_build (line 187) ... ok
+test src/alias.rs - alias::alias_sample (line 254) ... ok
+test src/alias.rs - alias::alias_build_float (line 421) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli (line 199) ... ok
+test src/bernoulli.rs - bernoulli::geometric (line 317) ... ok
+test src/alias.rs - alias::alias_weights_from_float (line 326) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli_ratio (line 267) ... ok
+test src/bernoulli.rs - bernoulli::binomial (line 108) ... ok
+test src/bernoulli.rs - bernoulli::hypergeometric (line 361) ... ok
+test src/bernoulli.rs - bernoulli::multinomial (line 420) ... ok
+test src/bernoulli.rs - bernoulli::poisson (line 41) ... ok
+test src/gamma.rs - gamma::beta (line 147) ... ok
+test src/gamma.rs - gamma::chi_squared (line 202) ... ok
+test src/gamma.rs - gamma::gamma (line 100) ... ok
+test src/gamma.rs - gamma::dirichlet (line 296) ... ok
+test src/gamma.rs - gamma::fisher_f (line 350) ... ok
+test src/gamma.rs - gamma::student_t (line 251) ... ok
+test src/inversion.rs - inversion::cauchy (line 278) ... ok
+test src/inversion.rs - inversion::gumbel (line 191) ... ok
+test src/inversion.rs - inversion::logistic (line 232) ... ok
+test src/inversion.rs - inversion::exponential (line 109) ... ok
+test src/inversion.rs - inversion::weibull (line 150) ... ok
+test src/inversion.rs - inversion::pareto (line 319) ... ok
+test src/normal.rs - normal::cholesky_lower (line 471) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/lib.rs - (line 17) ... ok
+test src/normal.rs - normal::multivariate_normal (line 549) ... ok
+test src/normal.rs - normal::normal (line 153) ... ok
+test src/normal.rs - normal::normal_between (line 387) ... ok
+test src/normal.rs - normal::normal_truncated (line 335) ... ok
+test src/normal.rs - normal::normal_tail (line 211) ... ok
+test src/normal.rs - normal::unit_sphere (line 619) ... ok
+test src/stratified.rs - stratified::latin_hypercube (line 89) ... ok
+test src/stratified.rs - stratified::jittered_grid (line 284) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered (line 155) ... ok
+test src/normal.rs - normal::unit_ball (line 663) ... ok
+test src/normal.rs - normal::standard_normal (line 87) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered_f32 (line 207) ... ok
+test src/stratified.rs - stratified::stratified (line 34) ... ok
+test src/subset.rs - subset::choose_sorted (line 58) ... ok
+test src/subset.rs - subset::reservoir_skip_next (line 208) ... ok
+test src/subset.rs - subset::reservoir_offer (line 119) ... ok
+test src/uniform.rs - uniform::shuffle (line 242) ... ok
+test src/subset.rs - subset::reservoir_skip_start (line 177) ... ok
+test src/uniform.rs - uniform::uniform_below (line 183) ... ok
+test src/uniform.rs - uniform::uniform_open (line 74) ... ok
+test src/uniform.rs - uniform::uniform_fine (line 115) ... ok
+test src/weighted_reservoir.rs - weighted_reservoir::weighted_reservoir_offer (line 44) ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.99s; merged doctests compilation took 0.97s
+
+== cargo doc, warnings are errors
+    Checking ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work)
+ Documenting ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work)
+    Checking ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work/capi)
+ Documenting ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work/capi)
+ Documenting ricemath-sampling-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.23s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work/target/doc/ricemath_sampling/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.65s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+1088 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work)
+   Compiling ricemath-sampling-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120346-bb5bd980edf84df4941a3ee9c3649198/demand-8f039d984aea42b387d526b5d90d9c95-20261209-222651/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.36s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
