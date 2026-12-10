@@ -1567,3 +1567,21 @@ all doctests ran in 0.90s; merged doctests compilation took 0.86s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sampling	6.795s
+ok  	ricemath.com/sampling/cgo	1.308s
+?   	ricemath.com/sampling/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sampling	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sampling/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkUniformOpenGo-88     	       1	      1789 ns/op
+BenchmarkUniformOpenCgo-88    	       1	     32759 ns/op
+BenchmarkStratifiedGo-88      	       1	      2153 ns/op
+BenchmarkStratifiedCgo-88     	       1	     17314 ns/op
+PASS
+ok  	ricemath.com/sampling/cgo	0.029s
+?   	ricemath.com/sampling/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
