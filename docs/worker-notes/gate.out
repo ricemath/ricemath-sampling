@@ -2862,3 +2862,12 @@ XLL analyzers: 33 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-121180-48a37e56f6764f0694b68c8b990af0e5/demand-72894f2a22aa409c94f11ecd98538542-20261210-020653/work/target/xll/wine'
+=SAMPLING.UNIFORM_OPEN(2^52) | 0.000244140625
+=SAMPLING.EXPONENTIAL(2,A1:D1) | 6.10537848241e-05
+=SAMPLING.BERNOULLI(0.75,A1:D1) | 1
+=SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
+XLL replay: 3886 replayed, 50 integers above 2^53 skipped, 3357 other precision/unregistered, 0 differences
+XLL: 44 registrations and UDF valid/invalid checks: 0 failures
+XLL wine harness: 19 seconds
+
+GATE GREEN
