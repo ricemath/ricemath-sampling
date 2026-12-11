@@ -113,7 +113,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 				return true
 			}
 			value := pair.Value
-			if indexed, ok := value.(*ast.IndexExpr); ok {
+			if indexed, isIndexed := value.(*ast.IndexExpr); isIndexed {
 				value = indexed.X
 			}
 			ident, ok := value.(*ast.Ident)
@@ -250,7 +250,7 @@ func TestGoDocumentLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := goFile(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("CHANGELOG.md: top version %v, want %s", m, Version)
 	}
 	if !strings.Contains(log, "`go/v"+Version+"`") {
