@@ -38,16 +38,9 @@ FOOTER = (
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n{MARK}"
 )
 BANNED = (
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X",
+    "not yet published", "names no overlap",
 )
 PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
 SPECIAL = ("functions.md", "under-construction.md")
@@ -55,12 +48,10 @@ PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
 
 def norm(name: str) -> str:
-    """Compare names without case and without underscores."""
     return name.lower().replace("_", "")
 
 
 def ws(text: str) -> str:
-    """Collapse white space."""
     return " ".join(text.split())
 
 
@@ -121,11 +112,7 @@ def layout_errors(name: str, text: str) -> list[str]:
     if Path(name).name not in SPECIAL and "## Release notes" not in text:
         errs.append(f"{name}: the ## Release notes section is missing")
     body = text.partition("\n## Technical notes")[0]
-    errs.extend(
-        f"{name}: banned text '{w}' outside ## Technical notes"
-        for w in BANNED
-        if w in body
-    )
+    errs += [f"{name}: banned text '{w}' outside ## Technical notes" for w in BANNED if w in body]
     return errs
 
 
@@ -141,11 +128,10 @@ def function_errors(name: str, text: str, plain: dict[str, str | None]) -> list[
         f"{name}: no section for function {n} and no 'Not in this language' line"
         for n in sorted(names - seen - skip)
     ]
-    errs.extend(
-        f"{name}: the In plain words paragraph of {n} differs from functions.md"
-        for n in sorted(seen)
-        if plain[n] and plain[n] not in flat
-    )
+    for n in sorted(seen):
+        want = plain[n] or ""
+        if want not in flat:
+            errs.append(f"{name}: plain words of {n} differ from functions.md")
     return errs
 
 
@@ -167,8 +153,7 @@ def run(root: Path) -> list[str]:
     keep = {norm(n) for n in root_functions(lib)}
     plain = {k: v for k, v in plain_words(fn_text).items() if k in keep}
     docs = [*root.glob("docs/*.md"), *root.glob("docs/pages/*.md")]
-    found = sorted(p.relative_to(root).as_posix() for p in docs)
-    for p in [*PAGES, *found]:
+    for p in [*PAGES, *sorted(d.relative_to(root).as_posix() for d in docs)]:
         if (root / p).exists():
             errs += check_page(p, (root / p).read_text(encoding="utf-8"), plain)
     return errs
@@ -179,7 +164,7 @@ def self_test() -> None:
     lib = "pub use a::{foo_bar, baz, Thing};\npub use b::qux;\n"
     pw = "**In plain words:** Tells you "
     good = f"### `foo_bar`\n\n{pw}x.\n\n### baz\n\n{pw}y.\n\n### qux\n\n{pw}z.\n"
-    assert check_functions(good, lib) == []
+    assert not check_functions(good, lib)
     assert any("qux" in e for e in check_functions(good.partition("### qux")[0], lib))
     assert any("baz" in e for e in check_functions(good.replace(pw + "y.", ""), lib))
     plain = plain_words(good)
@@ -187,8 +172,8 @@ def self_test() -> None:
         f"# T\n\n### FooBar\n\n{pw}x.\n\n### newBaz\n\n{pw}y.\n\n"
         f"Not in this language: qux\n\n## Release notes\n\n{LANGUAGES}\n\n{FOOTER}\n"
     )
-    assert check_page("p.md", page, plain) == []
-    assert check_page("p.md", page.replace(MARK, ""), plain) == []
+    assert not check_page("p.md", page, plain)
+    assert not check_page("p.md", page.replace(MARK, ""), plain)
     bad = {
         "no-languages": page.replace(LANGUAGES, "x"),
         "no-footer": page.replace("Copyright", "Copy"),
