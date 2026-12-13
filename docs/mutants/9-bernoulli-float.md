@@ -39,8 +39,8 @@ A stopping condition controlled by the mutated variable is not an independent it
 | Location | Mutation | Does a limit stop the mutated loop? |
 |---|---|---|
 | `src/alias.rs:352`, `alias_weights_from_float` | positive-weight `>` to `>=` | No: all-zero weights pass validation and the shift-search sum remains zero; the loop has no iteration counter. |
-| `src/alias.rs:361`, `alias_weights_from_float` | `sig == 0` to `!=` | No: nonzero significands contribute zero, so the shift-search loop cannot reach its mass threshold and has no iteration counter. |
-| `src/alias.rs:361`, `alias_weights_from_float` | `power < 0` to `>` | No: positive powers contribute zero, so the shift search can fail to reach its mass threshold and has no iteration counter. |
+| `src/alias.rs:361`, `alias_weights_from_float` | `sig == 0` to `!=` | No: for `[1.0]` the nonzero significand always contributes zero, so the shift-search loop cannot reach its mass threshold and has no iteration counter. |
+| `src/alias.rs:361`, `alias_weights_from_float` | `power < 0` to `>` | No: for `[1.0]` negative powers contribute only its significand and positive powers contribute zero, so the sum stays below the mass threshold and there is no iteration counter. |
 | `src/alias.rs:377`, `alias_weights_from_float` | `shift += 1` to `*=` | No: shift stays at -2200 and the loop has no independent iteration counter. |
 | `src/alias.rs:377`, `alias_weights_from_float` | `shift += 1` to `-=` | No: shift decreases away from the threshold, with no iteration counter; debug arithmetic eventually panics on overflow rather than converging. |
 | `src/subset.rs:93`, `choose_sorted` | `j += 1` to `*=` | No: `j` starts at zero for a full subset and remains zero, defeating the only outer-loop bound `j < n`. |
@@ -53,6 +53,12 @@ incorrect result in the production code at the listed sites.
 
 ## Validation
 
-The nine new tests pass together in 0.08 seconds. The first full cargo-mutants 27.1.0 scan
-found 561 candidates but failed during the unmutated baseline build with `No space left
-on device`; it produced no MISSED/TIMEOUT outcomes and cannot validate a complete scan.
+The nine new tests pass together in 0.08 seconds (0.01 seconds in the workspace gate run),
+and workspace Clippy passes. Two full cargo-mutants 27.1.0 attempts failed their baseline
+builds in the full `/tmp` filesystem. Moving scratch space under `target/` let the full
+unmutated baseline pass (350 seconds building and 334 seconds testing), but the scan was
+interrupted because the full run could not finish within the session budget. A separate
+focused scan reported the first OR mutations at `src/float.rs:138:25` and
+`src/float.rs:144:50` as MISSED, matching the proofs above; their builds took 324 and
+364 seconds respectively. No completed full scan or new TIMEOUT result is claimed.
+`NEEDS_INPUT.json` requests the complete structured outcomes for follow-up review.
