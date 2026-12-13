@@ -180,7 +180,7 @@ def self_test() -> None:
     pw = "**In plain words:** Tells you "
     good = f"### `foo_bar`\n\n{pw}x.\n\n### baz\n\n{pw}y.\n\n### qux\n\n{pw}z.\n"
     assert check_functions(good, lib) == []
-    assert any("qux" in e for e in check_functions(good.split("### qux")[0], lib))
+    assert any("qux" in e for e in check_functions(good.partition("### qux")[0], lib))
     assert any("baz" in e for e in check_functions(good.replace(pw + "y.", ""), lib))
     plain = plain_words(good)
     page = (
