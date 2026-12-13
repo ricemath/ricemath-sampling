@@ -62,3 +62,8 @@ focused scan reported the first OR mutations at `src/float.rs:138:25` and
 `src/float.rs:144:50` as MISSED, matching the proofs above; their builds took 324 and
 364 seconds respectively. No completed full scan or new TIMEOUT result is claimed.
 `NEEDS_INPUT.json` requests the complete structured outcomes for follow-up review.
+
+The gate passed formatting, workspace Clippy, fixture/spec checks, workspace tests and
+doctests; the nine new tests also passed in no_std mode. The full gate was interrupted
+before completion at the session deadline, so `GATE GREEN` is not claimed and the gate
+must be rerun with the requested full mutation scan.
