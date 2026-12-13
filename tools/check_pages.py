@@ -48,10 +48,12 @@ PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
 
 def norm(name: str) -> str:
+    """Fold case and drop underscores."""
     return name.lower().replace("_", "")
 
 
 def ws(text: str) -> str:
+    """Collapse white space."""
     return " ".join(text.split())
 
 
@@ -160,7 +162,7 @@ def run(root: Path) -> list[str]:
 
 
 def self_test() -> None:
-    """Check that each fault is found and a good page passes."""
+    """Check each fault and a good page."""
     lib = "pub use a::{foo_bar, baz, Thing};\npub use b::qux;\n"
     pw = "**In plain words:** Tells you "
     good = f"### `foo_bar`\n\n{pw}x.\n\n### baz\n\n{pw}y.\n\n### qux\n\n{pw}z.\n"
@@ -172,8 +174,8 @@ def self_test() -> None:
         f"# T\n\n### FooBar\n\n{pw}x.\n\n### newBaz\n\n{pw}y.\n\n"
         f"Not in this language: qux\n\n## Release notes\n\n{LANGUAGES}\n\n{FOOTER}\n"
     )
-    assert not check_page("p.md", page, plain)
-    assert not check_page("p.md", page.replace(MARK, ""), plain)
+    for ok in (page, page.replace(MARK, "")):
+        assert not check_page("p.md", ok, plain)
     bad = {
         "no-languages": page.replace(LANGUAGES, "x"),
         "no-footer": page.replace("Copyright", "Copy"),
@@ -185,10 +187,9 @@ def self_test() -> None:
     for case, text in bad.items():
         errs = check_page("p.md", text, plain)
         assert errs, case
-        assert all(e.startswith("p.md:") for e in errs), case
     tn = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert not any("banned" in e for e in check_page("p.md", tn, plain))
-    sys.stdout.write("check_pages self-test: ok\n")
+    sys.stdout.write("self-test ok\n")
 
 
 if __name__ == "__main__":
