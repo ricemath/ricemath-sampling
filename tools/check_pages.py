@@ -185,8 +185,7 @@ def self_test() -> None:
         "missing": page.replace("Not in this language: qux", ""),
     }
     for case, text in bad.items():
-        errs = check_page("p.md", text, plain)
-        assert errs, case
+        assert check_page("p.md", text, plain), case
     tn = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert not any("banned" in e for e in check_page("p.md", tn, plain))
     sys.stdout.write("self-test ok\n")
