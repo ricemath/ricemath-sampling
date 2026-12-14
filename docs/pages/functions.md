@@ -459,6 +459,37 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 **Method:** Mixes the order of the parts in each dimension and draws a random point inside each part.
 
+## Batch functions (Rust library only)
+
+These functions work on whole lists. Each result has the same bits as the single function. They are in the Rust library only.
+
+### `uniform_open_batch`
+
+**In plain words:** Turns a list of random 64-bit words into a list of random numbers between 0 and 1, never 0 and never 1. Use it when you need many plain random fractions at once.
+
+**Inputs:** `words` (list of 64 random bits each): the random bits to turn into numbers. `out` (list of numbers, same length as `words`): receives the results.
+**Result:** Each number is the same as `uniform_open` gives for its word.
+**It fails when:** The two lists have different lengths. Then `out` is not changed.
+**Method:** Runs `uniform_open` on each word, in chunks of at most 64.
+
+### `stratified_batch`
+
+**In plain words:** Fills a list with stratified numbers from a list of random 64-bit words. Use it when you have the words and want one number in each of n equal parts of 0 to 1.
+
+**Inputs:** `words` (list of 64 random bits each): one word for each number. `out` (list of numbers, same length as `words`, at least 1): receives the results.
+**Result:** Number i lies in part i of n equal parts. It is the same as `stratified` gives for the same words.
+**It fails when:** The lists have different lengths, or the list is empty. Then `out` is not changed.
+**Method:** Adds the index to the fraction of the word and divides by n.
+
+### `batch_kernel`
+
+**In plain words:** Tells you which code the batch functions use. Today the answer is the text "scalar".
+
+**Inputs:** None.
+**Result:** The name of the kernel.
+**It fails when:** It never fails.
+**Method:** Returns a fixed text.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
