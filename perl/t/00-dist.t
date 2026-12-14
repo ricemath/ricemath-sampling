@@ -65,7 +65,7 @@ SKIP: {
 # Given the CPAN workflow, when its release rules are read, then it builds and tests the tarball and gates upload on tag pushes.
 SKIP: {
     my $workflow = "$dist/../.github/workflows/cpan.yml";
-    skip 'repository checkout required', 7 if !-f $workflow;
+    skip 'repository checkout required', 9 if !-f $workflow;
     open my $yml, '<', $workflow;
     my $text = do { local $/ = undef; <$yml> };
     close $yml;
@@ -77,8 +77,10 @@ SKIP: {
         'publish runs only on a push of a release tag' );
     my ($publish) = $text =~ /^\s*publish:(.*)\z/msx;
     ok( defined $publish && $publish =~ /cpan-upload\s+-u\s+"\$PAUSE_USER"/msx, 'cpan-upload is in the publish job' );
-    like( $text, qr/cargo build --locked --release -p ricemath-sampling-capi.*?make distcheck.*?make dist.*?tar -xzf.*?make test/msx,
-        'workflow builds the C library and tests the unpacked tarball' );
+    like( $text, qr/cargo build --locked --release -p ricemath-sampling-capi/ms, 'workflow builds the C library' );
+    like( $text, qr/make distcheck/ms, 'workflow checks the distribution' );
+    like( $text, qr/tar -xzf/ms, 'workflow unpacks the tarball' );
+    like( $text, qr/RICEMATH_SAMPLING_LIB=.*?make test/ms, 'workflow tests the tarball against the C library' );
 }
 
 done_testing;
