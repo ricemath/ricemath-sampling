@@ -12,6 +12,15 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const page = readFileSync(join(root, 'docs/c-api.md'), 'utf8');
 
 test('C page has a section and a checked example for every exported function', async () => {
+  for (const link of page.matchAll(/\]\(([^)]*)\)/g)) {
+    assert.ok(link[1].startsWith('https://') || link[1].startsWith('#'), `invalid link ${link[1]}`);
+  }
+  let inputs = false;
+  for (const line of page.split('\n')) {
+    if (line.startsWith('| Name |')) inputs = true;
+    else if (!line.startsWith('|')) inputs = false;
+    if (inputs) assert.equal(line.split('|').length, 7, `five input columns: ${line}`);
+  }
   const header = readFileSync(join(root, 'capi/include/ricemath_sampling.h'), 'utf8');
   const names = [...header.matchAll(/\b(rm_sampling_\w+)\(/g)].map((m) => m[1]);
   for (const name of names) {

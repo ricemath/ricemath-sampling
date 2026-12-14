@@ -15,3 +15,5 @@ Captured outputs for 51 JavaScript examples and 50 C programs. JavaScript replay
 Focused replay is green. Refined all input tables to five columns, corrected binding-specific result ownership, and removed retry errors from functions that cannot return them. Full gate has passed page checks and lint steps.
 
 Optimised C example replay to compile once and run each program separately. Added full per-function structure checks, clarified matrix terms, and replaced broad inherited error descriptions with the error classes each method can return.
+
+Focused checks pass in about 17 seconds after compiling the C examples together. Each test is under one minute. The full gate is now running the existing Rust suite.

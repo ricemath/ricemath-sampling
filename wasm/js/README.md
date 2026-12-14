@@ -112,7 +112,7 @@ Array results are new arrays. Inputs are not changed.
 
 **In plain words:** Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
 
-**Call:** TypeScript: `m.f64.standardNormal(words: Words): number`. Use `m.f32.standardNormal` for single precision.
+**Call:** TypeScript signature: `m.f64.standardNormal(words: Words): number`. Use `m.f32.standardNormal` for single precision.
 
 **Inputs:**
 
@@ -145,7 +145,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from a bell curve with the centre and spread that you choose. Use it for heights, measurement errors or noise.
 
-**Call:** TypeScript: `m.f64.normal(mean: number, standardDeviation: number, words: Words): number`. Use `m.f32.normal` for single precision.
+**Call:** TypeScript signature: `m.f64.normal(mean: number, standardDeviation: number, words: Words): number`. Use `m.f32.normal` for single precision.
 
 **Inputs:**
 
@@ -180,7 +180,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from the bell curve that is known to be above a limit. Use it to study rare, large values.
 
-**Call:** TypeScript: `m.f64.normalTail(a: number, words: Words): number`. Use `m.f32.normalTail` for single precision.
+**Call:** TypeScript signature: `m.f64.normalTail(a: number, words: Words): number`. Use `m.f32.normalTail` for single precision.
 
 **Inputs:**
 
@@ -214,7 +214,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random waiting time between events that arrive at a steady average rate. Use it for the time until the next phone call or the next failure.
 
-**Call:** TypeScript: `m.f64.exponential(rate: number, words: Words): number`. Use `m.f32.exponential` for single precision.
+**Call:** TypeScript signature: `m.f64.exponential(rate: number, words: Words): number`. Use `m.f32.exponential` for single precision.
 
 **Inputs:**
 
@@ -225,7 +225,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative time. Its average is 1 divided by the rate.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -248,7 +248,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a machine part lasts.
 
-**Call:** TypeScript: `m.f64.weibull(shape: number, scale: number, words: Words): number`. Use `m.f32.weibull` for single precision.
+**Call:** TypeScript signature: `m.f64.weibull(shape: number, scale: number, words: Words): number`. Use `m.f32.weibull` for single precision.
 
 **Inputs:**
 
@@ -260,7 +260,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative lifetime.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -283,7 +283,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random value for the largest of many things, such as the highest flood in a year. Use it to model extremes.
 
-**Call:** TypeScript: `m.f64.gumbel(location: number, scale: number, words: Words): number`. Use `m.f32.gumbel` for single precision.
+**Call:** TypeScript signature: `m.f64.gumbel(location: number, scale: number, words: Words): number`. Use `m.f32.gumbel` for single precision.
 
 **Inputs:**
 
@@ -295,7 +295,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -318,7 +318,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random value with a bell shape that has longer tails than the normal bell. Use it for noise with some far values.
 
-**Call:** TypeScript: `m.f64.logistic(location: number, scale: number, words: Words): number`. Use `m.f32.logistic` for single precision.
+**Call:** TypeScript signature: `m.f64.logistic(location: number, scale: number, words: Words): number`. Use `m.f32.logistic` for single precision.
 
 **Inputs:**
 
@@ -330,7 +330,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -353,7 +353,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you random values that are often near the centre but sometimes very far from it. Use it to test code against wild outliers.
 
-**Call:** TypeScript: `m.f64.cauchy(location: number, scale: number, words: Words): number`. Use `m.f32.cauchy` for single precision.
+**Call:** TypeScript signature: `m.f64.cauchy(location: number, scale: number, words: Words): number`. Use `m.f32.cauchy` for single precision.
 
 **Inputs:**
 
@@ -365,7 +365,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number. The average of many results does not settle.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -388,7 +388,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
 
-**Call:** TypeScript: `m.f64.pareto(shape: number, scale: number, words: Words): number`. Use `m.f32.pareto` for single precision.
+**Call:** TypeScript signature: `m.f64.pareto(shape: number, scale: number, words: Words): number`. Use `m.f32.pareto` for single precision.
 
 **Inputs:**
 
@@ -400,7 +400,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A number at or above the scale.
 
-**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -423,7 +423,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random waiting time until several events have happened. Use it for the total time of a few steps.
 
-**Call:** TypeScript: `m.f64.gamma(shape: number, scale: number, words: Words): number`. Use `m.f32.gamma` for single precision.
+**Call:** TypeScript signature: `m.f64.gamma(shape: number, scale: number, words: Words): number`. Use `m.f32.gamma` for single precision.
 
 **Inputs:**
 
@@ -458,7 +458,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click rate, with a prior belief.
 
-**Call:** TypeScript: `m.f64.beta(a: number, b: number, words: Words): number`. Use `m.f32.beta` for single precision.
+**Call:** TypeScript signature: `m.f64.beta(a: number, b: number, words: Words): number`. Use `m.f32.beta` for single precision.
 
 **Inputs:**
 
@@ -493,7 +493,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test how large a spread is.
 
-**Call:** TypeScript: `m.f64.chiSquared(degreesOfFreedom: number, words: Words): number`. Use `m.f32.chiSquared` for single precision.
+**Call:** TypeScript signature: `m.f64.chiSquared(degreesOfFreedom: number, words: Words): number`. Use `m.f32.chiSquared` for single precision.
 
 **Inputs:**
 
@@ -527,7 +527,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small samples or for noise with outliers.
 
-**Call:** TypeScript: `m.f64.studentT(degreesOfFreedom: number, words: Words): number`. Use `m.f32.studentT` for single precision.
+**Call:** TypeScript signature: `m.f64.studentT(degreesOfFreedom: number, words: Words): number`. Use `m.f32.studentT` for single precision.
 
 **Inputs:**
 
@@ -561,7 +561,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
 
-**Call:** TypeScript: `m.f64.uniformFine(words: Words): number`. Use `m.f32.uniformFine` for single precision.
+**Call:** TypeScript signature: `m.f64.uniformFine(words: Words): number`. Use `m.f32.uniformFine` for single precision.
 
 **Inputs:**
 
@@ -594,7 +594,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
 
-**Call:** TypeScript: `m.f64.uniformOpen(bits: bigint): number`. Use `m.f32.uniformOpen` for single precision.
+**Call:** TypeScript signature: `m.f64.uniformOpen(bits: bigint): number`. Use `m.f32.uniformOpen` for single precision.
 
 **Inputs:**
 
@@ -627,7 +627,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a yes or no event.
 
-**Call:** TypeScript: `m.f64.bernoulli(p: number, words: Words): number`. Use `m.f32.bernoulli` for single precision.
+**Call:** TypeScript signature: `m.f64.bernoulli(p: number, words: Words): number`. Use `m.f32.bernoulli` for single precision.
 
 **Inputs:**
 
@@ -661,7 +661,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of failures before the first success. Use it to count how many tries you need.
 
-**Call:** TypeScript: `m.f64.geometric(p: number, words: Words): bigint`. Use `m.f32.geometric` for single precision.
+**Call:** TypeScript signature: `m.f64.geometric(p: number, words: Words): bigint`. Use `m.f32.geometric` for single precision.
 
 **Inputs:**
 
@@ -695,7 +695,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the chance is exact, such as 3 in 7.
 
-**Call:** TypeScript: `m.f64.bernoulliRatio(numerator: bigint, denominator: bigint, words: Words): number`. Use `m.f32.bernoulliRatio` for single precision.
+**Call:** TypeScript signature: `m.f64.bernoulliRatio(numerator: bigint, denominator: bigint, words: Words): number`. Use `m.f32.bernoulliRatio` for single precision.
 
 **Inputs:**
 
@@ -730,7 +730,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
 
-**Call:** TypeScript: `m.f64.uniformBelow(n: bigint, words: Words): bigint`. Use `m.f32.uniformBelow` for single precision.
+**Call:** TypeScript signature: `m.f64.uniformBelow(n: bigint, words: Words): bigint`. Use `m.f32.uniformBelow` for single precision.
 
 **Inputs:**
 
@@ -764,7 +764,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Puts the items of a list in a random order. Use it to deal cards or to mix test data.
 
-**Call:** TypeScript: `m.f64.shuffle(items: Words, words: Words): readonly bigint[]`. Use `m.f32.shuffle` for single precision.
+**Call:** TypeScript signature: `m.f64.shuffle(items: Words, words: Words): readonly bigint[]`. Use `m.f32.shuffle` for single precision.
 
 **Inputs:**
 
@@ -798,7 +798,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random sample without repeats.
 
-**Call:** TypeScript: `m.f64.chooseSorted(n: bigint, count: number, words: Words): readonly bigint[]`. Use `m.f32.chooseSorted` for single precision.
+**Call:** TypeScript signature: `m.f64.chooseSorted(n: bigint, count: number, words: Words): readonly bigint[]`. Use `m.f32.chooseSorted` for single precision.
 
 **Inputs:**
 
@@ -835,7 +835,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once for each item.
 
-**Call:** TypeScript: `m.f64.reservoirOffer(items: Words, seen: bigint, item: bigint, words: Words): ReservoirState`. Use `m.f32.reservoirOffer` for single precision.
+**Call:** TypeScript signature: `m.f64.reservoirOffer(items: Words, seen: bigint, item: bigint, words: Words): ReservoirState`. Use `m.f32.reservoirOffer` for single precision.
 
 **Inputs:**
 
@@ -873,7 +873,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
 
-**Call:** TypeScript: `m.f64.weightedReservoirOffer(items: Words, keys: readonly number[], len: number, item: bigint, weight: number, words: Words): WeightedReservoirState`. Use `m.f32.weightedReservoirOffer` for single precision.
+**Call:** TypeScript signature: `m.f64.weightedReservoirOffer(items: Words, keys: readonly number[], len: number, item: bigint, weight: number, words: Words): WeightedReservoirState`. Use `m.f32.weightedReservoirOffer` for single precision.
 
 **Inputs:**
 
@@ -913,7 +913,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares a table so that you can pick items with unequal chances very fast. Use it once, then pick many times.
 
-**Call:** TypeScript: `m.f64.aliasBuild(weights: Words): AliasTable`. Use `m.f32.aliasBuild` for single precision.
+**Call:** TypeScript signature: `m.f64.aliasBuild(weights: Words): AliasTable`. Use `m.f32.aliasBuild` for single precision.
 
 **Inputs:**
 
@@ -948,7 +948,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Picks one item from a prepared table. An item with a higher weight comes more often. Use it for a loaded die or a lottery.
 
-**Call:** TypeScript: `m.f64.aliasSample(threshold: Words, alias: readonly number[], total: bigint, words: Words): number`. Use `m.f32.aliasSample` for single precision.
+**Call:** TypeScript signature: `m.f64.aliasSample(threshold: Words, alias: readonly number[], total: bigint, words: Words): number`. Use `m.f32.aliasSample` for single precision.
 
 **Inputs:**
 
@@ -987,7 +987,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover a range evenly.
 
-**Call:** TypeScript: `m.f64.stratified(count: number, words: Words): readonly number[]`. Use `m.f32.stratified` for single precision.
+**Call:** TypeScript signature: `m.f64.stratified(count: number, words: Words): readonly number[]`. Use `m.f32.stratified` for single precision.
 
 **Inputs:**
 
@@ -1023,7 +1023,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Makes random points in several dimensions so that each dimension is covered evenly. Use it to plan computer experiments.
 
-**Call:** TypeScript: `m.f64.latinHypercube(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercube` for single precision.
+**Call:** TypeScript signature: `m.f64.latinHypercube(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercube` for single precision.
 
 **Inputs:**
 
@@ -1060,7 +1060,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Converts weights with fractions into whole-number weights. Use it before you make an alias table.
 
-**Call:** TypeScript: `m.f64.aliasWeightsFromFloat(weights: readonly number[]): AliasWeights`. Use `m.f32.aliasWeightsFromFloat` for single precision.
+**Call:** TypeScript signature: `m.f64.aliasWeightsFromFloat(weights: readonly number[]): AliasWeights`. Use `m.f32.aliasWeightsFromFloat` for single precision.
 
 **Inputs:**
 
@@ -1095,7 +1095,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares an alias table from weights that can have fractions. Use it once, then pick many times.
 
-**Call:** TypeScript: `m.f64.aliasBuildFloat(weights: readonly number[]): AliasTableFloat`. Use `m.f32.aliasBuildFloat` for single precision.
+**Call:** TypeScript signature: `m.f64.aliasBuildFloat(weights: readonly number[]): AliasTableFloat`. Use `m.f32.aliasBuildFloat` for single precision.
 
 **Inputs:**
 
@@ -1130,7 +1130,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random count of events in a fixed time. Use it when events arrive at a steady average rate.
 
-**Call:** TypeScript: `m.f64.poisson(mean: number, words: Words): bigint`. Use `m.f32.poisson` for single precision.
+**Call:** TypeScript signature: `m.f64.poisson(mean: number, words: Words): bigint`. Use `m.f32.poisson` for single precision.
 
 **Inputs:**
 
@@ -1166,7 +1166,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of successes in a fixed number of tries. Each try has the same chance of success.
 
-**Call:** TypeScript: `m.f64.binomial(n: bigint, p: number, words: Words): bigint`. Use `m.f32.binomial` for single precision.
+**Call:** TypeScript signature: `m.f64.binomial(n: bigint, p: number, words: Words): bigint`. Use `m.f32.binomial` for single precision.
 
 **Inputs:**
 
@@ -1203,7 +1203,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of marked items in a sample without replacement. Use it when an item cannot be picked twice.
 
-**Call:** TypeScript: `m.f64.hypergeometric(population: bigint, successes: bigint, draws: bigint, words: Words): bigint`. Use `m.f32.hypergeometric` for single precision.
+**Call:** TypeScript signature: `m.f64.hypergeometric(population: bigint, successes: bigint, draws: bigint, words: Words): bigint`. Use `m.f32.hypergeometric` for single precision.
 
 **Inputs:**
 
@@ -1241,7 +1241,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits a fixed number of events among groups with the chances that you choose. The group counts add up to the total.
 
-**Call:** TypeScript: `m.f64.multinomial(n: bigint, weights: readonly number[], count: number, words: Words): readonly bigint[]`. Use `m.f32.multinomial` for single precision.
+**Call:** TypeScript signature: `m.f64.multinomial(n: bigint, weights: readonly number[], count: number, words: Words): readonly bigint[]`. Use `m.f32.multinomial` for single precision.
 
 **Inputs:**
 
@@ -1279,7 +1279,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random set of fractions that add up to 1. Use it for the shares of several groups.
 
-**Call:** TypeScript: `m.f64.dirichlet(alpha: readonly number[], words: Words): readonly number[]`. Use `m.f32.dirichlet` for single precision.
+**Call:** TypeScript signature: `m.f64.dirichlet(alpha: readonly number[], words: Words): readonly number[]`. Use `m.f32.dirichlet` for single precision.
 
 **Inputs:**
 
@@ -1315,7 +1315,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random ratio of two measures of spread. Use it for an F test.
 
-**Call:** TypeScript: `m.f64.fisherF(d1: number, d2: number, words: Words): number`. Use `m.f32.fisherF` for single precision.
+**Call:** TypeScript signature: `m.f64.fisherF(d1: number, d2: number, words: Words): number`. Use `m.f32.fisherF` for single precision.
 
 **Inputs:**
 
@@ -1352,7 +1352,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a bell-curve number inside two limits. The centre is 0 and the spread is 1.
 
-**Call:** TypeScript: `m.f64.normalTruncated(lower: number, upper: number, words: Words): number`. Use `m.f32.normalTruncated` for single precision.
+**Call:** TypeScript signature: `m.f64.normalTruncated(lower: number, upper: number, words: Words): number`. Use `m.f32.normalTruncated` for single precision.
 
 **Inputs:**
 
@@ -1389,7 +1389,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a bell-curve number inside two limits, with the centre and spread that you choose.
 
-**Call:** TypeScript: `m.f64.normalBetween(mean: number, stdDev: number, lower: number, upper: number, words: Words): number`. Use `m.f32.normalBetween` for single precision.
+**Call:** TypeScript signature: `m.f64.normalBetween(mean: number, stdDev: number, lower: number, upper: number, words: Words): number`. Use `m.f32.normalBetween` for single precision.
 
 **Inputs:**
 
@@ -1428,7 +1428,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares a matrix that describes how several measurements vary together. Use it before multivariate normal sampling.
 
-**Call:** TypeScript: `m.f64.choleskyLower(covariance: readonly number[], n: number): readonly number[]`. Use `m.f32.choleskyLower` for single precision.
+**Call:** TypeScript signature: `m.f64.choleskyLower(covariance: readonly number[], n: number): readonly number[]`. Use `m.f32.choleskyLower` for single precision.
 
 **Inputs:**
 
@@ -1464,7 +1464,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you several bell-curve numbers that can vary together. Use it for measurements that have shared noise.
 
-**Call:** TypeScript: `m.f64.multivariateNormal(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[]`. Use `m.f32.multivariateNormal` for single precision.
+**Call:** TypeScript signature: `m.f64.multivariateNormal(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[]`. Use `m.f32.multivariateNormal` for single precision.
 
 **Inputs:**
 
@@ -1502,7 +1502,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random direction on a sphere with radius 1. All directions have the same chance.
 
-**Call:** TypeScript: `m.f64.unitSphere(count: number, words: Words): readonly number[]`. Use `m.f32.unitSphere` for single precision.
+**Call:** TypeScript signature: `m.f64.unitSphere(count: number, words: Words): readonly number[]`. Use `m.f32.unitSphere` for single precision.
 
 **Inputs:**
 
@@ -1538,7 +1538,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random point inside a ball with radius 1. Equal volumes have equal chances.
 
-**Call:** TypeScript: `m.f64.unitBall(count: number, words: Words): readonly number[]`. Use `m.f32.unitBall` for single precision.
+**Call:** TypeScript signature: `m.f64.unitBall(count: number, words: Words): readonly number[]`. Use `m.f32.unitBall` for single precision.
 
 **Inputs:**
 
@@ -1574,7 +1574,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Makes points at the centres of equal parts in each dimension. Use it to cover each dimension evenly without random offsets.
 
-**Call:** TypeScript: `m.f64.latinHypercubeCentered(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercubeCentered` for single precision.
+**Call:** TypeScript signature: `m.f64.latinHypercubeCentered(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercubeCentered` for single precision.
 
 **Inputs:**
 
@@ -1611,7 +1611,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits a cube into equal cells and puts one random point in each cell. Use it to cover the whole cube evenly.
 
-**Call:** TypeScript: `m.f64.jitteredGrid(k: number, d: number, words: Words): readonly number[]`. Use `m.f32.jitteredGrid` for single precision.
+**Call:** TypeScript signature: `m.f64.jitteredGrid(k: number, d: number, words: Words): readonly number[]`. Use `m.f32.jitteredGrid` for single precision.
 
 **Inputs:**
 
@@ -1648,7 +1648,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Starts a stream sample that can skip items. First fill the reservoir with the first k items.
 
-**Call:** TypeScript: `m.f64.reservoirSkipStart(k: bigint, words: Words): number`. Use `m.f32.reservoirSkipStart` for single precision.
+**Call:** TypeScript signature: `m.f64.reservoirSkipStart(k: bigint, words: Words): number`. Use `m.f32.reservoirSkipStart` for single precision.
 
 **Inputs:**
 
@@ -1684,7 +1684,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Tells you how many stream items to skip and which sample place to replace. Use the returned weight for the next call.
 
-**Call:** TypeScript: `m.f64.reservoirSkipNext(k: bigint, w: number, words: Words): ReservoirSkip`. Use `m.f32.reservoirSkipNext` for single precision.
+**Call:** TypeScript signature: `m.f64.reservoirSkipNext(k: bigint, w: number, words: Words): ReservoirSkip`. Use `m.f32.reservoirSkipNext` for single precision.
 
 **Inputs:**
 
@@ -1755,7 +1755,7 @@ console.log(m.version);
 
 **In plain words:** Calls a sampler by its registered name.
 
-**Call:** TypeScript: `m.f64.call(name: string, args: readonly (number | bigint)[]): unknown`.
+**Call:** TypeScript signature: `m.f64.call(name: string, args: readonly (number | bigint)[]): unknown`.
 Use `m.f32.call` for single precision.
 
 **Inputs:**
@@ -1789,7 +1789,7 @@ console.log(m.f64.call('exponential', [2, words]));
 
 **In plain words:** Makes the same points as `latinHypercubeCentered`.
 
-**Call:** TypeScript: `m.f64.latinHypercubeCentred(n, count, words)`; also on `m.f32`.
+**Call:** TypeScript signature: `m.f64.latinHypercubeCentred(n, count, words)`; also on `m.f32`.
 
 **Inputs:**
 

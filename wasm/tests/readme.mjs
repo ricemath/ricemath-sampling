@@ -59,6 +59,15 @@ test('every link starts with https:// and no line names ricemath-sampling-rust',
 
 // Given the declarations, when the page is checked, then each function has all reference fields.
 test('every declared JavaScript function has a complete reference section', () => {
+  for (const link of readme.matchAll(/\]\(([^)]*)\)/g)) {
+    assert.ok(link[1].startsWith('https://') || link[1].startsWith('#'), `invalid link ${link[1]}`);
+  }
+  let inputs = false;
+  for (const line of readme.split('\n')) {
+    if (line.startsWith('| Name |')) inputs = true;
+    else if (!line.startsWith('|')) inputs = false;
+    if (inputs) assert.equal(line.split('|').length, 7, `five input columns: ${line}`);
+  }
   const declarations = readFileSync(join(js, 'sampling.d.ts'), 'utf8');
   const names = [...declarations.matchAll(/^  (\w+)\([^\n]*\): [^\n]+;/gm)].map((m) => m[1]);
   names.push('load');
