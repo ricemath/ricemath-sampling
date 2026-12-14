@@ -19,3 +19,5 @@ Optimised C example replay to compile once and run each program separately. Adde
 Focused checks pass in about 17 seconds after compiling the C examples together. Each test is under one minute. The full gate is now running the existing Rust suite.
 
 Latest focused checks pass in 14 seconds: every public function has the required fields and checked examples; five-column input tables and all links are validated. Full gate passed the standard Rust suite and is checking no_std.
+
+Final page content and focused checks are complete. Waiting for the full project gate to finish its existing suites; no binding, core, fixture or generator file was changed.
