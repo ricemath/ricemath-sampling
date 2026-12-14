@@ -59,22 +59,14 @@ fn stratified_lanes<T: Float>() {
 }
 
 #[test]
-fn open_matches_scalar_f64() {
+fn open_matches_scalar() {
     open_lanes::<f64>();
-}
-
-#[test]
-fn open_matches_scalar_f32() {
     open_lanes::<f32>();
 }
 
 #[test]
-fn stratified_matches_scalar_f64() {
+fn stratified_matches_scalar() {
     stratified_lanes::<f64>();
-}
-
-#[test]
-fn stratified_matches_scalar_f32() {
     stratified_lanes::<f32>();
 }
 
