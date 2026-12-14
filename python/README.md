@@ -32,6 +32,7 @@ This program gets two results:
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.uniform_open(1 << 63))
@@ -49,6 +50,7 @@ This program shows an error. The input `rate` must be above 0, so the call fails
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 try:
@@ -104,6 +106,7 @@ Words to know: a *random source* gives raw random bits. A *distribution* is the 
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.uniform_open(1 << 63))
@@ -135,6 +138,7 @@ print(sampling.uniform_open(1 << 63))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.uniform_fine(rng))
@@ -168,6 +172,7 @@ print(sampling.uniform_fine(rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.uniform_below(6, rng))
@@ -201,6 +206,7 @@ print(sampling.uniform_below(6, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 items = list(range(8))
@@ -237,6 +243,7 @@ print(items)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.exponential(0.5, rng))
@@ -272,6 +279,7 @@ print(sampling.exponential(0.5, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.weibull(1.5, 100.0, rng))
@@ -307,6 +315,7 @@ print(sampling.weibull(1.5, 100.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.gumbel(0.0, 1.0, rng))
@@ -342,6 +351,7 @@ print(sampling.gumbel(0.0, 1.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.logistic(0.0, 1.0, rng))
@@ -377,6 +387,7 @@ print(sampling.logistic(0.0, 1.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.cauchy(0.0, 1.0, rng))
@@ -412,6 +423,7 @@ print(sampling.cauchy(0.0, 1.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.pareto(2.0, 1.0, rng))
@@ -444,6 +456,7 @@ print(sampling.pareto(2.0, 1.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.standard_normal(rng))
@@ -479,6 +492,7 @@ print(sampling.standard_normal(rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.normal(170.0, 8.0, rng))
@@ -512,6 +526,7 @@ print(sampling.normal(170.0, 8.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.normal_tail(3.0, rng))
@@ -545,6 +560,7 @@ print(sampling.normal_tail(3.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.normal_truncated(-1.0, 2.0, rng))
@@ -580,6 +596,7 @@ print(sampling.normal_truncated(-1.0, 2.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.normal_between(10.0, 2.0, 8.0, 13.0, rng))
@@ -612,6 +629,7 @@ print(sampling.normal_between(10.0, 2.0, 8.0, 13.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 lower = [0.0] * 4
@@ -648,6 +666,7 @@ print(lower)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 lower = [0.0] * 4
@@ -685,6 +704,7 @@ print(point)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 shares = [0.0] * 3
@@ -719,6 +739,7 @@ print(shares)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 point = [0.0] * 3
@@ -753,6 +774,7 @@ print(point)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 point = [0.0] * 3
@@ -790,6 +812,7 @@ print(point)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.gamma(2.5, 2.0, rng))
@@ -825,6 +848,7 @@ print(sampling.gamma(2.5, 2.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.beta(2.0, 5.0, rng))
@@ -859,6 +883,7 @@ print(sampling.beta(2.0, 5.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.chi_squared(4.0, rng))
@@ -893,6 +918,7 @@ print(sampling.chi_squared(4.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.student_t(5.0, rng))
@@ -927,6 +953,7 @@ print(sampling.student_t(5.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.fisher_f(5.0, 10.0, rng))
@@ -959,6 +986,7 @@ print(sampling.fisher_f(5.0, 10.0, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.bernoulli(0.3, rng))
@@ -992,6 +1020,7 @@ print(sampling.bernoulli(0.3, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.bernoulli_ratio(1, 3, rng))
@@ -1025,6 +1054,7 @@ print(sampling.bernoulli_ratio(1, 3, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.geometric(0.2, rng))
@@ -1058,6 +1088,7 @@ print(sampling.geometric(0.2, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.poisson(4.5, rng))
@@ -1091,6 +1122,7 @@ print(sampling.poisson(4.5, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.binomial(20, 0.3, rng))
@@ -1125,6 +1157,7 @@ print(sampling.binomial(20, 0.3, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.hypergeometric(50, 10, 5, rng))
@@ -1159,6 +1192,7 @@ print(sampling.hypergeometric(50, 10, 5, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 counts = [0] * 3
@@ -1195,6 +1229,7 @@ print(counts)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 weights = [1, 2, 3]
@@ -1234,6 +1269,7 @@ print(threshold, alias)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 weights = [1, 2, 3]
@@ -1268,6 +1304,7 @@ print(sampling.alias_sample(threshold, alias, total, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 scaled = [0] * 3
@@ -1305,6 +1342,7 @@ print(scaled)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 weights = [1.0, 2.0, 3.0]
@@ -1344,6 +1382,7 @@ print(sampling.alias_sample(threshold, alias, total, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 picked = [0] * 3
@@ -1381,6 +1420,7 @@ print(picked)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 items, seen = [0] * 3, [0]
@@ -1416,6 +1456,7 @@ print(items, seen)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 print(sampling.reservoir_skip_start(3, rng))
@@ -1449,6 +1490,7 @@ print(sampling.reservoir_skip_start(3, rng))
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 w = [sampling.reservoir_skip_start(3, rng)]
@@ -1489,6 +1531,7 @@ print(w)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 items, keys, length = [0] * 3, [0.0] * 3, [0]
@@ -1524,6 +1567,7 @@ print(items, length)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 points = [0.0] * 4
@@ -1560,6 +1604,7 @@ print(points)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 points = [0.0] * 6
@@ -1596,6 +1641,7 @@ print(points)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 points = [0.0] * 6
@@ -1632,6 +1678,7 @@ print(points)
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 points = [0.0] * 8
@@ -1672,6 +1719,7 @@ A `SamplingError` has these attributes. They do not change after the call:
 import random
 from functools import partial
 import pyrmathsampling as sampling
+
 rng = partial(random.Random(7).getrandbits, 64)
 
 try:
