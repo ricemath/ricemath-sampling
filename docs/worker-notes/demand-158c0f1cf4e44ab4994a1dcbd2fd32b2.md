@@ -24,3 +24,5 @@ Final page content and focused checks are complete. Waiting for the full project
 - 2026-12-14T00:30:58Z launcher: no commit for 61 s; 863 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
 
 Gate passed Rust and no_std tests, the C smoke test, the firmware build, and static/shared C example output checks. The remaining language gate steps are running.
+
+Go formatting and lint checks passed. Waiting for the remaining gate steps; the edited-page tests are already green and their measured run is under one minute.
