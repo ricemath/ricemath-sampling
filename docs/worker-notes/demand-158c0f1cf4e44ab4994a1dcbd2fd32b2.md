@@ -33,3 +33,7 @@ The existing Go cross-platform build step is still running without a reported fa
 
 Full gate stopped at the standalone Go packaging step: tar rejected the git archive before the WebAssembly step. Investigating the checkout/archive environment; page checks and focused example tests pass.
 - 2026-12-14T00:35:34Z launcher: no commit for 60 s; 1140 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
+
+The exact archive command now produces a valid tar file. Restarted the full gate without changing repository code or configuration; cached builds should make the retry faster.
+
+Retry passed page and lint checks and is running cached Rust tests without failures. Tightened the ziggurat method description to one sentence, as requested.

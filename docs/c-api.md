@@ -185,7 +185,7 @@ status=0
 out=1.6004459762362668
 ```
 
-**Method:** Ziggurat method: cut the bell into 256 layers and pick a layer. A short exact step handles the far tail.
+**Method:** Uses a 256-layer ziggurat with an exact rejection step for the far tail.
 
 ### `normal`
 
