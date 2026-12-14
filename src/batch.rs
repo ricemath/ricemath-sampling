@@ -42,6 +42,20 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel in use: `"scalar"`.
+///
+/// # Usage
+///
+/// Call it to log which code the batch functions run.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::NAME
@@ -84,6 +98,10 @@ fn check_len<W, T>(words: &[W], out: &[T]) -> Result<(), BatchError> {
 /// assert_eq!(out[1].to_bits(), uniform_open::<f64>(u64::MAX).to_bits());
 /// assert!(uniform_open_batch(&words, &mut [0.0_f64; 3]).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`stratified_batch`] uses the same lanes.
 pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError> {
     check_len(words, out)?;
     for (w, o) in words
@@ -121,6 +139,10 @@ pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), 
 /// stratified_batch(&[0, 0], &mut out).unwrap();
 /// assert!(out[0] < 0.5 && out[1] >= 0.5);
 /// ```
+///
+/// # See also
+///
+/// [`uniform_open_batch`] gives the plain fractions.
 pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError> {
     check_len(words, out)?;
     let n = out.len();
