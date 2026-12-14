@@ -51,7 +51,7 @@ for my $name (@Math::RiceMath::Sampling::EXPORT_OK) {
 # Given each example block of the Functions section, when it runs alone, then it prints the block after it.
 my @blocks = $doc =~ /```(\w+)\n(.*?)```/gmsx;
 my $count  = 0;
-for ( my $i = 0 ; $i + 3 <= $#blocks ; $i += 2 ) {
+for ( my $i = 0; $i + 3 <= $#blocks; $i += 2 ) {
     next if $blocks[$i] ne 'perl' || $blocks[ $i + 2 ] ne 'text' || $blocks[ $i + 1 ] eq $script;
     $count++;
     my $file = "$Bin/example_$count.pl";
