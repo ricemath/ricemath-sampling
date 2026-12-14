@@ -44,3 +44,5 @@ Retry completed the Rust suites and is progressing through binding checks. The p
 The gate retry failed at the same unrelated Git archive pipe. Investigating executable selection to restore the declared gate without changing it.
 
 Confirmed the launcher Git shim breaks binary archive pipes, while /usr/bin/git produces a valid streamed archive. Running the unchanged gate with an exported shell function selecting system Git for read-only commands. No check is skipped or weakened.
+
+The unchanged gate is running with system Git for its read-only Git operations. Waiting for its final result after resolving the launcher archive-stream issue.
