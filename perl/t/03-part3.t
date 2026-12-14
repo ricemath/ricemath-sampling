@@ -13,6 +13,8 @@ BEGIN {
         exit 0;
     }
     Test2::V0->import;
+    plan( skip_all => 'repository checkout required and RICEMATH_SAMPLING_RESULTS unset' )
+        if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_SAMPLING_RESULTS};
     require Math::RiceMath::Sampling;
 }
 

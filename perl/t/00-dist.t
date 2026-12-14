@@ -20,7 +20,10 @@ my $dist = "$Bin/..";
 open my $manifest, '<', "$dist/MANIFEST";
 my @listed = <$manifest>;
 chomp @listed;
-@listed = sort @listed;
+
+# MakeMaker adds metadata entries with descriptions to the packed MANIFEST.
+s/\s.*\z//msx for @listed;
+@listed = sort grep { !/\AMETA[.](?:yml|json)\z/msx } @listed;
 close $manifest;
 my @found;
 find(
@@ -29,7 +32,8 @@ find(
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist\E/}{}msx;
-            return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*)\z}msx;
+            return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}msx;
+            return if $path =~ m{\Ablib/}msx;
             push @found, $path;
         },
     },
@@ -41,20 +45,26 @@ for my $path (@listed) {
 }
 
 # Given the crate version, when the module loads, then its version agrees.
-ok( lives { require Math::RiceMath::Sampling; }, 'module loads' );
-if ( -f "$dist/../Cargo.toml" ) {
-    open my $cargo, '<', "$dist/../Cargo.toml";
-    my $version;
-    while ( my $line = <$cargo> ) {
-        if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
-            $version = $1;
-            last;
+require Math::RiceMath::Sampling::Library;
+SKIP: {
+    my $found = eval { Math::RiceMath::Sampling::Library::find() };
+    skip 'no native library installed: module load skipped', ( -f "$dist/../Cargo.toml" ? 3 : 1 )
+        if !$found;
+    ok( lives { require Math::RiceMath::Sampling; }, 'module loads' );
+    if ( -f "$dist/../Cargo.toml" ) {
+        open my $cargo, '<', "$dist/../Cargo.toml";
+        my $version;
+        while ( my $line = <$cargo> ) {
+            if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
+                $version = $1;
+                last;
+            }
         }
+        close $cargo;
+        ok( defined $version, 'Cargo.toml declares a version' );
+        ( my $perl_version = $Math::RiceMath::Sampling::VERSION ) =~ s/\Av//msx;
+        is( $perl_version, $version, 'Perl and Cargo versions agree' );
     }
-    close $cargo;
-    ok( defined $version, 'Cargo.toml declares a version' );
-    ( my $perl_version = $Math::RiceMath::Sampling::VERSION ) =~ s/\Av//msx;
-    is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
 
 done_testing;
