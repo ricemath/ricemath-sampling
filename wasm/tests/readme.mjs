@@ -1,4 +1,5 @@
 // Test of wasm/js/README.md, the npm page (node --test wasm/tests/readme.mjs).
+// Executes all paired JavaScript and output blocks. The browser fetch is replayed with local bytes.
 // Runs the first "## Example (Node)" code block against sampling.js and the built .wasm file, and
 // compares the output with the "// Output:" comment lines of the block. Checks the section order,
 // that every link starts with https:// and that no line names the old repository name.
@@ -65,7 +66,14 @@ test('every JavaScript example runs and matches its following output block', asy
     copyFileSync(join(js, 'sampling.js'), join(work, 'sampling.js'));
     copyFileSync(wasmPath(), join(work, 'sampling.wasm'));
     for (const [index, block] of blocks.entries()) {
-      const source = block[1].replaceAll("'@ricemath/sampling'", "'./sampling.js'");
+      let source = block[1].replaceAll("'@ricemath/sampling'", "'./sampling.js'");
+      if (source.includes('fetch(')) {
+        source = `globalThis.fetch = async (url) => {
+          if (url !== '/assets/sampling.wasm') throw new Error('unexpected URL');
+          const bytes = await (await import('node:fs/promises')).readFile(new URL('./sampling.wasm', import.meta.url));
+          return { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
+        };\n${source}`;
+      }
       writeFileSync(join(work, 'example.mjs'), source);
       const out = execFileSync(process.execPath, [join(work, 'example.mjs')], { encoding: 'utf8', timeout: 5000 });
       assert.equal(out.trimEnd(), block[2], `example ${index + 1}`);

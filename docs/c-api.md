@@ -49,7 +49,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.50000000000000011
 ```
 
 This complete program shows an input error:
@@ -80,7 +81,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+257 invalid_input rate must be finite and positive
 ```
 
 - **Random source:** the part that gives raw random bits. You supply it. The library turns the bits into useful numbers.
@@ -175,7 +176,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=1.6004459762362668
 ```
 
 **Method:** Ziggurat method: cut the bell into 256 layers and pick a layer. A short exact step handles the far tail.
@@ -239,7 +241,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=15.200891952472533
 ```
 
 **Method:** Draws a standard normal number, then multiplies by the spread and adds the centre.
@@ -302,7 +305,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=2.0559167076527474
 ```
 
 **Method:** Rejection method: draw candidates from a simple shape and keep one with the right chance.
@@ -365,7 +369,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.46402251474585177
 ```
 
 **Method:** Turns a uniform number into a time with the inverse of the cumulative chance.
@@ -429,7 +434,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=2.890052813604854
 ```
 
 **Method:** Turns a uniform number into a lifetime with the inverse of the cumulative chance.
@@ -493,7 +499,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=12.061104768573566
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -557,7 +564,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=11.274938624975952
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -621,7 +629,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=11.02370018500182
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -685,7 +694,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=4.7713763364363659
 ```
 
 **Method:** Turns a uniform number into a size with the inverse of the cumulative chance.
@@ -749,7 +759,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=14.112750353751533
 ```
 
 **Method:** Marsaglia and Tsang style rejection from a normal number and a uniform number.
@@ -813,7 +824,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.43034995870675402
 ```
 
 **Method:** Draws two gamma numbers and divides the first by their sum.
@@ -876,7 +888,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=15.328774881147503
 ```
 
 **Method:** Draws a gamma number and doubles it.
@@ -939,7 +952,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=2.1304085001366171
 ```
 
 **Method:** Divides a normal number by the square root of a scaled chi-squared number.
@@ -1001,7 +1015,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.87372039038604909
 ```
 
 **Method:** Draws bits again to add detail, so tiny values keep their true chance.
@@ -1051,7 +1066,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.50000000000000011
 ```
 
 **Method:** Turns the bits into a fraction with exact spacing.
@@ -1114,7 +1130,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0
 ```
 
 **Method:** Compares random bits with the exact binary value of `p`.
@@ -1177,7 +1194,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0
 ```
 
 **Method:** Turns a uniform number into a count with the inverse of the cumulative chance.
@@ -1240,7 +1258,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0
 ```
 
 **Method:** Picks a whole number below the denominator and tests if it is below the numerator.
@@ -1302,7 +1321,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=6
 ```
 
 **Method:** Throws away bits that would favour some values, so the result has no bias.
@@ -1368,7 +1388,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+items: 1 3 2
 ```
 
 **Method:** Fisher and Yates method: go through the list and swap each item with a random earlier place.
@@ -1435,7 +1456,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 4 5 6
 ```
 
 **Method:** Floyd method: it gives each group of k the same chance.
@@ -1505,7 +1527,9 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+items: 1 2 7
+seen=3
 ```
 
 **Method:** Algorithm R: fill the places first, then replace a random place with a falling chance.
@@ -1585,7 +1609,10 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+items: 7 2 3
+keys: -0.067497436989257142 0 0
+len=1
 ```
 
 **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
@@ -1655,7 +1682,10 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+threshold: 3 6 6
+alias: 2 1 2
+out=6
 ```
 
 **Method:** Walker and Vose alias method with whole numbers, so there is no rounding.
@@ -1723,7 +1753,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=1
 ```
 
 **Method:** Picks a random table place, then keeps it or takes its alias, with exact whole-number tests.
@@ -1790,7 +1821,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.20601132958329826 0.5824802602573661 0.86043440760695133
 ```
 
 **Method:** Draws one random point in each part, then mixes the order.
@@ -1861,7 +1893,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.37372039038604915 0.37372039038604915 0.79065161141042695 0.79065161141042695
 ```
 
 **Method:** Mixes the order of the parts in each dimension and draws a random point inside each part.
@@ -1923,7 +1956,9 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+scaled: 2305843009213693952 4611686018427387904 6917529027641081856
+out=0
 ```
 
 **Method:** Splits binary weights into integer parts and chooses a common power of two.
@@ -2004,7 +2039,11 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+scaled: 2305843009213693952 4611686018427387904 6917529027641081856
+threshold: 6917529027641081856 13835058055282163712 13835058055282163712
+alias: 2 1 2
+out=13835058055282163712
 ```
 
 **Method:** Scales weights to whole numbers, then uses the Walker and Vose alias method.
@@ -2069,7 +2108,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=20
 ```
 
 **Method:** Splits the count with gamma samples, then counts exponential arrivals.
@@ -2135,7 +2175,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0
 ```
 
 **Method:** Splits with beta samples, then uses Bernoulli trials.
@@ -2201,7 +2242,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0
 ```
 
 **Method:** Uses exact whole-number trials without replacement.
@@ -2274,7 +2316,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0 0 10
 ```
 
 **Method:** Draws successive conditional binomial counts.
@@ -2346,7 +2389,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.25297641435395035 0.33486241131753475 0.4121611743285149
 ```
 
 **Method:** Draws one gamma value per shape and divides each by their sum.
@@ -2412,7 +2456,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=1.2275606248749398
 ```
 
 **Method:** Divides two chi-squared samples after scaling by their degrees of freedom.
@@ -2478,7 +2523,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.23606797749978958
 ```
 
 **Method:** Uses rejection from a uniform interval, a normal sample or a normal tail.
@@ -2546,7 +2592,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=10.081746318118789
 ```
 
 **Method:** Scales a standard normal sample restricted to the transformed limits.
@@ -2606,7 +2653,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+lower: 2 0 1 1.4142135623730951
 ```
 
 **Method:** Uses Cholesky factorisation to obtain a lower triangular matrix.
@@ -2681,7 +2729,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 13.200891952472533 20.742841015895575
 ```
 
 **Method:** Computes mean + L z from independent standard normal values z.
@@ -2750,7 +2799,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.86005660795762084 -0.46086454907576146 -0.21887553201220683
 ```
 
 **Method:** Divides a vector of independent normal values by its length.
@@ -2819,7 +2869,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.73259591082618913 -0.39256425794974525 -0.18643809982790163
 ```
 
 **Method:** Scales a random unit direction by U^(1/d).
@@ -2892,7 +2943,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.25 0.25 0.75 0.75
 ```
 
 **Method:** Permutes the midpoint values (2*j + 1)/(2*n) in each dimension.
@@ -2963,7 +3015,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out: 0.3090169943749474 0.37372039038604915 0.29065161141042689 0.80901699437494745 0.87372039038604909 0.29065161141042689 0.80901699437494745 0.87372039038604909
 ```
 
 **Method:** Adds a uniform offset to each cell coordinate and divides by k.
@@ -3028,7 +3081,8 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+out=0.95599911532237281
 ```
 
 **Method:** Initialises Algorithm L with W = exp(ln(U)/k).
@@ -3099,7 +3153,10 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+status=0
+w=0.4779995576611864
+out=0
+slot=1
 ```
 
 **Method:** Uses Algorithm L: a geometric skip, a uniform slot and a multiplicative weight update.
@@ -3133,7 +3190,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+1
 ```
 
 **Method:** Decodes the low byte of the status.
@@ -3167,7 +3224,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+invalid_input
 ```
 
 **Method:** Decodes the low byte of the status.
@@ -3201,7 +3258,7 @@ int main(void) {
 ```
 
 ```text
-OUTPUT_PENDING
+0.1.1
 ```
 
 **Method:** Reads the stored version.
