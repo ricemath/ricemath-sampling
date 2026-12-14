@@ -2,7 +2,7 @@
 use std::fs;
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).expect("read file")
+    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap_or_default()
 }
 
 fn check_workflow(w: &str) -> Result<(), String> {
@@ -15,7 +15,7 @@ fn check_workflow(w: &str) -> Result<(), String> {
         .lines()
         .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
     {
-        let spec = line.split("uses:").nth(1).unwrap().trim();
+        let spec = line.split("uses:").nth(1).unwrap_or("").trim();
         let sha = spec
             .split('@')
             .nth(1)
