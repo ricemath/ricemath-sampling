@@ -21,3 +21,4 @@ Gate retry remains green through Rust verification. Final edits only simplify lo
 Budget check: 361 implementation additions plus 20 note lines, below 400. Retry passed Rust and Go and reached Python; exact license-word comparison still passes.
 Retry again passed the wheel step and Perl static checks. Waiting for tarball, MATLAB, Excel and final Wine checks.
 Standalone tarball passed again; retry advanced through MATLAB and Excel toward the Wine harness with the writable runtime directory.
+Retry is completing the Excel and XLL checks; no test failure has been reported.
