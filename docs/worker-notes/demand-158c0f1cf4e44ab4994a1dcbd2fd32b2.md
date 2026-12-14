@@ -26,3 +26,5 @@ Final page content and focused checks are complete. Waiting for the full project
 Gate passed Rust and no_std tests, the C smoke test, the firmware build, and static/shared C example output checks. The remaining language gate steps are running.
 
 Go formatting and lint checks passed. Waiting for the remaining gate steps; the edited-page tests are already green and their measured run is under one minute.
+
+Go tests and race checks passed. The full gate is checking cross builds before WebAssembly and the remaining bindings.
