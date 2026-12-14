@@ -74,3 +74,5 @@ test('every JavaScript example runs and matches its following output block', asy
     await rm(work, { recursive: true });
   }
 });
+
+import '../../capi/tests/pages.mjs';
