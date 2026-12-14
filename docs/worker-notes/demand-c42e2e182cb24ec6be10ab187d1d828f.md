@@ -26,3 +26,4 @@ Perl formatting is now clean. All 740 in-repository Perl assertions passed, and 
 The remaining gate sections passed MATLAB lint and the first Octave suites. Waiting for the final platform checks before the final complete gate run.
 MATLAB replay passed 7,293 rows with zero differences, and all 40 Excel tests passed. The remaining sections are at XLL validation.
 XLL builds and analyzers passed, but Wine cannot create its server directory under the read-only runtime path. Checking the gate Wine environment so it can use a writable temporary runtime directory.
+Wine ignores writable temporary runtime settings and still fails under /run/user/1000/wine (read-only filesystem). All preceding remaining sections passed. Running the complete final gate to document the exact final-source result; no Wine checks are weakened or skipped.
