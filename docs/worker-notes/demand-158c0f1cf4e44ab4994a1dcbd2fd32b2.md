@@ -57,3 +57,5 @@ The standalone Go archive check passed with system Git. Gate has reached WebAsse
 WebAssembly replay, package checks and expanded page tests passed in the full gate. The gate is now checking Python and the remaining language bindings.
 
 Python and Perl checks passed, including 697 Perl tests. MATLAB style and lint checks passed; waiting for the remaining MEX and Excel checks.
+
+MATLAB and Octave tests passed. The full gate is running its final add-in checks. All requested page content and replay tests are complete.
