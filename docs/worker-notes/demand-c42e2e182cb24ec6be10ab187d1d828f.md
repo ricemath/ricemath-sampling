@@ -31,3 +31,4 @@ The final full gate passed prerequisites and lint and is running Rust suites. Im
 - 2026-12-14T21:09:49Z launcher: no commit for 60 s; 1252 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/lib/Math/RiceMath/Sampling/Library.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
 The final full gate continues through no_std suites without failures. No additional edits were made after formatting the loader and smoke test.
 Final-source validation has passed Rust, C, Go, and WebAssembly and reached Python; both gate setup fixes passed again.
+Final gate Python validation and wheel replay passed. Perl syntax, POD, perlcritic, and perltidy passed; Perl test suites are running.
