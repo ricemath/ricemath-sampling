@@ -300,7 +300,7 @@ fn guide_uniform_exactness() {
 // The code of the macros after this line is the only place where `println!` is replaced.
 
 use ricemath_sampling::RandomSource;
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -416,6 +416,11 @@ fn readme_examples() -> Vec<(&'static str, (String, String))> {
                 println!("{roll}");
             },
         ),
+    ]
+}
+
+fn readme_examples_2() -> Vec<(&'static str, (String, String))> {
+    vec![
         (
             "shuffle",
             example! {
@@ -480,6 +485,11 @@ fn readme_examples() -> Vec<(&'static str, (String, String))> {
                 println!("{size:.2}");
             },
         ),
+    ]
+}
+
+fn readme_examples_3() -> Vec<(&'static str, (String, String))> {
+    vec![
         (
             "standard_normal",
             example! {
@@ -543,6 +553,11 @@ fn readme_examples() -> Vec<(&'static str, (String, String))> {
                 println!("{t:.4}");
             },
         ),
+    ]
+}
+
+fn readme_examples_4() -> Vec<(&'static str, (String, String))> {
+    vec![
         (
             "bernoulli",
             example! {
@@ -627,8 +642,9 @@ fn readme_examples() -> Vec<(&'static str, (String, String))> {
                 let mut items = [0_u64; 2];
                 let mut keys = [0.0_f64; 2];
                 let mut len = 0_usize;
-                for item in 1..=5 {
-                    let weight = item as f64; // a higher number counts more
+                for item in 1_u32..=5 {
+                    let weight = f64::from(item); // a higher number counts more
+                    let item = u64::from(item);
                     weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
                         .unwrap();
                 }
