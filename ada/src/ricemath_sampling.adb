@@ -1,6 +1,10 @@
 package body Ricemath_Sampling
   with SPARK_Mode => On
 is
+   function From_F64 (C64 : Long_Float) return Real
+   with SPARK_Mode => Off
+   is (Real (C64));
+
    function To_Text (S : String) return Text is
       R : Text;
    begin

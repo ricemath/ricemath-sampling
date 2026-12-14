@@ -3,6 +3,12 @@
 package Ricemath_Sampling
   with SPARK_Mode => On
 is
+   --  Rust builds a constant from an f64; here it is Real (C64).
+   generic
+      type Real is digits <>;
+   function From_F64 (C64 : Long_Float) return Real
+   with SPARK_Mode => Off;  --  float arithmetic
+
    Version : constant String := "0.1.1";
 
    Max_Text : constant := 64;
