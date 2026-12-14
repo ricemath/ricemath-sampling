@@ -7,3 +7,5 @@ Added the example-execution test first; the old page fails its new layout and ex
 - 2026-12-14T00:19:38Z launcher: no commit for 60 s; 183 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/tests/readme.mjs.
 - 2026-12-14T00:20:38Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/tests/readme.mjs.
 - 2026-12-14T00:21:40Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/tests/readme.mjs.
+
+Expanded both pages from the public declarations and shared wording; complete example programs are ready for output capture. Preserved firmware, memory, error-layout and original C example facts.
