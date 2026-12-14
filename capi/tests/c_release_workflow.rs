@@ -11,9 +11,18 @@ fn check_workflow(w: &str) -> Result<(), String> {
             return Err(format!("missing trigger {t}"));
         }
     }
-    for line in w.lines().filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+    for line in w
+        .lines()
+        .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+    {
         let spec = line.split("uses:").nth(1).unwrap().trim();
-        let sha = spec.split('@').nth(1).unwrap_or("").split_whitespace().next().unwrap_or("");
+        let sha = spec
+            .split('@')
+            .nth(1)
+            .unwrap_or("")
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
         if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(format!("unpinned: {line}"));
         }
@@ -31,7 +40,10 @@ fn check_workflow(w: &str) -> Result<(), String> {
         }
     }
     let rel = w.split("\n  release:").nth(1).ok_or("no release job")?;
-    let cond = rel.lines().find(|l| l.trim_start().starts_with("if:")).ok_or("no release if")?;
+    let cond = rel
+        .lines()
+        .find(|l| l.trim_start().starts_with("if:"))
+        .ok_or("no release if")?;
     if !cond.contains("github.event_name == 'push'") || !cond.contains("refs/tags/") {
         return Err("release not gated on tag push".into());
     }
@@ -40,7 +52,10 @@ fn check_workflow(w: &str) -> Result<(), String> {
 
 #[test]
 fn workflow_is_valid() {
-    assert_eq!(check_workflow(&read(".github/workflows/c-release.yml")), Ok(()));
+    assert_eq!(
+        check_workflow(&read(".github/workflows/c-release.yml")),
+        Ok(())
+    );
 }
 
 #[test]
@@ -51,8 +66,10 @@ fn check_fails_without_push_gate() {
 
 #[test]
 fn check_fails_on_unpinned_action() {
-    let w = read(".github/workflows/c-release.yml")
-        .replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v4");
+    let w = read(".github/workflows/c-release.yml").replace(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v4",
+    );
     assert!(check_workflow(&w).is_err());
 }
 
