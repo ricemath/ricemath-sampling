@@ -14,3 +14,4 @@ The gate has passed the standard Rust tests and is completing no_std checks; no 
 The full gate passed no_std tests, Rust documentation, microcontroller builds, and the C smoke checks. It has reached Go validation without failures.
 Go lint and race tests passed. The gate is checking Go cross builds before WebAssembly, Python, and Perl packaging.
 The full gate stopped at the standalone Go copy: git archive piped into tar produced an invalid archive. Investigating this unexpected gate failure before changing anything else.
+Reproduced a corrupt binary archive on git stdout; git archive --output writes a valid 58-entry archive. Updated the gate to use that archive file and restarted the full gate.

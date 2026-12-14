@@ -283,7 +283,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+git archive --format=tar --output="$go_tmp/go.tar" HEAD go
+tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 (cd "$go_tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/sampling \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
