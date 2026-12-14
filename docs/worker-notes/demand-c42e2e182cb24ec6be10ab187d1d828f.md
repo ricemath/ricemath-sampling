@@ -13,3 +13,4 @@ The gate has passed the standard Rust tests and is completing no_std checks; no 
 - 2026-12-14T20:55:03Z launcher: no commit for 60 s; 367 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
 The full gate passed no_std tests, Rust documentation, microcontroller builds, and the C smoke checks. It has reached Go validation without failures.
 Go lint and race tests passed. The gate is checking Go cross builds before WebAssembly, Python, and Perl packaging.
+The full gate stopped at the standalone Go copy: git archive piped into tar produced an invalid archive. Investigating this unexpected gate failure before changing anything else.
