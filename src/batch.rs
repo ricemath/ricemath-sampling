@@ -46,7 +46,8 @@ impl core::error::Error for BatchError {}
 ///
 /// # Usage
 ///
-/// Call it to log which code the batch functions run.
+/// Call it to log which code the batch functions run. It has no argument; the name has at most
+/// 6 letters.
 ///
 /// # Examples
 ///
@@ -71,7 +72,7 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # Usage
 ///
-/// A test hook: compare the two kernels. The setting is global to the process. Both kernels
+/// A test hook: compare the two kernels. The valid range is `true` or `false`. The setting is global to the process. Both kernels
 /// give the same bits, so a call from another thread changes only the speed.
 ///
 /// # Examples
