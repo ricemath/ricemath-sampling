@@ -17,3 +17,4 @@ The full gate stopped at the standalone Go copy: git archive piped into tar prod
 Reproduced a corrupt binary archive on git stdout; git archive --output writes a valid 58-entry archive. Updated the gate to use that archive file and restarted the full gate.
 The restarted full gate passed prerequisites and lint checks and is rerunning cached Rust tests; the focused CPAN results remain green.
 The restarted gate passed Rust, no_std, documentation, and C checks and reached Go validation again. No new failure has appeared.
+The archive-file fix passed the standalone Go check. WebAssembly replay passed 7,293 rows; the gate has reached Python validation ahead of Perl.
