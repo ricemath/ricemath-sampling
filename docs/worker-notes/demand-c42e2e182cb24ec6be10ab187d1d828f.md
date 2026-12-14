@@ -32,3 +32,4 @@ The final full gate passed prerequisites and lint and is running Rust suites. Im
 The final full gate continues through no_std suites without failures. No additional edits were made after formatting the loader and smoke test.
 Final-source validation has passed Rust, C, Go, and WebAssembly and reached Python; both gate setup fixes passed again.
 Final gate Python validation and wheel replay passed. Perl syntax, POD, perlcritic, and perltidy passed; Perl test suites are running.
+The final complete gate passed Perl suites and the standalone tarball test (32 assertions). MATLAB checks are running; Wine remains the expected environment blocker at the final step.
