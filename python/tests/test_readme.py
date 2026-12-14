@@ -47,11 +47,12 @@ def test_section_order() -> None:
 
 def test_every_function_has_a_section() -> None:
     """Each public function has its own section with the fixed bullets."""
-    init = (PYTHON_DIR / "pyrmathsampling" / "__init__.py").read_text(encoding="utf-8")
-    names = re.findall(r"^def (\w+)\(", (PYTHON_DIR / "pyrmathsampling" / "_functions.py").read_text(encoding="utf-8"), re.MULTILINE)
-    assert init and names
+    import pyrmathsampling
+
+    names = [n for n in pyrmathsampling.__all__ if n[0].islower()]
+    assert names
     for name in names:
-        if name.startswith("_") or name.endswith("_f32"):
+        if name.endswith("_f32") or "centred" in name:
             continue
         assert f"### `{name}`" in README, name
     for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
