@@ -18,3 +18,4 @@ Order-independent license assertion still failed; inspecting the metadata before
 Gate retry continues. Inspecting raw META.json because CPAN::Meta normalization changed the license representation used by the ad hoc assertion.
 Raw metadata shows MakeMaker emits mit twice when LICENSE and META_MERGE combine; both requested licenses are present and CPAN::Meta validates it successfully. No metadata change needed.
 Gate retry remains green through Rust verification. Final edits only simplify loader/test code and reflow the complete bundled license.
+Budget check: 361 implementation additions plus 20 note lines, below 400. Retry passed Rust and Go and reached Python; exact license-word comparison still passes.
