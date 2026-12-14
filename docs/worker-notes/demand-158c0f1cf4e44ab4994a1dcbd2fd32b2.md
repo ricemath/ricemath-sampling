@@ -80,3 +80,7 @@ The final rerun passed the expanded page tests again (about 11 seconds), plus Py
 
 Perl, MATLAB and Octave checks passed in the final rerun. The gate is finishing Excel and XLL; no requested implementation or documentation work remains unwritten.
 - 2026-12-14T00:55:00Z launcher: no commit for 60 s; 2305 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
+
+Excel type checking passed. No page-related failure has occurred in any full gate attempt; the final run is completing the add-in checks.
+
+FINAL: Both user pages and all function/example tests are complete. All 102 examples pass, and all full-gate steps pass through XLL analysis when system Git replaces the launcher archive shim. The existing XLL Wine harness cannot start because /run/user/1000/wine is read-only; full gate exits 1 and does not reach GATE GREEN. No core, binding, fixture, generator or gate file was changed.
