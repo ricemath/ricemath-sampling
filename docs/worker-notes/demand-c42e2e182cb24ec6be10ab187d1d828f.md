@@ -24,3 +24,4 @@ Standalone tarball passed again; retry advanced through MATLAB and Excel toward 
 Retry is completing the Excel and XLL checks; no test failure has been reported.
 Retry reached the final Wine section but returned exit 1; inspecting the exact sandbox failure before choosing a targeted remedy.
 XDG_RUNTIME_DIR alone did not affect the configured wine launcher; testing the installed wine64 executable directly without reading or changing system files.
+Final: implementation complete at 361 added lines. Perl suite: 740 tests pass; standalone tarball: 32 tests pass with expected skips. Full gate passes through final XLL analyzers, then Wine cannot create its socket under read-only /run/user/1000; runtime-directory overrides and wine64 give the same environment failure.
