@@ -24,3 +24,4 @@ Wheel replay passed (6 tests). Perl syntax, POD, and perlcritic passed; perltidy
 - 2026-12-14T21:03:39Z launcher: no commit for 60 s; 883 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/lib/Math/RiceMath/Sampling/Library.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
 Perl formatting is now clean. All 740 in-repository Perl assertions passed, and the standalone tarball passed 32 assertions with repository-only suites skipped. Remaining gate sections are running.
 The remaining gate sections passed MATLAB lint and the first Octave suites. Waiting for the final platform checks before the final complete gate run.
+MATLAB replay passed 7,293 rows with zero differences, and all 40 Excel tests passed. The remaining sections are at XLL validation.
