@@ -18,3 +18,4 @@ Reproduced a corrupt binary archive on git stdout; git archive --output writes a
 The restarted full gate passed prerequisites and lint checks and is rerunning cached Rust tests; the focused CPAN results remain green.
 The restarted gate passed Rust, no_std, documentation, and C checks and reached Go validation again. No new failure has appeared.
 The archive-file fix passed the standalone Go check. WebAssembly replay passed 7,293 rows; the gate has reached Python validation ahead of Perl.
+- 2026-12-14T21:01:37Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
