@@ -113,7 +113,7 @@ pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), 
     Ok(())
 }
 
-/// [`stratified`](crate::stratified) with the words given: lane `i` is
+/// [`stratified`](fn@crate::stratified) with the words given: lane `i` is
 /// `(i + uniform_open(words[i])) / n` with `n = out.len()`.
 ///
 /// The result equals that of `stratified` with a source that returns `words` in order.
