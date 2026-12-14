@@ -46,3 +46,4 @@ The gate retry failed at the same unrelated Git archive pipe. Investigating exec
 Confirmed the launcher Git shim breaks binary archive pipes, while /usr/bin/git produces a valid streamed archive. Running the unchanged gate with an exported shell function selecting system Git for read-only commands. No check is skipped or weakened.
 
 The unchanged gate is running with system Git for its read-only Git operations. Waiting for its final result after resolving the launcher archive-stream issue.
+- 2026-12-14T00:40:41Z launcher: no commit for 61 s; 1446 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
