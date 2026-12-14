@@ -11,6 +11,18 @@ sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave perltidy wine wine64
+# The gate needs cppcheck 2.19.0: the older apt package reports constVariablePointer in smoke.c.
+CPPCHECK_VERSION=2.19.0
+CPPCHECK_SRC="$(mktemp -d)"
+curl -fsSL "https://github.com/danmar/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz" \
+  | tar -xz -C "$CPPCHECK_SRC" --strip-components=1
+cmake -S "$CPPCHECK_SRC" -B "$CPPCHECK_SRC/build" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build "$CPPCHECK_SRC/build" --parallel 2
+cmake --install "$CPPCHECK_SRC/build"
+export PATH="$HOME/.local/bin:$PATH"
+printf '%s\n' "$HOME/.local/bin" >> "${GITHUB_PATH:-/dev/null}"
+test "$(cppcheck --version)" = "Cppcheck ${CPPCHECK_VERSION}"
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
