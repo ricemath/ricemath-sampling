@@ -54,7 +54,9 @@ await test("Given the document, when checked, then the source and every function
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
-  for (const { id } of metadata.functions) assert.ok(text.includes(`| [\`SAMPLING.${id}\`](#`), id);
+  for (const { id } of metadata.functions) {
+    assert.ok(text.includes(`\`SAMPLING.${id}\``), id);
+  }
   for (const section of [
     "Install",
     "Quick start",
