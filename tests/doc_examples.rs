@@ -354,221 +354,308 @@ macro_rules! program {
 /// The README examples, in the order of the README.
 fn readme_examples() -> Vec<(&'static str, (String, String))> {
     vec![
-        ("Quick start", program! {
-            use ricemath_sampling::{RandomSource, normal};
-            struct Counter(u64); // example only: use your own generator
-            impl RandomSource for Counter {
-                fn next_u64(&mut self) -> u64 {
-                    self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-                    self.0
+        (
+            "Quick start",
+            program! {
+                use ricemath_sampling::{RandomSource, normal};
+                struct Counter(u64); // example only: use your own generator
+                impl RandomSource for Counter {
+                    fn next_u64(&mut self) -> u64 {
+                        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                        self.0
+                    }
                 }
-            }
-            fn main() {
+                fn main() {
+                    let mut rng = Counter(1);
+                    let height: f64 = normal(170.0, 8.0, &mut rng).unwrap(); // mean 170, spread 8
+                    println!("{height:.2}");
+                }
+            },
+        ),
+        (
+            "Quick start",
+            program! {
+                use ricemath_sampling::{RandomSource, exponential};
+                struct Zero; // example only: always gives the same bits
+                impl RandomSource for Zero {
+                    fn next_u64(&mut self) -> u64 {
+                        0
+                    }
+                }
+                fn main() {
+                    match exponential(-1.0_f64, &mut Zero) {
+                        Ok(wait) => println!("{wait}"),
+                        Err(error) => println!("{error}"),
+                    }
+                }
+            },
+        ),
+        (
+            "uniform_open",
+            example! {
+                use ricemath_sampling::uniform_open;
+                let x: f64 = uniform_open(0x8000_0000_0000_0000);
+                println!("{x}");
+            },
+        ),
+        (
+            "uniform_fine",
+            example! {
+                use ricemath_sampling::uniform_fine;
                 let mut rng = Counter(1);
-                let height: f64 = normal(170.0, 8.0, &mut rng).unwrap(); // mean 170, spread 8
-                println!("{height:.2}");
-            }
-        }),
-        ("Quick start", program! {
-            use ricemath_sampling::{RandomSource, exponential};
-            struct Zero; // example only: always gives the same bits
-            impl RandomSource for Zero {
-                fn next_u64(&mut self) -> u64 {
-                    0
+                let x: f64 = uniform_fine(&mut rng);
+                println!("{x:.4}");
+            },
+        ),
+        (
+            "uniform_below",
+            example! {
+                use ricemath_sampling::uniform_below;
+                let mut rng = Counter(1);
+                let roll = uniform_below(6, &mut rng).unwrap() + 1; // a die: 1 to 6
+                println!("{roll}");
+            },
+        ),
+        (
+            "shuffle",
+            example! {
+                use ricemath_sampling::shuffle;
+                let mut rng = Counter(1);
+                let mut cards = [1, 2, 3, 4, 5];
+                shuffle(&mut cards, &mut rng).unwrap();
+                println!("{cards:?}");
+            },
+        ),
+        (
+            "exponential",
+            example! {
+                use ricemath_sampling::exponential;
+                let mut rng = Counter(1);
+                let minutes: f64 = exponential(0.5, &mut rng).unwrap(); // 0.5 calls each minute
+                println!("{minutes:.4}");
+            },
+        ),
+        (
+            "weibull",
+            example! {
+                use ricemath_sampling::weibull;
+                let mut rng = Counter(1);
+                let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap(); // wear out, typical 1000 h
+                println!("{hours:.2}");
+            },
+        ),
+        (
+            "gumbel",
+            example! {
+                use ricemath_sampling::gumbel;
+                let mut rng = Counter(1);
+                let flood: f64 = gumbel(5.0, 1.2, &mut rng).unwrap(); // metres
+                println!("{flood:.4}");
+            },
+        ),
+        (
+            "logistic",
+            example! {
+                use ricemath_sampling::logistic;
+                let mut rng = Counter(1);
+                let noise: f64 = logistic(0.0, 1.0, &mut rng).unwrap();
+                println!("{noise:.4}");
+            },
+        ),
+        (
+            "cauchy",
+            example! {
+                use ricemath_sampling::cauchy;
+                let mut rng = Counter(1);
+                let outlier: f64 = cauchy(0.0, 1.0, &mut rng).unwrap();
+                println!("{outlier:.4}");
+            },
+        ),
+        (
+            "pareto",
+            example! {
+                use ricemath_sampling::pareto;
+                let mut rng = Counter(1);
+                let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap(); // never below 100
+                println!("{size:.2}");
+            },
+        ),
+        (
+            "standard_normal",
+            example! {
+                use ricemath_sampling::standard_normal;
+                let mut rng = Counter(1);
+                let z: f32 = standard_normal(&mut rng).unwrap();
+                println!("{z:.4}");
+            },
+        ),
+        (
+            "normal",
+            example! {
+                use ricemath_sampling::normal;
+                let mut rng = Counter(1);
+                let error: f64 = normal(0.0, 0.5, &mut rng).unwrap(); // mean 0, spread 0.5
+                println!("{error:.4}");
+            },
+        ),
+        (
+            "normal_tail",
+            example! {
+                use ricemath_sampling::normal_tail;
+                let mut rng = Counter(1);
+                let x: f64 = normal_tail(3.0, &mut rng).unwrap(); // always 3 or more
+                println!("{x:.4}");
+            },
+        ),
+        (
+            "gamma",
+            example! {
+                use ricemath_sampling::gamma;
+                let mut rng = Counter(1);
+                let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap(); // 3 steps of 2 minutes
+                println!("{minutes:.4}");
+            },
+        ),
+        (
+            "beta",
+            example! {
+                use ricemath_sampling::beta;
+                let mut rng = Counter(1);
+                let rate: f64 = beta(2.0, 8.0, &mut rng).unwrap();
+                println!("{rate:.4}");
+            },
+        ),
+        (
+            "chi_squared",
+            example! {
+                use ricemath_sampling::chi_squared;
+                let mut rng = Counter(1);
+                let x: f64 = chi_squared(4.0, &mut rng).unwrap();
+                println!("{x:.4}");
+            },
+        ),
+        (
+            "student_t",
+            example! {
+                use ricemath_sampling::student_t;
+                let mut rng = Counter(1);
+                let t: f64 = student_t(5.0, &mut rng).unwrap();
+                println!("{t:.4}");
+            },
+        ),
+        (
+            "bernoulli",
+            example! {
+                use ricemath_sampling::bernoulli;
+                let mut rng = Counter(1);
+                let hit = bernoulli(0.25_f64, &mut rng).unwrap(); // true in 1 case of 4
+                println!("{hit}");
+            },
+        ),
+        (
+            "bernoulli_ratio",
+            example! {
+                use ricemath_sampling::bernoulli_ratio;
+                let mut rng = Counter(1);
+                let hit = bernoulli_ratio(3, 7, &mut rng).unwrap(); // true in 3 cases of 7
+                println!("{hit}");
+            },
+        ),
+        (
+            "geometric",
+            example! {
+                use ricemath_sampling::geometric;
+                let mut rng = Counter(1);
+                let failures = geometric(0.2_f64, &mut rng).unwrap(); // success in 1 try of 5
+                println!("{failures}");
+            },
+        ),
+        (
+            "alias_build",
+            example! {
+                use ricemath_sampling::alias_build;
+                let weights = [1_u64, 2, 7];
+                let mut threshold = [0_u64; 3];
+                let mut alias = [0_u32; 3];
+                let mut work = [0_u32; 3];
+                let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+                println!("total {total}, alias {alias:?}");
+            },
+        ),
+        (
+            "alias_sample",
+            example! {
+                use ricemath_sampling::{alias_build, alias_sample};
+                let mut rng = Counter(1);
+                let weights = [1_u64, 2, 7];
+                let mut threshold = [0_u64; 3];
+                let mut alias = [0_u32; 3];
+                let mut work = [0_u32; 3];
+                let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+                let index = alias_sample(&threshold, &alias, total, &mut rng).unwrap();
+                println!("{index}");
+            },
+        ),
+        (
+            "choose_sorted",
+            example! {
+                use ricemath_sampling::choose_sorted;
+                let mut rng = Counter(1);
+                let mut picked = [0_u64; 3];
+                choose_sorted(10, &mut picked, &mut rng).unwrap(); // 3 of 0 to 9
+                println!("{picked:?}");
+            },
+        ),
+        (
+            "reservoir_offer",
+            example! {
+                use ricemath_sampling::reservoir_offer;
+                let mut rng = Counter(1);
+                let mut sample = [0_u64; 3];
+                let mut seen = 0_u64;
+                for item in 1..=10 {
+                    reservoir_offer(&mut sample, &mut seen, item, &mut rng).unwrap();
                 }
-            }
-            fn main() {
-                match exponential(-1.0_f64, &mut Zero) {
-                    Ok(wait) => println!("{wait}"),
-                    Err(error) => println!("{error}"),
+                println!("{sample:?} after {seen} items");
+            },
+        ),
+        (
+            "weighted_reservoir_offer",
+            example! {
+                use ricemath_sampling::weighted_reservoir_offer;
+                let mut rng = Counter(1);
+                let mut items = [0_u64; 2];
+                let mut keys = [0.0_f64; 2];
+                let mut len = 0_usize;
+                for item in 1..=5 {
+                    let weight = item as f64; // a higher number counts more
+                    weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
+                        .unwrap();
                 }
-            }
-        }),
-        ("uniform_open", example! {
-            use ricemath_sampling::uniform_open;
-            let x: f64 = uniform_open(0x8000_0000_0000_0000);
-            println!("{x}");
-        }),
-        ("uniform_fine", example! {
-            use ricemath_sampling::uniform_fine;
-            let mut rng = Counter(1);
-            let x: f64 = uniform_fine(&mut rng);
-            println!("{x:.4}");
-        }),
-        ("uniform_below", example! {
-            use ricemath_sampling::uniform_below;
-            let mut rng = Counter(1);
-            let roll = uniform_below(6, &mut rng).unwrap() + 1; // a die: 1 to 6
-            println!("{roll}");
-        }),
-        ("shuffle", example! {
-            use ricemath_sampling::shuffle;
-            let mut rng = Counter(1);
-            let mut cards = [1, 2, 3, 4, 5];
-            shuffle(&mut cards, &mut rng).unwrap();
-            println!("{cards:?}");
-        }),
-        ("exponential", example! {
-            use ricemath_sampling::exponential;
-            let mut rng = Counter(1);
-            let minutes: f64 = exponential(0.5, &mut rng).unwrap(); // 0.5 calls each minute
-            println!("{minutes:.4}");
-        }),
-        ("weibull", example! {
-            use ricemath_sampling::weibull;
-            let mut rng = Counter(1);
-            let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap(); // wear out, typical 1000 h
-            println!("{hours:.2}");
-        }),
-        ("gumbel", example! {
-            use ricemath_sampling::gumbel;
-            let mut rng = Counter(1);
-            let flood: f64 = gumbel(5.0, 1.2, &mut rng).unwrap(); // metres
-            println!("{flood:.4}");
-        }),
-        ("logistic", example! {
-            use ricemath_sampling::logistic;
-            let mut rng = Counter(1);
-            let noise: f64 = logistic(0.0, 1.0, &mut rng).unwrap();
-            println!("{noise:.4}");
-        }),
-        ("cauchy", example! {
-            use ricemath_sampling::cauchy;
-            let mut rng = Counter(1);
-            let outlier: f64 = cauchy(0.0, 1.0, &mut rng).unwrap();
-            println!("{outlier:.4}");
-        }),
-        ("pareto", example! {
-            use ricemath_sampling::pareto;
-            let mut rng = Counter(1);
-            let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap(); // never below 100
-            println!("{size:.2}");
-        }),
-        ("standard_normal", example! {
-            use ricemath_sampling::standard_normal;
-            let mut rng = Counter(1);
-            let z: f32 = standard_normal(&mut rng).unwrap();
-            println!("{z:.4}");
-        }),
-        ("normal", example! {
-            use ricemath_sampling::normal;
-            let mut rng = Counter(1);
-            let error: f64 = normal(0.0, 0.5, &mut rng).unwrap(); // mean 0, spread 0.5
-            println!("{error:.4}");
-        }),
-        ("normal_tail", example! {
-            use ricemath_sampling::normal_tail;
-            let mut rng = Counter(1);
-            let x: f64 = normal_tail(3.0, &mut rng).unwrap(); // always 3 or more
-            println!("{x:.4}");
-        }),
-        ("gamma", example! {
-            use ricemath_sampling::gamma;
-            let mut rng = Counter(1);
-            let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap(); // 3 steps of 2 minutes
-            println!("{minutes:.4}");
-        }),
-        ("beta", example! {
-            use ricemath_sampling::beta;
-            let mut rng = Counter(1);
-            let rate: f64 = beta(2.0, 8.0, &mut rng).unwrap();
-            println!("{rate:.4}");
-        }),
-        ("chi_squared", example! {
-            use ricemath_sampling::chi_squared;
-            let mut rng = Counter(1);
-            let x: f64 = chi_squared(4.0, &mut rng).unwrap();
-            println!("{x:.4}");
-        }),
-        ("student_t", example! {
-            use ricemath_sampling::student_t;
-            let mut rng = Counter(1);
-            let t: f64 = student_t(5.0, &mut rng).unwrap();
-            println!("{t:.4}");
-        }),
-        ("bernoulli", example! {
-            use ricemath_sampling::bernoulli;
-            let mut rng = Counter(1);
-            let hit = bernoulli(0.25_f64, &mut rng).unwrap(); // true in 1 case of 4
-            println!("{hit}");
-        }),
-        ("bernoulli_ratio", example! {
-            use ricemath_sampling::bernoulli_ratio;
-            let mut rng = Counter(1);
-            let hit = bernoulli_ratio(3, 7, &mut rng).unwrap(); // true in 3 cases of 7
-            println!("{hit}");
-        }),
-        ("geometric", example! {
-            use ricemath_sampling::geometric;
-            let mut rng = Counter(1);
-            let failures = geometric(0.2_f64, &mut rng).unwrap(); // success in 1 try of 5
-            println!("{failures}");
-        }),
-        ("alias_build", example! {
-            use ricemath_sampling::alias_build;
-            let weights = [1_u64, 2, 7];
-            let mut threshold = [0_u64; 3];
-            let mut alias = [0_u32; 3];
-            let mut work = [0_u32; 3];
-            let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-            println!("total {total}, alias {alias:?}");
-        }),
-        ("alias_sample", example! {
-            use ricemath_sampling::{alias_build, alias_sample};
-            let mut rng = Counter(1);
-            let weights = [1_u64, 2, 7];
-            let mut threshold = [0_u64; 3];
-            let mut alias = [0_u32; 3];
-            let mut work = [0_u32; 3];
-            let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-            let index = alias_sample(&threshold, &alias, total, &mut rng).unwrap();
-            println!("{index}");
-        }),
-        ("choose_sorted", example! {
-            use ricemath_sampling::choose_sorted;
-            let mut rng = Counter(1);
-            let mut picked = [0_u64; 3];
-            choose_sorted(10, &mut picked, &mut rng).unwrap(); // 3 of 0 to 9
-            println!("{picked:?}");
-        }),
-        ("reservoir_offer", example! {
-            use ricemath_sampling::reservoir_offer;
-            let mut rng = Counter(1);
-            let mut sample = [0_u64; 3];
-            let mut seen = 0_u64;
-            for item in 1..=10 {
-                reservoir_offer(&mut sample, &mut seen, item, &mut rng).unwrap();
-            }
-            println!("{sample:?} after {seen} items");
-        }),
-        ("weighted_reservoir_offer", example! {
-            use ricemath_sampling::weighted_reservoir_offer;
-            let mut rng = Counter(1);
-            let mut items = [0_u64; 2];
-            let mut keys = [0.0_f64; 2];
-            let mut len = 0_usize;
-            for item in 1..=5 {
-                let weight = item as f64; // a higher number counts more
-                weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
-                    .unwrap();
-            }
-            println!("{items:?} with {len} in use");
-        }),
-        ("stratified", example! {
-            use ricemath_sampling::stratified;
-            let mut rng = Counter(1);
-            let mut points = [0.0_f64; 4];
-            stratified(&mut points, &mut rng).unwrap();
-            println!("{points:.2?}");
-        }),
-        ("latin_hypercube", example! {
-            use ricemath_sampling::latin_hypercube;
-            let mut rng = Counter(1);
-            let mut points = [0.0_f64; 8]; // 4 points, 2 values each
-            let mut perm = [0_u32; 4];
-            latin_hypercube(4, &mut points, &mut perm, &mut rng).unwrap();
-            println!("{points:.2?}");
-        }),
+                println!("{items:?} with {len} in use");
+            },
+        ),
+        (
+            "stratified",
+            example! {
+                use ricemath_sampling::stratified;
+                let mut rng = Counter(1);
+                let mut points = [0.0_f64; 4];
+                stratified(&mut points, &mut rng).unwrap();
+                println!("{points:.2?}");
+            },
+        ),
+        (
+            "latin_hypercube",
+            example! {
+                use ricemath_sampling::latin_hypercube;
+                let mut rng = Counter(1);
+                let mut points = [0.0_f64; 8]; // 4 points, 2 values each
+                let mut perm = [0_u32; 4];
+                latin_hypercube(4, &mut points, &mut perm, &mut rng).unwrap();
+                println!("{points:.2?}");
+            },
+        ),
     ]
 }
 
@@ -602,7 +689,11 @@ fn readme_pairs() -> Vec<(String, String)> {
 fn readme_examples_run_and_print() {
     let tested = readme_examples();
     let pairs = readme_pairs();
-    assert_eq!(pairs.len(), tested.len(), "one tested copy for each example");
+    assert_eq!(
+        pairs.len(),
+        tested.len(),
+        "one tested copy for each example"
+    );
     for ((name, (source, printed)), (code, shown)) in tested.iter().zip(&pairs) {
         assert_eq!(compact_code(code), compact_code(source), "code of {name}");
         assert_eq!(shown.trim_end(), printed.trim_end(), "output of {name}");

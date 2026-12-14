@@ -47,10 +47,18 @@ fn first_line_is_the_crate_name() {
 fn languages_and_description_come_first() {
     let install = heading_at("## Install").expect("## Install");
     let languages = README.find("**Languages:**").expect("Languages line");
-    let intro = README.find("This library makes random numbers").expect("description");
-    assert!(languages < intro && intro < install, "Languages, description, Install");
+    let intro = README
+        .find("This library makes random numbers")
+        .expect("description");
+    assert!(
+        languages < intro && intro < install,
+        "Languages, description, Install"
+    );
     let before = &README[..install];
-    assert!(before.contains("random samples"), "the description says what the crate makes");
+    assert!(
+        before.contains("random samples"),
+        "the description says what the crate makes"
+    );
 }
 
 // Given the README, when its headings are read, then the user sections come in order.
@@ -81,7 +89,10 @@ fn user_sections_are_in_order() {
     assert!(install < add && add < quick, "cargo add is in Install");
     assert!(README.contains("ricemath-sampling = \"0.1\""));
     assert!(README.contains("use ricemath_sampling::{RandomSource, normal};"));
-    assert!(heading_at("## Other languages").is_none(), "the Languages line replaces it");
+    assert!(
+        heading_at("## Other languages").is_none(),
+        "the Languages line replaces it"
+    );
 }
 
 // Given the README, when each root function is looked up, then it has a section with all the parts.
@@ -95,7 +106,10 @@ fn each_function_has_a_full_section() {
         let heading = format!("### `{name}`");
         let at = heading_at(&heading).unwrap_or_else(|| panic!("no section for {name}"));
         assert!(functions < at && at < errors, "{name} is in Functions");
-        let section = README[at + heading.len()..].split("\n#").next().unwrap_or("");
+        let section = README[at + heading.len()..]
+            .split("\n#")
+            .next()
+            .unwrap_or("");
         for part in [
             "- **In plain words:** ",
             "- **Call:**",
@@ -108,7 +122,10 @@ fn each_function_has_a_full_section() {
         ] {
             assert!(section.contains(part), "section of {name} has no {part:?}");
         }
-        assert!(section.contains(&format!("pub fn {name}")), "{name} has its signature");
+        assert!(
+            section.contains(&format!("pub fn {name}")),
+            "{name} has its signature"
+        );
         assert!(
             README.contains(&format!("[`{name}`](#{name})")),
             "the index links {name}"
@@ -124,7 +141,9 @@ fn release_notes_and_footer() {
     let newest = README.find("### Rust 0.1.1").expect("0.1.1");
     let oldest = README.find("### Rust 0.1.0").expect("0.1.0");
     assert!(newest < oldest, "newest release first");
-    assert!(README.contains("[CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md)"));
+    assert!(README.contains(
+        "[CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md)"
+    ));
     assert!(README.contains("https://github.com/ricemath/ricemath-sampling/issues"));
     assert!(README.contains("[justanyone.com](https://justanyone.com)"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
