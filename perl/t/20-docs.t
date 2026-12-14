@@ -48,6 +48,24 @@ for my $name (@Math::RiceMath::Sampling::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/msx, "document names exported function $name" );
 }
 
+# Given each example block of the Functions section, when it runs alone, then it prints the block after it.
+my @blocks = $doc =~ /```(\w+)\n(.*?)```/gmsx;
+my $count  = 0;
+for ( my $i = 0 ; $i + 3 <= $#blocks ; $i += 2 ) {
+    next if $blocks[$i] ne 'perl' || $blocks[ $i + 2 ] ne 'text' || $blocks[ $i + 1 ] eq $script;
+    $count++;
+    my $file = "$Bin/example_$count.pl";
+    open my $out, '>', $file;
+    print {$out} "use 5.020;\nuse strict;\nuse warnings;\n$blocks[$i + 1]";
+    close $out;
+    open my $run, '-|', $^X, "-I$root/perl/lib", $file;
+    my $got = do { local $/ = undef; <$run> };
+    close $run;
+    unlink $file;
+    is( $got, $blocks[ $i + 3 ], "function example $count prints the shown output" );
+}
+ok( $count >= 27, 'the page has an example for each function' );
+
 done_testing;
 
 1;
