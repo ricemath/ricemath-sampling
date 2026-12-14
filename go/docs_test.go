@@ -162,11 +162,11 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := goFile(t, "README.md")
-	if !strings.HasPrefix(readme, "# sampling\n") {
-		t.Fatal("README.md: must start with # sampling")
+	if !strings.HasPrefix(readme, "# sampling, for Go\n") {
+		t.Fatal("README.md: must start with # sampling, for Go")
 	}
 	pos := 0
-	for _, heading := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence"} {
+	for _, heading := range []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"} {
 		i := strings.Index(readme[pos:], "\n"+heading+"\n")
 		if i < 0 {
 			t.Fatalf("README.md: missing or misplaced section %q", heading)
