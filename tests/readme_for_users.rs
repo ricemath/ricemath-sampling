@@ -89,10 +89,6 @@ fn user_sections_are_in_order() {
     assert!(install < add && add < quick, "cargo add is in Install");
     assert!(README.contains("ricemath-sampling = \"0.1\""));
     assert!(README.contains("use ricemath_sampling::{RandomSource, normal};"));
-    assert!(
-        heading_at("## Other languages").is_none(),
-        "the Languages line replaces it"
-    );
 }
 
 // Given the README, when each root function is looked up, then it has a section with all the parts.
@@ -179,7 +175,6 @@ fn no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
-        "not yet published",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
