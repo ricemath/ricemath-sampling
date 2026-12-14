@@ -55,3 +55,5 @@ The standalone Go archive check passed with system Git. Gate has reached WebAsse
 - 2026-12-14T00:43:13Z launcher: no commit for 61 s; 1599 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
 
 WebAssembly replay, package checks and expanded page tests passed in the full gate. The gate is now checking Python and the remaining language bindings.
+
+Python and Perl checks passed, including 697 Perl tests. MATLAB style and lint checks passed; waiting for the remaining MEX and Excel checks.
