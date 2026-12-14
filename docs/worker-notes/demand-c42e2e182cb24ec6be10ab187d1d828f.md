@@ -25,3 +25,4 @@ Wheel replay passed (6 tests). Perl syntax, POD, and perlcritic passed; perltidy
 Perl formatting is now clean. All 740 in-repository Perl assertions passed, and the standalone tarball passed 32 assertions with repository-only suites skipped. Remaining gate sections are running.
 The remaining gate sections passed MATLAB lint and the first Octave suites. Waiting for the final platform checks before the final complete gate run.
 MATLAB replay passed 7,293 rows with zero differences, and all 40 Excel tests passed. The remaining sections are at XLL validation.
+XLL builds and analyzers passed, but Wine cannot create its server directory under the read-only runtime path. Checking the gate Wine environment so it can use a writable temporary runtime directory.
