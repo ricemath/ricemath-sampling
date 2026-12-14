@@ -99,6 +99,11 @@ int main(void) {
 - **Stream:** items that come one at a time, with unknown total.
 - **Latin hypercube:** a set of points that covers each dimension evenly.
 - **In place:** the function changes your list and does not make a new one.
+- **Covariance:** how two measurements change together. A covariance matrix stores these values in rows and columns.
+- **Row-major:** matrix entries are listed one row at a time.
+- **Positive definite:** a symmetric matrix with positive spread in every nonzero direction.
+- **Point-major:** all coordinates of one point come before those of the next point.
+- **NaN:** a floating-point marker that is not a number.
 - **Degrees of freedom:** a number that sets the shape of a chi-squared or t pattern.
 
 
@@ -142,7 +147,7 @@ int32_t rm_sampling_standard_normal_f32(rm_sampling_next_u64 next_u64, void *ctx
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Most results are between -3 and 3. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -207,7 +212,7 @@ int32_t rm_sampling_normal_f32(float mean, float standard_deviation, rm_sampling
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range.. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -271,7 +276,7 @@ int32_t rm_sampling_normal_tail_f32(float a, rm_sampling_next_u64 next_u64, void
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above `a`. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `a` is not finite, is below 0 or is above 2^32. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -335,7 +340,7 @@ int32_t rm_sampling_exponential_f32(float rate, rm_sampling_next_u64 next_u64, v
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative time. Its average is 1 divided by the rate. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -400,7 +405,7 @@ int32_t rm_sampling_weibull_f32(float shape, float scale, rm_sampling_next_u64 n
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative lifetime. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -465,7 +470,7 @@ int32_t rm_sampling_gumbel_f32(float location, float scale, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -530,7 +535,7 @@ int32_t rm_sampling_logistic_f32(float location, float scale, rm_sampling_next_u
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -595,7 +600,7 @@ int32_t rm_sampling_cauchy_f32(float location, float scale, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. The average of many results does not settle. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -660,7 +665,7 @@ int32_t rm_sampling_pareto_f32(float shape, float scale, rm_sampling_next_u64 ne
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above the scale. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -722,10 +727,10 @@ int32_t rm_sampling_gamma_f32(float shape, float scale, rm_sampling_next_u64 nex
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: result unit.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -790,7 +795,7 @@ int32_t rm_sampling_beta_f32(float a, float b, rm_sampling_next_u64 next_u64, vo
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number from 0 to 1. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -851,10 +856,10 @@ int32_t rm_sampling_chi_squared_f32(float degrees_of_freedom, rm_sampling_next_u
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: none.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative number. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -918,7 +923,7 @@ int32_t rm_sampling_student_t_f32(float degrees_of_freedom, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1096,7 +1101,7 @@ int32_t rm_sampling_bernoulli_f32(float p, rm_sampling_next_u64 next_u64, void *
 **Result:** `int32_t` status: 0 for success; otherwise an error code. true or false. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. 
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1160,7 +1165,7 @@ int32_t rm_sampling_geometric_f32(float p, rm_sampling_next_u64 next_u64, void *
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole number, 0 or more. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1224,7 +1229,7 @@ int32_t rm_sampling_bernoulli_ratio(uint64_t numerator, uint64_t denominator, rm
 **Result:** `int32_t` status: 0 for success; otherwise an error code. true or false. The chance of true is exactly numerator divided by denominator. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The denominator is 0, or the numerator is above the denominator. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1287,7 +1292,7 @@ int32_t rm_sampling_uniform_below(uint64_t n, rm_sampling_next_u64 next_u64, voi
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole number from 0 to n minus 1. Each value has the same chance. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `n` is 0. It also fails if the random source keeps giving bad bits (a source that repeats one value). Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1349,7 +1354,7 @@ int32_t rm_sampling_shuffle_u64(uint64_t *items, size_t items_len, rm_sampling_n
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `items` keeps the same `uint64_t` identifiers, in a random order. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The list length does not fit in a 64-bit count,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1418,7 +1423,7 @@ Limits: out_len <= n. All counts fit uint64_t.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds `out_len` distinct `uint64_t` indices in increasing order. Each is below `n`. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is above `n`,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1488,7 +1493,7 @@ Limits: items_len > 0. Initialise *seen to 0 for a new stream. Before each call 
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `items` holds the updated sample of `uint64_t` identifiers. `*seen` is incremented by one. Keep both between calls. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, or `seen` is at the largest 64-bit number. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1565,7 +1570,7 @@ Limits: items_len > 0; keys_len == items_len; *len <= items_len. Initialise *len
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `items` holds the updated identifiers. `keys` holds nonpositive selection keys, possibly negative infinity. `*len` counts used slots. Keep all three between calls. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. 
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1648,7 +1653,7 @@ Limits: All buffers have the weight count, which is positive and below 2^32. The
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint64_t` weight sum. `threshold` and `alias` hold the prepared table. `work` is scratch space. Keep the table and its sum together. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The weights are empty, too many, or have a sum of 0 or too large. Or a list has the wrong length. Correct the named input or buffer length.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1722,7 +1727,7 @@ Limits: Table arrays have the same positive length below 2^32. Use a table and t
 **Result:** `int32_t` status: 0 for success; otherwise an error code. The number of the chosen item, from 0. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1789,7 +1794,7 @@ Limits: 1 <= out_len < 2^32.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds coordinates in stratum order. Rounding can reach a stratum boundary. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. 
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1861,7 +1866,7 @@ Limits: 1 <= n < 2^32; out_len >= n; out_len is divisible by n; perm_len == n.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds coordinates in point-major order. There are `n` points and `out_len / n` dimensions. `perm` is scratch space. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `n` is outside its range, `out` has the wrong length, or `perm` is not of length `n`. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1932,7 +1937,7 @@ Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same leng
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint32_t` count of positive weights that became zero. `scaled` holds one `uint64_t` weight per input. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights. Correct the named input or buffer length.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -2001,7 +2006,7 @@ Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint64_t` scaled weight sum. `scaled` holds whole-number weights. `threshold` and `alias` form the table. `work` is scratch space. Each buffer has one entry per weight. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights. Correct the named input or buffer length.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -2079,7 +2084,7 @@ Limits: mean: finite, at least 0 and below 2^53 (2^24 for f32).
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole-number event count, 0 or more. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: mean: finite, at least 0 and below 2^53 (2^24 for f32). Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2146,7 +2151,7 @@ Limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole-number count from 0 through n. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2213,7 +2218,7 @@ Limits: population: below 2^32; successes and draws: at most population.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A count from max(0, draws + successes - population) through min(draws, successes). Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: population: below 2^32; successes and draws: at most population. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -2282,7 +2287,7 @@ Limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, fi
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Whole-number counts with sum n, one for each weight. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2355,7 +2360,7 @@ Limits: alpha: nonempty, each finite and positive; output: same length as alpha.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Fractions in [0, 1] with sum 1 within rounding error. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: alpha: nonempty, each finite and positive; output: same length as alpha. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2427,7 +2432,7 @@ Limits: d1 and d2: finite and positive.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative ratio with no unit. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: d1 and d2: finite and positive. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2494,7 +2499,7 @@ Limits: lower and upper: not NaN, may be infinite, lower < upper.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite standard normal value between lower and upper. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.  `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `invalid_input` can name `a` if a standardised tail limit, after mirroring, exceeds 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -2563,7 +2568,7 @@ Limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, ma
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite value between lower and upper, in the unit of mean. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision. `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision. `invalid_input` can name `a` if a standardised tail limit, after mirroring, exceeds 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -2630,7 +2635,7 @@ Limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A row-major lower triangular matrix L such that L times its transpose is the covariance matrix. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries. Correct the named input or buffer length.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -2694,7 +2699,7 @@ Limits: mean: finite nonempty vector; lower: n*n finite entries with positive di
 **Result:** `int32_t` status: 0 for success; otherwise an error code. One value per mean entry, in the unit of that entry. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -2766,7 +2771,7 @@ Limits: output length: 1 through 2^32 - 1.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Coordinates with length 1, within rounding error; no unit. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: output length: 1 through 2^32 - 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -2836,7 +2841,7 @@ Limits: output length: 1 through 2^32 - 1.
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Coordinates with length at most 1, within rounding error; no unit. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: output length: 1 through 2^32 - 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -2908,7 +2913,7 @@ Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n en
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds midpoint coordinates in point-major order. There are `n` points and `out_len / n` dimensions. `perm` is scratch space. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -2980,7 +2985,7 @@ Limits: k and d: positive; k^d: below 2^32; output length: k^d*d.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds `k^d` points, each with `d` coordinates, in point-major order. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. 
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -3049,7 +3054,7 @@ Limits: k: positive 64-bit count.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the initial weight `w`, with no physical unit. Rounding can reach an endpoint.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. 
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -3116,7 +3121,7 @@ Limits: k: positive 64-bit count; w: finite, strictly between 0 and 1.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*w` is the updated weight. `*out` counts skipped items. `*slot` is the index to replace, from 0 through `k - 1`. Keep `w` for the next call. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count; w: finite, strictly between 0 and 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence` (3): a retry limit was reached. Check the random source. `no_value` (2): a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 

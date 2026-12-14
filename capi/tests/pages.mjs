@@ -38,10 +38,15 @@ test('C page has a section and a checked example for every exported function', a
   assert.equal(blocks.length, [...page.matchAll(/^int main\(void\)/gm)].length, 'every complete program has checked output');
   const work = mkdtempSync(join(tmpdir(), 'ricemath-c-page-'));
   try {
+    // Rename only the program entry and fixed callback so all examples can link once.
+    const programs = blocks.map((block, index) =>
+      `#define main example_${index}\n#define next_word next_word_${index}\n${block[1]}\n#undef main\n#undef next_word\n`);
+    const dispatch = blocks.map((_, index) =>
+      `    if (strcmp(argv[1], "${index}") == 0) return example_${index}();`).join('\n');
+    writeFileSync(join(work, 'example.c'), `${programs.join('\n')}\n#include <string.h>\nint main(int argc, char **argv) {\n    if (argc != 2) return 2;\n${dispatch}\n    return 2;\n}\n`);
+    execFileSync('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', join(root, 'capi/include'), join(work, 'example.c'), join(root, 'target/release/libricemath_sampling_capi.a'), '-ldl', '-lpthread', '-lm', '-o', join(work, 'example')], { timeout: 10000 });
     for (const [index, block] of blocks.entries()) {
-      writeFileSync(join(work, 'example.c'), block[1]);
-      execFileSync('cc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', join(root, 'capi/include'), join(work, 'example.c'), join(root, 'target/release/libricemath_sampling_capi.a'), '-ldl', '-lpthread', '-lm', '-o', join(work, 'example')], { timeout: 10000 });
-      const output = execFileSync(join(work, 'example'), { encoding: 'utf8', timeout: 1000 });
+      const output = execFileSync(join(work, 'example'), [String(index)], { encoding: 'utf8', timeout: 1000 });
       assert.equal(output.trimEnd(), block[2], `C example ${index + 1}`);
     }
   } finally {

@@ -86,6 +86,11 @@ console.log(m.f64.uniformOpen(0x8000000000000000n));
 - **Stream:** items that come one at a time, with unknown total.
 - **Latin hypercube:** a set of points that covers each dimension evenly.
 - **In place:** the function changes your list and does not make a new one.
+- **Covariance:** how two measurements change together. A covariance matrix stores these values in rows and columns.
+- **Row-major:** matrix entries are listed one row at a time.
+- **Positive definite:** a symmetric matrix with positive spread in every nonzero direction.
+- **Point-major:** all coordinates of one point come before those of the next point.
+- **NaN:** a floating-point marker that is not a number.
 - **Degrees of freedom:** a number that sets the shape of a chi-squared or t pattern.
 
 
@@ -117,7 +122,7 @@ Array results are new arrays. Inputs are not changed.
 
 **Result:** `number`. Unit: none. A finite number. Most results are between -3 and 3.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -152,7 +157,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range.. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -186,7 +191,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. A number at or above `a`.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `a` is not finite, is below 0 or is above 2^32. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -220,7 +225,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative time. Its average is 1 divided by the rate.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -255,7 +260,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative lifetime.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -290,7 +295,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -325,7 +330,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -360,7 +365,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number. The average of many results does not settle.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -395,7 +400,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: the unit of the location or scale input. A number at or above the scale.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -428,9 +433,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 | `scale` | `number` | result unit | (unit of the result): the time for one event. | finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
-**Result:** `number`. Unit: the unit of the location or scale input. A number above 0.
+**Result:** `number`. Unit: the unit of the location or scale input. A nonnegative number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -465,7 +470,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. A number from 0 to 1.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -497,9 +502,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 | `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. | See the stated range and function limits. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
-**Result:** `number`. Unit: none. A number above 0.
+**Result:** `number`. Unit: none. A nonnegative number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -533,7 +538,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. A finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -566,7 +571,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. A number above 0 and below 1. Very small values occur with the right chance.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words.
 
 **Example:**
 
@@ -599,7 +604,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. A number strictly between 0 and 1.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words.
 
 **Example:**
 
@@ -633,7 +638,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. 1 means true; 0 means false. true or false.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. 
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -667,7 +672,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `bigint`. Unit: none. A whole number, 0 or more.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -702,7 +707,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. 1 means true; 0 means false. true or false. The chance of true is exactly numerator divided by denominator.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The denominator is 0, or the numerator is above the denominator. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -736,7 +741,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `bigint`. Unit: none. A whole number from 0 to n minus 1. Each value has the same chance.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `n` is 0. It also fails if the random source keeps giving bad bits (a source that repeats one value). Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -770,7 +775,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `readonly bigint[]`, no unit. A new array with the input items in random order. The input array is unchanged.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The list length does not fit in a 64-bit count,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -807,7 +812,7 @@ Limits: count is a whole number from 0 through n, capped by the module list capa
 
 **Result:** `readonly bigint[]`, no unit. A new array of `count` different indices in increasing order, each below `n`.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is above `n`,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -845,7 +850,7 @@ Limits: items is nonempty. seen is from 0n through 18446744073709551614n. Start 
 
 **Result:** `ReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `seen: bigint` is the previous count plus one. Pass both fields to the next call.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, or `seen` is at the largest 64-bit number. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -885,7 +890,7 @@ Limits: items is nonempty; keys has the same length; len is a whole number from 
 
 **Result:** `WeightedReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `keys: readonly number[]` holds its selection keys. `len: number` counts used slots. Pass all fields to the next call.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. 
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -920,7 +925,7 @@ Limits: Weights are nonempty with fewer than 2^32 entries; their sum is from 1 t
 
 **Result:** `AliasTable`, no unit. `total: bigint` is the weight sum. `threshold: readonly bigint[]` and `alias: readonly number[]` form the table. `work: readonly number[]` is scratch space. Each array has one entry per weight.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The weights are empty, too many, or have a sum of 0 or too large. Or a list has the wrong length. Correct the named input or buffer length.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -958,7 +963,7 @@ Limits: threshold and alias have the same positive length below 2^32. Each alias
 
 **Result:** `number`. Unit: none. The number of the chosen item, from 0.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -995,7 +1000,7 @@ Limits: count is a positive whole number below 2^32 and within the module list c
 
 **Result:** `readonly number[]`, no unit. A new array of `count` coordinates in stratum order. Rounding can reach a boundary.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. 
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1032,7 +1037,7 @@ Limits: n is a whole number in [1, 2^32). count is a positive multiple of n with
 
 **Result:** `readonly number[]`, no unit. A new array of `count` coordinates in point-major order: all dimensions of the first point, then the next point. There are `n` points and `count / n` dimensions.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `n` is outside its range, `out` has the wrong length, or `perm` is not of length `n`. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1067,7 +1072,7 @@ Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same leng
 
 **Result:** `AliasWeights`, no unit. `lost: number` counts positive input weights that became zero. `scaled: readonly bigint[]` holds the whole-number weights, one per input.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights. Correct the named input or buffer length.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1102,7 +1107,7 @@ Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same
 
 **Result:** `AliasTableFloat`, no unit. `total: bigint` is the scaled weight sum. `scaled: readonly bigint[]` holds the scaled weights. `threshold: readonly bigint[]` and `alias: readonly number[]` form the table. `work: readonly number[]` is scratch space. Each array has one entry per weight. Very small weights can become zero.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights. Correct the named input or buffer length.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1138,7 +1143,7 @@ Limits: mean: finite, at least 0 and below 2^53 (2^24 for f32).
 
 **Result:** `bigint`. Unit: none. A whole-number event count, 0 or more.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite, at least 0 and below 2^53 (2^24 for f32). Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1175,7 +1180,7 @@ Limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1.
 
 **Result:** `bigint`. Unit: none. A whole-number count from 0 through n.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1213,7 +1218,7 @@ Limits: population: below 2^32; successes and draws: at most population.
 
 **Result:** `bigint`. Unit: none. A count from max(0, draws + successes - population) through min(draws, successes).
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: population: below 2^32; successes and draws: at most population. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1251,7 +1256,7 @@ Limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, fi
 
 **Result:** `readonly bigint[]`. Unit: none. Whole-number counts with sum n, one for each weight.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1287,7 +1292,7 @@ Limits: alpha: nonempty, each finite and positive; output: same length as alpha.
 
 **Result:** `readonly number[]`. Unit: none. Fractions in [0, 1] with sum 1 within rounding error.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: alpha: nonempty, each finite and positive; output: same length as alpha. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1324,7 +1329,7 @@ Limits: d1 and d2: finite and positive.
 
 **Result:** `number`. Unit: none. A nonnegative ratio with no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: d1 and d2: finite and positive. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1361,7 +1366,7 @@ Limits: lower and upper: not NaN, may be infinite, lower < upper.
 
 **Result:** `number`. Unit: none. A finite standard normal value between lower and upper.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.  `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `invalid_input` can name `a` if a standardised tail limit, after mirroring, exceeds 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -1400,7 +1405,7 @@ Limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, ma
 
 **Result:** `number`. Unit: the unit of the location or scale input. A finite value between lower and upper, in the unit of mean.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision. `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision. `invalid_input` can name `a` if a standardised tail limit, after mirroring, exceeds 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -1436,7 +1441,7 @@ Limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive
 
 **Result:** `readonly number[]`. Unit: none. A row-major lower triangular matrix L such that L times its transpose is the covariance matrix.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries. Correct the named input or buffer length.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1474,7 +1479,7 @@ Limits: mean: finite nonempty vector; lower: n*n finite entries with positive di
 
 **Result:** `readonly number[]`. Unit: the unit of the location or scale input. One value per mean entry, in the unit of that entry.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
@@ -1510,7 +1515,7 @@ Limits: output length: 1 through 2^32 - 1.
 
 **Result:** `readonly number[]`. Unit: none. Coordinates with length 1, within rounding error; no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: output length: 1 through 2^32 - 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1546,7 +1551,7 @@ Limits: output length: 1 through 2^32 - 1.
 
 **Result:** `readonly number[]`. Unit: none. Coordinates with length at most 1, within rounding error; no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: output length: 1 through 2^32 - 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1583,7 +1588,7 @@ Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n en
 
 **Result:** `readonly number[]`. Unit: none. Point-major coordinates in the unit cube; no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
 
 **Example:**
 
@@ -1620,7 +1625,7 @@ Limits: k and d: positive; k^d: below 2^32; output length: k^d*d.
 
 **Result:** `readonly number[]`. Unit: none. Point-major coordinates in the unit cube; no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. 
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1656,7 +1661,7 @@ Limits: k: positive 64-bit count.
 
 **Result:** `number`. Unit: none. The initial weight w, with no unit; rounding can reach an endpoint.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. 
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input.
 
 **Example:**
 
@@ -1696,7 +1701,7 @@ Limits: k: positive 64-bit count; w: finite, strictly between 0 and 1.
 Fields: `w: number`; `skip: bigint`; `slot: bigint`.
 `w` is the updated weight; `skip` counts items to skip; `slot` is the index to replace. All have no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k: positive 64-bit count; w: finite, strictly between 0 and 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: a parameter or buffer length is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source. `no_value`: a result is outside the number range or a required sum is zero. Use less extreme inputs or double precision.
 
 **Example:**
 
