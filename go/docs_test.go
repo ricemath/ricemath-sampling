@@ -162,11 +162,11 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := goFile(t, "README.md")
-	if !strings.HasPrefix(readme, "# sampling\n") {
-		t.Fatal("README.md: must start with # sampling")
+	if !strings.HasPrefix(readme, "# sampling, for Go\n") {
+		t.Fatal("README.md: must start with # sampling, for Go")
 	}
 	pos := 0
-	for _, heading := range []string{"## Install", "## Example", "## Functions", "## Errors", "## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence"} {
+	for _, heading := range []string{"## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"} {
 		i := strings.Index(readme[pos:], "\n"+heading+"\n")
 		if i < 0 {
 			t.Fatalf("README.md: missing or misplaced section %q", heading)
@@ -229,11 +229,11 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 
 func TestGoDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
-	fenceFree := regexp.MustCompile("(?s)```.*?```")
+	fenceFree := regexp.MustCompile("(?s)```.*?```|`[^`\\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(fenceFree.ReplaceAllString(goFile(t, name), ""), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
