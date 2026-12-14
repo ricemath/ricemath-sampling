@@ -384,6 +384,15 @@ cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_PACK=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R perl/. "$PERL_PACK/"
+(cd "$PERL_PACK" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_PACK/Math-RiceMath-Sampling-v0.1.1.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Sampling-v0.1.1" \
+  && perl Makefile.PL && RICEMATH_SAMPLING_LIB="$OLDPWD/target/release/libricemath_sampling_capi.so" make test)
+rm -rf "$PERL_PACK" "$PERL_UNPACK"
 
 step "MATLAB: generated files match the C header"
 SECONDS=0

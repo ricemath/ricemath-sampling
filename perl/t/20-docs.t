@@ -13,6 +13,8 @@ BEGIN {
     }
 }
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+
 require Math::RiceMath::Sampling;
 
 sub read_text {

@@ -29,6 +29,7 @@ find(
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist\E/}{}msx;
+            return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*)\z}msx;
             push @found, $path;
         },
     },
@@ -41,17 +42,20 @@ for my $path (@listed) {
 
 # Given the crate version, when the module loads, then its version agrees.
 ok( lives { require Math::RiceMath::Sampling; }, 'module loads' );
-open my $cargo, '<', "$dist/../Cargo.toml";
-my $version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
-        $version = $1;
-        last;
+if ( -f "$dist/../Cargo.toml" ) {
+    open my $cargo, '<', "$dist/../Cargo.toml";
+    my $version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
+            $version = $1;
+            last;
+        }
     }
+    close $cargo;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl_version = $Math::RiceMath::Sampling::VERSION ) =~ s/\Av//msx;
+    is( $perl_version, $version, 'Perl and Cargo versions agree' );
 }
-close $cargo;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Sampling::VERSION, $version, 'Perl and Cargo versions agree' );
 
 done_testing;
 

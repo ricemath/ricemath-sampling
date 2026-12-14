@@ -1,0 +1,6 @@
+Revision history for Math-RiceMath-Sampling
+
+v0.1.1  2026-12-14
+    - First CPAN release.
+    - Find the C library on Linux, macOS and Windows.
+    - Use the strict version v0.1.1.
