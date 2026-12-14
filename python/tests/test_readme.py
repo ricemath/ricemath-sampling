@@ -1,6 +1,7 @@
 """Check that python/README.md is correct, runs and is fit for the PyPI page."""
 
 import contextlib
+import importlib
 import io
 import re
 import runpy
@@ -14,11 +15,8 @@ PYPROJECT = (PYTHON_DIR / "pyproject.toml").read_text(encoding="utf-8")
 
 def _blocks() -> list[tuple[str, str | None]]:
     """Return each python block with the text block right after it, or None."""
-    found = []
     pattern = r"```python\n(.*?)```(\n+```text\n(.*?)```)?"
-    for match in re.finditer(pattern, README, re.DOTALL):
-        found.append((match.group(1), match.group(3)))
-    return found
+    return [(m.group(1), m.group(3)) for m in re.finditer(pattern, README, re.DOTALL)]
 
 
 def test_example_output_matches(tmp_path: Path) -> None:
@@ -40,22 +38,37 @@ def test_example_output_matches(tmp_path: Path) -> None:
 def test_section_order() -> None:
     """Keep the top sections in the agreed order."""
     heads = re.findall(r"^## (.+)$", README, re.MULTILINE)
-    order = ["Install", "Quick start", "Functions", "Errors", "Number types",
-             "Accuracy", "Release notes", "Help"]
+    order = [
+        "Install",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
+        "Accuracy",
+        "Release notes",
+        "Help",
+    ]
     assert [h for h in heads if h in order] == order
 
 
 def test_every_function_has_a_section() -> None:
     """Each public function has its own section with the fixed bullets."""
-    import pyrmathsampling
-
-    names = [n for n in pyrmathsampling.__all__ if n[0].islower()]
+    package = importlib.import_module("pyrmathsampling")
+    names = [n for n in package.__all__ if n[0].islower()]
     assert names
     for name in names:
         if name.endswith("_f32") or "centred" in name:
             continue
         assert f"### `{name}`" in README, name
-    for label in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+    for label in (
+        "In plain words",
+        "Call",
+        "Inputs",
+        "Result",
+        "Errors",
+        "Example",
+        "Method",
+    ):
         assert README.count(f"- **{label}:**") >= 30
 
 
