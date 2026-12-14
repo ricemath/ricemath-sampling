@@ -42,7 +42,7 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel in use: `"scalar"`, or `"avx2"` with the cargo feature `simd` on an
-/// x86_64 processor with AVX2 (with `std`), unless [`force_scalar_kernel`] chose scalar.
+/// `x86_64` processor with AVX2 (with `std`), unless [`force_scalar_kernel`] chose scalar.
 ///
 /// # Usage
 ///

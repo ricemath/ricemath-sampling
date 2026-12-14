@@ -9,14 +9,13 @@
 use crate::Float;
 use crate::batch::kernel::CHUNK;
 use core::arch::x86_64::{
-    __m128i, __m256, __m256d, __m256i, _mm_add_epi32, _mm_cvtpd_ps, _mm_cvtss_f32,
-    _mm_set_sd, _mm_set1_epi32, _mm_setr_epi32, _mm256_add_epi32, _mm256_add_epi64,
-    _mm256_add_pd, _mm256_add_ps, _mm256_castsi256_pd,
-    _mm256_castsi256_si128, _mm256_cvtepi32_pd, _mm256_cvtepi32_ps, _mm256_div_pd, _mm256_div_ps,
-    _mm256_loadu_si256, _mm256_mul_pd, _mm256_mul_ps, _mm256_or_si256,
-    _mm256_permutevar8x32_epi32, _mm256_set_m128i, _mm256_set1_epi32, _mm256_set1_epi64x,
-    _mm256_set1_pd, _mm256_set1_ps, _mm256_setr_epi32, _mm256_slli_epi64, _mm256_srli_epi64,
-    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd,
+    __m128i, __m256, __m256d, __m256i, _mm_add_epi32, _mm_cvtpd_ps, _mm_cvtss_f32, _mm_set_sd,
+    _mm_set1_epi32, _mm_setr_epi32, _mm256_add_epi32, _mm256_add_epi64, _mm256_add_pd,
+    _mm256_add_ps, _mm256_castsi256_pd, _mm256_castsi256_si128, _mm256_cvtepi32_pd,
+    _mm256_cvtepi32_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_si256, _mm256_mul_pd,
+    _mm256_mul_ps, _mm256_or_si256, _mm256_permutevar8x32_epi32, _mm256_set_m128i,
+    _mm256_set1_epi32, _mm256_set1_epi64x, _mm256_set1_pd, _mm256_set1_ps, _mm256_setr_epi32,
+    _mm256_slli_epi64, _mm256_srli_epi64, _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd,
 };
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -42,7 +41,10 @@ fn open4(v: __m256i) -> __m256d {
         _mm256_castsi256_pd(_mm256_or_si256(j, _mm256_set1_epi64x(MAGIC_BITS))),
         _mm256_castsi256_pd(_mm256_set1_epi64x(MAGIC_BITS)),
     );
-    let odd = _mm256_add_pd(_mm256_mul_pd(as_f64, _mm256_set1_pd(2.0)), _mm256_set1_pd(1.0));
+    let odd = _mm256_add_pd(
+        _mm256_mul_pd(as_f64, _mm256_set1_pd(2.0)),
+        _mm256_set1_pd(1.0),
+    );
     _mm256_mul_pd(odd, _mm256_set1_pd(f64::from_bits(0x3CA0_0000_0000_0000)))
 }
 
@@ -59,7 +61,10 @@ fn odd4(v: __m256i) -> __m128i {
 #[target_feature(enable = "avx2")]
 fn open8(a: __m256i, b: __m256i) -> __m256 {
     let odd = _mm256_set_m128i(odd4(b), odd4(a));
-    _mm256_mul_ps(_mm256_cvtepi32_ps(odd), _mm256_set1_ps(f32::from_bits(0x3380_0000)))
+    _mm256_mul_ps(
+        _mm256_cvtepi32_ps(odd),
+        _mm256_set1_ps(f32::from_bits(0x3380_0000)),
+    )
 }
 
 #[target_feature(enable = "avx2")]
@@ -77,8 +82,9 @@ unsafe fn open_f64(words: &[u64], buf: &mut [f64; CHUNK]) -> usize {
     for (w, o) in words.chunks_exact(4).zip(buf.chunks_exact_mut(4)) {
         // SAFETY: `w` has 4 words (32 bytes); the load has no alignment need.
         let v = unsafe { _mm256_loadu_si256(w.as_ptr().cast()) };
+        let lanes = open4(v);
         // SAFETY: `o` has 4 `f64` (32 bytes); the store has no alignment need.
-        unsafe { _mm256_storeu_pd(o.as_mut_ptr(), open4(v)) };
+        unsafe { _mm256_storeu_pd(o.as_mut_ptr(), lanes) };
     }
     words.len() & !3
 }
@@ -96,8 +102,9 @@ unsafe fn open_f32(words: &[u64], buf: &mut [f32; CHUNK]) -> usize {
         let a = unsafe { _mm256_loadu_si256(lo.as_ptr().cast()) };
         // SAFETY: `hi` has 4 words (32 bytes); the load has no alignment need.
         let b = unsafe { _mm256_loadu_si256(hi.as_ptr().cast()) };
+        let lanes = open8(a, b);
         // SAFETY: `o` has 8 `f32` (32 bytes); the store has no alignment need.
-        unsafe { _mm256_storeu_ps(o.as_mut_ptr(), open8(a, b)) };
+        unsafe { _mm256_storeu_ps(o.as_mut_ptr(), lanes) };
     }
     words.len() & !7
 }
@@ -116,8 +123,8 @@ unsafe fn strat_f64(words: &[u64], buf: &mut [f64; CHUNK], first: i32, den: f64)
         // SAFETY: `w` has 4 words (32 bytes); the load has no alignment need.
         let v = unsafe { _mm256_loadu_si256(w.as_ptr().cast()) };
         let sum = _mm256_add_pd(_mm256_cvtepi32_pd(index), open4(v));
-        // SAFETY: `o` has 4 `f64` (32 bytes); the store has no alignment need.
         let quotient = _mm256_div_pd(sum, den);
+        // SAFETY: `o` has 4 `f64` (32 bytes); the store has no alignment need.
         unsafe { _mm256_storeu_pd(o.as_mut_ptr(), quotient) };
         index = _mm_add_epi32(index, step);
     }
@@ -145,7 +152,8 @@ unsafe fn strat_f32(words: &[u64], buf: &mut [f32; CHUNK], first: i32, den: f64)
         let b = unsafe { _mm256_loadu_si256(hi.as_ptr().cast()) };
         let sum = _mm256_add_ps(_mm256_cvtepi32_ps(index), open8(a, b));
         // SAFETY: `o` has 8 `f32` (32 bytes); the store has no alignment need.
-        unsafe { _mm256_storeu_ps(o.as_mut_ptr(), _mm256_div_ps(sum, den)) };
+        let quotient = _mm256_div_ps(sum, den);
+        unsafe { _mm256_storeu_ps(o.as_mut_ptr(), quotient) };
         index = _mm256_add_epi32(index, step);
     }
     words.len() & !7
