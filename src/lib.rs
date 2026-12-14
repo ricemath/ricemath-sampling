@@ -71,7 +71,6 @@ pub use float::Float;
 
 // Root-level functions also remain available through their modules.
 pub use alias::{alias_build, alias_sample};
-pub use batch::{BatchError, batch_kernel, stratified_batch, uniform_open_batch};
 pub use bernoulli::{bernoulli, bernoulli_ratio, geometric};
 pub use gamma::{beta, chi_squared, gamma, student_t};
 pub use inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};

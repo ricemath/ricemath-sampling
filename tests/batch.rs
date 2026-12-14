@@ -1,10 +1,8 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 #![cfg(test)]
 
-use ricemath_sampling::{
-    BatchError, Error, Float, RandomSource, batch_kernel, stratified, stratified_batch,
-    uniform_open, uniform_open_batch,
-};
+use ricemath_sampling::batch::{BatchError, batch_kernel, stratified_batch, uniform_open_batch};
+use ricemath_sampling::{Error, Float, RandomSource, stratified, uniform_open};
 
 const LANES: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
