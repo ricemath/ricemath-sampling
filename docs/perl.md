@@ -27,7 +27,20 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The module is not on CPAN, and no package registry has it. Build it from a checkout of the repository.
+Install the Perl module from CPAN with `cpanm`. The module is on MetaCPAN: [Math::RiceMath::Sampling](https://metacpan.org/pod/Math::RiceMath::Sampling).
+
+```sh
+cpanm Math::RiceMath::Sampling
+```
+
+The module needs the C library `ricemath-sampling-capi`. Download a prebuilt library from the [GitHub releases page](https://github.com/ricemath/ricemath-sampling/releases) for your platform. Then either:
+
+- set the environment variable `RICEMATH_SAMPLING_LIB` to the absolute path of the library, or
+- install the library in a system library directory.
+
+The loader reads `RICEMATH_SAMPLING_LIB` first. Then it looks in the system library path.
+
+To build the module from source, follow the steps below.
 
 - Perl 5.20 or later, with 64-bit unsigned integers.
 - FFI::Platypus 2.00 or later. It is the only runtime dependency outside the Perl standard library.
