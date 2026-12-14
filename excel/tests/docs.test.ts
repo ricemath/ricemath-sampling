@@ -56,15 +56,20 @@ await test("Given the document, when checked, then the source and every function
   ) as { functions: { id: string }[] };
   for (const { id } of metadata.functions) assert.ok(text.includes(`| \`SAMPLING.${id}\` |`), id);
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(text.includes(`## ${section}\n`), section);
+  }
+  for (const section of ["Status", "How it works", "Lint and tests", "Example source"]) {
+    assert.ok(text.includes(`### ${section}\n`), section);
   }
   assert.match(text, /owner steps/i);
   assert.ok(!text.includes("TO" + "DO"));
