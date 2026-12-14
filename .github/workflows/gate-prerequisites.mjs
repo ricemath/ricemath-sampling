@@ -494,3 +494,33 @@ test("the release workflow publishes by tag through trusted publishing only", ()
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
 });
+
+test("the setup script provides every tool that the gate needs", () => {
+  // Given the gate tool list, when gate-setup.sh is read, then each tool has a provider.
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const image = new Set("c++ cc g++ gcc node perl prove python3 cargo rustup go".split(" "));
+  const provider = {
+    "clang-tidy": "clang-tidy",
+    cppcheck: "CPPCHECK_VERSION=",
+    gofumpt: "gofumpt@",
+    goimports: "goimports@",
+    staticcheck: "staticcheck@",
+    "golangci-lint": "golangci-lint",
+    mh_lint: "miss_hit==",
+    mh_metric: "miss_hit==",
+    mh_style: "miss_hit==",
+    mkoctfile: "octave-dev",
+    octave: "octave",
+    perlcritic: "libperl-critic-perl",
+    perltidy: "perltidy",
+    ruff: "ruff==",
+    tsc: "typescript@",
+    wine: "wine",
+    "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  };
+  for (const name of tools) {
+    if (image.has(name)) continue;
+    assert.ok(provider[name], `no provider is listed for tool ${name}`);
+    assert.ok(setup.includes(provider[name]), `gate-setup.sh does not install tool ${name}`);
+  }
+});
