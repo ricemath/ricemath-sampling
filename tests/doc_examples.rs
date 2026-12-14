@@ -299,8 +299,8 @@ fn guide_uniform_exactness() {
 // what it prints. `readme_examples_run_and_print` compares both with README.md, in the same order.
 // The code of the macros after this line is the only place where `println!` is replaced.
 
-use ricemath_sampling::RandomSource;
 use core::cell::RefCell;
+use ricemath_sampling::RandomSource;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -353,6 +353,15 @@ macro_rules! program {
 
 /// The README examples, in the order of the README.
 fn readme_examples() -> Vec<(&'static str, (String, String))> {
+    let mut all = readme_examples_1();
+    all.extend(readme_examples_2());
+    all.extend(readme_examples_3());
+    all.extend(readme_examples_4());
+    all.extend(readme_examples_5());
+    all
+}
+
+fn readme_examples_1() -> Vec<(&'static str, (String, String))> {
     vec![
         (
             "Quick start",
@@ -611,6 +620,11 @@ fn readme_examples_4() -> Vec<(&'static str, (String, String))> {
                 println!("{index}");
             },
         ),
+    ]
+}
+
+fn readme_examples_5() -> Vec<(&'static str, (String, String))> {
+    vec![
         (
             "choose_sorted",
             example! {

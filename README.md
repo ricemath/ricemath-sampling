@@ -1024,8 +1024,9 @@ let mut rng = Counter(1);
 let mut items = [0_u64; 2];
 let mut keys = [0.0_f64; 2];
 let mut len = 0_usize;
-for item in 1..=5 {
-    let weight = item as f64; // a higher number counts more
+for item in 1_u32..=5 {
+    let weight = f64::from(item); // a higher number counts more
+    let item = u64::from(item);
     weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
         .unwrap();
 }
