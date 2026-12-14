@@ -12,3 +12,4 @@ Full gate continues through Rust checks with no failure reported; total implemen
 Gate remains active in Rust verification; no failures so far. Waiting for its standalone Perl tarball and remaining integration checks.
 Gate passed Rust and Go checks and reached Python package verification; the previously failing wheel step is next.
 The previously failing Python wheel step passed. Perl syntax, POD, perlcritic and perltidy checks passed; gate is running the distribution checks.
+Standalone tarball check passed in the gate. Independent CPAN::Meta validation confirms spec 2, author, dual license and resource links.
