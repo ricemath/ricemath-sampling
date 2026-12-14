@@ -60,3 +60,7 @@ Python and Perl checks passed, including 697 Perl tests. MATLAB style and lint c
 
 MATLAB and Octave tests passed. The full gate is running its final add-in checks. All requested page content and replay tests are complete.
 - 2026-12-14T00:46:49Z launcher: no commit for 62 s; 1814 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
+
+Excel tests passed (38 tests), and the add-in build passed. Waiting for the final XLL checks and GATE GREEN.
+
+XLL static and cross builds passed with warnings treated as errors. Final XLL analysis and runtime checks are in progress.
