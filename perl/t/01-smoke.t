@@ -16,15 +16,18 @@ BEGIN {
 require Math::RiceMath::Sampling::Library;
 
 # Given each platform name, when the file names are read, then they match the platform.
-is(
-    [ Math::RiceMath::Sampling::Library::file_names('MSWin32') ],
+is( [ Math::RiceMath::Sampling::Library::file_names('MSWin32') ],
     [qw(ricemath_sampling_capi.dll libricemath_sampling_capi.dll)],
     'Windows names'
 );
 is( [ Math::RiceMath::Sampling::Library::file_names('darwin') ],
-    ['libricemath_sampling_capi.dylib'], 'macOS name' );
+    ['libricemath_sampling_capi.dylib'],
+    'macOS name'
+);
 is( [ Math::RiceMath::Sampling::Library::file_names('linux') ],
-    ['libricemath_sampling_capi.so'], 'Linux name' );
+    ['libricemath_sampling_capi.so'],
+    'Linux name'
+);
 
 # Given a missing RICEMATH_SAMPLING_LIB, when the library is sought, then LibraryNotFound names it.
 my $error = dies {
