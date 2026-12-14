@@ -11,3 +11,4 @@ License word comparison found a wrapped hyphen in a filename; regenerated from a
 Full gate continues through Rust checks with no failure reported; total implementation additions are 377 lines and the notes currently add 10 lines.
 Gate remains active in Rust verification; no failures so far. Waiting for its standalone Perl tarball and remaining integration checks.
 Gate passed Rust and Go checks and reached Python package verification; the previously failing wheel step is next.
+The previously failing Python wheel step passed. Perl syntax, POD, perlcritic and perltidy checks passed; gate is running the distribution checks.
