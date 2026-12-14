@@ -22,7 +22,7 @@ test('C page has a section and a checked example for every exported function', a
     assert.ok(index > previous, `section ${section} follows the previous section`);
     previous = index;
   }
-  const blocks = [...page.matchAll(/```c\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  const blocks = [...page.matchAll(/```c\n((?:(?!\n```)[\s\S])*?)\n```\n\n```text\n((?:(?!\n```)[\s\S])*?)\n```/g)];
   assert.ok(blocks.length >= 50, 'every function and both quick starts have checked output');
   const work = mkdtempSync(join(tmpdir(), 'ricemath-c-page-'));
   try {

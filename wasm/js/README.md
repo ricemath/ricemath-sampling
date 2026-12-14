@@ -31,7 +31,10 @@ console.log(m.f64.uniformBelow(10n, words));
 ```
 
 ```text
-OUTPUT_PENDING
+0.1.1
+1.6004459762362668
+0.46402251474585177
+6n
 ```
 
 This program shows an input error:
@@ -49,7 +52,7 @@ try {
 ```
 
 ```text
-OUTPUT_PENDING
+257 invalid_input rate
 ```
 
 Browser: `load()` fetches `sampling.wasm` next to `sampling.js`. If your bundler moves it,
@@ -65,7 +68,7 @@ console.log(m.f64.uniformOpen(0x8000000000000000n));
 ```
 
 ```text
-OUTPUT_PENDING
+0.5000000000000001
 ```
 
 - **Random source:** the part that gives raw random bits. You supply it. The library turns the bits into useful numbers.
@@ -126,7 +129,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+1.6004459762362668
 ```
 
 **Method:** Ziggurat method: cut the bell into 256 layers and pick a layer. A short exact step handles the far tail.
@@ -161,7 +164,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+15.200891952472533
 ```
 
 **Method:** Draws a standard normal number, then multiplies by the spread and adds the centre.
@@ -195,7 +198,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+2.0559167076527474
 ```
 
 **Method:** Rejection method: draw candidates from a simple shape and keep one with the right chance.
@@ -229,7 +232,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.46402251474585177
 ```
 
 **Method:** Turns a uniform number into a time with the inverse of the cumulative chance.
@@ -264,7 +267,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+2.890052813604854
 ```
 
 **Method:** Turns a uniform number into a lifetime with the inverse of the cumulative chance.
@@ -299,7 +302,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+11.374069845715711
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -334,7 +337,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+10.849959083317302
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -369,7 +372,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+10.682466790001213
 ```
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
@@ -404,7 +407,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+1.36253691826693
 ```
 
 **Method:** Turns a uniform number into a size with the inverse of the cumulative chance.
@@ -439,7 +442,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+4.704250117917177
 ```
 
 **Method:** Marsaglia and Tsang style rejection from a normal number and a uniform number.
@@ -474,7 +477,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.430349958706754
 ```
 
 **Method:** Draws two gamma numbers and divides the first by their sum.
@@ -508,7 +511,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+9.408500235834355
 ```
 
 **Method:** Draws a gamma number and doubles it.
@@ -542,7 +545,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+2.130408500136617
 ```
 
 **Method:** Divides a normal number by the square root of a scaled chi-squared number.
@@ -575,7 +578,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.8737203903860491
 ```
 
 **Method:** Draws bits again to add detail, so tiny values keep their true chance.
@@ -608,7 +611,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.5000000000000001
 ```
 
 **Method:** Turns the bits into a fraction with exact spacing.
@@ -642,7 +645,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0
 ```
 
 **Method:** Compares random bits with the exact binary value of `p`.
@@ -676,7 +679,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+"0n"
 ```
 
 **Method:** Turns a uniform number into a count with the inverse of the cumulative chance.
@@ -711,7 +714,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0
 ```
 
 **Method:** Picks a whole number below the denominator and tests if it is below the numerator.
@@ -745,7 +748,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+"6n"
 ```
 
 **Method:** Throws away bits that would favour some values, so the result has no bias.
@@ -779,7 +782,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+["1n","3n","2n"]
 ```
 
 **Method:** Fisher and Yates method: go through the list and swap each item with a random earlier place.
@@ -814,7 +817,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+["4n","5n","6n"]
 ```
 
 **Method:** Floyd method: it gives each group of k the same chance.
@@ -853,7 +856,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"items":["1n","3n"],"seen":"3n"}
 ```
 
 **Method:** Algorithm R: fill the places first, then replace a random place with a falling chance.
@@ -894,7 +897,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"items":["7n","0n"],"keys":[-0.06749743698925714,0],"len":1}
 ```
 
 **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
@@ -930,7 +933,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"total":"6n","threshold":["3n","6n","6n"],"alias":[2,1,2],"work":[0,2,1]}
 ```
 
 **Method:** Walker and Vose alias method with whole numbers, so there is no rounding.
@@ -967,7 +970,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+1
 ```
 
 **Method:** Picks a random table place, then keeps it or takes its alias, with exact whole-number tests.
@@ -1001,7 +1004,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.20601132958329826,0.5824802602573661,0.8604344076069513]
 ```
 
 **Method:** Draws one random point in each part, then mixes the order.
@@ -1036,7 +1039,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.37372039038604915,0.37372039038604915,0.790651611410427,0.790651611410427]
 ```
 
 **Method:** Mixes the order of the parts in each dimension and draws a random point inside each part.
@@ -1074,7 +1077,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"lost":0,"scaled":["2305843009213693952n","4611686018427387904n","6917529027641081856n"]}
 ```
 
 **Method:** Splits binary weights into integer parts and chooses a common power of two.
@@ -1109,7 +1112,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"total":"13835058055282163712n","scaled":["2305843009213693952n","4611686018427387904n","6917529027641081856n"],"threshold":["6917529027641081856n","13835058055282163712n","13835058055282163712n"],"alias":[2,1,2],"work":[0,2,1]}
 ```
 
 **Method:** Scales weights to whole numbers, then uses the Walker and Vose alias method.
@@ -1145,7 +1148,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+"20n"
 ```
 
 **Method:** Splits the count with gamma samples, then counts exponential arrivals.
@@ -1182,7 +1185,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+"0n"
 ```
 
 **Method:** Splits with beta samples, then uses Bernoulli trials.
@@ -1220,7 +1223,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+"0n"
 ```
 
 **Method:** Uses exact whole-number trials without replacement.
@@ -1258,7 +1261,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+["0n","0n","10n"]
 ```
 
 **Method:** Draws successive conditional binomial counts.
@@ -1294,7 +1297,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.25297641435395035,0.33486241131753475,0.4121611743285149]
 ```
 
 **Method:** Draws one gamma value per shape and divides each by their sum.
@@ -1331,7 +1334,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+1.2275606248749398
 ```
 
 **Method:** Divides two chi-squared samples after scaling by their degrees of freedom.
@@ -1368,7 +1371,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.23606797749978958
 ```
 
 **Method:** Uses rejection from a uniform interval, a normal sample or a normal tail.
@@ -1407,7 +1410,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+12.47213595499958
 ```
 
 **Method:** Scales a standard normal sample restricted to the transformed limits.
@@ -1443,7 +1446,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[2,0,1,1.4142135623730951]
 ```
 
 **Method:** Uses Cholesky factorisation to obtain a lower triangular matrix.
@@ -1481,7 +1484,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[13.200891952472533,20.742841015895575]
 ```
 
 **Method:** Computes mean + L z from independent standard normal values z.
@@ -1517,7 +1520,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.8600566079576208,-0.46086454907576146,-0.21887553201220683]
 ```
 
 **Method:** Divides a vector of independent normal values by its length.
@@ -1553,7 +1556,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.7325959108261891,-0.39256425794974525,-0.18643809982790163]
 ```
 
 **Method:** Scales a random unit direction by U^(1/d).
@@ -1590,7 +1593,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.25,0.25,0.75,0.75]
 ```
 
 **Method:** Permutes the midpoint values (2*j + 1)/(2*n) in each dimension.
@@ -1627,7 +1630,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+[0.3090169943749474,0.37372039038604915,0.2906516114104269,0.8090169943749475,0.8737203903860491,0.2906516114104269,0.8090169943749475,0.8737203903860491]
 ```
 
 **Method:** Adds a uniform offset to each cell coordinate and divides by k.
@@ -1663,7 +1666,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+0.9559991153223728
 ```
 
 **Method:** Initialises Algorithm L with W = exp(ln(U)/k).
@@ -1703,7 +1706,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 ```
 
 ```text
-OUTPUT_PENDING
+{"w":0.4779995576611864,"skip":"0n","slot":"1n"}
 ```
 
 **Method:** Uses Algorithm L: a geometric skip, a uniform slot and a multiplicative weight update.
@@ -1734,7 +1737,7 @@ console.log(m.version);
 ```
 
 ```text
-OUTPUT_PENDING
+0.1.1
 ```
 
 **Method:** Instantiates the supplied WebAssembly module.
@@ -1768,7 +1771,7 @@ console.log(m.f64.call('exponential', [2, words]));
 ```
 
 ```text
-OUTPUT_PENDING
+0.46402251474585177
 ```
 
 **Method:** Finds the registered sampler and sends its arguments to the module.
@@ -1797,7 +1800,7 @@ console.log(JSON.stringify(m.f64.latinHypercubeCentred(2, 4, words)));
 ```
 
 ```text
-OUTPUT_PENDING
+[0.25,0.25,0.75,0.75]
 ```
 
 **Method:** Forwards to `latinHypercubeCentered`.

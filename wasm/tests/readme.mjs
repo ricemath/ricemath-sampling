@@ -58,7 +58,7 @@ test('every link starts with https:// and no line names ricemath-sampling-rust',
 });
 
 test('every JavaScript example runs and matches its following output block', async () => {
-  const blocks = [...readme.matchAll(/```js\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
+  const blocks = [...readme.matchAll(/```js\n((?:(?!\n```)[\s\S])*?)\n```\n\n```text\n((?:(?!\n```)[\s\S])*?)\n```/g)];
   assert.ok(blocks.length >= 49, 'all function examples and quick starts have output blocks');
   const work = mkdtempSync(join(tmpdir(), 'ricemath-sampling-readme-'));
   try {
