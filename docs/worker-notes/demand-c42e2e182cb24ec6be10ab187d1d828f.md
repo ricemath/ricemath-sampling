@@ -9,3 +9,4 @@ The unpacked make test reproduced MANIFEST comment/build-product failures and re
 Focused validation passed: perlcritic for all changed tests, tarball distcheck/dist, meta-spec 2 validation, and unpacked make test with and without the C library. Waiting for the full gate.
 - 2026-12-14T20:52:30Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
 The full gate passed the initial Rust test suites and all 48 Rust doctests. It continues through the remaining platform and language checks.
+The gate has passed the standard Rust tests and is completing no_std checks; no additional source changes are needed so far.
