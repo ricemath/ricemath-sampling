@@ -151,8 +151,8 @@ unsafe fn strat_f32(words: &[u64], buf: &mut [f32; CHUNK], first: i32, den: f64)
         // SAFETY: `hi` has 4 words (32 bytes); the load has no alignment need.
         let b = unsafe { _mm256_loadu_si256(hi.as_ptr().cast()) };
         let sum = _mm256_add_ps(_mm256_cvtepi32_ps(index), open8(a, b));
-        // SAFETY: `o` has 8 `f32` (32 bytes); the store has no alignment need.
         let quotient = _mm256_div_ps(sum, den);
+        // SAFETY: `o` has 8 `f32` (32 bytes); the store has no alignment need.
         unsafe { _mm256_storeu_ps(o.as_mut_ptr(), quotient) };
         index = _mm256_add_epi32(index, step);
     }
