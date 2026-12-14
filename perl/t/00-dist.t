@@ -62,10 +62,10 @@ SKIP: {
     }
 }
 
-# Given the CPAN workflow, when it is read, then it triggers on tags and dispatch and gates the upload.
+# Given the CPAN workflow, when its release rules are read, then it builds and tests the tarball and gates upload on tag pushes.
 SKIP: {
     my $workflow = "$dist/../.github/workflows/cpan.yml";
-    skip 'repository checkout required', 6 if !-f $workflow;
+    skip 'repository checkout required', 7 if !-f $workflow;
     open my $yml, '<', $workflow;
     my $text = do { local $/ = undef; <$yml> };
     close $yml;
@@ -73,10 +73,12 @@ SKIP: {
     like( $text, qr/^\s*workflow_dispatch:/msx, 'workflow has a manual trigger' );
     like( $text, qr/^\s*publish:.*?^\s*environment:\s*cpan\b/msx, 'publish job uses environment cpan' );
     like( $text, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Sampling-}msx, 'workflow checks MetaCPAN for duplicates' );
-    like( $text, qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/msx,
-        'publish runs only on a push of a tag' );
+    like( $text, qr/if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs\/tags\/v'.*?startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/msx,
+        'publish runs only on a push of a release tag' );
     my ($publish) = $text =~ /^\s*publish:(.*)\z/msx;
     ok( defined $publish && $publish =~ /cpan-upload\s+-u\s+"\$PAUSE_USER"/msx, 'cpan-upload is in the publish job' );
+    like( $text, qr/cargo build --locked --release -p ricemath-sampling-capi.*?make distcheck.*?make dist.*?tar -xzf.*?make test/msx,
+        'workflow builds the C library and tests the unpacked tarball' );
 }
 
 done_testing;
