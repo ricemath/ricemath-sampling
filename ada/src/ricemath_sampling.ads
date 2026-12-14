@@ -10,7 +10,7 @@ is
    --  A short text of fixed capacity.
    type Text is record
       Length : Natural range 0 .. Max_Text := 0;
-      Data   : String (1 .. Max_Text) := (others => ' ');
+      Data   : String (1 .. Max_Text) := [others => ' '];
    end record;
 
    function To_Text (S : String) return Text
