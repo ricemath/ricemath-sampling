@@ -9,3 +9,4 @@ Full gate is running. License reflow preserves every word; loader retains platfo
 Reduced implementation additions below 400 lines; inventory test still passes after simplifying Cargo version parsing. Verifying bundled license against the repository originals.
 License word comparison found a wrapped hyphen in a filename; regenerated from all three originals with hyphen breaking disabled. Exact-word comparison now passes.
 Full gate continues through Rust checks with no failure reported; total implementation additions are 377 lines and the notes currently add 10 lines.
+Gate remains active in Rust verification; no failures so far. Waiting for its standalone Perl tarball and remaining integration checks.
