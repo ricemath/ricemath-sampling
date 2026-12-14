@@ -1,9 +1,8 @@
 // Test of wasm/js/README.md, the npm page (node --test wasm/tests/readme.mjs).
 // Executes all paired JavaScript and output blocks. The browser fetch is replayed with local bytes.
-// Runs the first "## Example (Node)" code block against sampling.js and the built .wasm file, and
-// compares the output with the "// Output:" comment lines of the block. Checks the section order,
-// that every link starts with https:// and that no line names the old repository name.
+// Checks section order, function coverage and absolute or internal links.
 // The .wasm file: wasm/js/sampling.wasm, else RICEMATH_SAMPLING_WASM, else target/wasm/sampling.wasm.
+import '../../capi/tests/pages.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -58,9 +57,25 @@ test('every link starts with https:// and no line names ricemath-sampling-rust',
   assert.ok(readme.includes('https://github.com/ricemath/ricemath-sampling/blob/main/docs/wasm.md'));
 });
 
+// Given the declarations, when the page is checked, then each function has all reference fields.
+test('every declared JavaScript function has a complete reference section', () => {
+  const declarations = readFileSync(join(js, 'sampling.d.ts'), 'utf8');
+  const names = [...declarations.matchAll(/^  (\w+)\([^\n]*\): [^\n]+;/gm)].map((m) => m[1]);
+  names.push('load');
+  for (const name of names) {
+    const section = readme.split(`### \`${name}\`\n`)[1]?.split(/\n#{2,3} /)[0];
+    assert.ok(section, `missing section ${name}`);
+    for (const field of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert.ok(section.includes(`**${field}:**`), `${name}: missing ${field}`);
+    }
+    assert.ok(section.includes('| Meaning | Limits |'), `${name}: input table`);
+    assert.match(section, /```js\n[^]*?\n```\n\n```text\n/, `${name}: checked example`);
+  }
+});
+
 test('every JavaScript example runs and matches its following output block', async () => {
   const blocks = [...readme.matchAll(/```js\n((?:(?!\n```)[\s\S])*?)\n```\n\n```text\n((?:(?!\n```)[\s\S])*?)\n```/g)];
-  assert.ok(blocks.length >= 49, 'all function examples and quick starts have output blocks');
+  assert.equal(blocks.length, [...readme.matchAll(/^```js$/gm)].length, 'every JavaScript code block has a checked output');
   const work = mkdtempSync(join(tmpdir(), 'ricemath-sampling-readme-'));
   try {
     copyFileSync(join(js, 'sampling.js'), join(work, 'sampling.js'));
@@ -82,5 +97,3 @@ test('every JavaScript example runs and matches its following output block', asy
     await rm(work, { recursive: true });
   }
 });
-
-import '../../capi/tests/pages.mjs';

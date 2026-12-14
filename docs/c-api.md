@@ -134,10 +134,10 @@ int32_t rm_sampling_standard_normal_f32(rm_sampling_next_u64 next_u64, void *ctx
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Most results are between -3 and 3. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -197,12 +197,12 @@ int32_t rm_sampling_normal_f32(float mean, float standard_deviation, rm_sampling
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `standard_deviation` | `double` | result unit | (same unit): the spread. Allowed: finite and 0 or more. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `mean` | `double` | result unit | (any unit): the centre. | any finite number. |
+| `standard_deviation` | `double` | result unit | (same unit): the spread. | finite and 0 or more. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -262,11 +262,11 @@ int32_t rm_sampling_normal_tail_f32(float a, rm_sampling_next_u64 next_u64, void
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` | none | (same unit as the result, in standard deviations): the limit. Allowed: finite, from 0 to 2^32. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `a` | `double` | none | (same unit as the result, in standard deviations): the limit. | finite, from 0 to 2^32. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above `a`. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -326,11 +326,11 @@ int32_t rm_sampling_exponential_f32(float rate, rm_sampling_next_u64 next_u64, v
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rate` | `double` | inverse time | (events per unit of time): how often events come. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `rate` | `double` | inverse time | (events per unit of time): how often events come. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative time. Its average is 1 divided by the rate. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -390,12 +390,12 @@ int32_t rm_sampling_weibull_f32(float shape, float scale, rm_sampling_next_u64 n
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `double` | none | (no unit): below 1 means early failures, above 1 means wear out. Allowed: finite and above 0. |
-| `scale` | `double` | result unit | (same unit as the result): a typical lifetime. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `shape` | `double` | none | (no unit): below 1 means early failures, above 1 means wear out. | finite and above 0. |
+| `scale` | `double` | result unit | (same unit as the result): a typical lifetime. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative lifetime. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -455,12 +455,12 @@ int32_t rm_sampling_gumbel_f32(float location, float scale, rm_sampling_next_u64
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `double` | result unit | (any unit): the most likely value. Allowed: any finite number. |
-| `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `location` | `double` | result unit | (any unit): the most likely value. | any finite number. |
+| `scale` | `double` | result unit | (same unit): the spread. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -520,12 +520,12 @@ int32_t rm_sampling_logistic_f32(float location, float scale, rm_sampling_next_u
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `location` | `double` | result unit | (any unit): the centre. | any finite number. |
+| `scale` | `double` | result unit | (same unit): the spread. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -585,12 +585,12 @@ int32_t rm_sampling_cauchy_f32(float location, float scale, rm_sampling_next_u64
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `location` | `double` | result unit | (any unit): the centre. | any finite number. |
+| `scale` | `double` | result unit | (same unit): the spread. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. The average of many results does not settle. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -650,12 +650,12 @@ int32_t rm_sampling_pareto_f32(float shape, float scale, rm_sampling_next_u64 ne
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `double` | none | (no unit): a higher value makes huge sizes rarer. Allowed: finite and above 0. |
-| `scale` | `double` | result unit | (same unit as the result): the smallest possible size. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `shape` | `double` | none | (no unit): a higher value makes huge sizes rarer. | finite and above 0. |
+| `scale` | `double` | result unit | (same unit as the result): the smallest possible size. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above the scale. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -715,12 +715,12 @@ int32_t rm_sampling_gamma_f32(float shape, float scale, rm_sampling_next_u64 nex
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `double` | none | (no unit): how many events, can be a fraction. Allowed: finite and above 0. |
-| `scale` | `double` | result unit | (unit of the result): the time for one event. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `shape` | `double` | none | (no unit): how many events, can be a fraction. | finite and above 0. |
+| `scale` | `double` | result unit | (unit of the result): the time for one event. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -780,12 +780,12 @@ int32_t rm_sampling_beta_f32(float a, float b, rm_sampling_next_u64 next_u64, vo
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `double` | none | (no unit): the first shape. Allowed: finite and above 0. |
-| `b` | `double` | none | (no unit): the second shape. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `a` | `double` | none | (no unit): the first shape. | finite and above 0. |
+| `b` | `double` | none | (no unit): the second shape. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number from 0 to 1. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -845,11 +845,11 @@ int32_t rm_sampling_chi_squared_f32(float degrees_of_freedom, rm_sampling_next_u
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `degrees_of_freedom` | `double` | none | (a count, may be a fraction): how many squares. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `degrees_of_freedom` | `double` | none | (a count, may be a fraction): how many squares. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -909,11 +909,11 @@ int32_t rm_sampling_student_t_f32(float degrees_of_freedom, rm_sampling_next_u64
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `degrees_of_freedom` | `double` | none | (a count, may be a fraction): a low value gives heavier tails. Allowed: finite and above 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `degrees_of_freedom` | `double` | none | (a count, may be a fraction): a low value gives heavier tails. | finite and above 0. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -973,10 +973,10 @@ int32_t rm_sampling_uniform_fine_f32(rm_sampling_next_u64 next_u64, void *ctx, f
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0 and below 1. Very small values occur with the right chance. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -1036,9 +1036,9 @@ int32_t rm_sampling_uniform_open_f32(uint64_t bits, float *out, rm_sampling_erro
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `bits` | `uint64_t` | none | (64 random bits, any value): the random bits to turn into a number. |
-| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `bits` | `uint64_t` | none | (64 random bits, any value): the random bits to turn into a number. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number strictly between 0 and 1. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -1087,16 +1087,16 @@ int32_t rm_sampling_bernoulli_f32(float p, rm_sampling_next_u64 next_u64, void *
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `double` | none | (chance, no unit): the chance of true. Allowed: finite, from 0 to 1. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `int32_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `p` | `double` | none | (chance, no unit): the chance of true. | finite, from 0 to 1. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `int32_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. true or false. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1151,16 +1151,16 @@ int32_t rm_sampling_geometric_f32(float p, rm_sampling_next_u64 next_u64, void *
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `double` | none | (chance, no unit): the chance of success in one try. Allowed: finite, above 0, up to 1. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `p` | `double` | none | (chance, no unit): the chance of success in one try. | finite, above 0, up to 1. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole number, 0 or more. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -1214,12 +1214,12 @@ int32_t rm_sampling_bernoulli_ratio(uint64_t numerator, uint64_t denominator, rm
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `numerator` | `uint64_t` | none | (whole number): the top of the fraction. Allowed: 0 up to the denominator. |
-| `denominator` | `uint64_t` | none | (whole number): the bottom. Allowed: 1 or more. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `int32_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `numerator` | `uint64_t` | none | (whole number): the top of the fraction. | 0 up to the denominator. |
+| `denominator` | `uint64_t` | none | (whole number): the bottom. | 1 or more. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `int32_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. true or false. The chance of true is exactly numerator divided by denominator. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -1278,11 +1278,11 @@ int32_t rm_sampling_uniform_below(uint64_t n, rm_sampling_next_u64 next_u64, voi
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | (a count, whole number): how many values to pick from. Allowed: 1 or more. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `uint64_t` | none | (a count, whole number): how many values to pick from. | 1 or more. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole number from 0 to n minus 1. Each value has the same chance. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
@@ -1341,11 +1341,11 @@ int32_t rm_sampling_shuffle_u64(uint64_t *items, size_t items_len, rm_sampling_n
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `uint64_t *` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. Caller-owned memory; required, including at length 0. |
-| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `items` | `uint64_t *` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `items` keeps the same `uint64_t` identifiers, in a random order. No physical unit.
 
@@ -1407,12 +1407,12 @@ int32_t rm_sampling_choose_sorted(uint64_t n, uint64_t *out, size_t out_len, rm_
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | (a count): the size of the population. Allowed: at least the length of `out`. |
-| `out` | `uint64_t *` | none | (a list that you own): its length is k, the count to pick. Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `uint64_t` | none | (a count): the size of the population. | at least the length of `out`. |
+| `out` | `uint64_t *` | none | (a list that you own): its length is k, the count to pick. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: out_len <= n. All counts fit uint64_t.
 
@@ -1476,13 +1476,13 @@ int32_t rm_sampling_reservoir_offer(uint64_t *items, size_t items_len, uint64_t 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `uint64_t *` | none | (a list that you own): the sample. Allowed: not empty. Caller-owned memory; required, including at length 0. |
-| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
-| `seen` | `uint64_t *` | none | (a count): how many items you offered before. Start at 0. Allowed: below the largest 64-bit number. Caller-owned memory; required, including at length 0. |
-| `item` | `uint64_t` | none | (a whole number): the new item. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `items` | `uint64_t *` | none | (a list that you own): the sample. | not empty. Caller-owned memory; required, including at length 0. |
+| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. | See the stated range and function limits. |
+| `seen` | `uint64_t *` | none | (a count): how many items you offered before. Start at 0. | below the largest 64-bit number. Caller-owned memory; required, including at length 0. |
+| `item` | `uint64_t` | none | (a whole number): the new item. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: items_len > 0. Initialise *seen to 0 for a new stream. Before each call *seen < 2^64 - 1.
 
@@ -1550,22 +1550,22 @@ int32_t rm_sampling_weighted_reservoir_offer_f32(uint64_t *items, size_t items_l
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `uint64_t *` | none | (a list that you own): the sample. Allowed: not empty. Caller-owned memory; required, including at length 0. |
-| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
-| `keys` | `double *` | none | (a list that you own): same length as `items`. Caller-owned memory; required, including at length 0. |
-| `keys_len` | `size_t` | none | Number of elements available at `keys`; must match the buffer limits below. |
-| `len` | `size_t *` | none | (a count): how many places are in use. Start at 0. Allowed: not above the length of `items`. Caller-owned memory; required, including at length 0. |
-| `item` | `uint64_t` | none | (a whole number): the new item. |
-| `weight` | `double` | none | (no unit): how much the item counts. Allowed: finite and 0 or more. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `items` | `uint64_t *` | none | (a list that you own): the sample. | not empty. Caller-owned memory; required, including at length 0. |
+| `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. | See the stated range and function limits. |
+| `keys` | `double *` | none | (a list that you own): same length as `items`. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `keys_len` | `size_t` | none | Number of elements available at `keys`; must match the buffer limits below. | See the stated range and function limits. |
+| `len` | `size_t *` | none | (a count): how many places are in use. Start at 0. | not above the length of `items`. Caller-owned memory; required, including at length 0. |
+| `item` | `uint64_t` | none | (a whole number): the new item. | See the stated range and function limits. |
+| `weight` | `double` | none | (no unit): how much the item counts. | finite and 0 or more. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: items_len > 0; keys_len == items_len; *len <= items_len. Initialise *len to 0. Weight is finite and nonnegative. Zero weight is ignored.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `items` holds the updated identifiers. `keys` holds nonpositive selection keys, possibly negative infinity. `*len` counts used slots. Keep all three between calls. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1633,16 +1633,16 @@ int32_t rm_sampling_alias_build(const uint64_t *weights, size_t weights_len, uin
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `const uint64_t *` | none | (whole numbers, no unit): the weight of each item. Allowed: not empty, fewer than 2^32 items, sum from 1 to below 2^64. Caller-owned memory; required, including at length 0. |
-| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
-| `threshold` | `uint64_t *` | none | Built alias thresholds; same nonzero length as alias. Caller-owned memory; required, including at length 0. |
-| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. |
-| `alias` | `uint32_t *` | none | Built alias indices; each below table length. Caller-owned memory; required, including at length 0. |
-| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. |
-| `work` | `uint32_t *` | none | Scratch buffer with one entry per weight. Caller-owned memory; required, including at length 0. |
-| `work_len` | `size_t` | none | Number of elements available at `work`; must match the buffer limits below. |
-| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `weights` | `const uint64_t *` | none | (whole numbers, no unit): the weight of each item. | not empty, fewer than 2^32 items, sum from 1 to below 2^64. Caller-owned memory; required, including at length 0. |
+| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. | See the stated range and function limits. |
+| `threshold` | `uint64_t *` | none | Built alias thresholds; same nonzero length as alias. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. | See the stated range and function limits. |
+| `alias` | `uint32_t *` | none | Built alias indices; each below table length. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. | See the stated range and function limits. |
+| `work` | `uint32_t *` | none | Scratch buffer with one entry per weight. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `work_len` | `size_t` | none | Number of elements available at `work`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: All buffers have the weight count, which is positive and below 2^32. The weight sum is from 1 through 2^64 - 1.
 
@@ -1707,15 +1707,15 @@ int32_t rm_sampling_alias_sample(const uint64_t *threshold, size_t threshold_len
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `threshold` | `const uint64_t *` | none | and `alias` (the table from `alias_build`): not empty, same length. Caller-owned memory; required, including at length 0. |
-| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. |
-| `alias` | `const uint32_t *` | none | Built alias indices; each below table length. Caller-owned memory; required, including at length 0. |
-| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. |
-| `total` | `uint64_t` | none | (whole number): the sum from `alias_build`. Allowed: 1 or more. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `size_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `threshold` | `const uint64_t *` | none | and `alias` (the table from `alias_build`): not empty, same length. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. | See the stated range and function limits. |
+| `alias` | `const uint32_t *` | none | Built alias indices; each below table length. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. | See the stated range and function limits. |
+| `total` | `uint64_t` | none | (whole number): the sum from `alias_build`. | 1 or more. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `size_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: Table arrays have the same positive length below 2^32. Use a table and total from the same successful build. Each alias index is below the table length.
 
@@ -1779,17 +1779,17 @@ int32_t rm_sampling_stratified_f32(float *out, size_t out_len, rm_sampling_next_
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out` | `double *` | none | (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32. Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `out` | `double *` | none | (a list that you own): its length is the number of parts. | from 1 to below 2^32. Caller-owned memory; required, including at length 0. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: 1 <= out_len < 2^32.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds coordinates in stratum order. Rounding can reach a stratum boundary. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1848,14 +1848,14 @@ int32_t rm_sampling_latin_hypercube_f32(size_t n, float *out, size_t out_len, ui
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `size_t` | none | (a count): the number of points. Allowed: from 1 to below 2^32. |
-| `out` | `double *` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `perm` | `uint32_t *` | none | (a list that you own): work space with `n` places. Caller-owned memory; required, including at length 0. |
-| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `size_t` | none | (a count): the number of points. | from 1 to below 2^32. |
+| `out` | `double *` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `perm` | `uint32_t *` | none | (a list that you own): work space with `n` places. Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: 1 <= n < 2^32; out_len >= n; out_len is divisible by n; perm_len == n.
 
@@ -1921,12 +1921,12 @@ int32_t rm_sampling_alias_weights_from_float_f32(const float *weights, size_t we
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. |
-| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
-| `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. |
-| `scaled_len` | `size_t` | none | Number of elements available at `scaled`; must match the buffer limits below. |
-| `out` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. | See the stated range and function limits. |
+| `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `scaled_len` | `size_t` | none | Number of elements available at `scaled`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights.
 
@@ -1984,18 +1984,18 @@ int32_t rm_sampling_alias_build_float_f32(const float *weights, size_t weights_l
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
-| `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `scaled_len` | `size_t` | none | Number of elements available at `scaled`; must match the buffer limits below. |
-| `threshold` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. |
-| `alias` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. |
-| `work` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `work_len` | `size_t` | none | Number of elements available at `work`; must match the buffer limits below. |
-| `out` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. | See the stated range and function limits. |
+| `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `scaled_len` | `size_t` | none | Number of elements available at `scaled`; must match the buffer limits below. | See the stated range and function limits. |
+| `threshold` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. | See the stated range and function limits. |
+| `alias` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `alias_len` | `size_t` | none | Number of elements available at `alias`; must match the buffer limits below. | See the stated range and function limits. |
+| `work` | `uint32_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `work_len` | `size_t` | none | Number of elements available at `work`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights.
 
@@ -2068,11 +2068,11 @@ int32_t rm_sampling_poisson_f32(float mean, uint64_t *out, rm_sampling_next_u64 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `double` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) |
-| `out` | `uint64_t *` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `mean` | `double` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: mean: finite, at least 0 and below 2^53 (2^24 for f32).
 
@@ -2134,12 +2134,12 @@ int32_t rm_sampling_binomial_f32(uint64_t n, float p, uint64_t *out, rm_sampling
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
-| `p` | `double` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
-| `out` | `uint64_t *` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 | See the stated range and function limits. |
+| `p` | `double` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1.
 
@@ -2200,13 +2200,13 @@ int32_t rm_sampling_hypergeometric(uint64_t population, uint64_t successes, uint
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `population` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
-| `successes` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
-| `draws` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
-| `out` | `uint64_t *` | none | population: below 2^32; successes and draws: at most population Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `population` | `uint64_t` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `successes` | `uint64_t` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `draws` | `uint64_t` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | population: below 2^32; successes and draws: at most population Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: population: below 2^32; successes and draws: at most population.
 
@@ -2268,14 +2268,14 @@ int32_t rm_sampling_multinomial_f32(uint64_t n, const float *weights, size_t wei
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
-| `weights` | `const double *` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length Caller-owned memory; required, including at length 0. |
-| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
-| `out` | `uint64_t *` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length | See the stated range and function limits. |
+| `weights` | `const double *` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length.
 
@@ -2342,13 +2342,13 @@ int32_t rm_sampling_dirichlet_f32(const float *alpha, size_t alpha_len, float *o
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `alpha` | `const double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. |
-| `alpha_len` | `size_t` | none | Number of elements available at `alpha`; must match the buffer limits below. |
-| `out` | `double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `alpha` | `const double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `alpha_len` | `size_t` | none | Number of elements available at `alpha`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: alpha: nonempty, each finite and positive; output: same length as alpha.
 
@@ -2415,12 +2415,12 @@ int32_t rm_sampling_fisher_f_f32(float d1, float d2, float *out, rm_sampling_nex
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d1` | `double` | none | d1 and d2: finite and positive |
-| `d2` | `double` | none | d1 and d2: finite and positive |
-| `out` | `double *` | none | d1 and d2: finite and positive Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `d1` | `double` | none | d1 and d2: finite and positive | See the stated range and function limits. |
+| `d2` | `double` | none | d1 and d2: finite and positive | See the stated range and function limits. |
+| `out` | `double *` | none | d1 and d2: finite and positive Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: d1 and d2: finite and positive.
 
@@ -2482,19 +2482,19 @@ int32_t rm_sampling_normal_truncated_f32(float lower, float upper, rm_sampling_n
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lower` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper |
-| `upper` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | lower and upper: not NaN, may be infinite, lower < upper Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `lower` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `upper` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | lower and upper: not NaN, may be infinite, lower < upper Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: lower and upper: not NaN, may be infinite, lower < upper.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite standard normal value between lower and upper. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.  `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -2549,21 +2549,21 @@ int32_t rm_sampling_normal_between_f32(float mean, float std_dev, float lower, f
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `std_dev` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `lower` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `upper` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `out` | `double *` | none | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper Caller-owned memory; required, including at length 0. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `mean` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `std_dev` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `lower` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `upper` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite value between lower and upper, in the unit of mean. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision. `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -2618,12 +2618,12 @@ int32_t rm_sampling_cholesky_lower_f32(const float *covariance, size_t covarianc
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `covariance` | `const double *` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries Caller-owned memory; required, including at length 0. |
-| `covariance_len` | `size_t` | none | Number of elements available at `covariance`; must match the buffer limits below. |
-| `n` | `size_t` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
-| `lower` | `double *` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries Caller-owned memory; required, including at length 0. |
-| `lower_len` | `size_t` | none | Number of elements available at `lower`; must match the buffer limits below. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `covariance` | `const double *` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `covariance_len` | `size_t` | none | Number of elements available at `covariance`; must match the buffer limits below. | See the stated range and function limits. |
+| `n` | `size_t` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries | See the stated range and function limits. |
+| `lower` | `double *` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `lower_len` | `size_t` | none | Number of elements available at `lower`; must match the buffer limits below. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries.
 
@@ -2679,15 +2679,15 @@ int32_t rm_sampling_multivariate_normal_f32(const float *mean, size_t mean_len, 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `const double *` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. |
-| `mean_len` | `size_t` | none | Number of elements available at `mean`; must match the buffer limits below. |
-| `lower` | `const double *` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. |
-| `lower_len` | `size_t` | none | Number of elements available at `lower`; must match the buffer limits below. |
-| `out` | `double *` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `mean` | `const double *` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `mean_len` | `size_t` | none | Number of elements available at `mean`; must match the buffer limits below. | See the stated range and function limits. |
+| `lower` | `const double *` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `lower_len` | `size_t` | none | Number of elements available at `lower`; must match the buffer limits below. | See the stated range and function limits. |
+| `out` | `double *` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length.
 
@@ -2755,11 +2755,11 @@ int32_t rm_sampling_unit_sphere_f32(float *out, size_t out_len, rm_sampling_next
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: output length: 1 through 2^32 - 1.
 
@@ -2825,11 +2825,11 @@ int32_t rm_sampling_unit_ball_f32(float *out, size_t out_len, rm_sampling_next_u
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: output length: 1 through 2^32 - 1.
 
@@ -2895,14 +2895,14 @@ int32_t rm_sampling_latin_hypercube_centered_f32(size_t n, float *out, size_t ou
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `perm` | `uint32_t *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
-| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `perm` | `uint32_t *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
@@ -2968,19 +2968,19 @@ int32_t rm_sampling_jittered_grid_f32(uint32_t k, size_t d, float *out, size_t o
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `uint32_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
-| `d` | `size_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
-| `out` | `double *` | none | k and d: positive; k^d: below 2^32; output length: k^d*d Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `k` | `uint32_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d | See the stated range and function limits. |
+| `d` | `size_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d | See the stated range and function limits. |
+| `out` | `double *` | none | k and d: positive; k^d: below 2^32; output length: k^d*d Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: k and d: positive; k^d: below 2^32; output length: k^d*d.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds `k^d` points, each with `d` coordinates, in point-major order. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -3039,17 +3039,17 @@ int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `uint64_t` | none | k: positive 64-bit count |
-| `out` | `double *` | none | k: positive 64-bit count Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `k` | `uint64_t` | none | k: positive 64-bit count | See the stated range and function limits. |
+| `out` | `double *` | none | k: positive 64-bit count Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: k: positive 64-bit count.
 
 **Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the initial weight `w`, with no physical unit. Rounding can reach an endpoint.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -3104,13 +3104,13 @@ int32_t rm_sampling_reservoir_skip_next_f32(uint64_t k, float *w, uint64_t *out,
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `uint64_t` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
-| `w` | `double *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. |
-| `out` | `uint64_t *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. |
-| `slot` | `uint64_t *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `k` | `uint64_t` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 | See the stated range and function limits. |
+| `w` | `double *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out` | `uint64_t *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `slot` | `uint64_t *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: k: positive 64-bit count; w: finite, strictly between 0 and 1.
 
@@ -3172,7 +3172,7 @@ slot=1
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| code | `int32_t` | none | Any status code. |
+| code | `int32_t` | none | Any status code. | See the stated range and function limits. |
 
 **Result:** `int32_t`, no unit. The low byte of the code.
 
@@ -3206,7 +3206,7 @@ int main(void) {
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| code | `int32_t` | none | Any status code. |
+| code | `int32_t` | none | Any status code. | See the stated range and function limits. |
 
 **Result:** `const char *`, no unit. A static NUL-terminated kind name. Do not free it.
 
@@ -3240,7 +3240,7 @@ invalid_input
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| none | none | none | No input. |
+| none | none | none | No input. | See the stated range and function limits. |
 
 **Result:** `const char *`, no unit. A static NUL-terminated string. Do not free it.
 
@@ -3279,14 +3279,14 @@ RM_SAMPLING_DEPRECATED("use rm_sampling_latin_hypercube_centered_f32") int32_t r
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
-| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
-| `perm` | `uint32_t *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
-| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. |
-| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
-| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
-| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+| `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. | See the stated range and function limits. |
+| `perm` | `uint32_t *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. | See the stated range and function limits. |
+| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. | See the stated range and function limits. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
 
 Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 

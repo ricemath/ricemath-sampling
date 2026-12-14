@@ -101,6 +101,8 @@ Array results are new arrays. Inputs are not changed.
 
 [standardNormal](#standardnormal) | [normal](#normal) | [normalTail](#normaltail) | [exponential](#exponential) | [weibull](#weibull) | [gumbel](#gumbel) | [logistic](#logistic) | [cauchy](#cauchy) | [pareto](#pareto) | [gamma](#gamma) | [beta](#beta) | [chiSquared](#chisquared) | [studentT](#studentt) | [uniformFine](#uniformfine) | [uniformOpen](#uniformopen) | [bernoulli](#bernoulli) | [geometric](#geometric) | [bernoulliRatio](#bernoulliratio) | [uniformBelow](#uniformbelow) | [shuffle](#shuffle) | [chooseSorted](#choosesorted) | [reservoirOffer](#reservoiroffer) | [weightedReservoirOffer](#weightedreservoiroffer) | [aliasBuild](#aliasbuild) | [aliasSample](#aliassample) | [stratified](#stratified) | [latinHypercube](#latinhypercube) | [aliasWeightsFromFloat](#aliasweightsfromfloat) | [aliasBuildFloat](#aliasbuildfloat) | [poisson](#poisson) | [binomial](#binomial) | [hypergeometric](#hypergeometric) | [multinomial](#multinomial) | [dirichlet](#dirichlet) | [fisherF](#fisherf) | [normalTruncated](#normaltruncated) | [normalBetween](#normalbetween) | [choleskyLower](#choleskylower) | [multivariateNormal](#multivariatenormal) | [unitSphere](#unitsphere) | [unitBall](#unitball) | [latinHypercubeCentered](#latinhypercubecentered) | [jitteredGrid](#jitteredgrid) | [reservoirSkipStart](#reservoirskipstart) | [reservoirSkipNext](#reservoirskipnext)
 
+[load](#load) | [call](#call) | [latinHypercubeCentred](#latinhypercubecentred)
+
 ### `standardNormal`
 
 **In plain words:** Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
@@ -111,7 +113,7 @@ Array results are new arrays. Inputs are not changed.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A finite number. Most results are between -3 and 3.
 
@@ -144,9 +146,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `standardDeviation` | `number` | result unit | (same unit): the spread. Allowed: finite and 0 or more. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `mean` | `number` | result unit | (any unit): the centre. | any finite number. |
+| `standardDeviation` | `number` | result unit | (same unit): the spread. | finite and 0 or more. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. A finite number.
 
@@ -179,8 +181,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `number` | none | (same unit as the result, in standard deviations): the limit. Allowed: finite, from 0 to 2^32. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `a` | `number` | none | (same unit as the result, in standard deviations): the limit. | finite, from 0 to 2^32. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A number at or above `a`.
 
@@ -213,8 +215,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `rate` | `number` | inverse time | (events per unit of time): how often events come. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `rate` | `number` | inverse time | (events per unit of time): how often events come. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative time. Its average is 1 divided by the rate.
 
@@ -247,9 +249,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `number` | none | (no unit): below 1 means early failures, above 1 means wear out. Allowed: finite and above 0. |
-| `scale` | `number` | result unit | (same unit as the result): a typical lifetime. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `shape` | `number` | none | (no unit): below 1 means early failures, above 1 means wear out. | finite and above 0. |
+| `scale` | `number` | result unit | (same unit as the result): a typical lifetime. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. A nonnegative lifetime.
 
@@ -282,9 +284,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `number` | result unit | (any unit): the most likely value. Allowed: any finite number. |
-| `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `location` | `number` | result unit | (any unit): the most likely value. | any finite number. |
+| `scale` | `number` | result unit | (same unit): the spread. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
@@ -317,9 +319,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `location` | `number` | result unit | (any unit): the centre. | any finite number. |
+| `scale` | `number` | result unit | (same unit): the spread. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
@@ -352,9 +354,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `location` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
-| `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `location` | `number` | result unit | (any unit): the centre. | any finite number. |
+| `scale` | `number` | result unit | (same unit): the spread. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. Any finite number. The average of many results does not settle.
 
@@ -387,9 +389,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `number` | none | (no unit): a higher value makes huge sizes rarer. Allowed: finite and above 0. |
-| `scale` | `number` | result unit | (same unit as the result): the smallest possible size. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `shape` | `number` | none | (no unit): a higher value makes huge sizes rarer. | finite and above 0. |
+| `scale` | `number` | result unit | (same unit as the result): the smallest possible size. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. A number at or above the scale.
 
@@ -422,9 +424,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `shape` | `number` | none | (no unit): how many events, can be a fraction. Allowed: finite and above 0. |
-| `scale` | `number` | result unit | (unit of the result): the time for one event. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `shape` | `number` | none | (no unit): how many events, can be a fraction. | finite and above 0. |
+| `scale` | `number` | result unit | (unit of the result): the time for one event. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: the unit of the location or scale input. A number above 0.
 
@@ -457,9 +459,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `number` | none | (no unit): the first shape. Allowed: finite and above 0. |
-| `b` | `number` | none | (no unit): the second shape. Allowed: finite and above 0. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `a` | `number` | none | (no unit): the first shape. | finite and above 0. |
+| `b` | `number` | none | (no unit): the second shape. | finite and above 0. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A number from 0 to 1.
 
@@ -492,8 +494,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A number above 0.
 
@@ -526,8 +528,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A finite number.
 
@@ -560,7 +562,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A number above 0 and below 1. Very small values occur with the right chance.
 
@@ -593,7 +595,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `bits` | `bigint` | none | (64 random bits, any value): the random bits to turn into a number. |
+| `bits` | `bigint` | none | (64 random bits, any value): the random bits to turn into a number. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. A number strictly between 0 and 1.
 
@@ -626,12 +628,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `number` | none | (chance, no unit): the chance of true. Allowed: finite, from 0 to 1. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `p` | `number` | none | (chance, no unit): the chance of true. | finite, from 0 to 1. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. 1 means true; 0 means false. true or false.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite or is outside 0 to 1. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -660,12 +662,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `p` | `number` | none | (chance, no unit): the chance of success in one try. Allowed: finite, above 0, up to 1. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `p` | `number` | none | (chance, no unit): the chance of success in one try. | finite, above 0, up to 1. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `bigint`. Unit: none. A whole number, 0 or more.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -694,9 +696,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `numerator` | `bigint` | none | (whole number): the top of the fraction. Allowed: 0 up to the denominator. |
-| `denominator` | `bigint` | none | (whole number): the bottom. Allowed: 1 or more. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `numerator` | `bigint` | none | (whole number): the top of the fraction. | 0 up to the denominator. |
+| `denominator` | `bigint` | none | (whole number): the bottom. | 1 or more. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `number`. Unit: none. 1 means true; 0 means false. true or false. The chance of true is exactly numerator divided by denominator.
 
@@ -729,8 +731,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | (a count, whole number): how many values to pick from. Allowed: 1 or more. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `bigint` | none | (a count, whole number): how many values to pick from. | 1 or more. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `bigint`. Unit: none. A whole number from 0 to n minus 1. Each value has the same chance.
 
@@ -763,8 +765,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `Words` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `items` | `Words` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 **Result:** `readonly bigint[]`, no unit. A new array with the input items in random order. The input array is unchanged.
 
@@ -797,9 +799,11 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | (a count): the size of the population. Allowed: at least the length of `out`. |
-| `count` | `number` | none | (a list that you own): its length is k, the count to pick. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `bigint` | none | (a count): the size of the population. | at least the length of `out`. |
+| `count` | `number` | none | (a list that you own): its length is k, the count to pick. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: count is a whole number from 0 through n, capped by the module list capacity. n is an unsigned 64-bit bigint.
 
 **Result:** `readonly bigint[]`, no unit. A new array of `count` different indices in increasing order, each below `n`.
 
@@ -832,10 +836,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `Words` | none | (a list that you own): the sample. Allowed: not empty. |
-| `seen` | `bigint` | none | (a count): how many items you offered before. Start at 0. Allowed: below the largest 64-bit number. |
-| `item` | `bigint` | none | (a whole number): the new item. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `items` | `Words` | none | (a list that you own): the sample. | not empty. |
+| `seen` | `bigint` | none | (a count): how many items you offered before. Start at 0. | below the largest 64-bit number. |
+| `item` | `bigint` | none | (a whole number): the new item. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: items is nonempty. seen is from 0n through 18446744073709551614n. Start seen at 0n for a new stream.
 
 **Result:** `ReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `seen: bigint` is the previous count plus one. Pass both fields to the next call.
 
@@ -868,16 +874,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `items` | `Words` | none | (a list that you own): the sample. Allowed: not empty. |
-| `keys` | `readonly number[]` | none | (a list that you own): same length as `items`. |
-| `len` | `number` | none | (a count): how many places are in use. Start at 0. Allowed: not above the length of `items`. |
-| `item` | `bigint` | none | (a whole number): the new item. |
-| `weight` | `number` | none | (no unit): how much the item counts. Allowed: finite and 0 or more. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `items` | `Words` | none | (a list that you own): the sample. | not empty. |
+| `keys` | `readonly number[]` | none | (a list that you own): same length as `items`. | See the stated range and function limits. |
+| `len` | `number` | none | (a count): how many places are in use. Start at 0. | not above the length of `items`. |
+| `item` | `bigint` | none | (a whole number): the new item. | See the stated range and function limits. |
+| `weight` | `number` | none | (no unit): how much the item counts. | finite and 0 or more. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: items is nonempty; keys has the same length; len is a whole number from 0 through items.length. Start len at 0. Weight is finite and nonnegative. Zero weight is ignored.
 
 **Result:** `WeightedReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `keys: readonly number[]` holds its selection keys. `len: number` counts used slots. Pass all fields to the next call.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -906,7 +914,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `Words` | none | (whole numbers, no unit): the weight of each item. Allowed: not empty, fewer than 2^32 items, sum from 1 to below 2^64. |
+| `weights` | `Words` | none | (whole numbers, no unit): the weight of each item. | not empty, fewer than 2^32 items, sum from 1 to below 2^64. |
+
+Limits: Weights are nonempty with fewer than 2^32 entries; their sum is from 1 through 2^64 - 1.
 
 **Result:** `AliasTable`, no unit. `total: bigint` is the weight sum. `threshold: readonly bigint[]` and `alias: readonly number[]` form the table. `work: readonly number[]` is scratch space. Each array has one entry per weight.
 
@@ -939,10 +949,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `threshold` | `Words` | none | and `alias` (the table from `alias_build`): not empty, same length. |
-| `alias` | `readonly number[]` | none | Built alias indices; each below table length. |
-| `total` | `bigint` | none | (whole number): the sum from `alias_build`. Allowed: 1 or more. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `threshold` | `Words` | none | and `alias` (the table from `alias_build`): not empty, same length. | See the stated range and function limits. |
+| `alias` | `readonly number[]` | none | Built alias indices; each below table length. | See the stated range and function limits. |
+| `total` | `bigint` | none | (whole number): the sum from `alias_build`. | 1 or more. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: threshold and alias have the same positive length below 2^32. Each alias index is below that length. Keep the table and total from the same successful build.
 
 **Result:** `number`. Unit: none. The number of the chosen item, from 0.
 
@@ -976,12 +988,14 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `count` | `number` | none | (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `count` | `number` | none | (a list that you own): its length is the number of parts. | from 1 to below 2^32. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: count is a positive whole number below 2^32 and within the module list capacity.
 
 **Result:** `readonly number[]`, no unit. A new array of `count` coordinates in stratum order. Rounding can reach a boundary.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1010,9 +1024,11 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | (a count): the number of points. Allowed: from 1 to below 2^32. |
-| `count` | `number` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `number` | none | (a count): the number of points. | from 1 to below 2^32. |
+| `count` | `number` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: n is a whole number in [1, 2^32). count is a positive multiple of n within the module list capacity.
 
 **Result:** `readonly number[]`, no unit. A new array of `count` coordinates in point-major order: all dimensions of the first point, then the next point. There are `n` points and `count / n` dimensions.
 
@@ -1045,7 +1061,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights |
+| `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights | See the stated range and function limits. |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights.
 
@@ -1080,7 +1096,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights |
+| `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights | See the stated range and function limits. |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights.
 
@@ -1115,8 +1131,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `number` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `mean` | `number` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: mean: finite, at least 0 and below 2^53 (2^24 for f32).
 
@@ -1151,9 +1167,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
-| `p` | `number` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `bigint` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 | See the stated range and function limits. |
+| `p` | `number` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: n: below 2^53 (2^24 for f32); p: finite, from 0 to 1.
 
@@ -1188,10 +1204,10 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `population` | `bigint` | none | population: below 2^32; successes and draws: at most population |
-| `successes` | `bigint` | none | population: below 2^32; successes and draws: at most population |
-| `draws` | `bigint` | none | population: below 2^32; successes and draws: at most population |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `population` | `bigint` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `successes` | `bigint` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `draws` | `bigint` | none | population: below 2^32; successes and draws: at most population | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: population: below 2^32; successes and draws: at most population.
 
@@ -1226,10 +1242,10 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
-| `weights` | `readonly number[]` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
-| `count` | `number` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `bigint` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length | See the stated range and function limits. |
+| `weights` | `readonly number[]` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length | See the stated range and function limits. |
+| `count` | `number` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length.
 
@@ -1264,8 +1280,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `alpha` | `readonly number[]` | none | alpha: nonempty, each finite and positive; output: same length as alpha |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `alpha` | `readonly number[]` | none | alpha: nonempty, each finite and positive; output: same length as alpha | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: alpha: nonempty, each finite and positive; output: same length as alpha.
 
@@ -1300,9 +1316,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `d1` | `number` | none | d1 and d2: finite and positive |
-| `d2` | `number` | none | d1 and d2: finite and positive |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `d1` | `number` | none | d1 and d2: finite and positive | See the stated range and function limits. |
+| `d2` | `number` | none | d1 and d2: finite and positive | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: d1 and d2: finite and positive.
 
@@ -1337,15 +1353,15 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `lower` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper |
-| `upper` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `lower` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `upper` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: lower and upper: not NaN, may be infinite, lower < upper.
 
 **Result:** `number`. Unit: none. A finite standard normal value between lower and upper.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.  `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -1374,17 +1390,17 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `stdDev` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `lower` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `upper` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `mean` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `stdDev` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `lower` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `upper` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper.
 
 **Result:** `number`. Unit: the unit of the location or scale input. A finite value between lower and upper, in the unit of mean.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision. `invalid_input` can also name `a` when a standardised tail limit, after mirroring, is above 2^32. Use a less extreme interval.
 
 **Example:**
 
@@ -1413,8 +1429,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `covariance` | `readonly number[]` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
-| `n` | `number` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
+| `covariance` | `readonly number[]` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries | See the stated range and function limits. |
+| `n` | `number` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries | See the stated range and function limits. |
 
 Limits: n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries.
 
@@ -1449,10 +1465,10 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `mean` | `readonly number[]` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
-| `lower` | `readonly number[]` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
-| `count` | `number` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `mean` | `readonly number[]` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length | See the stated range and function limits. |
+| `lower` | `readonly number[]` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length | See the stated range and function limits. |
+| `count` | `number` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length.
 
@@ -1487,8 +1503,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `count` | `number` | none | output length: 1 through 2^32 - 1 |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `count` | `number` | none | output length: 1 through 2^32 - 1 | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: output length: 1 through 2^32 - 1.
 
@@ -1523,8 +1539,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `count` | `number` | none | output length: 1 through 2^32 - 1 |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `count` | `number` | none | output length: 1 through 2^32 - 1 | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: output length: 1 through 2^32 - 1.
 
@@ -1559,9 +1575,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
@@ -1596,15 +1612,15 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
-| `d` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `k` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d | See the stated range and function limits. |
+| `d` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: k and d: positive; k^d: below 2^32; output length: k^d*d.
 
 **Result:** `readonly number[]`. Unit: none. Point-major coordinates in the unit cube; no unit.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1633,14 +1649,14 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `bigint` | none | k: positive 64-bit count |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `k` | `bigint` | none | k: positive 64-bit count | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: k: positive 64-bit count.
 
 **Result:** `number`. Unit: none. The initial weight w, with no unit; rounding can reach an endpoint.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. 
 
 **Example:**
 
@@ -1669,9 +1685,9 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `bigint` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
-| `w` | `number` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `k` | `bigint` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 | See the stated range and function limits. |
+| `w` | `number` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: k: positive 64-bit count; w: finite, strictly between 0 and 1.
 
@@ -1709,7 +1725,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| source | `ArrayBuffer` or `ArrayBufferView` or `WebAssembly.Module`, optional | none | Valid sampling module; omit it to use the packaged file. |
+| source | `ArrayBuffer` or `ArrayBufferView` or `WebAssembly.Module`, optional | none | Valid sampling module; omit it to use the packaged file. | See the stated range and function limits. |
 
 **Result:** A `Sampling` object. `version` is a string. `functionNames` is a readonly list of names.
 `exports` gives the raw WebAssembly exports. `f64` and `f32` hold the functions above. No field has a unit.
@@ -1741,8 +1757,8 @@ Use `m.f32.call` for single precision.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| name | `string` | none | Registered snake_case name from `functionNames`. |
-| args | `readonly (number or bigint)[]` | per argument | Arguments in the order of the named wrapper, with lists kept as arrays. |
+| name | `string` | none | Registered snake_case name from `functionNames`. | See the stated range and function limits. |
+| args | `readonly (number or bigint)[]` | per argument | Arguments in the order of the named wrapper, with lists kept as arrays. | See the stated range and function limits. |
 
 **Result:** The same type, fields and units as the named function.
 
@@ -1774,9 +1790,9 @@ console.log(m.f64.call('exponential', [2, words]));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
-| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+| `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries | See the stated range and function limits. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
 
 Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
@@ -1810,7 +1826,7 @@ A failed call throws `SamplingError`. It has these fields:
 - `input`: the name of the argument in error, or an empty string.
 - `reason`: the text of the reason.
 
-The names of `STATUS` are `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5, `UNKNOWN_ERROR` 6 and `BAD_CALL` 100. `BAD_CALL` means a wrong argument type or count, or an unknown function name. No call is made then.
+The exported `STATUS` constants are `OK` 0, `INVALID_INPUT` 1, `NO_VALUE` 2, `NO_CONVERGENCE` 3, `NULL_POINTER` 4, `PANIC` 5, `UNKNOWN_ERROR` 6 and `BAD_CALL` 100. `BAD_CALL` means a wrong argument type or count, or an unknown function name. No call is made then.
 
 A module panic throws `WebAssembly.RuntimeError`. Do not reuse that instance.
 Correct invalid inputs before retrying. Use a source with independent, uniform words.

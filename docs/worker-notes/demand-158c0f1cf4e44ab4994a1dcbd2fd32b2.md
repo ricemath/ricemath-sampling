@@ -11,3 +11,5 @@ Added the example-execution test first; the old page fails its new layout and ex
 Expanded both pages from the public declarations and shared wording; complete example programs are ready for output capture. Preserved firmware, memory, error-layout and original C example facts.
 
 Captured outputs for 51 JavaScript examples and 50 C programs. JavaScript replay passed; the first combined run raced output capture, so I am rerunning it against the finished pages. The full gate has started.
+
+Focused replay is green. Refined all input tables to five columns, corrected binding-specific result ownership, and removed retry errors from functions that cannot return them. Full gate has passed page checks and lint steps.
