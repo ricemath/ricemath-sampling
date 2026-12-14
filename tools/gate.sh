@@ -288,6 +288,37 @@ git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$go_tmp"
 
+ADA_BUILD="$PWD/target/ada"
+ada_before=$(git status --porcelain -- ada)
+ada_tool() {
+  if command -v "$1" >/dev/null 2>&1; then return 0; fi
+  printf 'SKIPPED: %s\n' "$1"
+  return 1
+}
+step "Ada: build with warnings as errors (ada/)"
+if ada_tool gprbuild; then
+  mkdir -p "$ADA_BUILD"
+  gprbuild -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+fi
+step "Ada: gnatformat --check"
+if ada_tool gnatformat; then
+  gnatformat --check -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+fi
+step "Ada: gnatcheck"
+if ada_tool gnatcheck; then
+  gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=ada/gnatcheck.rules
+fi
+step "Ada: gnatprove, level 2, silver"
+if ada_tool gnatprove; then
+  gnatprove -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error -j2
+fi
+step "Ada: AUnit tests (Float and Long_Float)"
+if ada_tool gprbuild; then
+  gprbuild -q -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+  "$ADA_BUILD/test_main"
+fi
+[ "$(git status --porcelain -- ada)" = "$ada_before" ] || fail "the Ada steps changed files under ada/"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm
 mkdir -p target/wasm

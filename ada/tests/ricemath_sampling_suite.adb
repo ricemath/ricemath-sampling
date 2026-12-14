@@ -1,6 +1,5 @@
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Sampling;             use Ricemath_Sampling;
 with Ricemath_Sampling.Float_Types; use Ricemath_Sampling.Float_Types;
 
@@ -56,11 +55,13 @@ package body Ricemath_Sampling_Suite is
       type Real is digits <>;
    procedure Check_Constants;
 
+   function Copy (N : Integer) return Integer is (N);
+
    procedure Check_Constants is
    begin
-      Assert (Round_Limit = 1000, "ROUND_LIMIT");
-      Assert (Below_Round_Limit = 64, "BELOW_ROUND_LIMIT");
-      Assert (Ziggurat_Layers = 256, "ZIGGURAT_LAYERS");
+      Assert (Copy (Round_Limit) = 1000, "ROUND_LIMIT");
+      Assert (Copy (Below_Round_Limit) = 64, "BELOW_ROUND_LIMIT");
+      Assert (Copy (Ziggurat_Layers) = 256, "ZIGGURAT_LAYERS");
       Assert (Real (Round_Limit) = Real (1000.0), "ROUND_LIMIT as Real");
       Assert (Real (Ziggurat_Layers) = Real (256.0), "layers as Real");
    end Check_Constants;
