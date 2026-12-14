@@ -1,9 +1,4 @@
-# CPAN release of Math::RiceMath::Sampling (perl/).
-# The job test builds the C library ricemath-sampling-capi, builds the CPAN tarball, unpacks it outside
-# the repository and runs its tests against the library. Manual runs (workflow_dispatch) only test.
-# The job publish runs only on a push of a v* or perl-v* tag. It checks MetaCPAN for an existing
-# release of the same version and uploads with cpan-upload. It uses the environment cpan and the
-# organisation secrets PAUSE_USER and PAUSE_PASSWORD.
+# Build and test the Perl distribution on every tagged release. Manual runs only test.
 name: cpan
 on:
   push:
@@ -13,79 +8,65 @@ permissions:
   contents: read
 jobs:
   test:
-    name: test tarball
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build the C library
-        run: cargo build --locked --release -p ricemath-sampling-capi
-      - name: Install Perl dependencies
-        run: cpanm --notest FFI::Platypus Test2::V0
-      - name: Build the tarball
-        working-directory: perl
-        run: perl Makefile.PL && make distcheck && make dist
-      - name: Unpack the tarball outside the repository and test it
-        env:
-          RICEMATH_SAMPLING_LIB: ${{ github.workspace }}/target/release/libricemath_sampling_capi.so
+      - name: Build C library and test unpacked CPAN tarball
+        shell: bash
         run: |
           set -euo pipefail
-          work="$(mktemp -d "${RUNNER_TEMP:-/tmp}/cpan-XXXXXX")"
-          tar -xzf perl/Math-RiceMath-Sampling-*.tar.gz -C "$work"
-          cd "$work"/Math-RiceMath-Sampling-*/
-          perl Makefile.PL && make test
-      - name: Upload the tarball
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          cargo build --locked --release -p ricemath-sampling-capi
+          cpanm --notest FFI::Platypus Test2::V0
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          archive=$(find . -maxdepth 1 -name 'Math-RiceMath-Sampling-*.tar.gz' -print -quit)
+          test -n "$archive"
+          temp=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp"
+          dist=$(find "$temp" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$dist"
+          RICEMATH_SAMPLING_LIB="$GITHUB_WORKSPACE/target/release/libricemath_sampling_capi.so" perl Makefile.PL
+          RICEMATH_SAMPLING_LIB="$GITHUB_WORKSPACE/target/release/libricemath_sampling_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Math-RiceMath-Sampling-tarball
+          name: perl-dist
           path: perl/Math-RiceMath-Sampling-*.tar.gz
           if-no-files-found: error
   publish:
-    name: publish to CPAN
     needs: test
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
     runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
     environment: cpan
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Download the tarball
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # tag-unverified
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: Math-RiceMath-Sampling-tarball
-          path: release
-      - name: Check the tag version against the tarball
-        id: version
-        env:
-          REF_NAME: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          ver="${REF_NAME#perl-}"
-          ver="${ver#v}"
-          tarball="$(ls release/Math-RiceMath-Sampling-*.tar.gz)"
-          file_ver="$(basename "$tarball" .tar.gz)"
-          file_ver="${file_ver#Math-RiceMath-Sampling-}"
-          if [ "$ver" != "$file_ver" ]; then
-            echo "tag version $ver does not match tarball version $file_ver" >&2
-            exit 1
-          fi
-          echo "version=$ver" >> "$GITHUB_OUTPUT"
-      - name: Skip when MetaCPAN already has this version
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          code="$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Sampling-${VERSION}")"
-          if [ "$code" = "200" ]; then
-            echo "Math-RiceMath-Sampling-${VERSION} is already on MetaCPAN. Nothing to upload."
-            exit 0
-          fi
-          echo "MetaCPAN answered HTTP $code. Upload is needed."
-          echo "upload=yes" >> "$GITHUB_ENV"
-      - name: Install CPAN::Uploader
-        if: env.upload == 'yes'
-        run: cpanm --notest CPAN::Uploader
-      - name: Upload to PAUSE
-        if: env.upload == 'yes'
+          name: perl-dist
+          path: dist
+      - name: Verify version, skip existing releases, and upload
+        shell: bash
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
-        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" release/Math-RiceMath-Sampling-*.tar.gz
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_version=${TAG#perl-}
+          tag_version=${tag_version#v}
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-Sampling-*.tar.gz' -print -quit)
+          test -n "$archive"
+          archive_version=$(basename "$archive" | sed -E 's/^Math-RiceMath-Sampling-(.*)\.tar\.gz$/\1/')
+          test "$tag_version" = "$archive_version"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Sampling-$archive_version")
+          if [ "$status" = 200 ]; then
+            echo "CPAN release $archive_version already exists; skipping upload."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "Unexpected MetaCPAN response: $status" >&2
+            exit 1
+          fi
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$archive"
