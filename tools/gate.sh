@@ -7,6 +7,7 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+REPO_ROOT=$PWD
 export CARGO_NET_OFFLINE=true
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
 export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-cache}"
@@ -385,7 +386,6 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 step "Perl: standalone CPAN tarball test outside the repository"
-REPO_ROOT=$PWD
 PERL_PACK=$(mktemp -d)
 PERL_UNPACK=$(mktemp -d)
 cp -R perl/. "$PERL_PACK/"
