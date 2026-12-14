@@ -9,7 +9,7 @@ The tool was not re-run in this row; the reasons come from reading the code. Row
 | src/alias.rs `pair`, `while counts.small > 0 && counts.large > 0` | `counts.large > 0` to `>= 0` | Exact integer mass is conserved, so the last small index cannot remain when no large index is left. |
 | src/alias.rs `alias_weights_from_float`, `bits > 0 && (sig & ((1 << bits) - 1)) != 0` | `bits > 0` to `>= 0` | Here `power < 0`, so `bits >= 1`; for `bits == 0` the mask would be 0 anyway. |
 | src/bernoulli.rs `bernoulli`, `return Ok(word < digits)` | `<` to `<=` | The line is reached only when `word != digits`, so `<` and `<=` give the same value. |
-| src/bernoulli.rs `hypergeometric`, `hits += count - index` (4 mutants: `+=` to `*=`, `+=` to `-=`, `-` to `+`, `-` to `/`) | all four | `marked` is at most `population / 2` and `index < count <= population / 2`, and `remaining - marked` never falls, so `remaining > marked` and the `marked == remaining` branch never runs. |
+| src/bernoulli.rs `hypergeometric`, `hits += count - index` (4 mutants) | `+=` to `*=` and `-=`, `-` to `+` and `/` | `marked` is at most `population / 2` and `index < count <= population / 2`, and `remaining - marked` never falls, so `remaining > marked` and the `marked == remaining` branch never runs. |
 | src/float.rs `f32_from_f64`, `0x7f80_0000 or-op payload` | `\|` to `^` | `payload` is below 2^23, and `0x7f80_0000` has no bit below 2^23. |
 | src/float.rs `f32_from_f64`, `fraction or-op (1 << 52)` (normal range) | `\|` to `^` | `fraction` is below 2^52, so bit 52 is never set in it. |
 | src/float.rs `f32_from_f64`, `fraction or-op (1 << 52)` (subnormal range) | `\|` to `^` | Same fact: `fraction` is below 2^52. |
