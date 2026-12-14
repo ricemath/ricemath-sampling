@@ -22,9 +22,11 @@ func pageExamples(t *testing.T) (source string, examples []pageExample) {
 	if !ok {
 		t.Fatal("README.md: missing source:end")
 	}
-	pairs := regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```").FindAllStringSubmatch(page, -1)
-	for _, m := range pairs {
-		examples = append(examples, pageExample{m[1], m[2] + "\n"})
+	blocks := regexp.MustCompile("(?s)```(\\w+)\n(.*?)\n```").FindAllStringSubmatch(page, -1)
+	for i := 0; i+1 < len(blocks); i++ {
+		if blocks[i][1] == "go" && blocks[i+1][1] == "text" {
+			examples = append(examples, pageExample{blocks[i][2], blocks[i+1][2] + "\n"})
+		}
 	}
 	return body, examples
 }
