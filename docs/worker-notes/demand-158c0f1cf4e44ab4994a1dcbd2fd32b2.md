@@ -64,3 +64,7 @@ MATLAB and Octave tests passed. The full gate is running its final add-in checks
 Excel tests passed (38 tests), and the add-in build passed. Waiting for the final XLL checks and GATE GREEN.
 
 XLL static and cross builds passed with warnings treated as errors. Final XLL analysis and runtime checks are in progress.
+
+The gate passed through XLL analysis, but Wine could not start because /run/user/1000 is read-only. Restarted the unchanged gate with XDG_RUNTIME_DIR in a private writable temporary directory, plus system Git for archive streaming. All page-specific tests passed in the full run.
+
+About eight minutes remain. The final full gate run has started with the two environment issues corrected; separately checking Wine startup now to avoid another late environmental failure.
