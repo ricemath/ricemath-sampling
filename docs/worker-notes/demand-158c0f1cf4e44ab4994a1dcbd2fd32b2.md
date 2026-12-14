@@ -72,3 +72,5 @@ About eight minutes remain. The final full gate run has started with the two env
 
 Wine still selects /run/user/1000/wine despite private runtime environment settings. This sandbox makes that path read-only. All requested changes, page checks and 102 executable examples are complete; the only blocked check is the existing XLL Wine harness.
 - 2026-12-14T00:50:54Z launcher: no commit for 60 s; 2060 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
+
+About five minutes remain. The requested pages and all example tests are finished. Full-gate checks pass up to the existing XLL Wine harness, whose runtime path is read-only in this sandbox; the final rerun continues without source changes.
