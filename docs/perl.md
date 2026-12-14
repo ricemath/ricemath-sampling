@@ -33,7 +33,7 @@ Install the Perl module from CPAN with `cpanm`. The module is on MetaCPAN: [Math
 cpanm Math::RiceMath::Sampling
 ```
 
-The module needs the C library `ricemath-sampling-capi`. Download a prebuilt library from the [GitHub releases page](https://github.com/ricemath/ricemath-sampling/releases) for your platform. Then either:
+The module needs the C library `ricemath-sampling-capi`. Download a prebuilt library from the [GitHub releases page](https://github.com/ricemath/ricemath-sampling/releases) for your platform. Set `RICEMATH_SAMPLING_LIB` to its absolute path, or install the library in a system library directory. Then run `cpanm Math::RiceMath::Sampling`.
 
 - set the environment variable `RICEMATH_SAMPLING_LIB` to the absolute path of the library, or
 - install the library in a system library directory.
