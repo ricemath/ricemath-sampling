@@ -6,3 +6,5 @@ Reconfirmed REPO_ROOT is defined at gate startup; reflowed bundled license witho
 Focused Perl suite started; loader smoke and inventory tests passed. Checking the aggregate diff and keeping license wording intact.
 Focused suite passed: 7 files, 740 tests. Simplified loader helpers and smoke setup; loader lint and all 10 smoke assertions pass.
 Full gate is running. License reflow preserves every word; loader retains platform filenames and the specified deterministic discovery order.
+Reduced implementation additions below 400 lines; inventory test still passes after simplifying Cargo version parsing. Verifying bundled license against the repository originals.
+License word comparison found a wrapped hyphen in a filename; regenerated from all three originals with hyphen breaking disabled. Exact-word comparison now passes.
