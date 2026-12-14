@@ -3,36 +3,24 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use FindBin qw($Bin);
-use lib "$Bin/lib";
-
-BEGIN {
-    if ( !eval { require Test2::V0; Test2::V0->import; 1; } ) {
-        print "1..0 # SKIP Test2::V0 is not installed\n";
-        exit 0;
-    }
-}
+use Test2::V0;
 
 require Math::RiceMath::Sampling::Library;
 
 # Given each platform name, when the file names are read, then they match the platform.
-is( [ Math::RiceMath::Sampling::Library::file_names('MSWin32') ],
-    [qw(ricemath_sampling_capi.dll libricemath_sampling_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Sampling::Library::file_names('darwin') ],
-    ['libricemath_sampling_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Sampling::Library::file_names('linux') ],
-    ['libricemath_sampling_capi.so'],
-    'Linux name'
-);
+for my $case (
+    [ MSWin32 => [qw(ricemath_sampling_capi.dll libricemath_sampling_capi.dll)] ],
+    [ darwin  => ['libricemath_sampling_capi.dylib'] ],
+    [ linux   => ['libricemath_sampling_capi.so'] ],
+    )
+{
+    is( [ Math::RiceMath::Sampling::Library::file_names( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
 # Given a missing RICEMATH_SAMPLING_LIB, when the library is sought, then LibraryNotFound names it.
 my $error = dies {
-    Math::RiceMath::Sampling::Library::find(
-        env => { RICEMATH_SAMPLING_LIB => '/nonexistent/lib.so' } );
+    local $ENV{RICEMATH_SAMPLING_LIB} = '/nonexistent/lib.so';
+    Math::RiceMath::Sampling::Library::find();
 };
 isa_ok( $error, ['Math::RiceMath::Sampling::Error::LibraryNotFound'], 'error class' );
 like( "$error", qr/RICEMATH_SAMPLING_LIB/msx, 'error names the variable' );

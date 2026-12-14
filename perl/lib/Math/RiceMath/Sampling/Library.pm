@@ -12,8 +12,6 @@ our $VERSION = 'v0.1.1';
 
 my $RELEASES = 'https://github.com/ricemath/ricemath-sampling/releases';
 
-sub release_url { return $RELEASES }
-
 sub file_names {
     my ($os) = @_;
     $os //= $^O;
@@ -40,65 +38,44 @@ sub _first_in {
     return;
 }
 
-sub _from_alien {
-    my $found;
-    eval {
-        require Alien::RiceMath;
-        $found = ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
-        1;
-    } or return;
-    return $found;
-}
-
-sub _from_checklib {
-    my $found;
-    eval {
-        require FFI::CheckLib;
-        $found = FFI::CheckLib::find_lib( lib => 'ricemath_sampling_capi' );
-        1;
-    } or return;
-    return $found;
-}
-
-sub _repo_dir {
-    return File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5, 'target', 'release' );
-}
-
 # Find the C library: returns a path, or throws LibraryNotFound.
 sub find {
-    my (%option) = @_;
-    my $os       = $option{os} // $^O;
-    my $env      = exists $option{env} ? $option{env} : \%ENV;
-    my @names    = file_names($os);
-    my @include  = @{ $option{inc} // \@INC };
+    my $os    = $^O;
+    my @names = file_names($os);
 
-    my $explicit = $env->{RICEMATH_SAMPLING_LIB};
+    my $explicit = $ENV{RICEMATH_SAMPLING_LIB};
     if ( defined $explicit && length $explicit ) {
         return $explicit if -f $explicit;
         Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
             reason => "library not found: RICEMATH_SAMPLING_LIB=$explicit does not exist."
                 . " Download a prebuilt archive from $RELEASES" );
     }
-    my $path = _from_alien();
+    my $path = eval {
+        require Alien::RiceMath;
+        ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+    };
     return $path if defined $path;
 
     my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Sampling' ) }
-        grep { !ref } @include;
+        grep { !ref } @INC;
     $path = _first_in( \@share, \@names );
     return $path if defined $path;
 
-    $path = _from_checklib();
+    $path
+        = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_sampling_capi' ) };
     return $path if defined $path;
     my @dirs = (
-        _split_path( $env->{LD_LIBRARY_PATH},   $os ),
-        _split_path( $env->{DYLD_LIBRARY_PATH}, $os ),
-        ( $os eq 'MSWin32' ? _split_path( $env->{PATH}, $os ) : () ),
+        _split_path( $ENV{LD_LIBRARY_PATH},   $os ),
+        _split_path( $ENV{DYLD_LIBRARY_PATH}, $os ),
+        ( $os eq 'MSWin32' ? _split_path( $ENV{PATH}, $os ) : () ),
         qw(/usr/local/lib /usr/lib /opt/homebrew/lib),
     );
     $path = _first_in( \@dirs, \@names );
     return $path if defined $path;
 
-    $path = _first_in( [ _repo_dir() ], \@names );
+    my $repo
+        = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5, 'target', 'release' );
+    $path = _first_in( [$repo], \@names );
     return $path if defined $path;
     Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
         reason => "library not found: set RICEMATH_SAMPLING_LIB to $names[0]."
@@ -113,10 +90,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Sampling::Library - Internal: finds the C library of Math::RiceMath::Sampling
-
-=head1 SYNOPSIS
-
-    my $path = Math::RiceMath::Sampling::Library::find();
 
 =head1 DESCRIPTION
 
