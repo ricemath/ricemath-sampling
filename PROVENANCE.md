@@ -16,6 +16,28 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Li (1994), ACM TOMS, Algorithm L | as published | paper (cite) | text | the skip reservoir (`reservoir_skip_start`, `reservoir_skip_next`); not read (`read: none`, locator `missing`) |
 | Muller (1959), CACM | as published | paper (cite) | text | points on the unit sphere and in the unit ball; not read (`read: none`, locator `missing`) |
 
+## Citations of the methods
+
+The crate records every source below as `read: none` (no source text was read) with the locator
+`missing`. The methods were written from the mathematics. See also `NOTICE`.
+
+| Method | Source | Read |
+|---|---|---|
+| Inversion; geometric; Bernoulli bit comparison; Poisson and binomial splitting | Devroye, L. (1986), Non-Uniform Random Variate Generation | none |
+| Normal ziggurat | Marsaglia, G. and Tsang, W. W. (2000), The ziggurat method for generating random variables | none |
+| Normal tail | Robert, C. P. (1995), Simulation of truncated normal variables | none |
+| Gamma | Marsaglia, G. and Tsang, W. W. (2000), A simple method for generating gamma variables | none |
+| Fine uniform value | Downey, A. B. (2007), Generating pseudo-random floating-point values | none |
+| Unbiased integer | Lemire, D. (2019), Fast random integer generation in an interval | none |
+| Shuffle | Fisher, R. A. and Yates, F. (1938); Durstenfeld, R. (1964), Algorithm 235 | none |
+| Alias table | Walker, A. J. (1977), An efficient method for generating discrete random variables with general distributions; Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution | none |
+| Random subset | Bentley, J. and Floyd, R. (1987), Programming pearls: a sample of brilliance | none |
+| Reservoir sampling | Vitter, J. S. (1985), Random sampling with a reservoir | none |
+| Weighted reservoir | Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir | none |
+| Latin hypercube | McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code | none |
+
+Licence of the crate: MIT OR Apache-2.0.
+
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (function numbers, type codes, structure layouts, calling conventions); no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
 
 The Rust code is written new from the mathematics. The exact uniform values (`uniform_open` on the grid
