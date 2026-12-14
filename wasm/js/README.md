@@ -1763,7 +1763,7 @@ Use `m.f32.call` for single precision.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | name | `string` | none | Registered snake_case name from `functionNames`. | See the stated range and function limits. |
-| args | `readonly (number or bigint)[]` | per argument | Arguments in the order of the named wrapper, with lists kept as arrays. | See the stated range and function limits. |
+| args | <code>readonly (number &#124; bigint)[]</code> | per argument | Arguments in the order of the named wrapper, with lists kept as arrays. | See the stated range and function limits. |
 
 **Result:** The same type, fields and units as the named function.
 
