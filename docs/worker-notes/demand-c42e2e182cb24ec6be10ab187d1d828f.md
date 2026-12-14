@@ -22,3 +22,5 @@ Budget check: 361 implementation additions plus 20 note lines, below 400. Retry 
 Retry again passed the wheel step and Perl static checks. Waiting for tarball, MATLAB, Excel and final Wine checks.
 Standalone tarball passed again; retry advanced through MATLAB and Excel toward the Wine harness with the writable runtime directory.
 Retry is completing the Excel and XLL checks; no test failure has been reported.
+Retry reached the final Wine section but returned exit 1; inspecting the exact sandbox failure before choosing a targeted remedy.
+XDG_RUNTIME_DIR alone did not affect the configured wine launcher; testing the installed wine64 executable directly without reading or changing system files.
