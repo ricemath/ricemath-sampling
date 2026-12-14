@@ -47,3 +47,7 @@ Confirmed the launcher Git shim breaks binary archive pipes, while /usr/bin/git 
 
 The unchanged gate is running with system Git for its read-only Git operations. Waiting for its final result after resolving the launcher archive-stream issue.
 - 2026-12-14T00:40:41Z launcher: no commit for 61 s; 1446 s elapsed. Files changed so far: capi/tests/pages.mjs, docs/c-api.md, docs/worker-notes/demand-158c0f1cf4e44ab4994a1dcbd2fd32b2.md, wasm/js/README.md, wasm/tests/readme.mjs.
+
+System-Git gate run continues through the existing Rust checks without failures. No additional page or test change is pending.
+
+The standalone Go archive check passed with system Git. Gate has reached WebAssembly replay and the expanded page tests. Added metadata helpers and the deprecated C spelling to the function index.
