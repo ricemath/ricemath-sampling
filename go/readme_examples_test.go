@@ -42,7 +42,9 @@ func runPageProgram(t *testing.T, code string) string {
 	if err := os.WriteFile(dir+"/main.go", []byte(code), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	out, err := exec.Command("go", "run", "./"+dir).CombinedOutput() //nolint:gosec // dir is a temp name made by os.MkdirTemp
+	cmd := exec.Command("go", "run", ".")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("go run failed: %v\n%s", err, out)
 	}
