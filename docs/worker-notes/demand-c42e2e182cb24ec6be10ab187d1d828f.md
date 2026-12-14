@@ -13,3 +13,5 @@ Gate remains active in Rust verification; no failures so far. Waiting for its st
 Gate passed Rust and Go checks and reached Python package verification; the previously failing wheel step is next.
 The previously failing Python wheel step passed. Perl syntax, POD, perlcritic and perltidy checks passed; gate is running the distribution checks.
 Standalone tarball check passed in the gate. Independent CPAN::Meta validation confirms spec 2, author, dual license and resource links.
+Metadata check initially used the wrong distmeta path; corrected check passes. Full gate reached Wine, which needs a writable XDG_RUNTIME_DIR in this sandbox; rerunning with a private temp runtime directory.
+CPAN::Meta sorts the licenses; order-independent validation now passes for all requested metadata. Gate retry is active with the writable runtime directory.
