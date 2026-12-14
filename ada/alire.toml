@@ -1,0 +1,5 @@
+name = "ricemath_sampling"
+description = "Sampling functions, Ada 2022 port of the ricemath-sampling crate"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_sampling.gpr"]
