@@ -1090,6 +1090,12 @@ end
 
 The same input precision, arguments and random words give the same result bits in MATLAB, Octave, C and Rust. The library uses `libm` for the transcendental functions. A single-precision call can take other branches and use other words than a double call. The library was compared with independent methods; see [the validation report](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) for the checks and the largest errors.
 
+## Batch functions
+
+The batch functions are in the Rust library only.
+
+Not in this language: uniform_open_batch, stratified_batch, batch_kernel
+
 ## Release notes
 
 No version of the MATLAB and Octave package is released. It is only in this repository. These releases of the library change nothing for a MATLAB or Octave user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io.

@@ -1752,6 +1752,12 @@ The test suite replays 2685 reference cases. It compares the results with indepe
 
 This measures agreement with the stated method. It does not measure the statistical quality of your random source. See the [validation report](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json).
 
+## Batch functions
+
+The batch functions are in the Rust library only.
+
+Not in this language: uniform_open_batch, stratified_batch, batch_kernel
+
 ## Release notes
 
 Newest first. The [full change list](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md) covers all languages.

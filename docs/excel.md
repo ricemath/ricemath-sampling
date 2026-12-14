@@ -865,6 +865,12 @@ Excel has one number type, the double (64-bit floating point). The add-in uses d
 
 The add-in does not calculate samples in JavaScript. It calls the same compiled code as the other languages. The same words and arguments give the same result bits as the Rust library. The library was compared with independent methods; see [the validation report](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) for the checks and the largest errors. Excel shows 12 significant digits in the examples; the cell holds more.
 
+## Batch functions
+
+The batch functions are in the Rust library only.
+
+Not in this language: uniform_open_batch, stratified_batch, batch_kernel
+
 ## Release notes
 
 No version of the Excel add-in is released. It is only in this repository. These releases of the library change nothing for an Excel user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io. Build the add-in from a checkout to get the newest functions.

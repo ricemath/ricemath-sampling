@@ -1,0 +1,23 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: batch
+module: batch
+status: implemented
+row: SAMPLING-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [uniform_open_batch, stratified_batch, batch_kernel]
+signatures: |
+  pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError>
+  pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError>
+  pub const fn batch_kernel() -> &'static str
+summary: "batch forms of uniform_open and stratified: slices in, slices out, the bits of the scalar function in each lane, a typed length error; the kernel is scalar"
+fixture: none
+formula: "uniform_open_batch: lane i is uniform_open(words[i]); stratified_batch: lane i is (i + uniform_open(words[i])) / n with n = out.len(); no fused multiply-add and no reordered sum"
+range_note: "words.len() == out.len() (BatchError::LengthMismatch); stratified_batch also 1 <= n < 2^32 (the error of stratified)"
+citations:
+  - source: "none; the batch forms were derived for this crate from uniform_open and stratified"
+    locator: "missing"
+    read: none
+validation:
+  - route: P
+    what: "each lane has the bits of the scalar function, for f32 and f64, at 0, 1, 63, 64, 65 and 200 lanes; each length error leaves the output unchanged"
+    test: tests/batch.rs
+types: [f32, f64]
