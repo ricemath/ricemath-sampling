@@ -7,7 +7,7 @@
 //! both directions for `f32`.
 
 use crate::Float;
-use crate::batch::CHUNK;
+use crate::batch::kernel::CHUNK;
 use core::arch::x86_64::{
     __m128i, __m256, __m256d, __m256i, _mm_add_epi32, _mm_cvtpd_ps, _mm_cvtss_f32,
     _mm_set_sd, _mm_set1_epi32, _mm_setr_epi32, _mm256_add_epi32, _mm256_add_epi64,
@@ -110,22 +110,17 @@ unsafe fn open_f32(words: &[u64], buf: &mut [f32; CHUNK]) -> usize {
 #[target_feature(enable = "avx2")]
 unsafe fn strat_f64(words: &[u64], buf: &mut [f64; CHUNK], first: i32, den: f64) -> usize {
     let mut index = _mm_setr_epi32(first, first + 1, first + 2, first + 3);
-    let step = core::arch::x86_64::_mm_set1_epi32(4);
+    let step = _mm_set1_epi32(4);
     let den = _mm256_set1_pd(den);
     for (w, o) in words.chunks_exact(4).zip(buf.chunks_exact_mut(4)) {
         // SAFETY: `w` has 4 words (32 bytes); the load has no alignment need.
         let v = unsafe { _mm256_loadu_si256(w.as_ptr().cast()) };
-        let sum = _mm256_add_pd(_mm_cvtepi32_pd_wide(index), open4(v));
+        let sum = _mm256_add_pd(_mm256_cvtepi32_pd(index), open4(v));
         // SAFETY: `o` has 4 `f64` (32 bytes); the store has no alignment need.
         unsafe { _mm256_storeu_pd(o.as_mut_ptr(), _mm256_div_pd(sum, den)) };
-        index = core::arch::x86_64::_mm_add_epi32(index, step);
+        index = _mm_add_epi32(index, step);
     }
     words.len() & !3
-}
-
-#[target_feature(enable = "avx2")]
-fn _mm_cvtepi32_pd_wide(i: core::arch::x86_64::__m128i) -> __m256d {
-    core::arch::x86_64::_mm256_cvtepi32_pd(i)
 }
 
 /// Lanes written to `buf` for `(first + i + uniform_open(w)) / den` in `f32`.

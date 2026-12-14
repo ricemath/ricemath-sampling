@@ -44,11 +44,21 @@
 //! let u: f64 = uniform_fine(&mut rng);
 //! assert!(u > 0.0 && u < 1.0);
 //! ```
-#![forbid(unsafe_code)]
+// Without the feature `simd` no unsafe code is compiled. With it, only the module `simd` may
+// use unsafe code (it sets the lint level itself).
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics need unsafe calls; each block has a SAFETY comment"
+)]
+mod simd;
 
 // The generated ziggurat table (tools/oracle/gen_fixtures.py; held by tests/fixtures/MANIFEST)
 // is not formatted by rustfmt: the generator writes it.
