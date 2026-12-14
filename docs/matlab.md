@@ -1090,10 +1090,7 @@ end
 
 The same input precision, arguments and random words give the same result bits in MATLAB, Octave, C and Rust. The library uses `libm` for the transcendental functions. A single-precision call can take other branches and use other words than a double call. The library was compared with independent methods; see [the validation report](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) for the checks and the largest errors.
 
-## Batch functions
-
 The batch functions are in the Rust library only.
-
 Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes

@@ -1857,10 +1857,7 @@ This is a measured error for the tested inputs, not a bound for every possible i
 Integer checks are exact. The bindings also replay the same input words to check the result bits.
 See the [validation report](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json).
 
-## Batch functions
-
 The batch functions are in the Rust library only.
-
 Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
