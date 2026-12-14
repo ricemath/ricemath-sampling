@@ -8,7 +8,7 @@ export GOMAXPROCS=2
 export RUSTUP_TOOLCHAIN=1.100.1
 printf 'RUSTUP_TOOLCHAIN=%s\n' "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
+sudo apt-get install -y build-essential clang-tidy cmake gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave perltidy wine wine64
 # The gate needs cppcheck 2.19.0: the older apt package reports constVariablePointer in smoke.c.
