@@ -4,7 +4,7 @@
 //! The scalar function is the definition. A lane never uses a fused multiply-add and never
 //! reorders a sum. The words are used in order: word `i` makes lane `i`. A function checks the lengths first and writes nothing when they are wrong.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use crate::Float;
 use crate::error::{Error, invalid};
@@ -41,7 +41,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel in use: `"scalar"`.
+/// The name of the kernel in use: `"scalar"`, or `"avx2"` with the cargo feature `simd` on an
+/// x86_64 processor with AVX2 (with `std`), unless [`force_scalar_kernel`] chose scalar.
 ///
 /// # Usage
 ///
@@ -50,15 +51,44 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// let name = ricemath_sampling::batch::batch_kernel();
+/// assert!(name == "scalar" || name == "avx2");
 /// ```
 ///
 /// # See also
 ///
 /// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::simd::x86_64::active() {
+        return "avx2";
+    }
     kernel::NAME
+}
+
+/// Forces the scalar kernel (`true`) or lets the run-time check choose (`false`).
+///
+/// # Usage
+///
+/// A test hook: compare the two kernels. The setting is global to the process. Both kernels
+/// give the same bits, so a call from another thread changes only the speed.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sampling::batch::{batch_kernel, force_scalar_kernel};
+/// force_scalar_kernel(true);
+/// assert_eq!(batch_kernel(), "scalar");
+/// force_scalar_kernel(false);
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] names the kernel in use.
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+pub fn force_scalar_kernel(force: bool) {
+    crate::simd::x86_64::set_force_scalar(force);
 }
 
 fn check_len<W, T>(words: &[W], out: &[T]) -> Result<(), BatchError> {

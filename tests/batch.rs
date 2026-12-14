@@ -102,7 +102,24 @@ fn empty_stratified_has_the_scalar_error() {
     assert!(matches!(scalar, Error::InvalidInput { name: "out", .. }));
 }
 
+#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
 #[test]
 fn the_kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
+}
+
+/// Both kernels, the same cases, the same bits. One test: the hook is global.
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[test]
+fn both_kernels_have_the_scalar_bits() {
+    use ricemath_sampling::batch::force_scalar_kernel;
+    force_scalar_kernel(true);
+    assert_eq!(batch_kernel(), "scalar");
+    open_matches_scalar();
+    stratified_matches_scalar();
+    force_scalar_kernel(false);
+    let avx2 = std::arch::is_x86_feature_detected!("avx2");
+    assert_eq!(batch_kernel(), if avx2 { "avx2" } else { "scalar" });
+    open_matches_scalar();
+    stratified_matches_scalar();
 }

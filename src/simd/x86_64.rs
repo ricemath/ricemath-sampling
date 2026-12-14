@@ -117,7 +117,8 @@ unsafe fn strat_f64(words: &[u64], buf: &mut [f64; CHUNK], first: i32, den: f64)
         let v = unsafe { _mm256_loadu_si256(w.as_ptr().cast()) };
         let sum = _mm256_add_pd(_mm256_cvtepi32_pd(index), open4(v));
         // SAFETY: `o` has 4 `f64` (32 bytes); the store has no alignment need.
-        unsafe { _mm256_storeu_pd(o.as_mut_ptr(), _mm256_div_pd(sum, den)) };
+        let quotient = _mm256_div_pd(sum, den);
+        unsafe { _mm256_storeu_pd(o.as_mut_ptr(), quotient) };
         index = _mm_add_epi32(index, step);
     }
     words.len() & !3
