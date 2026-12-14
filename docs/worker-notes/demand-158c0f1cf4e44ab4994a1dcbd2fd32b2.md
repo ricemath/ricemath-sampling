@@ -28,3 +28,7 @@ Gate passed Rust and no_std tests, the C smoke test, the firmware build, and sta
 Go formatting and lint checks passed. Waiting for the remaining gate steps; the edited-page tests are already green and their measured run is under one minute.
 
 Go tests and race checks passed. The full gate is checking cross builds before WebAssembly and the remaining bindings.
+
+The existing Go cross-platform build step is still running without a reported failure. No further code changes are needed for the page work.
+
+Full gate stopped at the standalone Go packaging step: tar rejected the git archive before the WebAssembly step. Investigating the checkout/archive environment; page checks and focused example tests pass.
