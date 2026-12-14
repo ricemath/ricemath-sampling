@@ -17,3 +17,4 @@ Metadata check initially used the wrong distmeta path; corrected the check path.
 Order-independent license assertion still failed; inspecting the metadata before drawing a conclusion. Gate retry is active with the writable runtime directory.
 Gate retry continues. Inspecting raw META.json because CPAN::Meta normalization changed the license representation used by the ad hoc assertion.
 Raw metadata shows MakeMaker emits mit twice when LICENSE and META_MERGE combine; both requested licenses are present and CPAN::Meta validates it successfully. No metadata change needed.
+Gate retry remains green through Rust verification. Final edits only simplify loader/test code and reflow the complete bundled license.
