@@ -53,13 +53,8 @@ SKIP: {
     ok( lives { require Math::RiceMath::Sampling; }, 'module loads' );
     if ( -f "$dist/../Cargo.toml" ) {
         open my $cargo, '<', "$dist/../Cargo.toml";
-        my $version;
-        while ( my $line = <$cargo> ) {
-            if ( $line =~ /\Aversion\s*=\s*"([^"]+)"/msx ) {
-                $version = $1;
-                last;
-            }
-        }
+        my $text = do { local $/ = undef; <$cargo> };
+        my ($version) = $text =~ /^version\s*=\s*"([^"]+)"/msx;
         close $cargo;
         ok( defined $version, 'Cargo.toml declares a version' );
         ( my $perl_version = $Math::RiceMath::Sampling::VERSION ) =~ s/\Av//msx;
