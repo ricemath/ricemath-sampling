@@ -132,8 +132,8 @@ int32_t rm_sampling_standard_normal_f32(rm_sampling_next_u64 next_u64, void *ctx
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
@@ -142,7 +142,7 @@ int32_t rm_sampling_standard_normal_f32(rm_sampling_next_u64 next_u64, void *ctx
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Most results are between -3 and 3. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -195,8 +195,8 @@ int32_t rm_sampling_normal_f32(float mean, float standard_deviation, rm_sampling
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `standard_deviation` | `double` | result unit | (same unit): the spread. Allowed: finite and 0 or more. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -207,7 +207,7 @@ int32_t rm_sampling_normal_f32(float mean, float standard_deviation, rm_sampling
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range.. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -260,8 +260,8 @@ int32_t rm_sampling_normal_tail_f32(float a, rm_sampling_next_u64 next_u64, void
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `a` | `double` | none | (same unit as the result, in standard deviations): the limit. Allowed: finite, from 0 to 2^32. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -271,7 +271,7 @@ int32_t rm_sampling_normal_tail_f32(float a, rm_sampling_next_u64 next_u64, void
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above `a`. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `a` is not finite, is below 0 or is above 2^32. Or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `a` is not finite, is below 0 or is above 2^32. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -324,18 +324,18 @@ int32_t rm_sampling_exponential_f32(float rate, rm_sampling_next_u64 next_u64, v
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `rate` | `double` | inverse time | (events per unit of time): how often events come. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. A time above 0. Its average is 1 divided by the rate. Unit: result unit.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative time. Its average is 1 divided by the rate. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -388,8 +388,8 @@ int32_t rm_sampling_weibull_f32(float shape, float scale, rm_sampling_next_u64 n
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `double` | none | (no unit): below 1 means early failures, above 1 means wear out. Allowed: finite and above 0. |
 | `scale` | `double` | result unit | (same unit as the result): a typical lifetime. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -397,10 +397,10 @@ int32_t rm_sampling_weibull_f32(float shape, float scale, rm_sampling_next_u64 n
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. A lifetime above 0. Unit: result unit.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. A nonnegative lifetime. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -453,8 +453,8 @@ int32_t rm_sampling_gumbel_f32(float location, float scale, rm_sampling_next_u64
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `double` | result unit | (any unit): the most likely value. Allowed: any finite number. |
 | `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -465,7 +465,7 @@ int32_t rm_sampling_gumbel_f32(float location, float scale, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -518,8 +518,8 @@ int32_t rm_sampling_logistic_f32(float location, float scale, rm_sampling_next_u
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -530,7 +530,7 @@ int32_t rm_sampling_logistic_f32(float location, float scale, rm_sampling_next_u
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -583,8 +583,8 @@ int32_t rm_sampling_cauchy_f32(float location, float scale, rm_sampling_next_u64
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `double` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `scale` | `double` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -595,7 +595,7 @@ int32_t rm_sampling_cauchy_f32(float location, float scale, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. Any finite number. The average of many results does not settle. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -648,8 +648,8 @@ int32_t rm_sampling_pareto_f32(float shape, float scale, rm_sampling_next_u64 ne
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `double` | none | (no unit): a higher value makes huge sizes rarer. Allowed: finite and above 0. |
 | `scale` | `double` | result unit | (same unit as the result): the smallest possible size. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -660,7 +660,7 @@ int32_t rm_sampling_pareto_f32(float shape, float scale, rm_sampling_next_u64 ne
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number at or above the scale. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -713,8 +713,8 @@ int32_t rm_sampling_gamma_f32(float shape, float scale, rm_sampling_next_u64 nex
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `double` | none | (no unit): how many events, can be a fraction. Allowed: finite and above 0. |
 | `scale` | `double` | result unit | (unit of the result): the time for one event. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -725,7 +725,7 @@ int32_t rm_sampling_gamma_f32(float shape, float scale, rm_sampling_next_u64 nex
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: result unit.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -778,8 +778,8 @@ int32_t rm_sampling_beta_f32(float a, float b, rm_sampling_next_u64 next_u64, vo
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `a` | `double` | none | (no unit): the first shape. Allowed: finite and above 0. |
 | `b` | `double` | none | (no unit): the second shape. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -790,7 +790,7 @@ int32_t rm_sampling_beta_f32(float a, float b, rm_sampling_next_u64 next_u64, vo
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number from 0 to 1. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -843,8 +843,8 @@ int32_t rm_sampling_chi_squared_f32(float degrees_of_freedom, rm_sampling_next_u
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `degrees_of_freedom` | `double` | none | (a count, may be a fraction): how many squares. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -854,7 +854,7 @@ int32_t rm_sampling_chi_squared_f32(float degrees_of_freedom, rm_sampling_next_u
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A number above 0. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -907,8 +907,8 @@ int32_t rm_sampling_student_t_f32(float degrees_of_freedom, rm_sampling_next_u64
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `degrees_of_freedom` | `double` | none | (a count, may be a fraction): a low value gives heavier tails. Allowed: finite and above 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -918,7 +918,7 @@ int32_t rm_sampling_student_t_f32(float degrees_of_freedom, rm_sampling_next_u64
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A finite number. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -971,8 +971,8 @@ int32_t rm_sampling_uniform_fine_f32(rm_sampling_next_u64 next_u64, void *ctx, f
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
@@ -1034,8 +1034,8 @@ int32_t rm_sampling_uniform_open_f32(uint64_t bits, float *out, rm_sampling_erro
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `bits` | `uint64_t` | none | (64 random bits, any value): the random bits to turn into a number. |
 | `out` | `double *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
@@ -1085,8 +1085,8 @@ int32_t rm_sampling_bernoulli_f32(float p, rm_sampling_next_u64 next_u64, void *
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `p` | `double` | none | (chance, no unit): the chance of true. Allowed: finite, from 0 to 1. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -1149,8 +1149,8 @@ int32_t rm_sampling_geometric_f32(float p, rm_sampling_next_u64 next_u64, void *
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `p` | `double` | none | (chance, no unit): the chance of success in one try. Allowed: finite, above 0, up to 1. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -1160,7 +1160,7 @@ int32_t rm_sampling_geometric_f32(float p, rm_sampling_next_u64 next_u64, void *
 **Result:** `int32_t` status: 0 for success; otherwise an error code. A whole number, 0 or more. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite, is 0 or is above 1. Or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -1212,8 +1212,8 @@ int32_t rm_sampling_bernoulli_ratio(uint64_t numerator, uint64_t denominator, rm
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `numerator` | `uint64_t` | none | (whole number): the top of the fraction. Allowed: 0 up to the denominator. |
 | `denominator` | `uint64_t` | none | (whole number): the bottom. Allowed: 1 or more. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -1276,8 +1276,8 @@ int32_t rm_sampling_uniform_below(uint64_t n, rm_sampling_next_u64 next_u64, voi
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `uint64_t` | none | (a count, whole number): how many values to pick from. Allowed: 1 or more. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
@@ -1339,18 +1339,17 @@ int32_t rm_sampling_shuffle_u64(uint64_t *items, size_t items_len, rm_sampling_n
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `uint64_t *` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. Caller-owned memory; required, including at length 0. |
 | `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Nothing. The list is changed in place. Each order has the same chance. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `items` keeps the same `uint64_t` identifiers, in a random order. No physical unit.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The list length does not fit in a 64-bit count, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The list length does not fit in a 64-bit count,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -1406,8 +1405,8 @@ int32_t rm_sampling_choose_sorted(uint64_t n, uint64_t *out, size_t out_len, rm_
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `uint64_t` | none | (a count): the size of the population. Allowed: at least the length of `out`. |
 | `out` | `uint64_t *` | none | (a list that you own): its length is k, the count to pick. Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
@@ -1415,10 +1414,11 @@ int32_t rm_sampling_choose_sorted(uint64_t n, uint64_t *out, size_t out_len, rm_
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The list `out` holds k different numbers in increasing order. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: out_len <= n. All counts fit uint64_t.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is above `n`, or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds `out_len` distinct `uint64_t` indices in increasing order. Each is below `n`. No physical unit.
+
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is above `n`,. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -1474,8 +1474,8 @@ int32_t rm_sampling_reservoir_offer(uint64_t *items, size_t items_len, uint64_t 
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `uint64_t *` | none | (a list that you own): the sample. Allowed: not empty. Caller-owned memory; required, including at length 0. |
 | `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
 | `seen` | `uint64_t *` | none | (a count): how many items you offered before. Start at 0. Allowed: below the largest 64-bit number. Caller-owned memory; required, including at length 0. |
@@ -1484,10 +1484,11 @@ int32_t rm_sampling_reservoir_offer(uint64_t *items, size_t items_len, uint64_t 
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Nothing. `items` and `seen` change in place. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: items_len > 0. Initialise *seen to 0 for a new stream. Before each call *seen < 2^64 - 1.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, or `seen` is at the largest 64-bit number. Or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `items` holds the updated sample of `uint64_t` identifiers. `*seen` is incremented by one. Keep both between calls. No physical unit.
+
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, or `seen` is at the largest 64-bit number. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -1547,8 +1548,8 @@ int32_t rm_sampling_weighted_reservoir_offer_f32(uint64_t *items, size_t items_l
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `uint64_t *` | none | (a list that you own): the sample. Allowed: not empty. Caller-owned memory; required, including at length 0. |
 | `items_len` | `size_t` | none | Number of elements available at `items`; must match the buffer limits below. |
 | `keys` | `double *` | none | (a list that you own): same length as `items`. Caller-owned memory; required, including at length 0. |
@@ -1560,8 +1561,9 @@ int32_t rm_sampling_weighted_reservoir_offer_f32(uint64_t *items, size_t items_l
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Nothing. The lists and `len` change in place. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: items_len > 0; keys_len == items_len; *len <= items_len. Initialise *len to 0. Weight is finite and nonnegative. Zero weight is ignored.
+
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `items` holds the updated identifiers. `keys` holds nonpositive selection keys, possibly negative infinity. `*len` counts used slots. Keep all three between calls. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
@@ -1629,8 +1631,8 @@ int32_t rm_sampling_alias_build(const uint64_t *weights, size_t weights_len, uin
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `const uint64_t *` | none | (whole numbers, no unit): the weight of each item. Allowed: not empty, fewer than 2^32 items, sum from 1 to below 2^64. Caller-owned memory; required, including at length 0. |
 | `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
 | `threshold` | `uint64_t *` | none | Built alias thresholds; same nonzero length as alias. Caller-owned memory; required, including at length 0. |
@@ -1642,8 +1644,9 @@ int32_t rm_sampling_alias_build(const uint64_t *weights, size_t weights_len, uin
 | `out` | `uint64_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The sum of the weights. The table is in `threshold` and `alias`. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: All buffers have the weight count, which is positive and below 2^32. The weight sum is from 1 through 2^64 - 1.
+
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint64_t` weight sum. `threshold` and `alias` hold the prepared table. `work` is scratch space. Keep the table and its sum together. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The weights are empty, too many, or have a sum of 0 or too large. Or a list has the wrong length. Correct the named input or buffer length.
 
@@ -1702,8 +1705,8 @@ int32_t rm_sampling_alias_sample(const uint64_t *threshold, size_t threshold_len
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `threshold` | `const uint64_t *` | none | and `alias` (the table from `alias_build`): not empty, same length. Caller-owned memory; required, including at length 0. |
 | `threshold_len` | `size_t` | none | Number of elements available at `threshold`; must match the buffer limits below. |
 | `alias` | `const uint32_t *` | none | Built alias indices; each below table length. Caller-owned memory; required, including at length 0. |
@@ -1714,10 +1717,12 @@ int32_t rm_sampling_alias_sample(const uint64_t *threshold, size_t threshold_len
 | `out` | `size_t *` | none | Caller-owned output; see Result and the length limits. Caller-owned memory; required, including at length 0. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
+Limits: Table arrays have the same positive length below 2^32. Use a table and total from the same successful build. Each alias index is below the table length.
+
 **Result:** `int32_t` status: 0 for success; otherwise an error code. The number of the chosen item, from 0. Unit: none.
 Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
 
-**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Or the random source is bad. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -1772,16 +1777,17 @@ int32_t rm_sampling_stratified_f32(float *out, size_t out_len, rm_sampling_next_
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `out` | `double *` | none | (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32. Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The list `out` holds one point in each part, in random order. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: 1 <= out_len < 2^32.
+
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds coordinates in stratum order. Rounding can reach a stratum boundary. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
@@ -1840,8 +1846,8 @@ int32_t rm_sampling_latin_hypercube_f32(size_t n, float *out, size_t out_len, ui
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `size_t` | none | (a count): the number of points. Allowed: from 1 to below 2^32. |
 | `out` | `double *` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
@@ -1851,8 +1857,9 @@ int32_t rm_sampling_latin_hypercube_f32(size_t n, float *out, size_t out_len, ui
 | `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
 | `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The list `out` holds the points. Each dimension has one point in each of `n` equal parts. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+Limits: 1 <= n < 2^32; out_len >= n; out_len is divisible by n; perm_len == n.
+
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds coordinates in point-major order. There are `n` points and `out_len / n` dimensions. `perm` is scratch space. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `n` is outside its range, `out` has the wrong length, or `perm` is not of length `n`. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
@@ -1912,8 +1919,8 @@ int32_t rm_sampling_alias_weights_from_float_f32(const float *weights, size_t we
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. |
 | `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
 | `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights Caller-owned memory; required, including at length 0. |
@@ -1923,8 +1930,7 @@ int32_t rm_sampling_alias_weights_from_float_f32(const float *weights, size_t we
 
 Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The number of positive weights that became zero. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint32_t` count of positive weights that became zero. `scaled` holds one `uint64_t` weight per input. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights. Correct the named input or buffer length.
 
@@ -1976,8 +1982,8 @@ int32_t rm_sampling_alias_build_float_f32(const float *weights, size_t weights_l
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `const double *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
 | `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
 | `scaled` | `uint64_t *` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights Caller-owned memory; required, including at length 0. |
@@ -1993,8 +1999,7 @@ int32_t rm_sampling_alias_build_float_f32(const float *weights, size_t weights_l
 
 Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The total scaled weight and the prepared table. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the `uint64_t` scaled weight sum. `scaled` holds whole-number weights. `threshold` and `alias` form the table. `work` is scratch space. Each buffer has one entry per weight. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights. Correct the named input or buffer length.
 
@@ -2061,8 +2066,8 @@ int32_t rm_sampling_poisson_f32(float mean, uint64_t *out, rm_sampling_next_u64 
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `double` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) |
 | `out` | `uint64_t *` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) Caller-owned memory; required, including at length 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -2127,8 +2132,8 @@ int32_t rm_sampling_binomial_f32(uint64_t n, float p, uint64_t *out, rm_sampling
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
 | `p` | `double` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
 | `out` | `uint64_t *` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 Caller-owned memory; required, including at length 0. |
@@ -2193,8 +2198,8 @@ int32_t rm_sampling_hypergeometric(uint64_t population, uint64_t successes, uint
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `population` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
 | `successes` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
 | `draws` | `uint64_t` | none | population: below 2^32; successes and draws: at most population |
@@ -2261,8 +2266,8 @@ int32_t rm_sampling_multinomial_f32(uint64_t n, const float *weights, size_t wei
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `uint64_t` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
 | `weights` | `const double *` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length Caller-owned memory; required, including at length 0. |
 | `weights_len` | `size_t` | none | Number of elements available at `weights`; must match the buffer limits below. |
@@ -2335,8 +2340,8 @@ int32_t rm_sampling_dirichlet_f32(const float *alpha, size_t alpha_len, float *o
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `alpha` | `const double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. |
 | `alpha_len` | `size_t` | none | Number of elements available at `alpha`; must match the buffer limits below. |
 | `out` | `double *` | none | alpha: nonempty, each finite and positive; output: same length as alpha Caller-owned memory; required, including at length 0. |
@@ -2408,8 +2413,8 @@ int32_t rm_sampling_fisher_f_f32(float d1, float d2, float *out, rm_sampling_nex
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `d1` | `double` | none | d1 and d2: finite and positive |
 | `d2` | `double` | none | d1 and d2: finite and positive |
 | `out` | `double *` | none | d1 and d2: finite and positive Caller-owned memory; required, including at length 0. |
@@ -2475,8 +2480,8 @@ int32_t rm_sampling_normal_truncated_f32(float lower, float upper, rm_sampling_n
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `lower` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper |
 | `upper` | `double` | none | lower and upper: not NaN, may be infinite, lower < upper |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -2542,8 +2547,8 @@ int32_t rm_sampling_normal_between_f32(float mean, float std_dev, float lower, f
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
 | `std_dev` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
 | `lower` | `double` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
@@ -2611,8 +2616,8 @@ int32_t rm_sampling_cholesky_lower_f32(const float *covariance, size_t covarianc
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `covariance` | `const double *` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries Caller-owned memory; required, including at length 0. |
 | `covariance_len` | `size_t` | none | Number of elements available at `covariance`; must match the buffer limits below. |
 | `n` | `size_t` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
@@ -2672,8 +2677,8 @@ int32_t rm_sampling_multivariate_normal_f32(const float *mean, size_t mean_len, 
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `const double *` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. |
 | `mean_len` | `size_t` | none | Number of elements available at `mean`; must match the buffer limits below. |
 | `lower` | `const double *` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length Caller-owned memory; required, including at length 0. |
@@ -2748,8 +2753,8 @@ int32_t rm_sampling_unit_sphere_f32(float *out, size_t out_len, rm_sampling_next
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -2818,8 +2823,8 @@ int32_t rm_sampling_unit_ball_f32(float *out, size_t out_len, rm_sampling_next_u
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `out` | `double *` | none | output length: 1 through 2^32 - 1 Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -2888,8 +2893,8 @@ int32_t rm_sampling_latin_hypercube_centered_f32(size_t n, float *out, size_t ou
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
 | `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
 | `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
@@ -2901,8 +2906,7 @@ int32_t rm_sampling_latin_hypercube_centered_f32(size_t n, float *out, size_t ou
 
 Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Point-major coordinates in the unit cube; no unit. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds midpoint coordinates in point-major order. There are `n` points and `out_len / n` dimensions. `perm` is scratch space. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
@@ -2962,8 +2966,8 @@ int32_t rm_sampling_jittered_grid_f32(uint32_t k, size_t d, float *out, size_t o
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `uint32_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
 | `d` | `size_t` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
 | `out` | `double *` | none | k and d: positive; k^d: below 2^32; output length: k^d*d Caller-owned memory; required, including at length 0. |
@@ -2974,8 +2978,7 @@ int32_t rm_sampling_jittered_grid_f32(uint32_t k, size_t d, float *out, size_t o
 
 Limits: k and d: positive; k^d: below 2^32; output length: k^d*d.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Point-major coordinates in the unit cube; no unit. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `out` holds `k^d` points, each with `d` coordinates, in point-major order. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k and d: positive; k^d: below 2^32; output length: k^d*d. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source.
 
@@ -3034,8 +3037,8 @@ int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `uint64_t` | none | k: positive 64-bit count |
 | `out` | `double *` | none | k: positive 64-bit count Caller-owned memory; required, including at length 0. |
 | `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
@@ -3044,8 +3047,7 @@ int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling
 
 Limits: k: positive 64-bit count.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. The initial weight w, with no unit; rounding can reach an endpoint. Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `*out` is the initial weight `w`, with no physical unit. Rounding can reach an endpoint.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
@@ -3100,8 +3102,8 @@ int32_t rm_sampling_reservoir_skip_next_f32(uint64_t k, float *w, uint64_t *out,
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `uint64_t` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
 | `w` | `double *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. |
 | `out` | `uint64_t *` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 Caller-owned memory; required, including at length 0. |
@@ -3112,8 +3114,7 @@ int32_t rm_sampling_reservoir_skip_next_f32(uint64_t k, float *w, uint64_t *out,
 
 Limits: k: positive 64-bit count; w: finite, strictly between 0 and 1.
 
-**Result:** `int32_t` status: 0 for success; otherwise an error code. Updated w, a skipped-item count, and a slot in [0, k). Unit: none.
-Output values use the types of the writable pointers in the declaration. `_len` arguments count elements, not bytes.
+**Result:** `int32_t` status: 0 for success; otherwise an error code. `*w` is the updated weight. `*out` counts skipped items. `*slot` is the index to replace, from 0 through `k - 1`. Keep `w` for the next call. No physical unit.
 
 **Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): Correct these input limits: k: positive 64-bit count; w: finite, strictly between 0 and 1. Correct the named input or buffer length. `no_convergence` (3): a retry limit was reached; check the random source. `no_value` (2): the result cannot be stored; use less extreme parameters or double precision.
 
@@ -3169,8 +3170,8 @@ slot=1
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | code | `int32_t` | none | Any status code. |
 
 **Result:** `int32_t`, no unit. The low byte of the code.
@@ -3203,8 +3204,8 @@ int main(void) {
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | code | `int32_t` | none | Any status code. |
 
 **Result:** `const char *`, no unit. A static NUL-terminated kind name. Do not free it.
@@ -3237,8 +3238,8 @@ invalid_input
 
 **Inputs:**
 
-| Name | C type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | none | none | none | No input. |
 
 **Result:** `const char *`, no unit. A static NUL-terminated string. Do not free it.
@@ -3274,14 +3275,67 @@ RM_SAMPLING_DEPRECATED("use rm_sampling_latin_hypercube_centered") int32_t rm_sa
 RM_SAMPLING_DEPRECATED("use rm_sampling_latin_hypercube_centered_f32") int32_t rm_sampling_latin_hypercube_centred_f32(size_t n, float *out, size_t out_len, uint32_t *perm, size_t perm_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 ```
 
-**Inputs:** The C types, units and limits match [latin_hypercube_centered](#latin_hypercube_centered).
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
+| `out` | `double *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
+| `out_len` | `size_t` | none | Number of elements available at `out`; must match the buffer limits below. |
+| `perm` | `uint32_t *` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries Caller-owned memory; required, including at length 0. |
+| `perm_len` | `size_t` | none | Number of elements available at `perm`; must match the buffer limits below. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. |
+
+Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
 **Result:** `int32_t` status and caller-owned coordinates with no unit.
 
 **Errors:** The same errors as `rm_sampling_latin_hypercube_centered`.
 Both old declarations are deprecated. Use `centered` for new code.
 
-**Example:** Use the checked example in [latin_hypercube_centered](#latin_hypercube_centered).
+**Example:** Use the current spelling in new code.
+
+
+```c
+#include <inttypes.h>
+#include <stdio.h>
+#include "ricemath_sampling.h"
+static uint64_t next_word(void *ctx) {
+    static const uint64_t words[] = {
+        UINT64_C(0x9e3779b97f4a7c15), UINT64_C(0xbf58476d1ce4e5b9),
+        UINT64_C(0x94d049bb133111eb)
+    };
+    size_t *index = ctx;
+    uint64_t word = words[*index % 3];
+    *index += 1;
+    return word;
+}
+int main(void) {
+    size_t index = 0;
+    rm_sampling_error_detail detail;
+    double out[] = {0, 0, 0, 0};
+    uint32_t perm[] = {0, 0};
+    int32_t status = rm_sampling_latin_hypercube_centered(2, out, sizeof out / sizeof out[0], perm, sizeof perm / sizeof perm[0], next_word, &index, &detail);
+    printf("status=%" PRId32 "\n", status);
+    if (status != 0) {
+        printf("%s %s\n", detail.field, detail.reason);
+        return 1;
+    }
+    printf("out:");
+    for (size_t i = 0; i < sizeof out / sizeof out[0]; ++i) {
+        printf(" %.17g", out[i]);
+    }
+    putchar('\n');
+    return 0;
+}
+```
+
+```text
+status=0
+out: 0.25 0.25 0.75 0.75
+```
 
 **Method:** Forwards to the `centered` declaration of the same precision.
 

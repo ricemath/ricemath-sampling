@@ -105,17 +105,17 @@ Array results are new arrays. Inputs are not changed.
 
 **In plain words:** Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
 
-**Call:** `m.f64.standardNormal(words: Words): number`. Use `m.f32.standardNormal` for single precision.
+**Call:** TypeScript: `m.f64.standardNormal(words: Words): number`. Use `m.f32.standardNormal` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A finite number. Most results are between -3 and 3.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -138,19 +138,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from a bell curve with the centre and spread that you choose. Use it for heights, measurement errors or noise.
 
-**Call:** `m.f64.normal(mean: number, standardDeviation: number, words: Words): number`. Use `m.f32.normal` for single precision.
+**Call:** TypeScript: `m.f64.normal(mean: number, standardDeviation: number, words: Words): number`. Use `m.f32.normal` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `standardDeviation` | `number` | result unit | (same unit): the spread. Allowed: finite and 0 or more. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. A finite number.
+**Result:** `number`. Unit: the unit of the location or scale input. A finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range.. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -173,18 +173,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from the bell curve that is known to be above a limit. Use it to study rare, large values.
 
-**Call:** `m.f64.normalTail(a: number, words: Words): number`. Use `m.f32.normalTail` for single precision.
+**Call:** TypeScript: `m.f64.normalTail(a: number, words: Words): number`. Use `m.f32.normalTail` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `a` | `number` | none | (same unit as the result, in standard deviations): the limit. Allowed: finite, from 0 to 2^32. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A number at or above `a`.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `a` is not finite, is below 0 or is above 2^32. Or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `a` is not finite, is below 0 or is above 2^32. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -207,18 +207,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random waiting time between events that arrive at a steady average rate. Use it for the time until the next phone call or the next failure.
 
-**Call:** `m.f64.exponential(rate: number, words: Words): number`. Use `m.f32.exponential` for single precision.
+**Call:** TypeScript: `m.f64.exponential(rate: number, words: Words): number`. Use `m.f32.exponential` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `rate` | `number` | inverse time | (events per unit of time): how often events come. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. A time above 0. Its average is 1 divided by the rate.
+**Result:** `number`. Unit: the unit of the location or scale input. A nonnegative time. Its average is 1 divided by the rate.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -241,19 +241,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a machine part lasts.
 
-**Call:** `m.f64.weibull(shape: number, scale: number, words: Words): number`. Use `m.f32.weibull` for single precision.
+**Call:** TypeScript: `m.f64.weibull(shape: number, scale: number, words: Words): number`. Use `m.f32.weibull` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `number` | none | (no unit): below 1 means early failures, above 1 means wear out. Allowed: finite and above 0. |
 | `scale` | `number` | result unit | (same unit as the result): a typical lifetime. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. A lifetime above 0.
+**Result:** `number`. Unit: the unit of the location or scale input. A nonnegative lifetime.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -276,19 +276,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random value for the largest of many things, such as the highest flood in a year. Use it to model extremes.
 
-**Call:** `m.f64.gumbel(location: number, scale: number, words: Words): number`. Use `m.f32.gumbel` for single precision.
+**Call:** TypeScript: `m.f64.gumbel(location: number, scale: number, words: Words): number`. Use `m.f32.gumbel` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `number` | result unit | (any unit): the most likely value. Allowed: any finite number. |
 | `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. Any finite number.
+**Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -311,19 +311,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random value with a bell shape that has longer tails than the normal bell. Use it for noise with some far values.
 
-**Call:** `m.f64.logistic(location: number, scale: number, words: Words): number`. Use `m.f32.logistic` for single precision.
+**Call:** TypeScript: `m.f64.logistic(location: number, scale: number, words: Words): number`. Use `m.f32.logistic` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. Any finite number.
+**Result:** `number`. Unit: the unit of the location or scale input. Any finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -346,19 +346,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you random values that are often near the centre but sometimes very far from it. Use it to test code against wild outliers.
 
-**Call:** `m.f64.cauchy(location: number, scale: number, words: Words): number`. Use `m.f32.cauchy` for single precision.
+**Call:** TypeScript: `m.f64.cauchy(location: number, scale: number, words: Words): number`. Use `m.f32.cauchy` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `location` | `number` | result unit | (any unit): the centre. Allowed: any finite number. |
 | `scale` | `number` | result unit | (same unit): the spread. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. Any finite number. The average of many results does not settle.
+**Result:** `number`. Unit: the unit of the location or scale input. Any finite number. The average of many results does not settle.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -381,19 +381,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
 
-**Call:** `m.f64.pareto(shape: number, scale: number, words: Words): number`. Use `m.f32.pareto` for single precision.
+**Call:** TypeScript: `m.f64.pareto(shape: number, scale: number, words: Words): number`. Use `m.f32.pareto` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `number` | none | (no unit): a higher value makes huge sizes rarer. Allowed: finite and above 0. |
 | `scale` | `number` | result unit | (same unit as the result): the smallest possible size. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. A number at or above the scale.
+**Result:** `number`. Unit: the unit of the location or scale input. A number at or above the scale.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, or the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -416,19 +416,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random waiting time until several events have happened. Use it for the total time of a few steps.
 
-**Call:** `m.f64.gamma(shape: number, scale: number, words: Words): number`. Use `m.f32.gamma` for single precision.
+**Call:** TypeScript: `m.f64.gamma(shape: number, scale: number, words: Words): number`. Use `m.f32.gamma` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `shape` | `number` | none | (no unit): how many events, can be a fraction. Allowed: finite and above 0. |
 | `scale` | `number` | result unit | (unit of the result): the time for one event. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `number`. Unit: result unit. A number above 0.
+**Result:** `number`. Unit: the unit of the location or scale input. A number above 0.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -451,19 +451,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click rate, with a prior belief.
 
-**Call:** `m.f64.beta(a: number, b: number, words: Words): number`. Use `m.f32.beta` for single precision.
+**Call:** TypeScript: `m.f64.beta(a: number, b: number, words: Words): number`. Use `m.f32.beta` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `a` | `number` | none | (no unit): the first shape. Allowed: finite and above 0. |
 | `b` | `number` | none | (no unit): the second shape. Allowed: finite and above 0. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A number from 0 to 1.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -486,18 +486,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test how large a spread is.
 
-**Call:** `m.f64.chiSquared(degreesOfFreedom: number, words: Words): number`. Use `m.f32.chiSquared` for single precision.
+**Call:** TypeScript: `m.f64.chiSquared(degreesOfFreedom: number, words: Words): number`. Use `m.f32.chiSquared` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A number above 0.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -520,18 +520,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small samples or for noise with outliers.
 
-**Call:** `m.f64.studentT(degreesOfFreedom: number, words: Words): number`. Use `m.f32.studentT` for single precision.
+**Call:** TypeScript: `m.f64.studentT(degreesOfFreedom: number, words: Words): number`. Use `m.f32.studentT` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `degreesOfFreedom` | `number` | none | See the limits below; keep this value with the state from the previous call. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A finite number.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: An input is outside its range, the result is too large for the number type,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -554,12 +554,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
 
-**Call:** `m.f64.uniformFine(words: Words): number`. Use `m.f32.uniformFine` for single precision.
+**Call:** TypeScript: `m.f64.uniformFine(words: Words): number`. Use `m.f32.uniformFine` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `number`. Unit: none. A number above 0 and below 1. Very small values occur with the right chance.
@@ -587,12 +587,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
 
-**Call:** `m.f64.uniformOpen(bits: bigint): number`. Use `m.f32.uniformOpen` for single precision.
+**Call:** TypeScript: `m.f64.uniformOpen(bits: bigint): number`. Use `m.f32.uniformOpen` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `bits` | `bigint` | none | (64 random bits, any value): the random bits to turn into a number. |
 
 **Result:** `number`. Unit: none. A number strictly between 0 and 1.
@@ -620,12 +620,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a yes or no event.
 
-**Call:** `m.f64.bernoulli(p: number, words: Words): number`. Use `m.f32.bernoulli` for single precision.
+**Call:** TypeScript: `m.f64.bernoulli(p: number, words: Words): number`. Use `m.f32.bernoulli` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `p` | `number` | none | (chance, no unit): the chance of true. Allowed: finite, from 0 to 1. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -654,18 +654,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of failures before the first success. Use it to count how many tries you need.
 
-**Call:** `m.f64.geometric(p: number, words: Words): bigint`. Use `m.f32.geometric` for single precision.
+**Call:** TypeScript: `m.f64.geometric(p: number, words: Words): bigint`. Use `m.f32.geometric` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `p` | `number` | none | (chance, no unit): the chance of success in one try. Allowed: finite, above 0, up to 1. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
 **Result:** `bigint`. Unit: none. A whole number, 0 or more.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite, is 0 or is above 1. Or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `p` is not finite, is 0 or is above 1. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
 **Example:**
 
@@ -688,12 +688,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the chance is exact, such as 3 in 7.
 
-**Call:** `m.f64.bernoulliRatio(numerator: bigint, denominator: bigint, words: Words): number`. Use `m.f32.bernoulliRatio` for single precision.
+**Call:** TypeScript: `m.f64.bernoulliRatio(numerator: bigint, denominator: bigint, words: Words): number`. Use `m.f32.bernoulliRatio` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `numerator` | `bigint` | none | (whole number): the top of the fraction. Allowed: 0 up to the denominator. |
 | `denominator` | `bigint` | none | (whole number): the bottom. Allowed: 1 or more. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -723,12 +723,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
 
-**Call:** `m.f64.uniformBelow(n: bigint, words: Words): bigint`. Use `m.f32.uniformBelow` for single precision.
+**Call:** TypeScript: `m.f64.uniformBelow(n: bigint, words: Words): bigint`. Use `m.f32.uniformBelow` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `bigint` | none | (a count, whole number): how many values to pick from. Allowed: 1 or more. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -757,18 +757,18 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Puts the items of a list in a random order. Use it to deal cards or to mix test data.
 
-**Call:** `m.f64.shuffle(items: Words, words: Words): readonly bigint[]`. Use `m.f32.shuffle` for single precision.
+**Call:** TypeScript: `m.f64.shuffle(items: Words, words: Words): readonly bigint[]`. Use `m.f32.shuffle` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `Words` | none | (a list that you own): the list to mix. Any length that fits in a 64-bit count. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `readonly bigint[]`. Unit: none. Nothing. The list is changed in place. Each order has the same chance.
+**Result:** `readonly bigint[]`, no unit. A new array with the input items in random order. The input array is unchanged.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The list length does not fit in a 64-bit count, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The list length does not fit in a 64-bit count,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -791,19 +791,19 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random sample without repeats.
 
-**Call:** `m.f64.chooseSorted(n: bigint, count: number, words: Words): readonly bigint[]`. Use `m.f32.chooseSorted` for single precision.
+**Call:** TypeScript: `m.f64.chooseSorted(n: bigint, count: number, words: Words): readonly bigint[]`. Use `m.f32.chooseSorted` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `bigint` | none | (a count): the size of the population. Allowed: at least the length of `out`. |
 | `count` | `number` | none | (a list that you own): its length is k, the count to pick. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `readonly bigint[]`. Unit: none. The list `out` holds k different numbers in increasing order.
+**Result:** `readonly bigint[]`, no unit. A new array of `count` different indices in increasing order, each below `n`.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is above `n`, or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is above `n`,. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -826,23 +826,20 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once for each item.
 
-**Call:** `m.f64.reservoirOffer(items: Words, seen: bigint, item: bigint, words: Words): ReservoirState`. Use `m.f32.reservoirOffer` for single precision.
+**Call:** TypeScript: `m.f64.reservoirOffer(items: Words, seen: bigint, item: bigint, words: Words): ReservoirState`. Use `m.f32.reservoirOffer` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `Words` | none | (a list that you own): the sample. Allowed: not empty. |
 | `seen` | `bigint` | none | (a count): how many items you offered before. Start at 0. Allowed: below the largest 64-bit number. |
 | `item` | `bigint` | none | (a whole number): the new item. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `ReservoirState`. Unit: none. Nothing. `items` and `seen` change in place.
+**Result:** `ReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `seen: bigint` is the previous count plus one. Pass both fields to the next call.
 
-Fields: `items: bigint[]`; `seen: bigint`.
-`items` holds the sample; `seen` counts offered items; `keys` holds selection keys; `len` counts used slots.
-
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, or `seen` is at the largest 64-bit number. Or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, or `seen` is at the largest 64-bit number. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -865,12 +862,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
 
-**Call:** `m.f64.weightedReservoirOffer(items: Words, keys: readonly number[], len: number, item: bigint, weight: number, words: Words): WeightedReservoirState`. Use `m.f32.weightedReservoirOffer` for single precision.
+**Call:** TypeScript: `m.f64.weightedReservoirOffer(items: Words, keys: readonly number[], len: number, item: bigint, weight: number, words: Words): WeightedReservoirState`. Use `m.f32.weightedReservoirOffer` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `items` | `Words` | none | (a list that you own): the sample. Allowed: not empty. |
 | `keys` | `readonly number[]` | none | (a list that you own): same length as `items`. |
 | `len` | `number` | none | (a count): how many places are in use. Start at 0. Allowed: not above the length of `items`. |
@@ -878,10 +875,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 | `weight` | `number` | none | (no unit): how much the item counts. Allowed: finite and 0 or more. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `WeightedReservoirState`. Unit: none. Nothing. The lists and `len` change in place.
-
-Fields: `items: bigint[]`; `keys: number[]`; `len: number`.
-`items` holds the sample; `seen` counts offered items; `keys` holds selection keys; `len` counts used slots.
+**Result:** `WeightedReservoirState`, no unit. `items: readonly bigint[]` is the new sample. `keys: readonly number[]` holds its selection keys. `len: number` counts used slots. Pass all fields to the next call.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
@@ -906,18 +900,15 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares a table so that you can pick items with unequal chances very fast. Use it once, then pick many times.
 
-**Call:** `m.f64.aliasBuild(weights: Words): AliasTable`. Use `m.f32.aliasBuild` for single precision.
+**Call:** TypeScript: `m.f64.aliasBuild(weights: Words): AliasTable`. Use `m.f32.aliasBuild` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `Words` | none | (whole numbers, no unit): the weight of each item. Allowed: not empty, fewer than 2^32 items, sum from 1 to below 2^64. |
 
-**Result:** `AliasTable`. Unit: none. The sum of the weights. The table is in `threshold` and `alias`.
-
-Fields: `total: bigint`; `threshold: bigint[]`; `alias: number[]`; `work: number[]`.
-`total` is the scaled weight sum; `threshold` and `alias` form the table; `work` is scratch space; `scaled` holds whole-number weights when present; `lost` counts positive weights rounded to zero when present. All have no unit.
+**Result:** `AliasTable`, no unit. `total: bigint` is the weight sum. `threshold: readonly bigint[]` and `alias: readonly number[]` form the table. `work: readonly number[]` is scratch space. Each array has one entry per weight.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The weights are empty, too many, or have a sum of 0 or too large. Or a list has the wrong length. Correct the named input or buffer length.
 
@@ -942,12 +933,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Picks one item from a prepared table. An item with a higher weight comes more often. Use it for a loaded die or a lottery.
 
-**Call:** `m.f64.aliasSample(threshold: Words, alias: readonly number[], total: bigint, words: Words): number`. Use `m.f32.aliasSample` for single precision.
+**Call:** TypeScript: `m.f64.aliasSample(threshold: Words, alias: readonly number[], total: bigint, words: Words): number`. Use `m.f32.aliasSample` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `threshold` | `Words` | none | and `alias` (the table from `alias_build`): not empty, same length. |
 | `alias` | `readonly number[]` | none | Built alias indices; each below table length. |
 | `total` | `bigint` | none | (whole number): the sum from `alias_build`. Allowed: 1 or more. |
@@ -955,7 +946,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Result:** `number`. Unit: none. The number of the chosen item, from 0.
 
-**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Or the random source is bad. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
+**Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The table is empty, the lists differ in length, `total` is 0, or the table has a bad index. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
 **Example:**
 
@@ -979,16 +970,16 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover a range evenly.
 
-**Call:** `m.f64.stratified(count: number, words: Words): readonly number[]`. Use `m.f32.stratified` for single precision.
+**Call:** TypeScript: `m.f64.stratified(count: number, words: Words): readonly number[]`. Use `m.f32.stratified` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `count` | `number` | none | (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `readonly number[]`. Unit: none. The list `out` holds one point in each part, in random order.
+**Result:** `readonly number[]`, no unit. A new array of `count` coordinates in stratum order. Rounding can reach a boundary.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: The length of `out` is 0 or 2^32 or more. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
@@ -1013,17 +1004,17 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Makes random points in several dimensions so that each dimension is covered evenly. Use it to plan computer experiments.
 
-**Call:** `m.f64.latinHypercube(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercube` for single precision.
+**Call:** TypeScript: `m.f64.latinHypercube(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercube` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `number` | none | (a count): the number of points. Allowed: from 1 to below 2^32. |
 | `count` | `number` | none | (a list that you own): the points. Its length is a multiple of `n`, at least `n`. |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
-**Result:** `readonly number[]`. Unit: none. The list `out` holds the points. Each dimension has one point in each of `n` equal parts.
+**Result:** `readonly number[]`, no unit. A new array of `count` coordinates in point-major order: all dimensions of the first point, then the next point. There are `n` points and `count / n` dimensions.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: `n` is outside its range, `out` has the wrong length, or `perm` is not of length `n`. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source.
 
@@ -1048,20 +1039,17 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Converts weights with fractions into whole-number weights. Use it before you make an alias table.
 
-**Call:** `m.f64.aliasWeightsFromFloat(weights: readonly number[]): AliasWeights`. Use `m.f32.aliasWeightsFromFloat` for single precision.
+**Call:** TypeScript: `m.f64.aliasWeightsFromFloat(weights: readonly number[]): AliasWeights`. Use `m.f32.aliasWeightsFromFloat` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights.
 
-**Result:** `AliasWeights`. Unit: none. The number of positive weights that became zero.
-
-Fields: `lost: number`; `scaled: bigint[]`.
-`total` is the scaled weight sum; `threshold` and `alias` form the table; `work` is scratch space; `scaled` holds whole-number weights when present; `lost` counts positive weights rounded to zero when present. All have no unit.
+**Result:** `AliasWeights`, no unit. `lost: number` counts positive input weights that became zero. `scaled: readonly bigint[]` holds the whole-number weights, one per input.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: weights: finite, nonnegative, not empty, not all zero; scaled: same length as weights. Correct the named input or buffer length.
 
@@ -1086,17 +1074,17 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares an alias table from weights that can have fractions. Use it once, then pick many times.
 
-**Call:** `m.f64.aliasBuildFloat(weights: readonly number[]): AliasTableFloat`. Use `m.f32.aliasBuildFloat` for single precision.
+**Call:** TypeScript: `m.f64.aliasBuildFloat(weights: readonly number[]): AliasTableFloat`. Use `m.f32.aliasBuildFloat` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `weights` | `readonly number[]` | none | weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights |
 
 Limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights.
 
-**Result:** `AliasTableFloat`. Unit: none. The total scaled weight and the prepared table.
+**Result:** `AliasTableFloat`, no unit. `total: bigint` is the scaled weight sum. `scaled: readonly bigint[]` holds the scaled weights. `threshold: readonly bigint[]` and `alias: readonly number[]` form the table. `work: readonly number[]` is scratch space. Each array has one entry per weight. Very small weights can become zero.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: weights: finite, nonnegative, not empty, not all zero; all buffers: same length as weights. Correct the named input or buffer length.
 
@@ -1121,12 +1109,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random count of events in a fixed time. Use it when events arrive at a steady average rate.
 
-**Call:** `m.f64.poisson(mean: number, words: Words): bigint`. Use `m.f32.poisson` for single precision.
+**Call:** TypeScript: `m.f64.poisson(mean: number, words: Words): bigint`. Use `m.f32.poisson` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `number` | none | mean: finite, at least 0 and below 2^53 (2^24 for f32) |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -1157,12 +1145,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of successes in a fixed number of tries. Each try has the same chance of success.
 
-**Call:** `m.f64.binomial(n: bigint, p: number, words: Words): bigint`. Use `m.f32.binomial` for single precision.
+**Call:** TypeScript: `m.f64.binomial(n: bigint, p: number, words: Words): bigint`. Use `m.f32.binomial` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `bigint` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
 | `p` | `number` | none | n: below 2^53 (2^24 for f32); p: finite, from 0 to 1 |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1194,12 +1182,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you the number of marked items in a sample without replacement. Use it when an item cannot be picked twice.
 
-**Call:** `m.f64.hypergeometric(population: bigint, successes: bigint, draws: bigint, words: Words): bigint`. Use `m.f32.hypergeometric` for single precision.
+**Call:** TypeScript: `m.f64.hypergeometric(population: bigint, successes: bigint, draws: bigint, words: Words): bigint`. Use `m.f32.hypergeometric` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `population` | `bigint` | none | population: below 2^32; successes and draws: at most population |
 | `successes` | `bigint` | none | population: below 2^32; successes and draws: at most population |
 | `draws` | `bigint` | none | population: below 2^32; successes and draws: at most population |
@@ -1232,12 +1220,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits a fixed number of events among groups with the chances that you choose. The group counts add up to the total.
 
-**Call:** `m.f64.multinomial(n: bigint, weights: readonly number[], count: number, words: Words): readonly bigint[]`. Use `m.f32.multinomial` for single precision.
+**Call:** TypeScript: `m.f64.multinomial(n: bigint, weights: readonly number[], count: number, words: Words): readonly bigint[]`. Use `m.f32.multinomial` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `bigint` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
 | `weights` | `readonly number[]` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
 | `count` | `number` | none | n: below 2^53 (2^24 for f32); weights: nonempty, finite, nonnegative, finite positive sum; output count: equals weights length |
@@ -1270,12 +1258,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random set of fractions that add up to 1. Use it for the shares of several groups.
 
-**Call:** `m.f64.dirichlet(alpha: readonly number[], words: Words): readonly number[]`. Use `m.f32.dirichlet` for single precision.
+**Call:** TypeScript: `m.f64.dirichlet(alpha: readonly number[], words: Words): readonly number[]`. Use `m.f32.dirichlet` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `alpha` | `readonly number[]` | none | alpha: nonempty, each finite and positive; output: same length as alpha |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -1306,12 +1294,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random ratio of two measures of spread. Use it for an F test.
 
-**Call:** `m.f64.fisherF(d1: number, d2: number, words: Words): number`. Use `m.f32.fisherF` for single precision.
+**Call:** TypeScript: `m.f64.fisherF(d1: number, d2: number, words: Words): number`. Use `m.f32.fisherF` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `d1` | `number` | none | d1 and d2: finite and positive |
 | `d2` | `number` | none | d1 and d2: finite and positive |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1343,12 +1331,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a bell-curve number inside two limits. The centre is 0 and the spread is 1.
 
-**Call:** `m.f64.normalTruncated(lower: number, upper: number, words: Words): number`. Use `m.f32.normalTruncated` for single precision.
+**Call:** TypeScript: `m.f64.normalTruncated(lower: number, upper: number, words: Words): number`. Use `m.f32.normalTruncated` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `lower` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper |
 | `upper` | `number` | none | lower and upper: not NaN, may be infinite, lower < upper |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1380,12 +1368,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a bell-curve number inside two limits, with the centre and spread that you choose.
 
-**Call:** `m.f64.normalBetween(mean: number, stdDev: number, lower: number, upper: number, words: Words): number`. Use `m.f32.normalBetween` for single precision.
+**Call:** TypeScript: `m.f64.normalBetween(mean: number, stdDev: number, lower: number, upper: number, words: Words): number`. Use `m.f32.normalBetween` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
 | `stdDev` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
 | `lower` | `number` | result unit | mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper |
@@ -1394,7 +1382,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 Limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper.
 
-**Result:** `number`. Unit: result unit. A finite value between lower and upper, in the unit of mean.
+**Result:** `number`. Unit: the unit of the location or scale input. A finite value between lower and upper, in the unit of mean.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite; std_dev: finite and positive; lower and upper: not NaN, may be infinite, lower < upper. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
@@ -1419,12 +1407,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Prepares a matrix that describes how several measurements vary together. Use it before multivariate normal sampling.
 
-**Call:** `m.f64.choleskyLower(covariance: readonly number[], n: number): readonly number[]`. Use `m.f32.choleskyLower` for single precision.
+**Call:** TypeScript: `m.f64.choleskyLower(covariance: readonly number[], n: number): readonly number[]`. Use `m.f32.choleskyLower` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `covariance` | `readonly number[]` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
 | `n` | `number` | none | n: positive; covariance: n*n finite entries, exactly symmetric, positive definite; lower: n*n entries |
 
@@ -1455,12 +1443,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you several bell-curve numbers that can vary together. Use it for measurements that have shared noise.
 
-**Call:** `m.f64.multivariateNormal(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[]`. Use `m.f32.multivariateNormal` for single precision.
+**Call:** TypeScript: `m.f64.multivariateNormal(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[]`. Use `m.f32.multivariateNormal` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `mean` | `readonly number[]` | result unit | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
 | `lower` | `readonly number[]` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
 | `count` | `number` | none | mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length |
@@ -1468,7 +1456,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 Limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length.
 
-**Result:** `readonly number[]`. Unit: result unit. One value per mean entry, in the unit of that entry.
+**Result:** `readonly number[]`. Unit: the unit of the location or scale input. One value per mean entry, in the unit of that entry.
 
 **Errors:** `bad_call`: use the declared argument types and counts, keep lists within 16777216 slots, and supply enough random words. `invalid_input`: Correct these input limits: mean: finite nonempty vector; lower: n*n finite entries with positive diagonal; output: n entries, n = mean length. Correct the named input or buffer length. `no_convergence`: a retry limit was reached; check the random source. `no_value`: the result cannot be stored; use less extreme parameters or double precision.
 
@@ -1493,12 +1481,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random direction on a sphere with radius 1. All directions have the same chance.
 
-**Call:** `m.f64.unitSphere(count: number, words: Words): readonly number[]`. Use `m.f32.unitSphere` for single precision.
+**Call:** TypeScript: `m.f64.unitSphere(count: number, words: Words): readonly number[]`. Use `m.f32.unitSphere` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `count` | `number` | none | output length: 1 through 2^32 - 1 |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -1529,12 +1517,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Gives you a random point inside a ball with radius 1. Equal volumes have equal chances.
 
-**Call:** `m.f64.unitBall(count: number, words: Words): readonly number[]`. Use `m.f32.unitBall` for single precision.
+**Call:** TypeScript: `m.f64.unitBall(count: number, words: Words): readonly number[]`. Use `m.f32.unitBall` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `count` | `number` | none | output length: 1 through 2^32 - 1 |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -1565,12 +1553,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Makes points at the centres of equal parts in each dimension. Use it to cover each dimension evenly without random offsets.
 
-**Call:** `m.f64.latinHypercubeCentered(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercubeCentered` for single precision.
+**Call:** TypeScript: `m.f64.latinHypercubeCentered(n: number, count: number, words: Words): readonly number[]`. Use `m.f32.latinHypercubeCentered` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
 | `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1602,12 +1590,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Splits a cube into equal cells and puts one random point in each cell. Use it to cover the whole cube evenly.
 
-**Call:** `m.f64.jitteredGrid(k: number, d: number, words: Words): readonly number[]`. Use `m.f32.jitteredGrid` for single precision.
+**Call:** TypeScript: `m.f64.jitteredGrid(k: number, d: number, words: Words): readonly number[]`. Use `m.f32.jitteredGrid` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
 | `d` | `number` | none | k and d: positive; k^d: below 2^32; output length: k^d*d |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1639,12 +1627,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Starts a stream sample that can skip items. First fill the reservoir with the first k items.
 
-**Call:** `m.f64.reservoirSkipStart(k: bigint, words: Words): number`. Use `m.f32.reservoirSkipStart` for single precision.
+**Call:** TypeScript: `m.f64.reservoirSkipStart(k: bigint, words: Words): number`. Use `m.f32.reservoirSkipStart` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `bigint` | none | k: positive 64-bit count |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
 
@@ -1675,12 +1663,12 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **In plain words:** Tells you how many stream items to skip and which sample place to replace. Use the returned weight for the next call.
 
-**Call:** `m.f64.reservoirSkipNext(k: bigint, w: number, words: Words): ReservoirSkip`. Use `m.f32.reservoirSkipNext` for single precision.
+**Call:** TypeScript: `m.f64.reservoirSkipNext(k: bigint, w: number, words: Words): ReservoirSkip`. Use `m.f32.reservoirSkipNext` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | `k` | `bigint` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
 | `w` | `number` | none | k: positive 64-bit count; w: finite, strictly between 0 and 1 |
 | `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
@@ -1719,8 +1707,8 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | source | `ArrayBuffer` or `ArrayBufferView` or `WebAssembly.Module`, optional | none | Valid sampling module; omit it to use the packaged file. |
 
 **Result:** A `Sampling` object. `version` is a string. `functionNames` is a readonly list of names.
@@ -1746,13 +1734,13 @@ console.log(m.version);
 
 **In plain words:** Calls a sampler by its registered name.
 
-**Call:** `m.f64.call(name: string, args: readonly (number | bigint)[]): unknown`.
+**Call:** TypeScript: `m.f64.call(name: string, args: readonly (number | bigint)[]): unknown`.
 Use `m.f32.call` for single precision.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning and limits |
-|---|---|---|---|
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
 | name | `string` | none | Registered snake_case name from `functionNames`. |
 | args | `readonly (number or bigint)[]` | per argument | Arguments in the order of the named wrapper, with lists kept as arrays. |
 
@@ -1780,9 +1768,17 @@ console.log(m.f64.call('exponential', [2, words]));
 
 **In plain words:** Makes the same points as `latinHypercubeCentered`.
 
-**Call:** `m.f64.latinHypercubeCentred(n, count, words)`; also on `m.f32`.
+**Call:** TypeScript: `m.f64.latinHypercubeCentred(n, count, words)`; also on `m.f32`.
 
-**Inputs:** The names, types, units and limits are those of [latinHypercubeCentered](#latinhypercubecentered).
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
+| `count` | `number` | none | n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. |
+
+Limits: n: 1 through 2^32 - 1; output length: positive multiple of n; perm: n entries.
 
 **Result:** `readonly number[]`, with no unit, in point-major order.
 
