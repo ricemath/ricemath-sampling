@@ -5,7 +5,7 @@ use strict;
 use warnings;
 use autodie qw(open close);
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 
 # Input tags: b = integer bits, n = numeric integer, f = float, r = random words;
 # uppercase tags are length-prefixed lists (O: an output buffer of that length).

@@ -16,6 +16,9 @@ BEGIN {
     Test2::V0->import;
 }
 
+plan( skip_all => 'repository checkout required and RICEMATH_SAMPLING_RESULTS unset' )
+    if !-e "$Bin/../../.git" && !defined $ENV{RICEMATH_SAMPLING_RESULTS};
+
 require Replay;    ## no critic (Modules::RequireBarewordIncludes) -- loaded at run time: a syntax check needs no FFI::Platypus
 
 # Given RICEMATH_SAMPLING_RESULTS unset, when the rows load, then it fails and names the variable.

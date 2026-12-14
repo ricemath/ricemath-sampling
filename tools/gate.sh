@@ -7,6 +7,7 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+REPO_ROOT=$PWD
 export CARGO_NET_OFFLINE=true
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$PWD/target/tool-cache}"
 export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-cache}"
@@ -282,7 +283,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 go_tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+git archive --format=tar --output="$go_tmp/go.tar" HEAD go
+tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 (cd "$go_tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/sampling \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
@@ -344,7 +346,7 @@ python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force-reinstall "$WHEELS"
 (
   cd target/wheel-venv
-  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS="$REPO_ROOT/target/python/fixture_results.tsv" \
     ./bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
   env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmathsampling; sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(pyrmathsampling.__file__).resolve().parents)' \
     || fail "pyrmathsampling was not imported from target/wheel-venv"
@@ -384,6 +386,15 @@ cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test outside the repository"
+PERL_PACK=$(mktemp -d)
+PERL_UNPACK=$(mktemp -d)
+cp -R perl/. "$PERL_PACK/"
+(cd "$PERL_PACK" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$PERL_PACK/Math-RiceMath-Sampling-v0.1.1.tar.gz" -C "$PERL_UNPACK"
+(cd "$PERL_UNPACK/Math-RiceMath-Sampling-v0.1.1" \
+  && perl Makefile.PL && RICEMATH_SAMPLING_LIB="$REPO_ROOT/target/release/libricemath_sampling_capi.so" make test)
+rm -rf "$PERL_PACK" "$PERL_UNPACK"
 
 step "MATLAB: generated files match the C header"
 SECONDS=0
