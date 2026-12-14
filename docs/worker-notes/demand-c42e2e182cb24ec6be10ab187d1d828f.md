@@ -19,3 +19,5 @@ The restarted full gate passed prerequisites and lint checks and is rerunning ca
 The restarted gate passed Rust, no_std, documentation, and C checks and reached Go validation again. No new failure has appeared.
 The archive-file fix passed the standalone Go check. WebAssembly replay passed 7,293 rows; the gate has reached Python validation ahead of Perl.
 - 2026-12-14T21:01:37Z launcher: no commit for 60 s; 761 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
+Python package validation passed (272 tests, 3 skips). The wheel built and its replay test started past the former unbound REPO_ROOT failure.
+Wheel replay passed (6 tests). Perl syntax, POD, and perlcritic passed; perltidy found three inherited loader formatting differences. Applied the required formatting and now validating the remaining gate sections.

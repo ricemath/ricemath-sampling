@@ -26,7 +26,7 @@ sub _split_path {
     my ( $text, $os ) = @_;
     return () if !defined $text || !length $text;
     my $separator = $os eq 'MSWin32' ? qr/;/msx : qr/:/msx;
-    return grep { length } split $separator, $text;
+    return grep {length} split $separator, $text;
 }
 
 sub _first_in {
@@ -76,7 +76,7 @@ sub find {
     if ( defined $explicit && length $explicit ) {
         return $explicit if -f $explicit;
         Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
-                  reason => "library not found: RICEMATH_SAMPLING_LIB=$explicit does not exist."
+            reason => "library not found: RICEMATH_SAMPLING_LIB=$explicit does not exist."
                 . " Download a prebuilt archive from $RELEASES" );
     }
     my $path = _from_alien();
@@ -101,7 +101,7 @@ sub find {
     $path = _first_in( [ _repo_dir() ], \@names );
     return $path if defined $path;
     Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
-              reason => "library not found: set RICEMATH_SAMPLING_LIB to $names[0]."
+        reason => "library not found: set RICEMATH_SAMPLING_LIB to $names[0]."
             . " Download a prebuilt archive from $RELEASES" );
     return;
 }
