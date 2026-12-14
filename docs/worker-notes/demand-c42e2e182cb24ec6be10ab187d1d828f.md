@@ -34,3 +34,4 @@ Final-source validation has passed Rust, C, Go, and WebAssembly and reached Pyth
 Final gate Python validation and wheel replay passed. Perl syntax, POD, perlcritic, and perltidy passed; Perl test suites are running.
 The final complete gate passed Perl suites and the standalone tarball test (32 assertions). MATLAB checks are running; Wine remains the expected environment blocker at the final step.
 - 2026-12-14T21:14:25Z launcher: no commit for 61 s; 1528 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-c42e2e182cb24ec6be10ab187d1d828f.md, perl/lib/Math/RiceMath/Sampling/Library.pm, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/03-part3.t, tools/gate.sh.
+Final gate MATLAB replay and all 40 Excel tests passed. The gate is finishing XLL checks before the known Wine runtime failure.
