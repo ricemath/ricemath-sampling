@@ -15,3 +15,4 @@ The previously failing Python wheel step passed. Perl syntax, POD, perlcritic an
 Standalone tarball check passed in the gate. Independent CPAN::Meta validation confirms spec 2, author, dual license and resource links.
 Metadata check initially used the wrong distmeta path; corrected check passes. Full gate reached Wine, which needs a writable XDG_RUNTIME_DIR in this sandbox; rerunning with a private temp runtime directory.
 CPAN::Meta sorts the licenses; order-independent validation now passes for all requested metadata. Gate retry is active with the writable runtime directory.
+Gate retry continues. Inspecting raw META.json because CPAN::Meta normalization changed the license representation used by the ad hoc assertion.
