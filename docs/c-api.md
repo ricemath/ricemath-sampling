@@ -25,6 +25,31 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_sampling_capi -l
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+## Prebuilt archives
+
+Prebuilt archives are on the release page:
+https://github.com/ricemath/ricemath-sampling/releases
+
+Each archive is named `ricemath-sampling-capi-<version>-<target>.tar.gz`.
+On Windows, the archive is `ricemath-sampling-capi-<version>-<target>.zip`.
+Each archive has the header, the shared library, the static library and the licence files.
+
+These targets are available:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a file named `SHA256SUMS.txt`.
+Put the archives and this file in one folder.
+Then verify the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Quick start
 
 Save this complete program as `prog.c` and use the commands above.
