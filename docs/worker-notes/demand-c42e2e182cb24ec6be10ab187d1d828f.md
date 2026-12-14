@@ -5,3 +5,5 @@ I will run the declared full gate and record its result before completion.
 Reproduced the unbound REPO_ROOT failure and moved its assignment to the initial repository setup; the full gate is running.
 Inspection found two older replay suites still require repository-only result files in unpacked tarballs; I will verify and correct their standalone skip behavior.
 The focused loader smoke test passes (10 assertions), and shell syntax is valid. A fresh standalone tarball build is testing the remaining acceptance path while the full gate runs.
+The unpacked make test reproduced MANIFEST comment/build-product failures and repository-only replay failures. Updated 00-dist inventory handling and the two replay suites; now checking tarballs both with and without the native library.
+Focused validation passed: perlcritic for all changed tests, tarball distcheck/dist, meta-spec 2 validation, and unpacked make test with and without the C library. Waiting for the full gate.
