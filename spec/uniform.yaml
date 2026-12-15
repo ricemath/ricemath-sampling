@@ -26,3 +26,5 @@ validation:
     what: "the ends 2^-M and 1 - 2^-M; u(b) + u(!b) = 1 exactly; the binade counts of uniform_fine follow 2^-(z+1); a zero source ends at MIN_POSITIVE; mean near 1/2"
     test: tests/uniform.rs
 types: [f32, f64]
+
+batch_validation: "Given the simd feature and AVX2, when tests/batch.rs runs open_matches_scalar, stratified_matches_scalar and dispatch_and_forced_scalar_match, then both float types match scalar bits, including forced scalar dispatch and chunk tails. Without std, batch dispatch remains scalar. Default builds forbid unsafe code."

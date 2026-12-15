@@ -4,6 +4,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
+- Optional `simd` feature: AVX2 batch kernels use runtime detection with `std`. Other builds use scalar kernels. Each lane keeps the scalar bits.
 - New in the Rust library: the batch functions `uniform_open_batch` and `stratified_batch`, and `batch_kernel`. Each lane has the same bits as the single function.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
