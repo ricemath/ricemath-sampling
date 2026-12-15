@@ -277,281 +277,189 @@ All function names below are in C<@EXPORT_OK>, including the deprecated aliases.
 
 Call forms below also serve as short usage examples. Import each function before use. C<$rng> is your code reference that returns an unsigned 64-bit word per call, or an array reference of words consumed from the front. Use independent uniform words in applications. Fixed words are for examples only. Allocate each output array at its final length before the call. Arrays contain numbers; they are not lists of arbitrary Perl objects. C<seen>, C<len>, and C<w> arguments are scalar references. Inputs are checked before draws. Buffers can change on failure.
 
-Each entry names its normal core errors. These names refer to subclasses of C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors in L</ERRORS>. Each C<_f32> heading shares the call form, domains, return type, errors, and example of its base heading, with the precision rules in L</NUMBER TYPES AND ACCURACY>. Replace the function name in that example to use its twin.
+Each entry names its normal core errors. These names refer to subclasses of C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors in L</ERRORS>. Each paired C<_f32> name shares the call form, domains, return type, errors, and example of its base heading, with the precision rules in L</NUMBER TYPES AND ACCURACY>. Replace the function name in that example to use its twin.
 
-=head2 uniform_open
-
-=head2 uniform_open_f32
+=head2 uniform_open, uniform_open_f32
 
 Makes a uniform fraction from one word. bits is any unsigned 64-bit integer. Returns a Perl number strictly between 0 and 1. Errors: None from the core. Example: C<< my $u = uniform_open(1 << 63); >>.
 
-=head2 uniform_fine
-
-=head2 uniform_fine_f32
+=head2 uniform_fine, uniform_fine_f32
 
 Makes a uniform fraction with fine detail near zero. rng supplies unsigned 64-bit words. Returns a Perl number strictly between 0 and 1. Errors: None from the core; source failures are rethrown. Example: C<< my $u = uniform_fine($rng); >>.
 
-=head2 uniform_below
-
-=head2 uniform_below_f32
+=head2 uniform_below, uniform_below_f32
 
 Picks an unbiased integer. n is an unsigned 64-bit integer above zero. Returns an integer from 0 through n - 1. Errors: InvalidInput, NoConvergence. Example: C<< my $i = uniform_below(6, $rng); >>.
 
-=head2 shuffle
-
-=head2 shuffle_f32
+=head2 shuffle, shuffle_f32
 
 Puts integer items in random order. items is an array reference of unsigned 64-bit integers; its length must fit in u64. Returns undef; changes items in place. Errors: InvalidInput, NoConvergence. Example: C<< my @items = (1 .. 5); shuffle(\@items, $rng); >>.
 
-=head2 alias_build
-
-=head2 alias_build_f32
+=head2 alias_build, alias_build_f32
 
 Prepares exact weighted choices. weights is nonempty, has fewer than 2^32 unsigned integer entries, and has a sum in 1..2^64-1. threshold, alias, and work are arrays of the same length. Returns the integer sum; fills threshold and alias, and uses work as scratch space. Errors: InvalidInput. Example: C<< my $total = alias_build([3, 1, 2], [(0) x 3], [(0) x 3], [(0) x 3]); >>.
 
-=head2 alias_sample
-
-=head2 alias_sample_f32
+=head2 alias_sample, alias_sample_f32
 
 Picks an index with the weights of a prepared table. threshold and alias are nonempty equal-length arrays from alias_build; total is the positive integer sum. Indices must be valid. Returns the chosen zero-based integer index. Errors: InvalidInput, NoConvergence. Example: C<< my $i = alias_sample([1], [0], 1, $rng); >>.
 
-=head2 alias_weights_from_float
-
-=head2 alias_weights_from_float_f32
+=head2 alias_weights_from_float, alias_weights_from_float_f32
 
 Converts fractional weights to integers. weights is nonempty, finite, nonnegative, and not all zero. scaled is an output array of the same length. Returns the integer count of positive weights rounded to zero; fills scaled with u64 weights. Errors: InvalidInput. Example: C<< my @scaled = (0, 0); my $lost = alias_weights_from_float([0.5, 1], \@scaled); >>.
 
-=head2 alias_build_float
-
-=head2 alias_build_float_f32
+=head2 alias_build_float, alias_build_float_f32
 
 Prepares a table from fractional weights. weights is nonempty, finite, nonnegative, and not all zero. scaled, threshold, alias, and work have the same length. The scaled table must meet alias_build limits. Returns the integer scaled sum; fills scaled, threshold, alias, and scratch work. Errors: InvalidInput. Example: C<< my $total = alias_build_float([0.5], [0], [0], [0], [0]); >>.
 
-=head2 exponential
-
-=head2 exponential_f32
+=head2 exponential, exponential_f32
 
 Draws a waiting time. rate is finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = exponential(2, $rng); >>.
 
-=head2 weibull
-
-=head2 weibull_f32
+=head2 weibull, weibull_f32
 
 Draws a lifetime. shape and scale are finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = weibull(2, 3, $rng); >>.
 
-=head2 gumbel
-
-=head2 gumbel_f32
+=head2 gumbel, gumbel_f32
 
 Draws an extreme value. location is finite; scale is finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = gumbel(0, 1, $rng); >>.
 
-=head2 logistic
-
-=head2 logistic_f32
+=head2 logistic, logistic_f32
 
 Draws a value with longer tails than a normal sample. location is finite; scale is finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = logistic(0, 1, $rng); >>.
 
-=head2 cauchy
-
-=head2 cauchy_f32
+=head2 cauchy, cauchy_f32
 
 Draws a value with very heavy tails. location is finite; scale is finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = cauchy(0, 1, $rng); >>.
 
-=head2 pareto
-
-=head2 pareto_f32
+=head2 pareto, pareto_f32
 
 Draws a size with rare large values. shape and scale are finite and positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = pareto(2, 1, $rng); >>.
 
-=head2 standard_normal
-
-=head2 standard_normal_f32
+=head2 standard_normal, standard_normal_f32
 
 Draws a normal sample with mean 0 and standard deviation 1. rng supplies unsigned 64-bit words. Returns a finite Perl number. Errors: NoConvergence. Example: C<< my $z = standard_normal($rng); >>.
 
-=head2 normal
-
-=head2 normal_f32
+=head2 normal, normal_f32
 
 Draws a normal sample with your mean and spread. mean is finite; standard_deviation is finite and positive. Returns a finite Perl number in the unit of mean. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = normal(10, 2, $rng); >>.
 
-=head2 normal_tail
-
-=head2 normal_tail_f32
+=head2 normal_tail, normal_tail_f32
 
 Draws a standard normal sample above a limit. a is finite, nonnegative, and at most 2^32. Returns a Perl number at least a. Errors: InvalidInput, NoConvergence. Example: C<< my $x = normal_tail(2, $rng); >>.
 
-=head2 normal_truncated
-
-=head2 normal_truncated_f32
+=head2 normal_truncated, normal_truncated_f32
 
 Draws a standard normal sample between two limits. lower and upper are not NaN; infinities are allowed; lower < upper. A mirrored standardised tail limit must not exceed 2^32. Returns a finite Perl number between the limits. Errors: InvalidInput, NoConvergence. Example: C<< my $x = normal_truncated(-1, 1, $rng); >>.
 
-=head2 normal_between
-
-=head2 normal_between_f32
+=head2 normal_between, normal_between_f32
 
 Draws a normal sample between two limits. mean is finite; std_dev is finite and positive. lower and upper are not NaN; infinities are allowed; lower < upper. The transformed tail limit must not exceed 2^32. Returns a finite Perl number between the limits. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = normal_between(10, 2, 8, 12, $rng); >>.
 
-=head2 cholesky_lower
-
-=head2 cholesky_lower_f32
+=head2 cholesky_lower, cholesky_lower_f32
 
 Factors a covariance matrix. covariance has n*n finite row-major entries; it is exactly symmetric and positive definite. n is positive. lower has n*n entries. Returns undef; fills lower with a lower triangular factor L, where L times its transpose equals covariance. Errors: InvalidInput. Example: C<< my @lower = (0) x 4; cholesky_lower([1, 0, 0, 1], 2, \@lower); >>.
 
-=head2 multivariate_normal
-
-=head2 multivariate_normal_f32
+=head2 multivariate_normal, multivariate_normal_f32
 
 Draws normal measurements that can vary together. mean is a nonempty finite vector of length n. lower has n*n finite row-major entries with positive diagonal. out has n entries. Returns undef; fills out with mean + L*z. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my @out = (0, 0); multivariate_normal([0, 0], [1, 0, 0, 1], \@out, $rng); >>.
 
-=head2 unit_sphere
-
-=head2 unit_sphere_f32
+=head2 unit_sphere, unit_sphere_f32
 
 Draws a uniform direction on a sphere of radius 1. out has from 1 through 2^32-1 entries. Returns undef; fills out with coordinates of length 1 within rounding error. Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 3; unit_sphere(\@out, $rng); >>.
 
-=head2 unit_ball
-
-=head2 unit_ball_f32
+=head2 unit_ball, unit_ball_f32
 
 Draws a uniform point in a ball of radius 1. out has from 1 through 2^32-1 entries. Returns undef; fills out with coordinates of length at most 1 within rounding error. Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 3; unit_ball(\@out, $rng); >>.
 
-=head2 gamma
-
-=head2 gamma_f32
+=head2 gamma, gamma_f32
 
 Draws a gamma sample. shape and scale are finite and positive. Returns a nonnegative Perl number. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = gamma(2, 3, $rng); >>.
 
-=head2 beta
-
-=head2 beta_f32
+=head2 beta, beta_f32
 
 Draws a random fraction. a and b are finite and positive. Returns a Perl number in [0, 1]. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = beta(2, 3, $rng); >>.
 
-=head2 chi_squared
-
-=head2 chi_squared_f32
+=head2 chi_squared, chi_squared_f32
 
 Draws a chi-squared sample. degrees_of_freedom is finite and positive. Returns a nonnegative Perl number. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = chi_squared(4, $rng); >>.
 
-=head2 student_t
-
-=head2 student_t_f32
+=head2 student_t, student_t_f32
 
 Draws a Student t sample. degrees_of_freedom is finite and positive. Returns a finite Perl number. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = student_t(4, $rng); >>.
 
-=head2 dirichlet
-
-=head2 dirichlet_f32
+=head2 dirichlet, dirichlet_f32
 
 Draws fractions that add up to 1. alpha is a nonempty array of finite positive shapes. out has the same length. Returns undef; fills out with fractions in [0, 1] whose sum is 1 within rounding error. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = dirichlet([2, 3], [0, 0], $rng); >>.
 
-=head2 fisher_f
-
-=head2 fisher_f_f32
+=head2 fisher_f, fisher_f_f32
 
 Draws a ratio of two measures of spread. d1 and d2 are finite and positive. Returns a nonnegative Perl number. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = fisher_f(4, 6, $rng); >>.
 
-=head2 poisson
-
-=head2 poisson_f32
+=head2 poisson, poisson_f32
 
 Draws an event count. mean is finite, nonnegative, and below 2^53 (2^24 for f32). Returns a nonnegative integer. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = poisson(3, $rng); >>.
 
-=head2 binomial
-
-=head2 binomial_f32
+=head2 binomial, binomial_f32
 
 Counts successes in n independent trials. n is a nonnegative integer below 2^53 (2^24 for f32). p is finite and in [0, 1]. Returns an integer in [0, n]. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = binomial(10, 0.25, $rng); >>.
 
-=head2 bernoulli
-
-=head2 bernoulli_f32
+=head2 bernoulli, bernoulli_f32
 
 Draws an exact yes or no trial for a float probability. p is finite and in [0, 1]. Returns integer 1 with probability p; otherwise 0. Errors: InvalidInput, NoConvergence. Example: C<< my $yes = bernoulli(0.25, $rng); >>.
 
-=head2 bernoulli_ratio
-
-=head2 bernoulli_ratio_f32
+=head2 bernoulli_ratio, bernoulli_ratio_f32
 
 Draws an exact trial for an integer ratio. numerator and denominator are u64 integers; denominator is positive; numerator <= denominator. Returns integer 1 with probability numerator/denominator; otherwise 0. Errors: InvalidInput, NoConvergence. Example: C<< my $yes = bernoulli_ratio(1, 3, $rng); >>.
 
-=head2 geometric
-
-=head2 geometric_f32
+=head2 geometric, geometric_f32
 
 Counts failures before the first success. p is finite and in (0, 1]. Returns a nonnegative u64 integer. Errors: InvalidInput, NoValue. Example: C<< my $count = geometric(0.25, $rng); >>.
 
-=head2 hypergeometric
-
-=head2 hypergeometric_f32
+=head2 hypergeometric, hypergeometric_f32
 
 Counts marked items picked without replacement. population is a nonnegative integer below 2^32; successes and draws are integers no greater than population. Returns an integer from max(0, draws + successes - population) through min(draws, successes). Errors: InvalidInput, NoConvergence. Example: C<< my $count = hypergeometric(100, 30, 10, $rng); >>.
 
-=head2 multinomial
-
-=head2 multinomial_f32
+=head2 multinomial, multinomial_f32
 
 Splits n events among weighted groups. n is a nonnegative integer below 2^53 (2^24 for f32). weights is nonempty, finite, and nonnegative with finite positive sum. out has the same length. Returns undef; fills out with integer counts whose sum is n. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my @out = (0, 0); multinomial(10, [1, 2], \@out, $rng); >>.
 
-=head2 stratified
-
-=head2 stratified_f32
+=head2 stratified, stratified_f32
 
 Places one random point in each equal part of [0, 1]. out has from 1 through 2^32-1 entries. Returns undef; fills out with Perl numbers. Rounding can reach a stratum boundary. Errors: InvalidInput. Example: C<< my @out = (0) x 4; stratified(\@out, $rng); >>.
 
-=head2 latin_hypercube
-
-=head2 latin_hypercube_f32
+=head2 latin_hypercube, latin_hypercube_f32
 
 Covers each dimension with one point per equal part. n is in 1..2^32-1. out has a positive multiple of n entries. perm has n integer scratch entries. Returns undef; fills out in point-major order and updates perm. Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube(3, \@out, \@perm, $rng); >>.
 
-=head2 latin_hypercube_centered
-
-=head2 latin_hypercube_centered_f32
+=head2 latin_hypercube_centered, latin_hypercube_centered_f32
 
 Uses the centre of each part in a Latin hypercube. n is in 1..2^32-1. out has a positive multiple of n entries. perm has n integer scratch entries. Returns undef; fills out with midpoint coordinates in point-major order and updates perm. Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centered(3, \@out, \@perm, $rng); >>.
 
-=head2 jittered_grid
-
-=head2 jittered_grid_f32
+=head2 jittered_grid, jittered_grid_f32
 
 Places one random point in each cell of a cube. k is a positive u32 integer; d is positive; k^d < 2^32. out has k^d*d entries. Returns undef; fills out with k^d points in point-major order. Errors: InvalidInput. Example: C<< my @out = (0) x 8; jittered_grid(2, 2, \@out, $rng); >>.
 
-=head2 choose_sorted
-
-=head2 choose_sorted_f32
+=head2 choose_sorted, choose_sorted_f32
 
 Picks distinct integers in increasing order. n is u64; out has k entries, with k <= n. Returns undef; fills out with k distinct integers in [0, n). Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 4; choose_sorted(10, \@out, $rng); >>.
 
-=head2 reservoir_offer
-
-=head2 reservoir_offer_f32
+=head2 reservoir_offer, reservoir_offer_f32
 
 Offers one integer item to a fair stream sample. items is a nonempty u64 array. seen is a scalar reference initially 0, below 2^64-1. item is u64. Returns undef; updates items and seen. Errors: InvalidInput, NoConvergence. Example: C<< my @items = (0) x 3; my $seen = 0; reservoir_offer(\@items, \$seen, 1, $rng); >>.
 
-=head2 reservoir_skip_start
-
-=head2 reservoir_skip_start_f32
+=head2 reservoir_skip_start, reservoir_skip_start_f32
 
 Starts a stream sampler that skips items. k is a positive u64 count. First fill the reservoir with the first k items. Returns the initial Perl number w; rounding can reach an endpoint. Errors: InvalidInput. Example: C<< my $w = reservoir_skip_start(3, $rng); >>.
 
-=head2 reservoir_skip_next
-
-=head2 reservoir_skip_next_f32
+=head2 reservoir_skip_next, reservoir_skip_next_f32
 
 Finds a skip count and a slot to replace. k is a positive u64 count. w is a scalar reference to a finite number strictly between 0 and 1. Returns (skip, slot) in list context and updates w. Both results are integers; slot is in [0, k). Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $w = 0.5; my ($skip, $slot) = reservoir_skip_next(3, \$w, $rng); >>.
 
-=head2 weighted_reservoir_offer
-
-=head2 weighted_reservoir_offer_f32
+=head2 weighted_reservoir_offer, weighted_reservoir_offer_f32
 
 Offers one item to a weighted stream sample. items is a nonempty u64 array; keys has the same length. len is a scalar reference initially 0, at most the capacity. item is u64. weight is finite and nonnegative. Returns undef; updates items, keys, and len. Zero weight is ignored. Errors: InvalidInput, NoValue. Example: C<< my @items = (0) x 3; my @keys = (0) x 3; my $len = 0; weighted_reservoir_offer(\@items, \@keys, \$len, 1, 2, $rng); >>.
 
-=head2 latin_hypercube_centred
-
-=head2 latin_hypercube_centred_f32
+=head2 latin_hypercube_centred, latin_hypercube_centred_f32
 
 Deprecated alias of L</latin_hypercube_centered>. Use the same arguments, results, errors, and example with the alias name.
 
