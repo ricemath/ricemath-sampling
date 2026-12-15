@@ -59,7 +59,9 @@ impl core::error::Error for BatchError {}
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
-    if crate::simd::available() { return "avx2"; }
+    if crate::simd::available() {
+        return "avx2";
+    }
     kernel::NAME
 }
 

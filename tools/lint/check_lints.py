@@ -4,7 +4,7 @@ The rules R1 to R6 of the ricemath lint standard v1 (plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml of
    the workspace has `[lints]` `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   the feature-guarded unsafe policy and one exception on `mod simd`.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    below (blank and `#` lines ignored); the compilerOptions of tsconfig.lint.json are equal.
 R3 no `allow(` lint attribute (also in cfg_attr) in .rs files; each `expect(` attribute has
@@ -180,8 +180,22 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
         if re.search(r"^\s*\[lints\.", t, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8")
+    policy = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+              '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+    exception = ('#[cfg(feature = "simd")]'
+                 '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+                 'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+                 'scalar kernels are the reference"))]mod simd;')
+    compact = lambda value: re.sub(r"\s+", "", value)
+    if policy not in text or compact(exception) not in compact(text):
+        faults.append("src/lib.rs: needs the guarded SIMD unsafe policy and module exception")
+    exceptions = [(path, match) for path in files(root / "src", ".rs")
+                  for match in EXPECT_RE.finditer(path.read_text(encoding="utf-8"))
+                  if "unsafe_code" in match.group(1)]
+    if len(exceptions) != 1 or exceptions[0][0] != lib:
+        faults.append("src/: unsafe_code expect is permitted only once, on mod simd")
+
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -304,13 +318,19 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """R6: the copy passes, and each of three changes makes it fail."""
+    """R6: the copy passes, and each policy change makes it fail."""
     faults = []
     changes = [
         ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn self_test_a() {}\n"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n'),
+        ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nfn b() {}\n'),
+        ("src/lib.rs", lambda t: t.replace(
+            '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', '#![deny(unsafe_code)]')),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', '')),
+        ("src/lib.rs", lambda t: t.replace(
+            '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', '')),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp) / "copy"
@@ -335,7 +355,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok (3 changes found)")
+        print("lint standard v1: self-test ok (7 changes found)")
         return
     faults, n = check(ROOT)
     for f in faults:

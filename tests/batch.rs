@@ -111,7 +111,14 @@ fn the_kernel_is_scalar() {
 #[test]
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 fn dispatch_and_forced_scalar_match() {
-    assert_eq!(batch_kernel(), if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" });
+    assert_eq!(
+        batch_kernel(),
+        if std::is_x86_feature_detected!("avx2") {
+            "avx2"
+        } else {
+            "scalar"
+        }
+    );
     ricemath_sampling::batch::with_scalar_kernel(|| {
         assert_eq!(batch_kernel(), "scalar");
         open_lanes::<f64>();
