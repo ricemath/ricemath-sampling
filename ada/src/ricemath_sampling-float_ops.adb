@@ -91,7 +91,7 @@ is
    is (if Is_Finite (X) then Fn.Tan (X) else Nan_Value);
 
    function Pow (X, Y : Real) return Real is
-      Odd : Boolean := False;
+      Odd       : Boolean := False;
       Magnitude : Real;
    begin
       if Y = 0.0 or else X = 1.0 then
@@ -110,10 +110,8 @@ is
          return Nan_Value;
       end if;
       if X = 0.0 or else not Is_Finite (X) then
-         Magnitude :=
-           (if (X = 0.0) = (Y > 0.0) then 0.0 else Infinity);
-         return
-           (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
+         Magnitude := (if (X = 0.0) = (Y > 0.0) then 0.0 else Infinity);
+         return (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
       end if;
       Magnitude := Fn."**" (abs X, Y);
       return (if X < 0.0 and then Odd then -Magnitude else Magnitude);
