@@ -219,7 +219,6 @@ Version v0.1.1.
     use warnings;
     use Math::RiceMath::Sampling qw(uniform_open exponential normal);
 
-    # Fixed words repeat this example. Supply independent random words in applications.
     my $rng = sub { return 1 << 63 };
     printf "uniform: %.6f\n", uniform_open(1 << 63);
     printf "exponential: %.6f\n", exponential(2, $rng);
@@ -231,9 +230,7 @@ This module draws samples from normal, gamma, beta, and other distributions. It 
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-sampling-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-sampling/releases>. The library architecture must match the Perl process. Set C<RICEMATH_SAMPLING_LIB> to its absolute path, or install it in a system library directory. Then install the Perl module:
-
-    cpanm Math::RiceMath::Sampling
+Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-sampling-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-sampling/releases>. The library architecture must match the Perl process. Set C<RICEMATH_SAMPLING_LIB> to its absolute path, or install it in a system library directory. Then run C<cpanm Math::RiceMath::Sampling>.
 
 =head1 EXPORTS
 
@@ -615,21 +612,11 @@ Deprecated: use C<latin_hypercube_centered>. See L</latin_hypercube_centered> fo
 
 =head2 latin_hypercube_centred_f32
 
-Deprecated: use C<latin_hypercube_centered_f32>. See L</latin_hypercube_centered_f32> for inputs, limits, results, and errors.
-
-Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centred_f32(3, \@out, \@perm, $rng); >>.
+Deprecated: use C<latin_hypercube_centered_f32>. See L</latin_hypercube_centered_f32> for inputs, limits, results, and errors. Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centred_f32(3, \@out, \@perm, $rng); >>.
 
 =head1 ERRORS
 
-C errors throw objects derived from L<Math::RiceMath::Sampling::Error>. The subclasses below use the prefix C<Math::RiceMath::Sampling::Error::>:
-
-    InvalidInput    An argument or buffer length is outside its domain.
-    NoValue         A result cannot be represented, or a required sum is zero.
-    NoConvergence   A rejection loop reached its round limit. Check the random source.
-    NullPointer     A required C pointer or callback is null.
-    Panic           The C boundary caught an internal Rust panic in a std build.
-    UnknownError    The C boundary returned an unrecognized core error.
-    LibraryNotFound The native library could not be found. The reason gives installation guidance. This can occur when the module loads.
+C errors throw objects derived from L<Math::RiceMath::Sampling::Error>. The subclasses use the prefix C<Math::RiceMath::Sampling::Error::>: C<InvalidInput>: An argument or buffer length is outside its domain. C<NoValue>: A result cannot be represented, or a required sum is zero. C<NoConvergence>: A rejection loop reached its round limit. Check the random source. C<NullPointer>: A required C pointer or callback is null. C<Panic>: The C boundary caught an internal Rust panic in a std build. C<UnknownError>: The C boundary returned an unrecognized core error. C<LibraryNotFound>: The native library could not be found. The reason gives installation guidance. This can occur when the module loads.
 
 All subclasses inherit C<message> and string conversion to that message. They expose C<status> (the full C code), C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> (zero-based C argument position, or undef). C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return undef unless the C detail marks them present. LibraryNotFound supplies a reason; fields that were not supplied are undef. C<< Class->throw(%fields) >> throws a new object. C<< Math::RiceMath::Sampling::Error->class_for_kind($kind) >> returns its subclass name.
 
