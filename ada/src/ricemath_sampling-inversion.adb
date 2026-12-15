@@ -17,6 +17,13 @@ is
        then Invalid ("location", "must be finite")
        else Positive_Check (Scale, "scale"));
 
+   use type Interfaces.Unsigned_64;
+
+   procedure Tail
+     (R     : in out U.Random_Source'Class;
+      Upper : out Boolean;
+      P     : out Real);
+
    --  The side word first, then the fine uniform; p is in (0, 1/2).
    procedure Tail
      (R     : in out U.Random_Source'Class;

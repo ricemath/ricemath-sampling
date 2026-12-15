@@ -212,7 +212,8 @@ is
       end if;
       for W of Weights loop
          if not Ops.Is_Finite (W) or else W < 0.0 then
-            return Fail (Invalid ("weights", "must be finite and nonnegative"));
+            return
+              Fail (Invalid ("weights", "must be finite and nonnegative"));
          end if;
          Any := Any or else W > 0.0;
       end loop;
