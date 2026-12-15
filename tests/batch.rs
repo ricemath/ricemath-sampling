@@ -126,5 +126,40 @@ fn dispatch_and_forced_scalar_match() {
         open_lanes::<f32>();
         stratified_lanes::<f64>();
         stratified_lanes::<f32>();
+        wrong_lengths_give_the_error_and_write_nothing();
+        empty_stratified_has_the_scalar_error();
+        batch_matches_oracle();
     });
+}
+
+fn replay_batch<T: Float>() {
+    let report = common::replay::<T, _>("uniform_open", |v, _| {
+        let w = v[1..].parse::<u64>().unwrap();
+        let mut out = [T::ZERO; 9];
+        uniform_open_batch(&[w; 9], &mut out).unwrap();
+        Ok(out[0])
+    });
+    assert_eq!((report.rows, report.error_rows, report.x_rows), (12, 0, 0));
+    assert!(report.worst <= 0.0);
+}
+
+#[test]
+fn batch_matches_oracle() {
+    replay_batch::<f32>();
+    replay_batch::<f64>();
+}
+
+#[test]
+#[cfg(all(feature = "simd", feature = "std"))]
+fn scalar_hook_restores_after_nesting_and_panic() {
+    use ricemath_sampling::batch::with_scalar_kernel;
+    let selected = batch_kernel();
+    with_scalar_kernel(|| {
+        with_scalar_kernel(|| assert_eq!(batch_kernel(), "scalar"));
+        assert_eq!(batch_kernel(), "scalar");
+    });
+    assert_eq!(batch_kernel(), selected);
+    let result = std::panic::catch_unwind(|| with_scalar_kernel(|| panic!("restore test")));
+    assert!(result.is_err());
+    assert_eq!(batch_kernel(), selected);
 }
