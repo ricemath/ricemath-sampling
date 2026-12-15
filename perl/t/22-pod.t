@@ -40,7 +40,6 @@ require Math::RiceMath::Sampling::Library;
 my $native = eval { Math::RiceMath::Sampling::Library::find() };
 ok( $native || !$ENV{RICEMATH_SAMPLING_LIB}, 'an explicit native library must exist' );
 
-# A bare machine can check coverage from the declarative table without loading FFI.
 my ($table) = $source =~ /my\s+\@TABLE\s*=\s*\((.*?)^\);/msx;
 my @exports = map { ( $_, "${_}_f32" ) }
     ( ( $table // q{} ) =~ /\[\s*'([a-z_]+)'/gmsx, 'latin_hypercube_centred' );
