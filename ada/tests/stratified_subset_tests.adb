@@ -1,11 +1,11 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings;
 with Ada.Strings.Fixed;
-with Interfaces;            use Interfaces;
-with AUnit.Assertions;      use AUnit.Assertions;
-with Fixture_Reader;        use Fixture_Reader;
-with Fixture_Replay;        use Fixture_Replay;
-with Ricemath_Sampling;     use Ricemath_Sampling;
+with Interfaces;        use Interfaces;
+with AUnit.Assertions;  use AUnit.Assertions;
+with Fixture_Reader;    use Fixture_Reader;
+with Fixture_Replay;    use Fixture_Replay;
+with Ricemath_Sampling; use Ricemath_Sampling;
 with Ricemath_Sampling.Uniform;
 with Ricemath_Sampling.Normal;
 with Ricemath_Sampling.Gamma;
@@ -126,7 +126,8 @@ is
                X : S.Real_Array (0 .. Natural (A (1)) - 1) := [others => 0.0];
             begin
                S.Stratified (X, R, Err);
-               return (Err, (if Err.Kind = Ok then Long_Float (X (Last)) else 0.0));
+               return
+                 (Err, (if Err.Kind = Ok then Long_Float (X (Last)) else 0.0));
             end;
          end if;
          declare
@@ -136,7 +137,8 @@ is
             P    : S.U32_Array (0 .. Rows - 1) := [others => 0];
          begin
             S.Latin_Hypercube (Unsigned_64 (Rows), X, P, R, Err);
-            return (Err, (if Err.Kind = Ok then Long_Float (X (Last)) else 0.0));
+            return
+              (Err, (if Err.Kind = Ok then Long_Float (X (Last)) else 0.0));
          end;
       end Sample;
 
@@ -165,7 +167,14 @@ is
       begin
          Assert
            (Want = Out_Text,
-            Prefix & " value " & Name & " " & V & " " & Args & ": "
+            Prefix
+            & " value "
+            & Name
+            & " "
+            & V
+            & " "
+            & Args
+            & ": "
             & Out_Text);
       end Check_Row;
 
@@ -180,14 +189,15 @@ is
          Err   : Error := (Kind => Ok);
          Text  : String (1 .. 4096);
          Last  : Natural := 0;
-         Drawn  : Natural := 0;
+         Drawn : Natural := 0;
       begin
          if Name = "choose_sorted" then
             declare
                K : constant Natural := Natural'Value (Item (Args, 2));
                X : Sub.U64_Array (0 .. K - 1) := [others => 0];
             begin
-               Sub.Choose_Sorted (Unsigned_64'Value (Item (Args, 1)), X, R, Err);
+               Sub.Choose_Sorted
+                 (Unsigned_64'Value (Item (Args, 1)), X, R, Err);
                Last := Items_Text (X, K)'Length;
                Text (1 .. Last) := Items_Text (X, K);
             end;
@@ -224,8 +234,13 @@ is
                for J in 1 .. C loop
                   Drawn := R.Calls;
                   W.Weighted_Reservoir_Offer
-                    (X, Y, L, Unsigned_64 (J - 1),
-                     Real (Num (Item (Args, J))), R, Err);
+                    (X,
+                     Y,
+                     L,
+                     Unsigned_64 (J - 1),
+                     Real (Num (Item (Args, J))),
+                     R,
+                     Err);
                   exit when Err.Kind /= Ok;
                end loop;
                for J in 0 .. K - 1 loop
@@ -239,7 +254,8 @@ is
                end;
             end;
          end if;
-         Assert (Error_Matches (Want, Err), Prefix & " error: " & Name & " " & V);
+         Assert
+           (Error_Matches (Want, Err), Prefix & " error: " & Name & " " & V);
          if Want = "-" then
             Check_Row (Name, V, Args, Value, Text (1 .. Last));
          else
@@ -275,9 +291,9 @@ is
       end Replay_Integers;
 
       procedure Replay (Path : String) is
-         T          : constant Table := Read (Path);
-         Bad, Seen  : Natural;
-         Eps        : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
+         T         : constant Table := Read (Path);
+         Bad, Seen : Natural;
+         Eps       : constant Long_Float := 2.0**(1 - Real'Machine_Mantissa);
       begin
          Seen := Replay_Values (T, "stratified", Eps, Bad);
          Assert (Seen = 16 and then Bad = 0, Prefix & " stratified rows");
@@ -294,11 +310,11 @@ is
       begin
          for Count of Sizes loop
             declare
-               X : S.Real_Array (0 .. Count * 3 - 1) := [others => 0.0];
-               P : S.U32_Array (0 .. Count - 1) := [others => 0];
-               A : S.Real_Array (0 .. Count - 1) := [others => 0.0];
+               X  : S.Real_Array (0 .. Count * 3 - 1) := [others => 0.0];
+               P  : S.U32_Array (0 .. Count - 1) := [others => 0];
+               A  : S.Real_Array (0 .. Count - 1) := [others => 0.0];
                B2 : S.Real_Array (0 .. Count - 1) := [others => 0.0];
-               E : Error;
+               E  : Error;
             begin
                R := Seeded (9);
                S.Latin_Hypercube (Unsigned_64 (Count), X, P, R, E);
@@ -307,7 +323,8 @@ is
                   for Stratum in 0 .. Count - 1 loop
                      declare
                         Lo  : constant Real := Real (Stratum) / Real (Count);
-                        Hi  : constant Real := Real (Stratum + 1) / Real (Count);
+                        Hi  : constant Real :=
+                          Real (Stratum + 1) / Real (Count);
                         Hit : Natural := 0;
                      begin
                         for I in 0 .. Count - 1 loop
@@ -316,7 +333,8 @@ is
                               Hit := Hit + 1;
                            end if;
                            Assert
-                             (X (I * 3 + J) >= 0.0 and then X (I * 3 + J) < 1.0,
+                             (X (I * 3 + J) >= 0.0
+                              and then X (I * 3 + J) < 1.0,
                               "latin range");
                         end loop;
                         Assert (Hit = 1, "one value in each stratum");
@@ -384,7 +402,8 @@ is
          Res  : Sub.Weight_Result;
       begin
          Sub.Choose_Sorted (5, X, R, E);
-         Assert (E.Kind = Ok and then X (0) = 3 and then X (1) = 4, "5 choose 2");
+         Assert
+           (E.Kind = Ok and then X (0) = 3 and then X (1) = 4, "5 choose 2");
          Sub.Choose_Sorted (1, X, R, E);
          Assert (Error_Matches ("InvalidInput:out", E), "k above n");
          R := Seeded (3);
@@ -404,7 +423,8 @@ is
          Sub.Choose_Sorted (0, Nil, R, E);
          Assert (E.Kind = Ok and then R.Calls = 0, "empty draws nothing");
          Sub.Reservoir_Offer (One, Seen, 8, R, E);
-         Assert (E.Kind = Ok and then One (0) = 8 and then Seen = 1, "offer 1");
+         Assert
+           (E.Kind = Ok and then One (0) = 8 and then Seen = 1, "offer 1");
          Sub.Reservoir_Offer (Nil, Seen, 8, R, E);
          Assert (Error_Matches ("InvalidInput:items", E), "empty items");
          Seen := Unsigned_64'Last;
@@ -413,14 +433,19 @@ is
          R := Fixed_Word (Unsigned_64'Last);
          Res := Sub.Reservoir_Skip_Start (1, R);
          Assert
-           (Res.Err.Kind = Ok and then Res.Value > 0.0 and then Res.Value < 1.0,
+           (Res.Err.Kind = Ok
+            and then Res.Value > 0.0
+            and then Res.Value < 1.0,
             "skip start");
          Res := Sub.Reservoir_Skip_Start (0, R);
          Assert (Error_Matches ("InvalidInput:k", Res.Err), "skip start k");
          Sub.Reservoir_Skip_Next (5, Wt, R, Skip, Slot, E);
          Assert
-           (E.Kind = Ok and then Skip = 0 and then Slot = 4
-            and then Wt > 0.0 and then Wt <= 0.5,
+           (E.Kind = Ok
+            and then Skip = 0
+            and then Slot = 4
+            and then Wt > 0.0
+            and then Wt <= 0.5,
             "skip next");
          Wt := 1.0;
          Sub.Reservoir_Skip_Next (5, Wt, R, Skip, Slot, E);
@@ -438,7 +463,8 @@ is
          Hits  : array (0 .. 3) of Natural := [others => 0];
       begin
          W.Weighted_Reservoir_Offer (Items, Keys, Len, 7, 0.0, R, E);
-         Assert (E.Kind = Ok and then Len = 0 and then R.Calls = 0, "zero weight");
+         Assert
+           (E.Kind = Ok and then Len = 0 and then R.Calls = 0, "zero weight");
          W.Weighted_Reservoir_Offer (Items, Keys, Len, 7, -1.0, R, E);
          Assert (Error_Matches ("InvalidInput:weight", E), "negative weight");
          W.Weighted_Reservoir_Offer (Items (0 .. 0), Keys, Len, 7, 1.0, R, E);
@@ -485,7 +511,8 @@ is
             declare
                P     : constant Long_Float := Long_Float (I + 1) / 10.0;
                Sigma : constant Long_Float :=
-                 Ada.Numerics.Long_Elementary_Functions.Sqrt (50_000.0 * P * (1.0 - P));
+                 Ada.Numerics.Long_Elementary_Functions.Sqrt
+                   (50_000.0 * P * (1.0 - P));
             begin
                Assert
                  (abs (Long_Float (Hits (I)) - 50_000.0 * P) <= 5.0 * Sigma,
