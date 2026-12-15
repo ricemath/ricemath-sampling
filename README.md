@@ -1180,7 +1180,7 @@ The feature `simd` is off by default. It adds fast code for x86-64 (AVX2) and AR
 ricemath-sampling = { version = "0.1", features = ["simd"] }
 ```
 
-It makes the batch functions faster. Results do not change: each result has the same bits as the single function, with or without the feature. `batch_kernel` tells which code runs. [docs/benchmarks.md](docs/benchmarks.md) has the measured times and the command to repeat them.
+It makes the batch functions faster. Results do not change: each result has the same bits as the single function, with or without the feature. `batch_kernel` tells which code runs. [docs/benchmarks.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/benchmarks.md) has the measured times and the command to repeat them.
 
 ### `batch_kernel`
 
