@@ -41,8 +41,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the selected kernel: `"scalar"` or `"avx2"`.
-/// The return range contains only these two kernel names.
+/// The name of the selected kernel: `"scalar"`, `"avx2"`, or `"neon"`.
+/// The return range contains only these three kernel names.
 ///
 /// # Usage
 ///
@@ -51,7 +51,7 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_sampling::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_sampling::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -61,7 +61,11 @@ impl core::error::Error for BatchError {}
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     kernel::NAME
 }
