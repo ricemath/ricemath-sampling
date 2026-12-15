@@ -6,6 +6,7 @@ with Fixture_Reader;        use Fixture_Reader;
 with Fixture_Replay;        use Fixture_Replay;
 with Ricemath_Sampling;     use Ricemath_Sampling;
 with Ricemath_Sampling.Uniform;
+
 package body Uniform_Tests
   with SPARK_Mode => Off  --  Tests use float arithmetic.
 is

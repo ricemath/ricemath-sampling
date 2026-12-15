@@ -1,4 +1,5 @@
 with Interfaces;
+
 generic
    type Real is digits <>;
 package Ricemath_Sampling.Uniform with

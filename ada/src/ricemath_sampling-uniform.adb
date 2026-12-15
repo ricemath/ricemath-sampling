@@ -1,4 +1,5 @@
 with Interfaces; use Interfaces;
+
 package body Ricemath_Sampling.Uniform
   with SPARK_Mode => Off  --  Uniform probabilities use float arithmetic.
 is

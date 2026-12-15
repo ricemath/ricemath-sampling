@@ -1,4 +1,5 @@
 with AUnit.Test_Cases;
+
 package Uniform_Tests
   with SPARK_Mode => Off  --  Tests use float arithmetic.
 is
