@@ -160,16 +160,15 @@ is
          R        : Source := (State => 11, others => <>);
          B        : U.Integer_Result;
          X        : Real;
+         W        : Word;
+         P        : Long_Float := 0.5;
          Sum, Chi : Long_Float := 0.0;
          Counts   : array (0 .. 6) of Natural := [others => 0];
       begin
          for I in 1 .. 1000 loop
-            declare
-               W : constant Word := Next_U64 (R);
-            begin
-               X := U.Uniform_Open (W);
-               Assert (X + U.Uniform_Open (not W) = 1.0, "symmetry");
-            end;
+            W := Next_U64 (R);
+            X := U.Uniform_Open (W);
+            Assert (X + U.Uniform_Open (not W) = 1.0, "symmetry");
          end loop;
          R := (State => 5, others => <>);
          for I in 1 .. 40_000 loop
@@ -181,14 +180,11 @@ is
             end if;
          end loop;
          for K in 0 .. 3 loop
-            declare
-               P : constant Long_Float := 2.0**(-K - 1);
-            begin
-               Assert
-                 ((Long_Float (Counts (K)) - 40_000.0 * P)**2
-                  < 25.0 * 40_000.0 * P * (1.0 - P),
-                  "binades");
-            end;
+            Assert
+              ((Long_Float (Counts (K)) - 40_000.0 * P)**2
+               < 25.0 * 40_000.0 * P * (1.0 - P),
+               "binades");
+            P := P / 2.0;
          end loop;
          Assert (abs (Sum / 40_000.0 - 0.5) < 0.01, "fine mean");
          Counts := [others => 0];
