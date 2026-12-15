@@ -57,7 +57,8 @@ is
    begin
       if not Ops.Is_Finite (Mean) or else Mean < 0.0 or else Mean >= Limit then
          return
-           Failed (Invalid ("mean", "must be finite, nonnegative and below 2^M"));
+           Failed
+             (Invalid ("mean", "must be finite, nonnegative and below 2^M"));
       end if;
       for Round in 1 .. 1000 loop
          if Left <= 16.0 then
@@ -152,8 +153,7 @@ is
    function Probability_Word
      (Sig : U64; Frac_Bits, Index : Natural) return U64;
 
-   function Probability_Word
-     (Sig : U64; Frac_Bits, Index : Natural) return U64
+   function Probability_Word (Sig : U64; Frac_Bits, Index : Natural) return U64
    is
       Covered : constant Natural := (Index + 1) * 64;
       Left    : constant Boolean := Covered >= Frac_Bits;
@@ -239,8 +239,7 @@ is
       Ops.Floor_To_U64 (Failures, Value, Fits);
       if not Fits then
          return
-           Failed
-             (No_Value_Error ("geometric: the value is not below 2^64"));
+           Failed (No_Value_Error ("geometric: the value is not below 2^64"));
       end if;
       return Done (U64 (Value));
    end Geometric;
@@ -319,7 +318,8 @@ is
       then
          return
            Invalid
-             ("weights", "need finite nonnegative weights and positive finite sum");
+             ("weights",
+              "need finite nonnegative weights and positive finite sum");
       end if;
       if Length /= Weights'Length then
          return Invalid ("out", "length must match weights");
