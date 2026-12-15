@@ -106,3 +106,16 @@ fn empty_stratified_has_the_scalar_error() {
 fn the_kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
+
+#[test]
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+fn dispatch_and_forced_scalar_match() {
+    assert_eq!(batch_kernel(), if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" });
+    ricemath_sampling::batch::with_scalar_kernel(|| {
+        assert_eq!(batch_kernel(), "scalar");
+        open_lanes::<f64>();
+        open_lanes::<f32>();
+        stratified_lanes::<f64>();
+        stratified_lanes::<f32>();
+    });
+}
