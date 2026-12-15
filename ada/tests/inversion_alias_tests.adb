@@ -192,7 +192,8 @@ is
          Assert
            (Q.Err.Kind = Ok
             and then Q.Value = 0
-            and then Sc = [2**63, 2**62],
+            and then Sc (0) = 2**63
+            and then Sc (1) = 2**62,
             "weights example");
          Q := Al.Alias_Build_Float ([1.0], Sc (0 .. 0), Th, Ali, Wk);
          Assert (Q.Err.Kind = Ok and then Q.Value = 2**63, "build_float example");

@@ -4,11 +4,32 @@ package body Ricemath_Sampling.Alias
   with SPARK_Mode => Off  --  Float weights use float arithmetic.
 is
    use type U64;
-   use type U32;
    package Ops is new Ricemath_Sampling.Float_Ops (Real);
 
-   type Wide is new Interfaces.Unsigned_128;
+   use type Ops.U64;
+   subtype Wide is Interfaces.Unsigned_128;
+   use type Wide;
    Two_64 : constant Wide := 2**64;
+
+   function Fail (E : Error) return Result;
+   function Same_Length
+     (N : Natural; Len : Natural; Name : String; What : String) return Error;
+   procedure Split
+     (Weights   : Weight_Array;
+      Threshold : in out Weight_Array;
+      Work      : in out Index_Array;
+      Total     : U64;
+      Small     : out Natural;
+      Large     : out Natural);
+   procedure Pair
+     (Weights   : Weight_Array;
+      Threshold : in out Weight_Array;
+      Alias     : in out Index_Array;
+      Work      : in out Index_Array;
+      Total     : U64;
+      Small     : in out Natural;
+      Large     : in out Natural);
+   function Capped_Sum (Weights : Real_Array; Shift : Integer) return Wide;
 
    function Fail (E : Error) return Result
    is (E, 0);
