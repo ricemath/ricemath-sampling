@@ -42,7 +42,7 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the selected kernel: `"scalar"` or `"avx2"`.
-/// The return value is in ["scalar", "avx2"].
+/// The return range contains only these two kernel names.
 ///
 /// # Usage
 ///
