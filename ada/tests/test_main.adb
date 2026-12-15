@@ -126,6 +126,8 @@ procedure Test_Main is
       Register_Routine (T, Part2_Tests.Test_Num'Access, "Fixture numbers");
       Register_Routine (T, Part2_Tests.Test_Helpers'Access, "Float helpers");
       Register_Routine (T, Part2_Tests.Test_Replay'Access, "Replay rules");
+      Register_Routine
+        (T, Part2_Tests.Test_Replay_Edges'Access, "Replay edge cases");
    end Register_Tests;
 
    Tests    : aliased AUnit.Test_Suites.Test_Suite;
