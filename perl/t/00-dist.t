@@ -32,8 +32,10 @@ find(
             return if !-f $File::Find::name;
             my $path = $File::Find::name;
             $path =~ s{\A\Q$dist\E/}{}msx;
-            return if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}msx;
+            return
+                if $path =~ m{\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z}msx;
             return if $path =~ m{\Ablib/}msx;
+            return if $path =~ m{\At/example_\d+[.]pl\z}msx;
             push @found, $path;
         },
     },
@@ -60,6 +62,43 @@ SKIP: {
         ( my $perl_version = $Math::RiceMath::Sampling::VERSION ) =~ s/\Av//msx;
         is( $perl_version, $version, 'Perl and Cargo versions agree' );
     }
+}
+
+# Given the CPAN workflow, when its release rules are read, then it builds and tests the tarball and gates upload on tag pushes.
+SKIP: {
+    my $workflow = "$dist/../.github/workflows/cpan.yml";
+    skip 'repository checkout required', 15 if !-f $workflow;
+    open my $yml, '<', $workflow;
+    my $text = do { local $/ = undef; <$yml> };
+    close $yml;
+    like(
+        $text,
+        qr/tags:\s*\[\s*'v[*]',\s*'perl-v[*]'\s*\]/msx,
+        'workflow triggers on v* and perl-v* tags'
+    );
+    like( $text, qr/^\s*workflow_dispatch:/msx, 'workflow has a manual trigger' );
+    like(
+        $text,
+        qr/^\s*publish:.*?^\s*environment:\s*cpan\b/msx,
+        'publish job uses environment cpan'
+    );
+    like(
+        $text,
+        qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Sampling-}msx,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    like( $text, qr/if:.*github[.]event_name.*push/msx, 'publish requires a push event' );
+    like( $text, qr/refs\/tags\/v/msx,                  'publish accepts v tags' );
+    like( $text, qr/refs\/tags\/perl-v/msx,             'publish accepts perl-v tags' );
+    my ($publish) = $text =~ /^\s*publish:(.*)\z/msx;
+    ok( defined $publish && $publish =~ /cpan-upload\s+-u\s+"\$PAUSE_USER"/msx,
+        'cpan-upload is in the publish job' );
+    like( $text, qr/cargo\ build/msx,           'workflow builds with Cargo' );
+    like( $text, qr/ricemath-sampling-capi/msx, 'workflow builds the C library' );
+    like( $text, qr/make\ distcheck/msx,        'workflow checks the distribution' );
+    like( $text, qr/tar\ -xzf/msx,              'workflow unpacks the tarball' );
+    like( $text, qr/RICEMATH_SAMPLING_LIB/msx,  'workflow sets the C library path' );
+    like( $text, qr/make\ test/msx,             'workflow tests the unpacked tarball' );
 }
 
 done_testing;
