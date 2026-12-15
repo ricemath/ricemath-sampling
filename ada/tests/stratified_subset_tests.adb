@@ -285,9 +285,12 @@ is
 
       --  Ports of the Rust property tests.
       procedure Strata is
-         R : Source;
+         use type S.Real_Array;
+         type Size_List is array (1 .. 4) of Natural;
+         Sizes : constant Size_List := [1, 2, 7, 100];
+         R     : Source;
       begin
-         for Count in [1, 2, 7, 100] loop
+         for Count of Sizes loop
             declare
                X : S.Real_Array (0 .. Count * 3 - 1) := [others => 0.0];
                P : S.U32_Array (0 .. Count - 1) := [others => 0];
