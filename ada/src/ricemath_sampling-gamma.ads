@@ -23,8 +23,7 @@ is
 
    --  x / (x + y) of two gamma draws, unitless. a, b finite and > 0.
    --  Invalid_Input "a", "b". No_Value (zero sum, not finite).
-   function Beta
-     (A, B : Real; R : in out U.Random_Source'Class) return Result;
+   function Beta (A, B : Real; R : in out U.Random_Source'Class) return Result;
 
    --  2 * gamma(k/2), unitless. k finite and > 0. Invalid_Input
    --  "degrees_of_freedom". No_Value.

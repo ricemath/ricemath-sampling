@@ -83,11 +83,10 @@ is
       return Finite (Scale * G.Value, "gamma result is not finite");
    end Gamma;
 
-   function Beta
-     (A, B : Real; R : in out U.Random_Source'Class) return Result
+   function Beta (A, B : Real; R : in out U.Random_Source'Class) return Result
    is
-      E1 : constant Error := Positive (A, "a");
-      E2 : constant Error := Positive (B, "b");
+      E1   : constant Error := Positive (A, "a");
+      E2   : constant Error := Positive (B, "b");
       X, Y : Result;
       Sum  : Real;
    begin

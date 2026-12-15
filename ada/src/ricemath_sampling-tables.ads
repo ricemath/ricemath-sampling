@@ -6,8 +6,7 @@ package Ricemath_Sampling.Tables
 is
    type Bits_Array is array (0 .. Ziggurat_Layers) of Interfaces.Unsigned_64;
    X : constant Bits_Array :=
-     [
-      16#400F_493B_7815_D982#,
+     [16#400F_493B_7815_D982#,
       16#400D_3BB4_8209_AD33#,
       16#400B_981F_3878_FDB0#,
       16#400A_8FDC_7894_7759#,
@@ -263,11 +262,9 @@ is
       16#3FD5_7CB9_3844_3B71#,
       16#3FD2_50AF_3C2C_5BC6#,
       16#3FCB_8D0B_E3FD_F702#,
-      16#0000_0000_0000_0000#
-     ];
+      16#0000_0000_0000_0000#];
    F : constant Bits_Array :=
-     [
-      16#3F3F_4A94_6F13_842F#,
+     [16#3F3F_4A94_6F13_842F#,
       16#3F54_A605_B6B9_F70D#,
       16#3F65_5F9F_43C1_B070#,
       16#3F70_8A1F_03B0_B205#,
@@ -523,6 +520,5 @@ is
       16#3FEE_3F11_E027_F074#,
       16#3FEE_B754_5B6C_A912#,
       16#3FEF_446A_C979_F084#,
-      16#3FF0_0000_0000_0000#
-     ];
+      16#3FF0_0000_0000_0000#];
 end Ricemath_Sampling.Tables;

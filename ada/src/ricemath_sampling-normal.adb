@@ -116,8 +116,7 @@ is
          end if;
       end loop;
       return
-        Failed
-          (No_Convergence_Error ("standard_normal rejected every round"));
+        Failed (No_Convergence_Error ("standard_normal rejected every round"));
    end Standard_Normal;
 
    function Normal
@@ -136,8 +135,7 @@ is
       end if;
       return
         Finite
-          (Mean + Standard_Deviation * Z.Value,
-           "normal result is not finite");
+          (Mean + Standard_Deviation * Z.Value, "normal result is not finite");
    end Normal;
 
    function Uniform_Proposal
@@ -188,8 +186,7 @@ is
       elsif Width >= Ops.Sqrt (2.0 * Real (Ada.Numerics.Pi)) then
          for Round in 1 .. Round_Limit loop
             Z := Standard_Normal (R);
-            if Z.Err.Kind /= Ok
-              or else (Z.Value >= Lo and then Z.Value <= Hi)
+            if Z.Err.Kind /= Ok or else (Z.Value >= Lo and then Z.Value <= Hi)
             then
                return Z;
             end if;
