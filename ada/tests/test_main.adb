@@ -5,6 +5,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Part2_Tests;
+with Uniform_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
 procedure Test_Main is
@@ -112,6 +113,7 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Uniform_Tests.Test_All'Access, "Uniform replay and properties");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
