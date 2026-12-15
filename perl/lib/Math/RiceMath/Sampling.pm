@@ -233,7 +233,7 @@ This module draws samples from normal, gamma, beta, and other distributions. It 
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath- sampling-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-sampling/releases>. The library architecture must match the Perl process. Set C<RICEMATH_SAMPLING_LIB> to its absolute path, or install it in a system library directory. Then install the Perl module:
+Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-sampling-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-sampling/releases>. The library architecture must match the Perl process. Set C<RICEMATH_SAMPLING_LIB> to its absolute path, or install it in a system library directory. Then install the Perl module:
 
     cpanm Math::RiceMath::Sampling
 
