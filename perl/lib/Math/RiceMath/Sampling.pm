@@ -225,8 +225,6 @@ Version v0.1.1.
     printf "exponential: %.6f\n", exponential(2, $rng);
     printf "normal: %.6f\n", normal(10, 2, $rng);
 
-This prints C<uniform: 0.500000>, C<exponential: 0.490415>, and C<normal: 13.910758>.
-
 =head1 DESCRIPTION
 
 This module draws samples from normal, gamma, beta, and other distributions. It also makes weighted choices, subsets, stream samples, and space-filling designs. You supply the random bits. The module has no random generator of its own. It calls the verified Rust core through the C shared library C<ricemath-sampling-capi> with L<FFI::Platypus>. Prebuilt libraries are at L<https://github.com/ricemath/ricemath-sampling/releases>. Set C<RICEMATH_SAMPLING_LIB> to choose the library file.
@@ -239,29 +237,17 @@ Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or l
 
 =head1 EXPORTS
 
-Nothing is exported by default. Select names from C<@EXPORT_OK>:
-
-    use Math::RiceMath::Sampling qw(normal normal_f32);
-
-All function names below are in C<@EXPORT_OK>, including the deprecated aliases.
+Nothing is exported by default. Import names with C<use Math::RiceMath::Sampling qw(normal normal_f32);>. All functions below are in C<@EXPORT_OK>.
 
 =over 4
 
-=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32, alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32, exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32
-
-=item cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32, normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32, multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, gamma, gamma_f32
-
-=item beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32, fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32, bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32
-
-=item stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32, choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32, weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
+=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32, alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32, exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32, cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32, normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32, multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, gamma, gamma_f32, beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32, fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32, bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32, stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32, choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32, weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
 
 =back
 
 =head1 FUNCTIONS
 
-Call forms below also serve as short usage examples. Import each function before use. C<$rng> is your code reference that returns an unsigned 64-bit word per call, or an array reference of words consumed from the front. Use independent uniform words in applications. Fixed words are for examples only. Allocate each output array at its final length before the call. Arrays contain numbers; they are not lists of arbitrary Perl objects. C<seen>, C<len>, and C<w> arguments are scalar references. Inputs are checked before draws. Buffers can change on failure.
-
-Each entry names its normal core errors. These names refer to subclasses of C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors in L</ERRORS>. Each C<_f32> entry links to its shared inputs, limits, return type, and errors. See L</NUMBER TYPES AND ACCURACY> for precision rules.
+Call forms below also serve as short usage examples. Import each function before use. C<$rng> is your code reference that returns an unsigned 64-bit word per call, or an array reference of words consumed from the front. Use independent uniform words in applications. Fixed words are for examples only. Allocate each output array at its final length before the call. Arrays contain numbers; they are not lists of arbitrary Perl objects. C<seen>, C<len>, and C<w> arguments are scalar references. Inputs are checked before draws. Buffers can change on failure. Each entry names its normal core errors. These names refer to subclasses of C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors in L</ERRORS>. Each C<_f32> entry links to its shared inputs, limits, return type, and errors. See L</NUMBER TYPES AND ACCURACY> for precision rules.
 
 =head2 uniform_open
 
@@ -637,45 +623,23 @@ Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centred_f32(
 
 C errors throw objects derived from L<Math::RiceMath::Sampling::Error>. The subclasses below use the prefix C<Math::RiceMath::Sampling::Error::>:
 
-=over 4
-
-=item C<InvalidInput> - An argument or buffer length is outside its domain.
-
-=item C<NoValue> - A result cannot be represented, or a required sum is zero.
-
-=item C<NoConvergence> - A rejection loop reached its round limit. Check the random source.
-
-=item C<NullPointer> - A required C pointer or callback is null.
-
-=item C<Panic> - The C boundary caught an internal Rust panic in a std build.
-
-=item C<UnknownError> - The C boundary returned an unrecognized core error.
-
-=item C<LibraryNotFound> - The native library could not be found. The reason gives installation guidance. This can occur when the module loads.
-
-=back
+    InvalidInput    An argument or buffer length is outside its domain.
+    NoValue         A result cannot be represented, or a required sum is zero.
+    NoConvergence   A rejection loop reached its round limit. Check the random source.
+    NullPointer     A required C pointer or callback is null.
+    Panic           The C boundary caught an internal Rust panic in a std build.
+    UnknownError    The C boundary returned an unrecognized core error.
+    LibraryNotFound The native library could not be found. The reason gives installation guidance. This can occur when the module loads.
 
 All subclasses inherit C<message> and string conversion to that message. They expose C<status> (the full C code), C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> (zero-based C argument position, or undef). C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return undef unless the C detail marks them present. LibraryNotFound supplies a reason; fields that were not supplied are undef. C<< Class->throw(%fields) >> throws a new object. C<< Math::RiceMath::Sampling::Error->class_for_kind($kind) >> returns its subclass name.
 
-Wrong argument counts and random-source failures are plain Perl exceptions. A used-up word array or callback error is rethrown after the C call returns. Buffers are copied back even on errors. Do not assume rollback. Catch failures with C<eval> and save C<$@> immediately:
-
-    my $ok = eval { exponential(-1, $rng); 1 };
-    if (!$ok) {
-        my $error = $@;
-        die $error unless ref $error
-            && $error->isa('Math::RiceMath::Sampling::Error::InvalidInput');
-        warn $error->field . ': ' . $error->reason;
-    }
+Wrong argument counts and random-source failures are plain Perl exceptions. A used-up word array or callback error is rethrown after the C call returns. Buffers are copied back even on errors. Do not assume rollback. Catch failures with C<eval> and save C<$@> immediately.
 
 =head1 NUMBER TYPES AND ACCURACY
 
 Base functions use IEEE binary64 (f64), with 53 significant binary digits. The C<_f32> forms round float inputs and buffer entries to binary32 (f32), with 24 significant binary digits. Float results return as Perl numbers. Integer arguments, buffers, and results keep their integer C types in both forms. Bernoulli results are integer 0 or 1. Buffer-only functions return undef. C<reservoir_skip_next> returns two integers in list context.
 
-Use a Perl build with 64-bit unsigned integers. A u64 is in 0..18446744073709551615; a u32 is in 0..4294967295. C<size_t> counts elements and depends on the platform. Give values in range: the binding packs or passes them to the declared C type. Use exact integer scalars for large words and counts. A decimal string can be converted by Perl or FFI for its C argument type; it does not provide arbitrary precision. Do not convert a large integer through a float: f64 cannot represent every integer above 2^53. Perl C<rand> alone does not supply a full 64-bit random word.
-
-Arrays are array references. Read-only inputs stay unchanged. Outputs are copied back in place. Keep callbacks and mutable buffers separate for concurrent calls. Use one random source per thread. The C library stores no state between calls. A location, scale, and sample share your chosen unit. A rate uses its inverse unit. Probabilities, shapes, indices, and degrees of freedom have no unit. Rounding can give zero for a small positive sample or reach a stratum boundary.
-
-The Perl module gives the Rust results for the same random words through the same C library. Tests compare samples with independent high-precision values and use each fixture row's bound: a small multiple of machine epsilon times the scale of the calculation. Whole-number checks are exact. These are checks of tested inputs, not a universal error bound. See the L<validation report|https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/validation-report.json>.
+Use a Perl build with 64-bit unsigned integers. A u64 is in 0..18446744073709551615; a u32 is in 0..4294967295. C<size_t> counts elements and depends on the platform. Give values in range: the binding packs or passes them to the declared C type. Use exact integer scalars for large words and counts. A decimal string can be converted by Perl or FFI for its C argument type; it does not provide arbitrary precision. Do not convert a large integer through a float: f64 cannot represent every integer above 2^53. Perl C<rand> alone does not supply a full 64-bit random word. Arrays are array references. Read-only inputs stay unchanged. Outputs are copied back in place. Keep callbacks and mutable buffers separate for concurrent calls. Use one random source per thread. The C library stores no state between calls. A location, scale, and sample share your chosen unit. A rate uses its inverse unit. Probabilities, shapes, indices, and degrees of freedom have no unit. Rounding can give zero for a small positive sample or reach a stratum boundary. The Perl module gives the Rust results for the same random words through the same C library. Tests compare samples with independent high-precision values and use each fixture row's bound: a small multiple of machine epsilon times the scale of the calculation. Whole-number checks are exact. These are checks of tested inputs, not a universal error bound. See the L<validation report|https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/validation-report.json>.
 
 =head1 SEE ALSO
 
