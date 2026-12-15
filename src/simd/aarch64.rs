@@ -1,9 +1,9 @@
 //! NEON lanes. Products and sums remain separate.
 use crate::{Float, uniform_open};
 use core::arch::aarch64::{
-    float32x4_t, float64x2_t, vaddq_f32, vaddq_f64, vcvtq_f32_u32, vcvtq_f64_u64,
-    vdivq_f32, vdivq_f64, vdupq_n_f32, vdupq_n_f64, vld1q_f32, vld1q_f64, vld1q_u32,
-    vld1q_u64, vmulq_f32, vmulq_f64, vshrq_n_u64, vst1q_f32, vst1q_f64,
+    float32x4_t, float64x2_t, vaddq_f32, vaddq_f64, vcvtq_f32_u32, vcvtq_f64_u64, vdivq_f32,
+    vdivq_f64, vdupq_n_f32, vdupq_n_f64, vld1q_f32, vld1q_f64, vld1q_u32, vld1q_u64, vmulq_f32,
+    vmulq_f64, vshrq_n_u64, vst1q_f32, vst1q_f64,
 };
 
 #[target_feature(enable = "neon")]

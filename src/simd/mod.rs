@@ -1,10 +1,10 @@
 //! Guarded SIMD dispatch. The scalar kernels define each lane.
 
 use crate::Float;
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
+#[cfg(target_arch = "x86_64")]
+mod x86_64;
 
 #[cfg(feature = "std")]
 std::thread_local! { static SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) }; }
@@ -27,9 +27,13 @@ pub(crate) fn available() -> bool {
         !SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(all(feature = "std", target_arch = "aarch64"))]
-    { !SCALAR.get() }
+    {
+        !SCALAR.get()
+    }
     #[cfg(all(not(feature = "std"), target_arch = "aarch64"))]
-    true
+    {
+        true
+    }
     #[cfg(not(any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))))]
     false
 }
