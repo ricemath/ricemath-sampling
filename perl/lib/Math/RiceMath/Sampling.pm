@@ -225,7 +225,7 @@ Version v0.1.1.
     printf "exponential: %.6f\n", exponential(2, $rng);
     printf "normal: %.6f\n", normal(10, 2, $rng);
 
-This prints numerical results for a uniform fraction, a waiting time, and a normal sample.
+This prints C<uniform: 0.500000>, C<exponential: 0.490415>, and C<normal: 13.910758>.
 
 =head1 DESCRIPTION
 
@@ -321,8 +321,7 @@ Same integer operation as L</shuffle>; no float conversion is made.
 
 Prepares exact weighted choices. weights is nonempty, has fewer than 2^32 unsigned integer entries,
 and has a sum in 1..2^64-1. threshold, alias, and work are arrays of the same length. Returns the
-integer sum; fills threshold and alias, and uses work as scratch space. Errors: InvalidInput,
-NoValue.
+integer sum; fills threshold and alias, and uses work as scratch space. Errors: InvalidInput.
 
     my $total = alias_build([3, 1, 2], [(0) x 3], [(0) x 3], [(0) x 3]);
 
