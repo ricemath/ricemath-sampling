@@ -5,8 +5,21 @@ package body Ricemath_Sampling.Float_Ops
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   Nan_Value : constant Real :=
-     Real'Base (Long_Float'Base (0.0) / Long_Float'Base (0.0));
+   Big : Real := Real'Last;  --  a variable: no static folding
+   pragma Volatile (Big);
+
+   function Infinity return Real;
+   function Nan_Value return Real;
+
+   function Infinity return Real is
+   begin
+      return Big * 2.0;
+   end Infinity;
+
+   function Nan_Value return Real is
+   begin
+      return Infinity - Infinity;
+   end Nan_Value;
 
    function Is_NaN (X : Real) return Boolean
    is (X /= X);
@@ -34,7 +47,7 @@ is
       return Fn.Exp (X);
    exception
       when Constraint_Error =>
-         return Real'Last * 2.0;
+         return Infinity;
    end Exp;
 
    --  Kahan: the rounding error of Exp (X) - 1 is removed with the Log.
@@ -56,7 +69,7 @@ is
       if X < 0.0 or else Is_NaN (X) then
          return Nan_Value;
       elsif X = 0.0 then
-         return -(Real'Last * 2.0);
+         return -Infinity;
       end if;
       return Fn.Log (X);
    end Ln;
@@ -87,7 +100,7 @@ is
       elsif Is_NaN (X) or else Is_NaN (Y) or else not Is_Finite (X) then
          return Nan_Value;
       elsif X = 0.0 then
-         return (if Y > 0.0 then 0.0 else Real'Last * 2.0);
+         return (if Y > 0.0 then 0.0 else Infinity);
       elsif X > 0.0 then
          return Fn."**" (X, Y);
       elsif Is_Finite (Y) and then Floor (Y) = Y then

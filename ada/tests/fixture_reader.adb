@@ -2,7 +2,8 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
-   Tab : constant Character := Character'Val (9);
+   Tab  : constant Character := Character'Val (9);
+   Huge : Long_Float := Long_Float'Last;  --  a variable: no static folding
 
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Left));
@@ -99,13 +100,14 @@ package body Fixture_Reader is
    is (Split (T.Rows (Row), Column));
 
    function Num (Text : String) return Long_Float is
+      Big : constant Long_Float := Huge * 2.0;
    begin
       if Text = "nan" then
-         return Long_Float'Base (0.0) / Long_Float'Base (0.0);
+         return Big - Big;
       elsif Text = "inf" then
-         return Long_Float'Last * 2.0;
+         return Big;
       elsif Text = "-inf" then
-         return -(Long_Float'Last * 2.0);
+         return -Big;
       end if;
       return Long_Float'Value (Text);
    exception

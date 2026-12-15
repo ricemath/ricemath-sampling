@@ -4,6 +4,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Part2_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
 procedure Test_Main is
@@ -119,6 +120,12 @@ procedure Test_Main is
         (T, Test_Constants_Float'Unrestricted_Access, "Constants, Float");
       Register_Routine
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
+      Register_Routine
+        (T, Part2_Tests.Test_Row_Counts'Access, "Fixture row counts");
+      Register_Routine (T, Part2_Tests.Test_Bad_Rows'Access, "Bad rows");
+      Register_Routine (T, Part2_Tests.Test_Num'Access, "Fixture numbers");
+      Register_Routine (T, Part2_Tests.Test_Helpers'Access, "Float helpers");
+      Register_Routine (T, Part2_Tests.Test_Replay'Access, "Replay rules");
    end Register_Tests;
 
    Tests    : aliased AUnit.Test_Suites.Test_Suite;
