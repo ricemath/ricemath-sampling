@@ -27,12 +27,18 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  if command -v qemu-aarch64-static >/dev/null 2>&1; then
+    QEMU_AARCH64=qemu-aarch64-static
+  fi
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -223,6 +229,14 @@ step "SIMD: lint, batch equality, and no_std scalar fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 SIMD: clippy and batch equality under NEON"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
