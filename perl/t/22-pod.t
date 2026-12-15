@@ -20,7 +20,6 @@ sub read_text {
 my $lib    = File::Spec->rel2abs("$Bin/../lib");
 my $source = read_text("$lib/Math/RiceMath/Sampling.pm");
 my ($pod)  = $source =~ /^__END__\s*$(.*)/msx;
-
 find(
     sub {
         return if !-f $File::Find::name || !/[.]pm\z/msx;
@@ -31,7 +30,6 @@ find(
     },
     $lib
 );
-
 my @required = split /[|]/msx,
     'NAME|VERSION|SYNOPSIS|DESCRIPTION|INSTALLATION|EXPORTS|FUNCTIONS|ERRORS|'
     . 'NUMBER TYPES AND ACCURACY|SEE ALSO|SUPPORT|AUTHOR|COPYRIGHT AND LICENSE';
@@ -51,14 +49,11 @@ if ($native) {
     @exports = @Math::RiceMath::Sampling::EXPORT_OK;
 }
 ok( @exports > 2, 'public function inventory is nonempty' );
-
 my %entries = $pod =~ /^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|\z)/gmsx;
 like( $entries{$_} // q{}, qr/\b\Q$_\E\(/msx, "$_ has a call example" ) for @exports;
-
 my ($version) = $source =~ /our\s+\$VERSION\s*=\s*'v?([^']+)'/msx;
 my $changes = read_text("$Bin/../Changes");
 like( $changes, qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx, 'Changes names the current version' );
-
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1|\z)/msx;
 my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)([^\n]*)$/gmsx;
 my $program    = join "\n", @code;
