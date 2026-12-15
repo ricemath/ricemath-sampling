@@ -247,29 +247,13 @@ All function names below are in C<@EXPORT_OK>, including the deprecated aliases.
 
 =over 4
 
-=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32
+=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32, alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32, exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32
 
-=item alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32
+=item cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32, normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32, multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, gamma, gamma_f32
 
-=item exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32
+=item beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32, fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32, bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32
 
-=item cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32
-
-=item normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32
-
-=item multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, gamma, gamma_f32
-
-=item beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32
-
-=item fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32
-
-=item bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32
-
-=item stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32
-
-=item choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32
-
-=item weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
+=item stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32, choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32, weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
 
 =back
 
