@@ -689,14 +689,15 @@ fn readme_examples_5() -> Vec<(&'static str, (String, String))> {
     ]
 }
 
-/// Remove the line comments and all white space, so that the layout does not matter.
+/// Remove the line comments, all white space and the trailing commas of broken calls, so that the layout does not matter.
 fn compact_code(code: &str) -> String {
     code.lines()
         .map(|line| line.split("//").next().unwrap_or(""))
         .collect::<String>()
         .chars()
         .filter(|c| !c.is_whitespace())
-        .collect()
+        .collect::<String>()
+        .replace(",)", ")")
 }
 
 /// The pairs (Rust block, printed text block) of the README, in order.
