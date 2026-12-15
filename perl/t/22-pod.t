@@ -73,7 +73,11 @@ else {
 ok( @exports > 2, 'public function inventory is nonempty' );
 
 # Given every export, when its head2 is read, then it has nonempty documentation.
-my %entries = $pod =~ /^=head2\s+(\w+)\s*\n(.*?)(?=^=head[12]|\z)/gmsx;
+my %entries;
+while ( $pod =~ /((?:^=head2[^\n]+\n\s*)+)(.*?)(?=^=head[12]|\z)/gmsx ) {
+    my ( $group, $body ) = ( $1, $2 );
+    $entries{$_} = $body for $group =~ /^=head2\s+(\w+)/gmsx;
+}
 for my $name (@exports) {
     ok( defined $entries{$name} && $entries{$name} =~ /\S/msx, "$name has a documented head2" );
 }
