@@ -30,6 +30,9 @@ is
 
    --  The checks of both Latin forms, in the Rust order.
    function Check
+     (N : Unsigned_64; Out_Length, Perm_Length : Natural) return Error;
+
+   function Check
      (N : Unsigned_64; Out_Length, Perm_Length : Natural) return Error is
    begin
       if N = 0 or else N >= Two_32 then
@@ -48,6 +51,14 @@ is
    end Check;
 
    --  Latin form: Jitter is True for the random offset, False for the middle.
+   procedure Latin
+     (N          : Unsigned_64;
+      Jitter     : Boolean;
+      Out_Values : in out Real_Array;
+      Perm       : in out U32_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error);
+
    procedure Latin
      (N          : Unsigned_64;
       Jitter     : Boolean;

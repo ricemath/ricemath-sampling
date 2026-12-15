@@ -1,3 +1,4 @@
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Interfaces;            use Interfaces;
@@ -479,7 +480,7 @@ is
             declare
                P     : constant Long_Float := Long_Float (I + 1) / 10.0;
                Sigma : constant Long_Float :=
-                 Long_Float'Sqrt (50_000.0 * P * (1.0 - P));
+                 Ada.Numerics.Long_Elementary_Functions.Sqrt (50_000.0 * P * (1.0 - P));
             begin
                Assert
                  (abs (Long_Float (Hits (I)) - 50_000.0 * P) <= 5.0 * Sigma,
