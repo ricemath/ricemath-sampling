@@ -48,7 +48,9 @@ is
          Start : Natural := 0;
       begin
          for I in V'Range loop
-            if (I = V'First or else V (I - 1) = '/') and then V (I) = Key then
+            if (I = V'First or else V (I - 1) = '/') and then V (I) = Key
+              and then I < V'Last and then V (I + 1) in '0' .. '9'
+            then
                Start := I + 1;
             elsif Start > 0 and then V (I) = '/' then
                return Unsigned_64'Value (V (Start .. I - 1));
