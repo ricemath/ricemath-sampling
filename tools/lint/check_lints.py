@@ -326,10 +326,10 @@ def self_test() -> list[str]:
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n'),
         ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nfn b() {}\n'),
         ("src/lib.rs", lambda t: t.replace(
-            '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', '#![deny(unsafe_code)]')),
-        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', '')),
+            '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
         ("src/lib.rs", lambda t: t.replace(
-            '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', '')),
+            '#![cfg_attr(feature = "simd", deny(unsafe_code))]\n', "")),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp) / "copy"
