@@ -1,0 +1,583 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: the declared Rust toolchain provisions every gate target
+ok 1 - the declared Rust toolchain provisions every gate target
+  ---
+  duration_ms: 2.466639
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before builds
+ok 2 - missing tool c++ fails before builds
+  ---
+  duration_ms: 14.282822
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before builds
+ok 3 - missing tool cargo fails before builds
+  ---
+  duration_ms: 11.160569
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before builds
+ok 4 - missing tool cc fails before builds
+  ---
+  duration_ms: 12.793018
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before builds
+ok 5 - missing tool clang-tidy fails before builds
+  ---
+  duration_ms: 11.774567
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before builds
+ok 6 - missing tool cppcheck fails before builds
+  ---
+  duration_ms: 10.224686
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before builds
+ok 7 - missing tool g++ fails before builds
+  ---
+  duration_ms: 13.782634
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before builds
+ok 8 - missing tool gcc fails before builds
+  ---
+  duration_ms: 18.357037
+  type: 'test'
+  ...
+# Subtest: missing tool gnat fails before builds
+ok 9 - missing tool gnat fails before builds
+  ---
+  duration_ms: 16.104321
+  type: 'test'
+  ...
+# Subtest: missing tool gnatcheck fails before builds
+ok 10 - missing tool gnatcheck fails before builds
+  ---
+  duration_ms: 17.457172
+  type: 'test'
+  ...
+# Subtest: missing tool gnatformat fails before builds
+ok 11 - missing tool gnatformat fails before builds
+  ---
+  duration_ms: 14.068431
+  type: 'test'
+  ...
+# Subtest: missing tool gnatprove fails before builds
+ok 12 - missing tool gnatprove fails before builds
+  ---
+  duration_ms: 18.962604
+  type: 'test'
+  ...
+# Subtest: missing tool gprbuild fails before builds
+ok 13 - missing tool gprbuild fails before builds
+  ---
+  duration_ms: 16.78152
+  type: 'test'
+  ...
+# Subtest: missing tool gprls fails before builds
+ok 14 - missing tool gprls fails before builds
+  ---
+  duration_ms: 15.870824
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before builds
+ok 15 - missing tool go fails before builds
+  ---
+  duration_ms: 16.733171
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before builds
+ok 16 - missing tool gofumpt fails before builds
+  ---
+  duration_ms: 16.042637
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before builds
+ok 17 - missing tool goimports fails before builds
+  ---
+  duration_ms: 15.055429
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before builds
+ok 18 - missing tool golangci-lint fails before builds
+  ---
+  duration_ms: 15.744944
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before builds
+ok 19 - missing tool mh_lint fails before builds
+  ---
+  duration_ms: 14.638922
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before builds
+ok 20 - missing tool mh_metric fails before builds
+  ---
+  duration_ms: 13.187846
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before builds
+ok 21 - missing tool mh_style fails before builds
+  ---
+  duration_ms: 14.161451
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before builds
+ok 22 - missing tool mkoctfile fails before builds
+  ---
+  duration_ms: 15.610755
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before builds
+ok 23 - missing tool node fails before builds
+  ---
+  duration_ms: 15.219613
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before builds
+ok 24 - missing tool octave fails before builds
+  ---
+  duration_ms: 16.360499
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before builds
+ok 25 - missing tool perl fails before builds
+  ---
+  duration_ms: 11.919412
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before builds
+ok 26 - missing tool perlcritic fails before builds
+  ---
+  duration_ms: 13.232718
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before builds
+ok 27 - missing tool perltidy fails before builds
+  ---
+  duration_ms: 15.669444
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before builds
+ok 28 - missing tool prove fails before builds
+  ---
+  duration_ms: 17.047709
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before builds
+ok 29 - missing tool python3 fails before builds
+  ---
+  duration_ms: 14.10047
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before builds
+ok 30 - missing tool ruff fails before builds
+  ---
+  duration_ms: 14.98572
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before builds
+ok 31 - missing tool rustup fails before builds
+  ---
+  duration_ms: 12.549043
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before builds
+ok 32 - missing tool staticcheck fails before builds
+  ---
+  duration_ms: 17.32067
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before builds
+ok 33 - missing tool tsc fails before builds
+  ---
+  duration_ms: 14.07593
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before builds
+ok 34 - missing tool wine fails before builds
+  ---
+  duration_ms: 13.850881
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before builds
+ok 35 - missing tool x86_64-w64-mingw32-gcc fails before builds
+  ---
+  duration_ms: 14.095292
+  type: 'test'
+  ...
+# Subtest: missing tool eslint fails before builds
+ok 36 - missing tool eslint fails before builds
+  ---
+  duration_ms: 29.791532
+  type: 'test'
+  ...
+# Subtest: missing tool prettier fails before builds
+ok 37 - missing tool prettier fails before builds
+  ---
+  duration_ms: 32.735443
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before builds
+ok 38 - missing target thumbv7em-none-eabihf fails before builds
+  ---
+  duration_ms: 24.276503
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before builds
+ok 39 - missing target wasm32-unknown-unknown fails before builds
+  ---
+  duration_ms: 22.568807
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before builds
+ok 40 - missing target x86_64-pc-windows-gnu fails before builds
+  ---
+  duration_ms: 23.994283
+  type: 'test'
+  ...
+# Subtest: rustup failure is explicit
+ok 41 - rustup failure is explicit
+  ---
+  duration_ms: 15.497378
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before builds
+ok 42 - missing module FFI::Platypus fails before builds
+  ---
+  duration_ms: 26.270606
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before builds
+ok 43 - missing module Test2::V0 fails before builds
+  ---
+  duration_ms: 32.268505
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before builds
+ok 44 - missing module pytest fails before builds
+  ---
+  duration_ms: 32.196719
+  type: 'test'
+  ...
+# Subtest: missing Office.js package @types/node fails
+ok 45 - missing Office.js package @types/node fails
+  ---
+  duration_ms: 30.985731
+  type: 'test'
+  ...
+# Subtest: missing Office.js package typescript-eslint fails
+ok 46 - missing Office.js package typescript-eslint fails
+  ---
+  duration_ms: 28.845158
+  type: 'test'
+  ...
+# Subtest: missing Rust component rustfmt fails
+ok 47 - missing Rust component rustfmt fails
+  ---
+  duration_ms: 37.783711
+  type: 'test'
+  ...
+# Subtest: missing Rust component clippy fails
+ok 48 - missing Rust component clippy fails
+  ---
+  duration_ms: 41.92943
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@v4 fails
+ok 49 - invalid workflow action actions/checkout@v4 fails
+  ---
+  duration_ms: 38.744092
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 50 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 37.558597
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+ok 51 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4 fails
+  ---
+  duration_ms: 43.44253
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz \# v4 fails
+ok 52 - invalid workflow action actions/checkout@zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz \# v4 fails
+  ---
+  duration_ms: 41.67963
+  type: 'test'
+  ...
+# Subtest: invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+ok 53 - invalid workflow action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa fails
+  ---
+  duration_ms: 39.923192
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts no workflows
+ok 54 - workflow validation accepts no workflows
+  ---
+  duration_ms: 70.933366
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts a full commit hash
+ok 55 - workflow validation accepts a full commit hash
+  ---
+  duration_ms: 73.668999
+  type: 'test'
+  ...
+# Subtest: workflow validation accepts a full commit hash
+ok 56 - workflow validation accepts a full commit hash
+  ---
+  duration_ms: 72.741093
+  type: 'test'
+  ...
+# Subtest: only repository-file guards retain skip paths
+ok 57 - only repository-file guards retain skip paths
+  ---
+  duration_ms: 1.117575
+  type: 'test'
+  ...
+# Subtest: gate shell syntax is valid
+ok 58 - gate shell syntax is valid
+  ---
+  duration_ms: 64.037142
+  type: 'test'
+  ...
+# Subtest: Wine receives a Windows DLL path and preserves exit status 0
+ok 59 - Wine receives a Windows DLL path and preserves exit status 0
+  ---
+  duration_ms: 9.438973
+  type: 'test'
+  ...
+# Subtest: Wine receives a Windows DLL path and preserves exit status 17
+ok 60 - Wine receives a Windows DLL path and preserves exit status 17
+  ---
+  duration_ms: 6.106963
+  type: 'test'
+  ...
+# Subtest: XLL links the GCC runtime statically for Wine and Excel
+ok 61 - XLL links the GCC runtime statically for Wine and Excel
+  ---
+  duration_ms: 13.105581
+  type: 'test'
+  ...
+# Subtest: release files pass with empty owner fields
+ok 62 - release files pass with empty owner fields
+  ---
+  duration_ms: 81.721194
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff doi fails the release check
+ok 63 - filled CITATION.cff doi fails the release check
+  ---
+  duration_ms: 49.94072
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff date-released fails the release check
+ok 64 - filled CITATION.cff date-released fails the release check
+  ---
+  duration_ms: 54.198312
+  type: 'test'
+  ...
+# Subtest: filled CITATION.cff orcid fails the release check
+ok 65 - filled CITATION.cff orcid fails the release check
+  ---
+  duration_ms: 53.571183
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json doi fails the release check
+ok 66 - invalid .zenodo.json doi fails the release check
+  ---
+  duration_ms: 67.030261
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json publication_date fails the release check
+ok 67 - invalid .zenodo.json publication_date fails the release check
+  ---
+  duration_ms: 51.455881
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json orcid fails the release check
+ok 68 - invalid .zenodo.json orcid fails the release check
+  ---
+  duration_ms: 50.669207
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json title fails the release check
+ok 69 - invalid .zenodo.json title fails the release check
+  ---
+  duration_ms: 43.551089
+  type: 'test'
+  ...
+# Subtest: invalid .zenodo.json license fails the release check
+ok 70 - invalid .zenodo.json license fails the release check
+  ---
+  duration_ms: 41.291819
+  type: 'test'
+  ...
+# Subtest: CI provisions prerequisites and runs the gate on pushes and pull requests
+ok 71 - CI provisions prerequisites and runs the gate on pushes and pull requests
+  ---
+  duration_ms: 6.50842
+  type: 'test'
+  ...
+# Subtest: explicit empty citation fields and a nested creator orcid pass
+ok 72 - explicit empty citation fields and a nested creator orcid pass
+  ---
+  duration_ms: 50.475655
+  type: 'test'
+  ...
+# Subtest: a filled nested citation orcid fails
+ok 73 - a filled nested citation orcid fails
+  ---
+  duration_ms: 50.602292
+  type: 'test'
+  ...
+# Subtest: malformed Zenodo JSON fails
+ok 74 - malformed Zenodo JSON fails
+  ---
+  duration_ms: 212.999385
+  type: 'test'
+  ...
+# Subtest: the crates.io package list of this repository passes
+ok 75 - the crates.io package list of this repository passes
+  ---
+  duration_ms: 271.803618
+  type: 'test'
+  ...
+# Subtest: an extra package path fails and is named
+ok 76 - an extra package path fails and is named
+  ---
+  duration_ms: 144.53765
+  type: 'test'
+  ...
+# Subtest: a package without LICENSE-MIT fails
+ok 77 - a package without LICENSE-MIT fails
+  ---
+  duration_ms: 184.192843
+  type: 'test'
+  ...
+# Subtest: a failing cargo package fails the step
+ok 78 - a failing cargo package fails the step
+  ---
+  duration_ms: 89.536357
+  type: 'test'
+  ...
+# Subtest: the release workflow publishes by tag with the organisation token only
+ok 79 - the release workflow publishes by tag with the organisation token only
+  ---
+  duration_ms: 1.967989
+  type: 'test'
+  ...
+# Subtest: the release workflow check fails when the token is at job level
+ok 80 - the release workflow check fails when the token is at job level
+  ---
+  duration_ms: 3.149622
+  type: 'test'
+  ...
+# Subtest: the release workflow check fails when a second step has the token
+ok 81 - the release workflow check fails when a second step has the token
+  ---
+  duration_ms: 1.212501
+  type: 'test'
+  ...
+# Subtest: the setup script provides every tool that the gate needs
+ok 82 - the setup script provides every tool that the gate needs
+  ---
+  duration_ms: 0.690292
+  type: 'test'
+  ...
+# Subtest: missing qemu-aarch64 fails the ARM64 gate
+ok 83 - missing qemu-aarch64 fails the ARM64 gate
+  ---
+  duration_ms: 8.996572
+  type: 'test'
+  ...
+# Subtest: missing aarch64-linux-gnu-gcc fails the ARM64 gate
+ok 84 - missing aarch64-linux-gnu-gcc fails the ARM64 gate
+  ---
+  duration_ms: 5.306521
+  type: 'test'
+  ...
+# Subtest: missing aarch64-unknown-linux-gnu fails the ARM64 gate
+ok 85 - missing aarch64-unknown-linux-gnu fails the ARM64 gate
+  ---
+  duration_ms: 4.310217
+  type: 'test'
+  ...
+# Subtest: ARM64 prerequisites accept dynamic QEMU
+ok 86 - ARM64 prerequisites accept dynamic QEMU
+  ---
+  duration_ms: 4.280189
+  type: 'test'
+  ...
+# Subtest: ARM64 prerequisites accept static QEMU
+ok 87 - ARM64 prerequisites accept static QEMU
+  ---
+  duration_ms: 5.614075
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3075.715832
+
+== workflow actions are pinned by full commit hash
+
+== wheels workflow: py-v* trigger, publish needs wheels, id-token only on publish, version check, pins
+.github/workflows/wheels.yml: trigger, jobs, permissions, version check and pins are correct
+check_wheels_workflow self-test: 18 mutations rejected
+
+== python version equals crate version
+
+== action pins: no old pypa publish pin, 40-hex sha on every uses: line
+action pins ok in 6 workflow file(s)
+check_action_pins self-test ok
+
+== npm workflow: tag npm-v* publishes from environment npm, manual run is a dry run, pins
+check_npm_workflow self-test: ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 83 files, archive 396109 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 20 specs, 48 functions, 48 implemented, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+check_pages: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (7 changes found)
+
+== function docs: Usage, Examples, See also (and Errors) on every public function
+function docs ok
+self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.09s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-131200-56ade5b820bf4152b5f20b80c08ef8a7/demand-59e1cfad9ef149afae1b57be64542fb3-20261215-061454/work/capi/examples/example.c.
+1753 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-131200-56ade5b820bf4152b5f20b80c08ef8a7/demand-59e1cfad9ef149afae1b57be64542fb3-20261215-061454/work/capi/tests/smoke.c.
