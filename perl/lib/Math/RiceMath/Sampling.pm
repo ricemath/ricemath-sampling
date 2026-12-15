@@ -461,7 +461,7 @@ Offers one item to a weighted stream sample. items is a nonempty u64 array; keys
 
 =head2 latin_hypercube_centred, latin_hypercube_centred_f32
 
-Deprecated alias of L</latin_hypercube_centered>. Use the same arguments, results, errors, and example with the alias name.
+Deprecated alias of L<latin_hypercube_centered|/latin_hypercube_centered, latin_hypercube_centered_f32>. Use the same arguments, results, errors, and example with the alias name.
 
 =head1 ERRORS
 
