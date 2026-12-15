@@ -59,15 +59,15 @@ is
       end Segment;
       function Img (V : Unsigned_64) return String
       is (Ada.Strings.Fixed.Trim (Unsigned_64'Image (V), Ada.Strings.Both));
-      Family : Natural := 0;
+      Family    : Natural := 0;
       function Draw
         (R : in out Source; A : Args; Fam : Natural) return Inv.Result
       is (case Fam is
-            when 1 => Inv.Exponential (Real (A (1)), R),
-            when 2 => Inv.Weibull (Real (A (1)), Real (A (2)), R),
-            when 3 => Inv.Gumbel (Real (A (1)), Real (A (2)), R),
-            when 4 => Inv.Logistic (Real (A (1)), Real (A (2)), R),
-            when 5 => Inv.Cauchy (Real (A (1)), Real (A (2)), R),
+            when 1      => Inv.Exponential (Real (A (1)), R),
+            when 2      => Inv.Weibull (Real (A (1)), Real (A (2)), R),
+            when 3      => Inv.Gumbel (Real (A (1)), Real (A (2)), R),
+            when 4      => Inv.Logistic (Real (A (1)), Real (A (2)), R),
+            when 5      => Inv.Cauchy (Real (A (1)), Real (A (2)), R),
             when others => Inv.Pareto (Real (A (1)), Real (A (2)), R));
       function Sample (V : String; A : Args) return Outcome is
          R   : Source := (State => Segment (V, 's'), others => <>);
@@ -98,7 +98,8 @@ is
          for I in S'Range loop
             if S (I) = ',' or else I = S'Last then
                Out_W (Next) :=
-                 Unsigned_64'Value (S (Pos .. (if S (I) = ',' then I - 1 else I)));
+                 Unsigned_64'Value
+                   (S (Pos .. (if S (I) = ',' then I - 1 else I)));
                Next := Next + 1;
                Pos := I + 1;
             end if;
@@ -142,7 +143,8 @@ is
                   else
                      declare
                         R : Source :=
-                          (State => Segment (F ("variant"), 's'), others => <>);
+                          (State  => Segment (F ("variant"), 's'),
+                           others => <>);
                         S : Al.Result;
                      begin
                         for I in 0 .. Segment (F ("variant"), 'i') loop
@@ -173,14 +175,17 @@ is
          C    : Inv.Result;
       begin
          Assert
-           (E.Err.Kind = Ok and then abs (Long_Float (E.Value) - Want) < 1.0e-6,
+           (E.Err.Kind = Ok
+            and then abs (Long_Float (E.Value) - Want) < 1.0e-6,
             "exponential example");
          C := Inv.Cauchy (0.0, 1.0, R);
          Assert
-           (abs (Long_Float (C.Value) - 0.41421356) < 1.0e-6, "cauchy example");
+           (abs (Long_Float (C.Value) - 0.41421356) < 1.0e-6,
+            "cauchy example");
          C := Inv.Weibull (1.0, 0.0, Zero);
          Assert
-           (Display (C.Err) = "invalid input scale: must be finite and positive"
+           (Display (C.Err)
+            = "invalid input scale: must be finite and positive"
             and then Zero.Calls = 0,
             "check before draw");
          Q := Al.Alias_Sample (Th, Ali, 0, Zero);
@@ -196,7 +201,8 @@ is
             and then Sc (1) = 2**62,
             "weights example");
          Q := Al.Alias_Build_Float ([1.0], Sc (0 .. 0), Th, Ali, Wk);
-         Assert (Q.Err.Kind = Ok and then Q.Value = 2**63, "build_float example");
+         Assert
+           (Q.Err.Kind = Ok and then Q.Value = 2**63, "build_float example");
          Q := Al.Alias_Weights_From_Float ([0.0, 0.0], Sc);
          Assert (Image (Q.Err.Reason) = "sum must be positive", "all zero");
       end Doc_Examples;
