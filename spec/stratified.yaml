@@ -26,3 +26,5 @@ validation:
     what: "each column of a Latin hypercube is a permutation of the strata; every value in [0, 1); the same seed gives the same bits"
     test: tests/stratified.rs
 types: [f32, f64]
+
+batch_validation: "Given the simd feature and AVX2, when tests/batch.rs runs open_matches_scalar, stratified_matches_scalar and dispatch_and_forced_scalar_match, then both float types match scalar bits, including forced scalar dispatch and chunk tails. Without std, batch dispatch remains scalar. Default builds forbid unsafe code."
