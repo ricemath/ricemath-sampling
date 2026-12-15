@@ -3,6 +3,7 @@ with Interfaces; use Interfaces;
 package body Ricemath_Sampling.Uniform
   with SPARK_Mode => Off  --  Uniform probabilities use float arithmetic.
 is
+   type Wide is mod 2**128;
    function Exact (V : U64) return Real
    is (Real'Scaling (Real (Shift_Right (V, 32)), 32)
        + Real (V and 16#FFFF_FFFF#));
@@ -34,25 +35,16 @@ is
    function Uniform_Below
      (N : U64; R : in out Random_Source'Class) return Integer_Result
    is
-      Mask                          : constant U64 := 16#FFFF_FFFF#;
-      X, A, B, C, D, Middle, Hi, Lo : U64;
+      Product : Wide;
+      Hi, Lo  : U64;
    begin
       if N = 0 then
          return (Invalid ("n", "must be at least 1"), 0);
       end if;
       for Round in 1 .. Below_Round_Limit loop
-         X := Next_U64 (R);
-         A := (X and Mask) * (N and Mask);
-         B := Shift_Right (X, 32) * (N and Mask);
-         C := (X and Mask) * Shift_Right (N, 32);
-         D := Shift_Right (X, 32) * Shift_Right (N, 32);
-         Middle := Shift_Right (A, 32) + (B and Mask) + (C and Mask);
-         Lo := Shift_Left (Middle, 32) or (A and Mask);
-         Hi :=
-           D
-           + Shift_Right (B, 32)
-           + Shift_Right (C, 32)
-           + Shift_Right (Middle, 32);
+         Product := Wide (Next_U64 (R)) * Wide (N);
+         Hi := U64 (Product / 2**64);
+         Lo := U64 (Product mod 2**64);
          if Lo >= N or else Lo >= (-N) mod N then
             return ((Kind => Ok), Hi);
          end if;

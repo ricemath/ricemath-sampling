@@ -18,6 +18,12 @@ is
    end Checks;
    package body Checks is
       package U is new Ricemath_Sampling.Uniform (Real);
+      function Open (W : Word) return Real renames U.Uniform_Open;
+      function Fine (R : in out U.Random_Source'Class) return Real
+      renames U.Uniform_Fine;
+      function Below
+        (N : Word; R : in out U.Random_Source'Class) return U.Integer_Result
+      renames U.Uniform_Below;
       type Source is new U.Random_Source with record
          State : Word := 0;
          Calls : Natural := 0;
@@ -57,10 +63,10 @@ is
          Value : Real := 0.0;
       begin
          if V (V'First) = 'b' then
-            Value := U.Uniform_Open (Segment (V, 'b'));
+            Value := Open (Segment (V, 'b'));
          else
             for I in 0 .. Segment (V, 'i') loop
-               Value := U.Uniform_Fine (R);
+               Value := Fine (R);
             end loop;
          end if;
          return ((Kind => Ok), Long_Float (Value));
@@ -104,7 +110,7 @@ is
                   R := (State => Segment (V, 's'), others => <>);
                   if Name = "uniform_below" then
                      for I in 0 .. Segment (V, 'i') loop
-                        B := U.Uniform_Below (Word'Value (F ("args")), R);
+                        B := Below (Word'Value (F ("args")), R);
                         exit when B.Err.Kind /= Ok;
                      end loop;
                      if F ("error") /= "-" then
@@ -156,12 +162,12 @@ is
          X : Real;
       begin
          R := (Zero => True, others => <>);
-         B := U.Uniform_Below (0, R);
+         B := Below (0, R);
          Assert
            (Display (B.Err) = "invalid input n: must be at least 1"
             and then R.Calls = 0,
             "check before draw");
-         B := U.Uniform_Below (3, R);
+         B := Below (3, R);
          Assert
            (B.Err.Kind = No_Convergence and then R.Calls = 64,
             "rejection limit");
@@ -170,12 +176,12 @@ is
             = "no convergence: uniform_below: every word was rejected",
             "rejection text");
          R.Calls := 0;
-         X := U.Uniform_Fine (R);
+         X := Fine (R);
          Assert
            (X = Real'Scaling (1.0, Real'Machine_Emin - 1), "minimum normal");
          Assert
            (R.Calls = (abs Real'Machine_Emin + 63) / 64 + 1, "fine draw cap");
-         B := U.Uniform_Below (1, R);
+         B := Below (1, R);
          Assert (B.Err.Kind = Ok and then B.Value = 0, "n one");
       end Errors;
       procedure Properties is
@@ -187,16 +193,14 @@ is
       begin
          for I in 1 .. 1000 loop
             declare
-               Word : constant Word := Next_U64 (R);
+               W : constant Word := Next_U64 (R);
             begin
-               Assert
-                 (U.Uniform_Open (Word) + U.Uniform_Open (not Word) = 1.0,
-                  "symmetry");
+               Assert (Open (W) + Open (not W) = 1.0, "symmetry");
             end;
          end loop;
          R := (State => 5, others => <>);
          for I in 1 .. 40_000 loop
-            X := U.Uniform_Fine (R);
+            X := Fine (R);
             Assert (X > 0.0 and then X < 1.0, "fine support");
             Sum := Sum + Long_Float (X);
             for K in 0 .. 3 loop
@@ -221,7 +225,7 @@ is
          Counts := [others => 0];
          R := (State => 9, others => <>);
          for I in 1 .. 70_000 loop
-            B := U.Uniform_Below (7, R);
+            B := Below (7, R);
             Assert (B.Err.Kind = Ok and then B.Value < 7, "below support");
             Counts (Natural (B.Value)) := Counts (Natural (B.Value)) + 1;
          end loop;
