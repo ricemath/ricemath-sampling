@@ -78,7 +78,7 @@ is
          return (Res.Err, Long_Float (Res.Value));
       end Sample;
       function Replay is new Replay_Count (Sample);
-      Names : constant array (1 .. 7) of Unbounded_String :=
+      Names  : constant array (1 .. 7) of Unbounded_String :=
         [To_Unbounded_String ("standard_normal"),
          To_Unbounded_String ("normal"),
          To_Unbounded_String ("normal_tail"),
