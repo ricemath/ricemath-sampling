@@ -3,7 +3,9 @@
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Sampling;
 
-package Fixture_Replay is
+package Fixture_Replay
+  with SPARK_Mode => Off  --  Replay compares floating-point results.
+is
    type Outcome is record
       Err   : Ricemath_Sampling.Error;
       Value : Long_Float := 0.0;

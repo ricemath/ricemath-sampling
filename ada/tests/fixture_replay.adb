@@ -1,6 +1,11 @@
+with Ada.Unchecked_Conversion;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
-package body Fixture_Replay is
+package body Fixture_Replay
+  with SPARK_Mode => Off  --  Replay compares floating-point results.
+is
+   type Float_Bits is mod 2**Long_Float'Size;
+   function Bits is new Ada.Unchecked_Conversion (Long_Float, Float_Bits);
    function Error_Ok (Want : String; Got : Error) return Boolean is
       Prefix : constant String := "InvalidInput:";
    begin
@@ -35,8 +40,8 @@ package body Fixture_Replay is
       end if;
       O := Num (F ("o"));
       Bound := Num (F ("k")) * (Eps * Num (F ("scale")));
-      if Bound <= 0.0 then
-         return (if Y = O then "" else "route O: not exact");
+      if Bound <= 0.0 and then Bits (Y) /= Bits (O) then
+         return "route O: not exact";
       elsif not (abs (Y - O) <= Bound) then
          return "route O: error above the bound";
       elsif not Is_Absent (F ("x"))
@@ -90,6 +95,9 @@ package body Fixture_Replay is
             end;
          end if;
       end loop;
+      if Count = 0 then
+         raise Fixture_Error with "no rows of " & Function_Name;
+      end if;
       return Count;
    end Replay_Count;
 end Fixture_Replay;

@@ -46,7 +46,7 @@ is
          return Infinity;
    end Exp;
 
-   --  Kahan: the rounding error of Exp (X) - 1 is removed with the Log.
+   --  Correct the subtraction error with the logarithm of the rounded exp.
    function Exp_M1 (X : Real) return Real is
       U : constant Real := Exp (X);
    begin
@@ -75,6 +75,8 @@ is
    begin
       if U = 1.0 then
          return X;
+      elsif X > Real'Last then
+         return X;
       end if;
       return Ln (U) * X / (U - 1.0);
    end Ln_1P;
@@ -89,21 +91,35 @@ is
    is (if Is_Finite (X) then Fn.Tan (X) else Nan_Value);
 
    function Pow (X, Y : Real) return Real is
-      Odd : Boolean;
+      Odd : Boolean := False;
+      Magnitude : Real;
    begin
-      if Y = 0.0 then
+      if Y = 0.0 or else X = 1.0 then
          return 1.0;
-      elsif Is_NaN (X) or else Is_NaN (Y) or else not Is_Finite (X) then
+      elsif Is_NaN (X) or else Is_NaN (Y) then
          return Nan_Value;
-      elsif X = 0.0 then
-         return (if Y > 0.0 then 0.0 else Infinity);
-      elsif X > 0.0 then
-         return Fn."**" (X, Y);
-      elsif Is_Finite (Y) and then Floor (Y) = Y then
-         Odd := Floor (Y / 2.0) * 2.0 /= Y;
-         return (if Odd then -Fn."**" (-X, Y) else Fn."**" (-X, Y));
+      elsif not Is_Finite (Y) then
+         if abs X = 1.0 then
+            return 1.0;
+         end if;
+         return (if (abs X > 1.0) = (Y > 0.0) then Infinity else 0.0);
       end if;
-      return Nan_Value;
+      if Floor (Y) = Y then
+         Odd := Floor (Y / 2.0) * 2.0 /= Y;
+      elsif X < 0.0 and then Is_Finite (X) then
+         return Nan_Value;
+      end if;
+      if X = 0.0 or else not Is_Finite (X) then
+         Magnitude :=
+           (if (X = 0.0) = (Y > 0.0) then 0.0 else Infinity);
+         return
+           (if Odd then Real'Copy_Sign (Magnitude, X) else Magnitude);
+      end if;
+      Magnitude := Fn."**" (abs X, Y);
+      return (if X < 0.0 and then Odd then -Magnitude else Magnitude);
+   exception
+      when Constraint_Error =>
+         return (if X < 0.0 and then Odd then -Infinity else Infinity);
    end Pow;
 
    function Scale_Pow2 (X : Real; N : Integer) return Real
