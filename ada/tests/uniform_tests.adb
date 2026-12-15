@@ -18,12 +18,6 @@ is
    end Checks;
    package body Checks is
       package U is new Ricemath_Sampling.Uniform (Real);
-      function Open (W : Word) return Real renames U.Uniform_Open;
-      function Fine (R : in out U.Random_Source'Class) return Real
-      renames U.Uniform_Fine;
-      function Below
-        (N : Word; R : in out U.Random_Source'Class) return U.Integer_Result
-      renames U.Uniform_Below;
       type Source is new U.Random_Source with record
          State : Word := 0;
          Calls : Natural := 0;
@@ -63,10 +57,10 @@ is
          Value : Real := 0.0;
       begin
          if V (V'First) = 'b' then
-            Value := Open (Segment (V, 'b'));
+            Value := U.Uniform_Open (Segment (V, 'b'));
          else
             for I in 0 .. Segment (V, 'i') loop
-               Value := Fine (R);
+               Value := U.Uniform_Fine (R);
             end loop;
          end if;
          return ((Kind => Ok), Long_Float (Value));
@@ -74,17 +68,6 @@ is
       function Replay is new Replay_Count (Sample);
       type Items is array (Natural range <>) of Word;
       procedure Shuffle is new U.Shuffle (Word, Items);
-      procedure Floats (Path : String) is
-         Tbl       : constant Table := Read (Path);
-         Bad, Seen : Natural;
-      begin
-         Seen :=
-           Replay (Tbl, "uniform_open", 2.0**(1 - Real'Machine_Mantissa), Bad);
-         Assert (Seen = 12 and then Bad = 0, "open fixture replay");
-         Seen :=
-           Replay (Tbl, "uniform_fine", 2.0**(1 - Real'Machine_Mantissa), Bad);
-         Assert (Seen = 29 and then Bad = 0, "fine fixture replay");
-      end Floats;
       procedure Integers is
          Ints : constant Table := Read ("tests/fixtures/integers.tsv");
          Seen : Natural := 0;
@@ -110,7 +93,7 @@ is
                   R := (State => Segment (V, 's'), others => <>);
                   if Name = "uniform_below" then
                      for I in 0 .. Segment (V, 'i') loop
-                        B := Below (Word'Value (F ("args")), R);
+                        B := U.Uniform_Below (Word'Value (F ("args")), R);
                         exit when B.Err.Kind /= Ok;
                      end loop;
                      if F ("error") /= "-" then
@@ -162,12 +145,12 @@ is
          X : Real;
       begin
          R := (Zero => True, others => <>);
-         B := Below (0, R);
+         B := U.Uniform_Below (0, R);
          Assert
            (Display (B.Err) = "invalid input n: must be at least 1"
             and then R.Calls = 0,
             "check before draw");
-         B := Below (3, R);
+         B := U.Uniform_Below (3, R);
          Assert
            (B.Err.Kind = No_Convergence and then R.Calls = 64,
             "rejection limit");
@@ -176,12 +159,12 @@ is
             = "no convergence: uniform_below: every word was rejected",
             "rejection text");
          R.Calls := 0;
-         X := Fine (R);
+         X := U.Uniform_Fine (R);
          Assert
            (X = Real'Scaling (1.0, Real'Machine_Emin - 1), "minimum normal");
          Assert
            (R.Calls = (abs Real'Machine_Emin + 63) / 64 + 1, "fine draw cap");
-         B := Below (1, R);
+         B := U.Uniform_Below (1, R);
          Assert (B.Err.Kind = Ok and then B.Value = 0, "n one");
       end Errors;
       procedure Properties is
@@ -195,21 +178,17 @@ is
             declare
                W : constant Word := Next_U64 (R);
             begin
-               Assert (Open (W) + Open (not W) = 1.0, "symmetry");
+               Assert (U.Uniform_Open (W) + U.Uniform_Open (not W) = 1.0, "symmetry");
             end;
          end loop;
          R := (State => 5, others => <>);
          for I in 1 .. 40_000 loop
-            X := Fine (R);
+            X := U.Uniform_Fine (R);
             Assert (X > 0.0 and then X < 1.0, "fine support");
             Sum := Sum + Long_Float (X);
-            for K in 0 .. 3 loop
-               if X >= Real'Scaling (1.0, -K - 1)
-                 and then X < Real'Scaling (1.0, -K)
-               then
-                  Counts (K) := Counts (K) + 1;
-               end if;
-            end loop;
+            if X >= 0.0625 then
+            Counts (-Real'Exponent (X)) := Counts (-Real'Exponent (X)) + 1;
+         end if;
          end loop;
          for K in 0 .. 3 loop
             declare
@@ -225,7 +204,7 @@ is
          Counts := [others => 0];
          R := (State => 9, others => <>);
          for I in 1 .. 70_000 loop
-            B := Below (7, R);
+            B := U.Uniform_Below (7, R);
             Assert (B.Err.Kind = Ok and then B.Value < 7, "below support");
             Counts (Natural (B.Value)) := Counts (Natural (B.Value)) + 1;
          end loop;
@@ -273,8 +252,16 @@ is
          end loop;
       end Permutations;
       procedure Run (Path : String) is
+         Tbl       : constant Table := Read (Path);
+         Bad, Seen : Natural;
       begin
-         Floats (Path);
+         Seen :=
+           Replay (Tbl, "uniform_open", 2.0**(1 - Real'Machine_Mantissa), Bad);
+         Assert (Seen = 12 and then Bad = 0, "open fixture replay");
+         Seen :=
+           Replay (Tbl, "uniform_fine", 2.0**(1 - Real'Machine_Mantissa), Bad);
+         Assert (Seen = 29 and then Bad = 0, "fine fixture replay");
+
          Integers;
          Errors;
          Properties;
