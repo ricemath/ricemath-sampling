@@ -164,8 +164,7 @@ is
       elsif Alias'Length /= Threshold'Length then
          return
            Fail
-             (Invalid
-                ("alias", "length must equal the number of thresholds"));
+             (Invalid ("alias", "length must equal the number of thresholds"));
       elsif Total = 0 then
          return Fail (Invalid ("total", "must be at least 1"));
       end if;
@@ -256,11 +255,11 @@ is
             Value := Interfaces.Shift_Left (Wide (Sig), Power);
          else
             Value :=
-              (if -Power >= 64 then 0
+              (if -Power >= 64
+               then 0
                else Interfaces.Shift_Right (Wide (Sig), -Power));
             Cut :=
-              -Power >= 64
-              or else (Sig and (Ops.U64 (2) ** (-Power) - 1)) /= 0;
+              -Power >= 64 or else (Sig and (Ops.U64 (2)**(-Power) - 1)) /= 0;
          end if;
          if Value >= Two_64 then
             return Fail (Invalid ("weights", "scaled sum exceeds range"));

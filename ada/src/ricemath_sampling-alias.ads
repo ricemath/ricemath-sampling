@@ -3,6 +3,7 @@ with Ricemath_Sampling.Uniform;
 
 --  Alias tables of src/alias.rs. Arrays are 0-based. Weights are
 --  unitless integers; the table gives index i the probability w_i / total.
+
 generic
    type Real is digits <>;
    with package U is new Ricemath_Sampling.Uniform (Real);

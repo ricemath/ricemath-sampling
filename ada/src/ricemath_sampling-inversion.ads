@@ -2,6 +2,7 @@ with Ricemath_Sampling.Uniform;
 
 --  Inversion samplers of src/inversion.rs. Parameter checks run before any
 --  draw; a result that is not finite is No_Value. Finite underflow is kept.
+
 generic
    type Real is digits <>;
    with package U is new Ricemath_Sampling.Uniform (Real);
@@ -28,18 +29,15 @@ is
    --  scale finite and > 0, both in the unit of the result. Invalid_Input
    --  "location", "scale". No_Value.
    function Gumbel
-     (Location, Scale : Real; R : in out U.Random_Source'Class)
-      return Result;
+     (Location, Scale : Real; R : in out U.Random_Source'Class) return Result;
 
    --  location -/+ scale * (ln(p) - ln_1p(-p)); units and errors as Gumbel.
    function Logistic
-     (Location, Scale : Real; R : in out U.Random_Source'Class)
-      return Result;
+     (Location, Scale : Real; R : in out U.Random_Source'Class) return Result;
 
    --  location +/- scale / tan(PI * p); units and errors as Gumbel.
    function Cauchy
-     (Location, Scale : Real; R : in out U.Random_Source'Class)
-      return Result;
+     (Location, Scale : Real; R : in out U.Random_Source'Class) return Result;
 
    --  scale * exp(e / shape), e exponential energy. shape unitless, scale in
    --  the unit of the result; both finite and > 0. Invalid_Input "shape",

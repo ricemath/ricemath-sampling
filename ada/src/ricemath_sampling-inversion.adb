@@ -20,15 +20,11 @@ is
    use type Interfaces.Unsigned_64;
 
    procedure Tail
-     (R     : in out U.Random_Source'Class;
-      Upper : out Boolean;
-      P     : out Real);
+     (R : in out U.Random_Source'Class; Upper : out Boolean; P : out Real);
 
    --  The side word first, then the fine uniform; p is in (0, 1/2).
    procedure Tail
-     (R     : in out U.Random_Source'Class;
-      Upper : out Boolean;
-      P     : out Real) is
+     (R : in out U.Random_Source'Class; Upper : out Boolean; P : out Real) is
    begin
       Upper := Interfaces.Shift_Right (U.Next_U64 (R), 63) /= 0;
       P := 0.5 * U.Uniform_Fine (R);
@@ -104,8 +100,7 @@ is
       Tail (R, Upper, P);
       D := Ops.Ln (P) - Ops.Ln_1P (-P);
       return
-        Finite
-          (if Upper then Location - Scale * D else Location + Scale * D);
+        Finite (if Upper then Location - Scale * D else Location + Scale * D);
    end Logistic;
 
    function Cauchy
