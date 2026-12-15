@@ -118,7 +118,11 @@ is
             declare
                function F (Name : String) return String
                is (Field (Ints, Row, Col (Ints, Name)));
-               W   : constant Al.Weight_Array := Words (F ("args"));
+               W   : constant Al.Weight_Array :=
+                 Words
+                   (if F ("function") in "alias_build" | "alias_sample"
+                    then F ("args")
+                    else "-");
                N   : constant Natural := W'Length;
                Th  : Al.Weight_Array (0 .. N - 1);
                Ali : Al.Index_Array (0 .. N - 1);
