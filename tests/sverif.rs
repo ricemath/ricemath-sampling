@@ -2583,6 +2583,7 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
     };
     for rel in [
         "src",
+        "benches",
         "Cargo.lock",
         "README.md",
         "tests/common",
