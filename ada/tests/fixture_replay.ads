@@ -21,6 +21,8 @@ package Fixture_Replay is
    generic
       with function F (Variant : String; A : Args) return Outcome;
    function Replay_Count
-     (T : Table; Function_Name : String; Eps : Long_Float; Failed : out Natural)
-      return Natural;
+     (T             : Table;
+      Function_Name : String;
+      Eps           : Long_Float;
+      Failed        : out Natural) return Natural;
 end Fixture_Replay;

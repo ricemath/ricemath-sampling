@@ -2,7 +2,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
-   Tab  : constant Character := Character'Val (9);
+   Tab : constant Character := Character'Val (9);
 
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Left));

@@ -18,8 +18,7 @@ package body Fixture_Replay is
    end Error_Ok;
 
    function Check_Row
-     (T : Table; Row : Positive; Got : Outcome; Eps : Long_Float)
-      return String
+     (T : Table; Row : Positive; Got : Outcome; Eps : Long_Float) return String
    is
       function F (Name : String) return String
       is (Field (T, Row, Col (T, Name)));
@@ -30,8 +29,7 @@ package body Fixture_Replay is
       Y     : constant Long_Float := Got.Value;
    begin
       if Want /= "-" then
-         return
-           (if Error_Ok (Want, Got.Err) then "" else "expected " & Want);
+         return (if Error_Ok (Want, Got.Err) then "" else "expected " & Want);
       elsif Got.Err.Kind /= Ok then
          return "expected a value, got the error " & Display (Got.Err);
       end if;
@@ -42,7 +40,8 @@ package body Fixture_Replay is
       elsif not (abs (Y - O) <= Bound) then
          return "route O: error above the bound";
       elsif not Is_Absent (F ("x"))
-        and then not (abs (Y - Num (F ("x"))) <= Bound + abs (Num (F ("x")) - O))
+        and then not (abs (Y - Num (F ("x")))
+                      <= Bound + abs (Num (F ("x")) - O))
       then
          return "route X: error above the bound";
       end if;
@@ -50,10 +49,12 @@ package body Fixture_Replay is
    end Check_Row;
 
    function Replay_Count
-     (T : Table; Function_Name : String; Eps : Long_Float; Failed : out Natural)
-      return Natural
+     (T             : Table;
+      Function_Name : String;
+      Eps           : Long_Float;
+      Failed        : out Natural) return Natural
    is
-      Count : Natural := 0;
+      Count    : Natural := 0;
       Args_Col : constant Natural := Col (T, "args");
    begin
       Failed := 0;
@@ -82,7 +83,7 @@ package body Fixture_Replay is
                      Row,
                      F (Field (T, Row, Col (T, "variant")), List (1 .. Last)),
                      Eps)
-                  /= ""
+                 /= ""
                then
                   Failed := Failed + 1;
                end if;

@@ -51,7 +51,8 @@ package body Part2_Tests is
       is (Ada.Strings.Fixed.Index (Text, Part) > 0);
    begin
       Assert
-        (Has (Message ("# c" & LF & "a" & Tab & "b" & LF & "1" & LF), "line 3"),
+        (Has
+           (Message ("# c" & LF & "a" & Tab & "b" & LF & "1" & LF), "line 3"),
          "short row names line 3");
       Assert
         (Has
@@ -114,10 +115,8 @@ package body Part2_Tests is
       Assert (Ops.Is_NaN (Ops.Pow (-8.0, 0.5)), "pow NaN");
       Assert (Ops.Is_NaN (NaN), "sqrt NaN");
       Assert (not Ops.Is_Finite (NaN), "NaN is not finite");
-      Assert
-        (abs (Ops.Exp_M1 (1.0E-6) / 1.0E-6 - 1.0) < 1.0E-5, "expm1 size");
-      Assert
-        (abs (Ops.Ln_1P (1.0E-6) / 1.0E-6 - 1.0) < 1.0E-5, "ln1p size");
+      Assert (abs (Ops.Exp_M1 (1.0E-6) / 1.0E-6 - 1.0) < 1.0E-5, "expm1 size");
+      Assert (abs (Ops.Ln_1P (1.0E-6) / 1.0E-6 - 1.0) < 1.0E-5, "ln1p size");
       Assert (Ops.Exp_M1 (1.0E-30) = Real (1.0E-30), "expm1 tiny");
       Assert (Ops.Ln_1P (-0.5) < 0.0, "ln1p negative");
       Assert (Ops.Floor (-1.5) = -2.0 and then Ops.Floor (2.5) = 2.0, "floor");
@@ -169,12 +168,12 @@ package body Part2_Tests is
       for Row in 1 .. Row_Count (Tbl) loop
          if Field (Tbl, Row, Col (Tbl, "error")) = "-" then
             declare
-               O : constant Long_Float :=
+               O     : constant Long_Float :=
                  Num (Field (Tbl, Row, Col (Tbl, "o")));
-               Good : constant Outcome :=
+               Good  : constant Outcome :=
                  (Err => (Kind => Ricemath_Sampling.Ok), Value => O);
                Wrong : constant Outcome :=
-                 (Err => (Kind => Ricemath_Sampling.Ok),
+                 (Err   => (Kind => Ricemath_Sampling.Ok),
                   Value => O + 1.0 + abs O);
             begin
                if Check_Row (Tbl, Row, Good, Eps) = "" then
