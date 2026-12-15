@@ -22,28 +22,23 @@ is
    function Sum_Is_Zero (Value : Real) return Boolean
    is (not (Value < 0.0 or else Value > 0.0));
 
+   --  Marsaglia-Tsang for alpha of at least 1.
+   function Marsaglia_Tsang
+     (Alpha : Real; R : in out U.Random_Source'Class) return Result;
+
+   --  Alpha below 1 uses the boost by U**(1/alpha).
    function Unit_Gamma
      (Alpha : Real; R : in out U.Random_Source'Class) return Result;
 
-   --  Marsaglia-Tsang; alpha below 1 uses the boost by U**(1/alpha).
-   function Unit_Gamma
+   function Marsaglia_Tsang
      (Alpha : Real; R : in out U.Random_Source'Class) return Result
    is
-      G       : Result;
       D, C    : Real;
       Z, W, V : Real;
       Uni, Rh : Real;
       Zr      : Result;
    begin
-      if Alpha < 1.0 then
-         G := Unit_Gamma (Alpha + 1.0, R);
-         if G.Err.Kind /= Ok then
-            return G;
-         end if;
-         Uni := Ops.Ln (U.Uniform_Fine (R));
-         return ((Kind => Ok), G.Value * Ops.Exp (Uni / Alpha));
-      end if;
-      D := Alpha - 1.0 / 3.0;
+      D :=Alpha - 1.0 / 3.0;
       C := 1.0 / Ops.Sqrt (9.0 * D);
       for Round in 1 .. Round_Limit loop
          Zr := N.Standard_Normal (R);
@@ -62,6 +57,23 @@ is
          end if;
       end loop;
       return Failed (No_Convergence_Error ("gamma rejected every round"));
+   end Marsaglia_Tsang;
+
+   function Unit_Gamma
+     (Alpha : Real; R : in out U.Random_Source'Class) return Result
+   is
+      G   : Result;
+      Uni : Real;
+   begin
+      if not (Alpha < 1.0) then
+         return Marsaglia_Tsang (Alpha, R);
+      end if;
+      G := Marsaglia_Tsang (Alpha + 1.0, R);
+      if G.Err.Kind /= Ok then
+         return G;
+      end if;
+      Uni := Ops.Ln (U.Uniform_Fine (R));
+      return ((Kind => Ok), G.Value * Ops.Exp (Uni / Alpha));
    end Unit_Gamma;
 
    function Gamma
