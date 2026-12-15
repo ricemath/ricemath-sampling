@@ -79,7 +79,8 @@ while ( $pod =~ /^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|\z)/gmsx ) {
     $entries{$names} = $body;
 }
 for my $name (@exports) {
-    ok( defined $entries{$name} && $entries{$name} =~ /\S/msx, "$name has its own documented head2" );
+    ok( defined $entries{$name} && $entries{$name} =~ /\S/msx,
+        "$name has its own documented head2" );
     like( $entries{$name} // q{}, qr/\b\Q$name\E\(/msx, "$name has a call example" );
 }
 
