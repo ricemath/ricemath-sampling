@@ -42,6 +42,7 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the selected kernel: `"scalar"` or `"avx2"`.
+/// The return value is in ["scalar", "avx2"].
 ///
 /// # Usage
 ///
@@ -173,6 +174,7 @@ pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), Ba
 /// # Usage
 ///
 /// Use this hook to check the reference path on the current thread.
+/// The closure can call batch functions with any valid slice length.
 /// Dispatch is restored when the closure returns or unwinds.
 ///
 /// # Examples
