@@ -145,6 +145,62 @@ is
       Assert (not Ok, "floor_to_u64 2**64");
    end Check_Helpers;
 
+   --  Given the Go helper inputs, match their exact mathematical results.
+   generic
+      type Real is digits <>;
+   procedure Check_Go_Values;
+
+   procedure Check_Go_Values is
+      package Ops is new Ricemath_Sampling.Float_Ops (Real);
+      type Values is array (Positive range <>) of Real;
+      Got     : constant Values :=
+        [Ops.Abs_Of (-2.0),
+         Ops.Floor (-1.5),
+         Ops.Sqrt (4.0),
+         Ops.Exp (0.0),
+         Ops.Exp_M1 (0.0),
+         Ops.Ln (1.0),
+         Ops.Ln_1P (0.0),
+         Ops.Sin (0.0),
+         Ops.Cos (0.0),
+         Ops.Tan (0.0),
+         Ops.Pow (4.0, 0.5),
+         Ops.Min (2.0, 3.0),
+         Ops.Max (2.0, 3.0),
+         Ops.Scale_Pow2 (3.0, -2)];
+      Want    : constant Values :=
+        [2.0,
+         -2.0,
+         2.0,
+         1.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         1.0,
+         0.0,
+         2.0,
+         2.0,
+         3.0,
+         0.75];
+      use type Ops.U64;
+      Sig     : Ops.U64;
+      Ex      : Integer;
+      Ok      : Boolean;
+      Min_Exp : constant Integer := Real'Machine_Emin - Real'Machine_Mantissa;
+   begin
+      for I in Got'Range loop
+         Assert (Got (I) = Want (I), "Go helper input" & I'Image);
+      end loop;
+      Ops.Decompose (Real'Scaling (1.0, Min_Exp), Sig, Ex);
+      Assert (Sig = 1 and then Ex = Min_Exp, "smallest subnormal");
+      Ops.Floor_To_U64 (2.75, Sig, Ok);
+      Assert (Ok and then Sig = 2, "Go floor input");
+   end Check_Go_Values;
+
+   procedure Go_Float is new Check_Go_Values (Float);
+   procedure Go_Long is new Check_Go_Values (Long_Float);
+
    procedure Helpers_Float is new Check_Helpers (Float);
    procedure Helpers_Long is new Check_Helpers (Long_Float);
 
@@ -153,13 +209,15 @@ is
    begin
       Helpers_Float;
       Helpers_Long;
+      Go_Float;
+      Go_Long;
    end Test_Helpers;
 
    --  Given exact and route X rows, reject wrong bits and wrong route X values.
    procedure Test_Replay_Edges (T : in out Case_Class) is
       pragma Unreferenced (T);
-      Tbl : Table;
-      Good : constant Outcome :=
+      Tbl       : Table;
+      Good      : constant Outcome :=
         (Err => (Kind => Ricemath_Sampling.Ok), Value => 0.0);
       function Zero (Variant : String; A : Args) return Outcome is
          pragma Unreferenced (Variant, A);
@@ -168,18 +226,58 @@ is
       end Zero;
       function Count is new Replay_Count (Zero);
       Bad, Seen : Natural;
-      Raised : Boolean := False;
+      Raised    : Boolean := False;
    begin
       Tbl.Header.Append
-        ("function" & Tab & "variant" & Tab & "args" & Tab & "error"
-         & Tab & "o" & Tab & "scale" & Tab & "k" & Tab & "x");
+        ("function"
+         & Tab
+         & "variant"
+         & Tab
+         & "args"
+         & Tab
+         & "error"
+         & Tab
+         & "o"
+         & Tab
+         & "scale"
+         & Tab
+         & "k"
+         & Tab
+         & "x");
       Tbl.Rows.Append
-        ("zero" & Tab & "case" & Tab & "-" & Tab & "-" & Tab & "-0.0"
-         & Tab & "0" & Tab & "0" & Tab & "-");
+        ("zero"
+         & Tab
+         & "case"
+         & Tab
+         & "-"
+         & Tab
+         & "-"
+         & Tab
+         & "-0.0"
+         & Tab
+         & "0"
+         & Tab
+         & "0"
+         & Tab
+         & "-");
       Assert (Check_Row (Tbl, 1, Good, 2.0**(-52)) /= "", "signed zero bits");
       Tbl.Rows.Replace_Element
-        (1, "zero" & Tab & "case" & Tab & "-" & Tab & "-" & Tab & "0"
-         & Tab & "0" & Tab & "0" & Tab & "nan");
+        (1,
+         "zero"
+         & Tab
+         & "case"
+         & Tab
+         & "-"
+         & Tab
+         & "-"
+         & Tab
+         & "0"
+         & Tab
+         & "0"
+         & Tab
+         & "0"
+         & Tab
+         & "nan");
       Assert (Check_Row (Tbl, 1, Good, 2.0**(-52)) /= "", "exact route X");
       begin
          Seen := Count (Tbl, "absent", 2.0**(-52), Bad);
@@ -192,10 +290,8 @@ is
    end Test_Replay_Edges;
 
    --  The oracle value of a row passes; a wrong value fails.
-   procedure Test_Replay (T : in out Case_Class) is
-      pragma Unreferenced (T);
-      Tbl    : constant Table := Read ("tests/fixtures/values.tsv");
-      Eps    : constant Long_Float := 2.0**(-52);
+   procedure Check_Table (Path : String; Eps : Long_Float) is
+      Tbl    : constant Table := Read (Path);
       Passed : Natural := 0;
       Failed : Natural := 0;
       Bad    : Natural;
@@ -234,5 +330,13 @@ is
       Seen := Count (Tbl, "uniform_open", Eps, Bad);
       Assert (Seen > 0, "rows of uniform_open");
       Assert (Bad > 0, "a constant 0 result fails");
+   end Check_Table;
+
+   --  Given both precisions, oracle rows pass and wrong results fail.
+   procedure Test_Replay (T : in out Case_Class) is
+      pragma Unreferenced (T);
+   begin
+      Check_Table ("tests/fixtures/values.tsv", 2.0**(-52));
+      Check_Table ("tests/fixtures/values_f32.tsv", 2.0**(-23));
    end Test_Replay;
 end Part2_Tests;
