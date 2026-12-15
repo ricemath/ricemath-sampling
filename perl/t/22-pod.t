@@ -90,7 +90,7 @@ like(
 
 # Given SYNOPSIS, when its actual code runs, then it prints results and exits zero.
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1|\z)/msx;
-my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)(.*)$/gmsx;
+my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)([^\n]*)$/gmsx;
 my $program    = join "\n", @code;
 like( $program, qr/use\s+strict/msx,                        'synopsis enables strict' );
 like( $program, qr/use\s+warnings/msx,                      'synopsis enables warnings' );
