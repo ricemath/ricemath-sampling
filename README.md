@@ -1174,9 +1174,19 @@ These functions work on whole lists. Each result has the same bits as the single
 **It fails when:** The lists have different lengths, or the list is empty. Then `out` is not changed.
 **Method:** Adds the index to the fraction of the word and divides by n.
 
+### The feature `simd`
+
+The feature `simd` is off by default. It adds fast code for x86-64 (AVX2) and ARM64 (NEON). Turn it on in `Cargo.toml`:
+
+```toml
+ricemath-sampling = { version = "0.1", features = ["simd"] }
+```
+
+It can make the batch functions faster. The gain depends on the processor and the batch size. Results do not change: each result has the same bits as the single function, with or without the feature. `batch_kernel` tells which code runs. [docs/benchmarks.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/benchmarks.md) has the measured times and the command to repeat them.
+
 ### `batch_kernel`
 
-**In plain words:** Tells you which code the batch functions use. Today the answer is the text "scalar".
+**In plain words:** Tells you which code the batch functions use. The answer is "scalar", "avx2" or "neon".
 
 **Inputs:** None.
 **Result:** The name of the kernel.
