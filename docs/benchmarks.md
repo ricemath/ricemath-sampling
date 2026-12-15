@@ -4,15 +4,18 @@ The batch functions are `uniform_open_batch` and `stratified_batch`. Each result
 
 ## Setup
 
-- Processor family: x86-64-v3 (AVX2). The kernel that ran was `avx2`.
+- Processor family: Intel Xeon E5 v4 (Broadwell, AVX2). The kernel that ran was `avx2`.
 - Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
 - Type: `f64`. Times are nanoseconds for one element. Each value is the best of 5 rounds.
+- Inputs and output storage are allocated before timing. Each call consumes the same input words.
+- Each timed call exposes its output to `black_box`. Input barriers apply to the whole slice.
+- Each round processes 20 million elements, rounded down to a whole number of calls.
 - Columns: a loop over the single function, the batch function with the scalar kernel, and the batch function with the SIMD kernel.
 
 ## Command
 
 ```
-cargo bench --features simd --bench batch
+nice -n 10 cargo bench --features simd --bench batch --offline --locked -j 2
 ```
 
 ## Results
