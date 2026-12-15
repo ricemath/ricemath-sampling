@@ -178,7 +178,9 @@ is
             declare
                W : constant Word := Next_U64 (R);
             begin
-               Assert (U.Uniform_Open (W) + U.Uniform_Open (not W) = 1.0, "symmetry");
+               Assert
+                 (U.Uniform_Open (W) + U.Uniform_Open (not W) = 1.0,
+                  "symmetry");
             end;
          end loop;
          R := (State => 5, others => <>);
@@ -187,8 +189,8 @@ is
             Assert (X > 0.0 and then X < 1.0, "fine support");
             Sum := Sum + Long_Float (X);
             if X >= 0.0625 then
-            Counts (-Real'Exponent (X)) := Counts (-Real'Exponent (X)) + 1;
-         end if;
+               Counts (-Real'Exponent (X)) := Counts (-Real'Exponent (X)) + 1;
+            end if;
          end loop;
          for K in 0 .. 3 loop
             declare
