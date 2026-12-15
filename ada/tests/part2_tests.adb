@@ -137,6 +137,10 @@ is
       Near (Ops.Sqrt (2.0), 1.4142135623730951, "sqrt");
       Near (Ops.Pow (2.0, 0.5), 1.4142135623730951, "pow");
       Near (Ops.Pow (-2.0, 3.0), -8.0, "pow odd");
+      Assert (Ops.Is_Finite (Ops.Ln_1P (Real'Last)), "ln1p large finite");
+      Assert
+        (Ops.Is_Finite (Ops.Exp_M1 (Ops.Ln (Real'Last) - 1.0)),
+         "expm1 large finite");
       Assert (Ops.Is_NaN (Ops.Pow (-8.0, 0.5)), "pow NaN");
       Assert (Ops.Ln_1P (Ops.Infinity) > Real'Last, "ln1p infinity");
       Assert (Ops.Pow (1.0, NaN) = 1.0, "one to NaN");

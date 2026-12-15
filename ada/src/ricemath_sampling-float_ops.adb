@@ -57,7 +57,7 @@ is
       elsif not Is_Finite (U) then
          return U;
       end if;
-      return (U - 1.0) * X / Fn.Log (U);
+      return (U - 1.0) * (X / Fn.Log (U));
    end Exp_M1;
 
    function Ln (X : Real) return Real is
@@ -78,7 +78,7 @@ is
       elsif X > Real'Last then
          return X;
       end if;
-      return Ln (U) * X / (U - 1.0);
+      return Ln (U) * (X / (U - 1.0));
    end Ln_1P;
 
    function Sin (X : Real) return Real
