@@ -17,5 +17,4 @@ t/03-part3.t
 t/10-replay.t
 t/20-docs.t
 t/21-dist.t
-t/example_17.pl
 t/lib/Replay.pm
