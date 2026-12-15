@@ -160,12 +160,12 @@ is
          return Text (1 .. Last);
       end Items_Text;
 
-      procedure Check_Row (Name, V, Args, Want, Out_Text : String; Err : Error)
-      is
-         pragma Unreferenced (Name, V, Args);
+      procedure Check_Row (Name, V, Args, Want, Out_Text : String) is
       begin
-         Assert (Want = Out_Text, Prefix & " value " & Want & " /= " & Out_Text);
-         pragma Unreferenced (Err);
+         Assert
+           (Want = Out_Text,
+            Prefix & " value " & Name & " " & V & " " & Args & ": "
+            & Out_Text);
       end Check_Row;
 
       --  One row of integers.tsv for the three modules.
@@ -238,7 +238,7 @@ is
          end if;
          Assert (Error_Matches (Want, Err), Prefix & " error: " & Name & " " & V);
          if Want = "-" then
-            Check_Row (Name, V, Args, Value, Text (1 .. Last), Err);
+            Check_Row (Name, V, Args, Value, Text (1 .. Last));
          else
             Assert (R.Calls = 0, "an error drew a word: " & V);
          end if;

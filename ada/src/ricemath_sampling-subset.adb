@@ -8,11 +8,20 @@ is
 
    --  The value of K in Long_Float, as the Rust exact_from_u64 for f64.
    function Exact (V : U64) return Long_Float
-   is (Long_Float (Shift_Right (V, 32)) * 4294967296.0
+   is (Long_Float (Shift_Right (V, 32))
+       * 4294967296.0
        + Long_Float (V and 16#FFFF_FFFF#));
 
    --  Position of T in the sorted prefix of M values from Base; Found tells
    --  whether it is there, else Pos is the place to insert it.
+   procedure Search
+     (Items : U64_Array;
+      Base  : Natural;
+      M     : Natural;
+      T     : U64;
+      Found : out Boolean;
+      Pos   : out Natural);
+
    procedure Search
      (Items : U64_Array;
       Base  : Natural;
