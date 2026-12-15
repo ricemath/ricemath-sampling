@@ -25,9 +25,9 @@ is
    --  sum 0), then "threshold", "alias", "work" (length differs).
    function Alias_Build
      (Weights   : Weight_Array;
-      Threshold : out Weight_Array;
-      Alias     : out Index_Array;
-      Work      : out Index_Array) return Result
+      Threshold : in out Weight_Array;
+      Alias     : in out Index_Array;
+      Work      : in out Index_Array) return Result
    with
      Pre =>
        Weights'First = 0
@@ -49,16 +49,16 @@ is
    --  times a shared power of 2. Invalid_Input "weights" (empty, bad value,
    --  all zero, scaled sum), "scaled" (length differs).
    function Alias_Weights_From_Float
-     (Weights : Real_Array; Scaled : out Weight_Array) return Result
+     (Weights : Real_Array; Scaled : in out Weight_Array) return Result
    with Pre => Weights'First = 0 and then Scaled'First = 0;
 
    --  Value = total. Errors of the two steps above.
    function Alias_Build_Float
      (Weights   : Real_Array;
-      Scaled    : out Weight_Array;
-      Threshold : out Weight_Array;
-      Alias     : out Index_Array;
-      Work      : out Index_Array) return Result
+      Scaled    : in out Weight_Array;
+      Threshold : in out Weight_Array;
+      Alias     : in out Index_Array;
+      Work      : in out Index_Array) return Result
    with
      Pre =>
        Weights'First = 0
