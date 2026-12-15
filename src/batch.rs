@@ -170,7 +170,23 @@ pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), Ba
 #[cfg(all(feature = "simd", feature = "std"))]
 /// Run a closure with scalar batch kernels on this thread. Nesting is supported.
 ///
-/// This hook allows callers to check the reference path.
+/// # Usage
+///
+/// Use this hook to check the reference path on the current thread.
+/// Dispatch is restored when the closure returns or unwinds.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(all(feature = "simd", feature = "std"))]
+/// ricemath_sampling::batch::with_scalar_kernel(|| {
+///     assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// });
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] reports the current selection.
 pub fn with_scalar_kernel<R>(f: impl FnOnce() -> R) -> R {
     crate::simd::with_scalar(f)
 }
