@@ -278,7 +278,8 @@ is
       end Replay;
 
       procedure Ends_And_Checks is
-         R : Source := Script (0);
+         use type B.Count_Array;
+         R :Source := Script (0);
          W : constant G.Real_Array := [0.0, 1.0, 0.0, 0.0];
          C : B.Count_Array (0 .. 3) := [others => 9];
          E : Error;
