@@ -1,6 +1,7 @@
 with AUnit.Test_Cases;
 
 --  Replay of every fixture row of src/bernoulli.rs and ports of its tests.
+
 package Bernoulli_Tests
   with SPARK_Mode => Off  --  Tests use float arithmetic.
 is

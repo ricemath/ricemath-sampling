@@ -208,8 +208,7 @@ is
          for I in W'Range loop
             W (I) := Arg (Weights, I + 1);
          end loop;
-         B.Multinomial
-           (Unsigned_64'Value (To_String (F (3))), W, Got, R, Err);
+         B.Multinomial (Unsigned_64'Value (To_String (F (3))), W, Got, R, Err);
          Assert (Error_Matches (Want, Err), Prefix & " error: " & Line);
          Assert
            (R.Calls = Natural'Value (To_String (F (8))), "words: " & Line);
@@ -279,7 +278,7 @@ is
 
       procedure Ends_And_Checks is
          use type B.Count_Array;
-         R :Source := Script (0);
+         R : Source := Script (0);
          W : constant G.Real_Array := [0.0, 1.0, 0.0, 0.0];
          C : B.Count_Array (0 .. 3) := [others => 9];
          E : Error;
