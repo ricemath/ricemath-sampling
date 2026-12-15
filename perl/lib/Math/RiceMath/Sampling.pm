@@ -207,125 +207,715 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Sampling - Sampling through the RiceMath C library
+Math::RiceMath::Sampling - Random samples, weighted choices, and sample designs
+
+=head1 VERSION
+
+Version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Sampling qw(uniform_open exponential normal);
+
+    # Fixed words repeat this example. Supply independent random words in applications.
+    my $rng = sub { return 1 << 63 };
+    printf "uniform: %.6f\n", uniform_open(1 << 63);
+    printf "exponential: %.6f\n", exponential(2, $rng);
+    printf "normal: %.6f\n", normal(10, 2, $rng);
+
+This prints numerical results for a uniform fraction, a waiting time, and a normal sample.
 
 =head1 DESCRIPTION
 
-Binding of the RiceMath sampling C library (FFI::Platypus). A C<$rng> is a code reference
-that returns one 64-bit word per call, or an array reference of words. An array reference
-that the C function fills is changed in place. The scalar result is the return value.
+This module draws samples from normal, gamma, beta, and other distributions.
+It also makes weighted choices, subsets, stream samples, and space-filling designs.
+You supply the random bits. The module has no random generator of its own.
+It calls the verified Rust core through the C shared library C<ricemath-sampling-capi>
+with L<FFI::Platypus>. Prebuilt libraries are at
+L<https://github.com/ricemath/ricemath-sampling/releases>.
+Set C<RICEMATH_SAMPLING_LIB> to choose the library file.
+
+=head1 INSTALLATION
+
+Use Perl 5.20 or later with 64-bit unsigned integers and FFI::Platypus 2.00 or later.
+Install the prebuilt C<ricemath-sampling-capi> shared library for your platform from
+L<https://github.com/ricemath/ricemath-sampling/releases>.
+The library architecture must match the Perl process.
+Set C<RICEMATH_SAMPLING_LIB> to its absolute path, or install it in a system library directory.
+Then install the Perl module:
+
+    cpanm Math::RiceMath::Sampling
+
+=head1 EXPORTS
+
+Nothing is exported by default. Select names from C<@EXPORT_OK>:
+
+    use Math::RiceMath::Sampling qw(normal normal_f32);
+
+All function names below are in C<@EXPORT_OK>, including the deprecated aliases.
 
 =head1 FUNCTIONS
 
-=over 4
+Call forms below also serve as short usage examples. Import each function before use.
+C<$rng> is your code reference that returns an unsigned 64-bit word per call,
+or an array reference of words consumed from the front.
+Use independent uniform words in applications. Fixed words are for examples only.
+Allocate each output array at its final length before the call.
+Arrays contain numbers; they are not lists of arbitrary Perl objects.
+C<seen>, C<len>, and C<w> arguments are scalar references.
+Inputs are checked before draws. Buffers can change on failure.
 
-=item uniform_open, uniform_open_f32
+Each entry names its normal core errors. These names refer to subclasses of
+C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors
+in L</ERRORS>. Each C<_f32> entry inherits the call form, domains, return type,
+errors, and example of its base entry, with the precision rules in
+L</NUMBER TYPES AND ACCURACY>. Replace the function name in that example to use its twin.
 
-=item uniform_fine, uniform_fine_f32
+=head2 uniform_open
 
-=item uniform_below, uniform_below_f32
+Makes a uniform fraction from one word. bits is any unsigned 64-bit integer. Returns a Perl number
+strictly between 0 and 1. Errors: None from the core.
 
-=item shuffle, shuffle_f32
+    my $u = uniform_open(1 << 63);
 
-=item alias_build, alias_build_f32
+=head2 uniform_open_f32
 
-=item alias_sample, alias_sample_f32
+Single precision form of L</uniform_open>. Use its example with C<uniform_open_f32>.
 
-=item alias_weights_from_float, alias_weights_from_float_f32
+=head2 uniform_fine
 
-=item alias_build_float, alias_build_float_f32
+Makes a uniform fraction with fine detail near zero. rng supplies unsigned 64-bit words. Returns a
+Perl number strictly between 0 and 1. Errors: None from the core; source failures are rethrown.
 
-=item exponential, exponential_f32
+    my $u = uniform_fine($rng);
 
-=item weibull, weibull_f32
+=head2 uniform_fine_f32
 
-=item gumbel, gumbel_f32
+Single precision form of L</uniform_fine>. Use its example with C<uniform_fine_f32>.
 
-=item logistic, logistic_f32
+=head2 uniform_below
 
-=item cauchy, cauchy_f32
+Picks an unbiased integer. n is an unsigned 64-bit integer above zero. Returns an integer from 0
+through n - 1. Errors: InvalidInput, NoConvergence.
 
-=item pareto, pareto_f32
+    my $i = uniform_below(6, $rng);
 
-=item standard_normal, standard_normal_f32
+=head2 uniform_below_f32
 
-=item normal, normal_f32
+Same integer operation as L</uniform_below>; no float conversion is made.
 
-=item normal_tail, normal_tail_f32
+=head2 shuffle
 
-=item normal_truncated, normal_truncated_f32
+Puts integer items in random order. items is an array reference of unsigned 64-bit integers; its
+length must fit in u64. Returns undef; changes items in place. Errors: InvalidInput, NoConvergence.
 
-=item normal_between, normal_between_f32
+    my @items = (1 .. 5); shuffle(\@items, $rng);
 
-=item cholesky_lower, cholesky_lower_f32
+=head2 shuffle_f32
 
-=item multivariate_normal, multivariate_normal_f32
+Same integer operation as L</shuffle>; no float conversion is made.
 
-=item unit_sphere, unit_sphere_f32
+=head2 alias_build
 
-=item unit_ball, unit_ball_f32
+Prepares exact weighted choices. weights is nonempty, has fewer than 2^32 unsigned integer entries,
+and has a sum in 1..2^64-1. threshold, alias, and work are arrays of the same length. Returns the
+integer sum; fills threshold and alias, and uses work as scratch space. Errors: InvalidInput,
+NoValue.
 
-=item gamma, gamma_f32
+    my $total = alias_build([3, 1, 2], [(0) x 3], [(0) x 3], [(0) x 3]);
 
-=item beta, beta_f32
+=head2 alias_build_f32
 
-=item chi_squared, chi_squared_f32
+Same integer operation as L</alias_build>; no float conversion is made.
 
-=item student_t, student_t_f32
+=head2 alias_sample
 
-=item dirichlet, dirichlet_f32
+Picks an index with the weights of a prepared table. threshold and alias are nonempty equal-length
+arrays from alias_build; total is the positive integer sum. Indices must be valid. Returns the
+chosen zero-based integer index. Errors: InvalidInput, NoConvergence.
 
-=item fisher_f, fisher_f_f32
+    my $i = alias_sample([1], [0], 1, $rng);
 
-=item poisson, poisson_f32
+=head2 alias_sample_f32
 
-=item binomial, binomial_f32
+Same integer operation as L</alias_sample>; no float conversion is made.
 
-=item bernoulli, bernoulli_f32
+=head2 alias_weights_from_float
 
-=item bernoulli_ratio, bernoulli_ratio_f32
+Converts fractional weights to integers. weights is nonempty, finite, nonnegative, and not all zero.
+scaled is an output array of the same length. Returns the integer count of positive weights rounded
+to zero; fills scaled with u64 weights. Errors: InvalidInput.
 
-=item geometric, geometric_f32
+    my @scaled = (0, 0); my $lost = alias_weights_from_float([0.5, 1], \@scaled);
 
-=item hypergeometric, hypergeometric_f32
+=head2 alias_weights_from_float_f32
 
-=item multinomial, multinomial_f32
+Single precision form of L</alias_weights_from_float>. Use its example with C<alias_weights_from_float_f32>.
 
-=item stratified, stratified_f32
+=head2 alias_build_float
 
-=item latin_hypercube, latin_hypercube_f32
+Prepares a table from fractional weights. weights is nonempty, finite, nonnegative, and not all
+zero. scaled, threshold, alias, and work have the same length. The scaled table must meet
+alias_build limits. Returns the integer scaled sum; fills scaled, threshold, alias, and scratch
+work. Errors: InvalidInput.
 
-=item latin_hypercube_centered, latin_hypercube_centered_f32
+    my $total = alias_build_float([0.5], [0], [0], [0], [0]);
 
-Canonical centered Latin hypercube samplers.
+=head2 alias_build_float_f32
 
-=item latin_hypercube_centred, latin_hypercube_centred_f32
+Single precision form of L</alias_build_float>. Use its example with C<alias_build_float_f32>.
 
-Deprecated: use C<latin_hypercube_centered> and C<latin_hypercube_centered_f32>.
-These aliases forward to the corresponding canonical functions.
+=head2 exponential
 
-=item jittered_grid, jittered_grid_f32
+Draws a waiting time. rate is finite and positive. Returns a finite Perl number. Rounding can give
+zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence.
 
-=item choose_sorted, choose_sorted_f32
+    my $x = exponential(2, $rng);
 
-=item reservoir_offer, reservoir_offer_f32
+=head2 exponential_f32
 
-=item reservoir_skip_start, reservoir_skip_start_f32
+Single precision form of L</exponential>. Use its example with C<exponential_f32>.
 
-=item reservoir_skip_next, reservoir_skip_next_f32
+=head2 weibull
 
-=item weighted_reservoir_offer, weighted_reservoir_offer_f32
+Draws a lifetime. shape and scale are finite and positive. Returns a finite Perl number. Rounding
+can give zero for a small positive result. Errors: InvalidInput, NoValue, NoConvergence.
 
-Each has a C<_f32> twin. The arguments are those of the Rust functions of the same name.
-C<seen>, C<len> and C<w> are scalar references, updated in place. C<reservoir_skip_next>
-returns the list C<($skip, $slot)>; other scalar results are returned directly.
-The integer-only functions use the same C export for both names.
+    my $x = weibull(2, 3, $rng);
 
-=back
+=head2 weibull_f32
+
+Single precision form of L</weibull>. Use its example with C<weibull_f32>.
+
+=head2 gumbel
+
+Draws an extreme value. location is finite; scale is finite and positive. Returns a finite Perl
+number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue,
+NoConvergence.
+
+    my $x = gumbel(0, 1, $rng);
+
+=head2 gumbel_f32
+
+Single precision form of L</gumbel>. Use its example with C<gumbel_f32>.
+
+=head2 logistic
+
+Draws a value with longer tails than a normal sample. location is finite; scale is finite and
+positive. Returns a finite Perl number. Rounding can give zero for a small positive result. Errors:
+InvalidInput, NoValue, NoConvergence.
+
+    my $x = logistic(0, 1, $rng);
+
+=head2 logistic_f32
+
+Single precision form of L</logistic>. Use its example with C<logistic_f32>.
+
+=head2 cauchy
+
+Draws a value with very heavy tails. location is finite; scale is finite and positive. Returns a
+finite Perl number. Rounding can give zero for a small positive result. Errors: InvalidInput,
+NoValue, NoConvergence.
+
+    my $x = cauchy(0, 1, $rng);
+
+=head2 cauchy_f32
+
+Single precision form of L</cauchy>. Use its example with C<cauchy_f32>.
+
+=head2 pareto
+
+Draws a size with rare large values. shape and scale are finite and positive. Returns a finite Perl
+number. Rounding can give zero for a small positive result. Errors: InvalidInput, NoValue,
+NoConvergence.
+
+    my $x = pareto(2, 1, $rng);
+
+=head2 pareto_f32
+
+Single precision form of L</pareto>. Use its example with C<pareto_f32>.
+
+=head2 standard_normal
+
+Draws a normal sample with mean 0 and standard deviation 1. rng supplies unsigned 64-bit words.
+Returns a finite Perl number. Errors: NoConvergence.
+
+    my $z = standard_normal($rng);
+
+=head2 standard_normal_f32
+
+Single precision form of L</standard_normal>. Use its example with C<standard_normal_f32>.
+
+=head2 normal
+
+Draws a normal sample with your mean and spread. mean is finite; standard_deviation is finite and
+positive. Returns a finite Perl number in the unit of mean. Errors: InvalidInput, NoValue,
+NoConvergence.
+
+    my $x = normal(10, 2, $rng);
+
+=head2 normal_f32
+
+Single precision form of L</normal>. Use its example with C<normal_f32>.
+
+=head2 normal_tail
+
+Draws a standard normal sample above a limit. a is finite, nonnegative, and at most 2^32. Returns a
+Perl number at least a. Errors: InvalidInput, NoConvergence.
+
+    my $x = normal_tail(2, $rng);
+
+=head2 normal_tail_f32
+
+Single precision form of L</normal_tail>. Use its example with C<normal_tail_f32>.
+
+=head2 normal_truncated
+
+Draws a standard normal sample between two limits. lower and upper are not NaN; infinities are
+allowed; lower < upper. A mirrored standardised tail limit must not exceed 2^32. Returns a finite
+Perl number between the limits. Errors: InvalidInput, NoConvergence.
+
+    my $x = normal_truncated(-1, 1, $rng);
+
+=head2 normal_truncated_f32
+
+Single precision form of L</normal_truncated>. Use its example with C<normal_truncated_f32>.
+
+=head2 normal_between
+
+Draws a normal sample between two limits. mean is finite; std_dev is finite and positive. lower and
+upper are not NaN; infinities are allowed; lower < upper. The transformed tail limit must not exceed
+2^32. Returns a finite Perl number between the limits. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = normal_between(10, 2, 8, 12, $rng);
+
+=head2 normal_between_f32
+
+Single precision form of L</normal_between>. Use its example with C<normal_between_f32>.
+
+=head2 cholesky_lower
+
+Factors a covariance matrix. covariance has n*n finite row-major entries; it is exactly symmetric
+and positive definite. n is positive. lower has n*n entries. Returns undef; fills lower with a lower
+triangular factor L, where L times its transpose equals covariance. Errors: InvalidInput.
+
+    my @lower = (0) x 4; cholesky_lower([1, 0, 0, 1], 2, \@lower);
+
+=head2 cholesky_lower_f32
+
+Single precision form of L</cholesky_lower>. Use its example with C<cholesky_lower_f32>.
+
+=head2 multivariate_normal
+
+Draws normal measurements that can vary together. mean is a nonempty finite vector of length n.
+lower has n*n finite row-major entries with positive diagonal. out has n entries. Returns undef;
+fills out with mean + L*z. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my @out = (0, 0); multivariate_normal([0, 0], [1, 0, 0, 1], \@out, $rng);
+
+=head2 multivariate_normal_f32
+
+Single precision form of L</multivariate_normal>. Use its example with C<multivariate_normal_f32>.
+
+=head2 unit_sphere
+
+Draws a uniform direction on a sphere of radius 1. out has from 1 through 2^32-1 entries. Returns
+undef; fills out with coordinates of length 1 within rounding error. Errors: InvalidInput,
+NoConvergence.
+
+    my @out = (0) x 3; unit_sphere(\@out, $rng);
+
+=head2 unit_sphere_f32
+
+Single precision form of L</unit_sphere>. Use its example with C<unit_sphere_f32>.
+
+=head2 unit_ball
+
+Draws a uniform point in a ball of radius 1. out has from 1 through 2^32-1 entries. Returns undef;
+fills out with coordinates of length at most 1 within rounding error. Errors: InvalidInput,
+NoConvergence.
+
+    my @out = (0) x 3; unit_ball(\@out, $rng);
+
+=head2 unit_ball_f32
+
+Single precision form of L</unit_ball>. Use its example with C<unit_ball_f32>.
+
+=head2 gamma
+
+Draws a gamma sample. shape and scale are finite and positive. Returns a nonnegative Perl number.
+Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = gamma(2, 3, $rng);
+
+=head2 gamma_f32
+
+Single precision form of L</gamma>. Use its example with C<gamma_f32>.
+
+=head2 beta
+
+Draws a random fraction. a and b are finite and positive. Returns a Perl number in [0, 1]. Errors:
+InvalidInput, NoValue, NoConvergence.
+
+    my $x = beta(2, 3, $rng);
+
+=head2 beta_f32
+
+Single precision form of L</beta>. Use its example with C<beta_f32>.
+
+=head2 chi_squared
+
+Draws a chi-squared sample. degrees_of_freedom is finite and positive. Returns a nonnegative Perl
+number. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = chi_squared(4, $rng);
+
+=head2 chi_squared_f32
+
+Single precision form of L</chi_squared>. Use its example with C<chi_squared_f32>.
+
+=head2 student_t
+
+Draws a Student t sample. degrees_of_freedom is finite and positive. Returns a finite Perl number.
+Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = student_t(4, $rng);
+
+=head2 student_t_f32
+
+Single precision form of L</student_t>. Use its example with C<student_t_f32>.
+
+=head2 dirichlet
+
+Draws fractions that add up to 1. alpha is a nonempty array of finite positive shapes. out has the
+same length. Returns undef; fills out with fractions in [0, 1] whose sum is 1 within rounding error.
+Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = dirichlet([2, 3], [0, 0], $rng);
+
+=head2 dirichlet_f32
+
+Single precision form of L</dirichlet>. Use its example with C<dirichlet_f32>.
+
+=head2 fisher_f
+
+Draws a ratio of two measures of spread. d1 and d2 are finite and positive. Returns a nonnegative
+Perl number. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = fisher_f(4, 6, $rng);
+
+=head2 fisher_f_f32
+
+Single precision form of L</fisher_f>. Use its example with C<fisher_f_f32>.
+
+=head2 poisson
+
+Draws an event count. mean is finite, nonnegative, and below 2^53 (2^24 for f32). Returns a
+nonnegative integer. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = poisson(3, $rng);
+
+=head2 poisson_f32
+
+Single precision form of L</poisson>. Use its example with C<poisson_f32>.
+
+=head2 binomial
+
+Counts successes in n independent trials. n is a nonnegative integer below 2^53 (2^24 for f32). p is
+finite and in [0, 1]. Returns an integer in [0, n]. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $x = binomial(10, 0.25, $rng);
+
+=head2 binomial_f32
+
+Single precision form of L</binomial>. Use its example with C<binomial_f32>.
+
+=head2 bernoulli
+
+Draws an exact yes or no trial for a float probability. p is finite and in [0, 1]. Returns integer 1
+with probability p; otherwise 0. Errors: InvalidInput, NoConvergence.
+
+    my $yes = bernoulli(0.25, $rng);
+
+=head2 bernoulli_f32
+
+Single precision form of L</bernoulli>. Use its example with C<bernoulli_f32>.
+
+=head2 bernoulli_ratio
+
+Draws an exact trial for an integer ratio. numerator and denominator are u64 integers; denominator
+is positive; numerator <= denominator. Returns integer 1 with probability numerator/denominator;
+otherwise 0. Errors: InvalidInput, NoConvergence.
+
+    my $yes = bernoulli_ratio(1, 3, $rng);
+
+=head2 bernoulli_ratio_f32
+
+Same integer operation as L</bernoulli_ratio>; no float conversion is made.
+
+=head2 geometric
+
+Counts failures before the first success. p is finite and in (0, 1]. Returns a nonnegative u64
+integer. Errors: InvalidInput, NoValue.
+
+    my $count = geometric(0.25, $rng);
+
+=head2 geometric_f32
+
+Single precision form of L</geometric>. Use its example with C<geometric_f32>.
+
+=head2 hypergeometric
+
+Counts marked items picked without replacement. population is a nonnegative integer below 2^32;
+successes and draws are integers no greater than population. Returns an integer from max(0, draws +
+successes - population) through min(draws, successes). Errors: InvalidInput, NoConvergence.
+
+    my $count = hypergeometric(100, 30, 10, $rng);
+
+=head2 hypergeometric_f32
+
+Same integer operation as L</hypergeometric>; no float conversion is made.
+
+=head2 multinomial
+
+Splits n events among weighted groups. n is a nonnegative integer below 2^53 (2^24 for f32). weights
+is nonempty, finite, and nonnegative with finite positive sum. out has the same length. Returns
+undef; fills out with integer counts whose sum is n. Errors: InvalidInput, NoValue, NoConvergence.
+
+    my @out = (0, 0); multinomial(10, [1, 2], \@out, $rng);
+
+=head2 multinomial_f32
+
+Single precision form of L</multinomial>. Use its example with C<multinomial_f32>.
+
+=head2 stratified
+
+Places one random point in each equal part of [0, 1]. out has from 1 through 2^32-1 entries. Returns
+undef; fills out with Perl numbers. Rounding can reach a stratum boundary. Errors: InvalidInput.
+
+    my @out = (0) x 4; stratified(\@out, $rng);
+
+=head2 stratified_f32
+
+Single precision form of L</stratified>. Use its example with C<stratified_f32>.
+
+=head2 latin_hypercube
+
+Covers each dimension with one point per equal part. n is in 1..2^32-1. out has a positive multiple
+of n entries. perm has n integer scratch entries. Returns undef; fills out in point-major order and
+updates perm. Errors: InvalidInput, NoConvergence.
+
+    my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube(3, \@out, \@perm, $rng);
+
+=head2 latin_hypercube_f32
+
+Single precision form of L</latin_hypercube>. Use its example with C<latin_hypercube_f32>.
+
+=head2 latin_hypercube_centered
+
+Uses the centre of each part in a Latin hypercube. n is in 1..2^32-1. out has a positive multiple of
+n entries. perm has n integer scratch entries. Returns undef; fills out with midpoint coordinates in
+point-major order and updates perm. Errors: InvalidInput, NoConvergence.
+
+    my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centered(3, \@out, \@perm, $rng);
+
+=head2 latin_hypercube_centered_f32
+
+Single precision form of L</latin_hypercube_centered>. Use its example with C<latin_hypercube_centered_f32>.
+
+=head2 jittered_grid
+
+Places one random point in each cell of a cube. k is a positive u32 integer; d is positive; k^d <
+2^32. out has k^d*d entries. Returns undef; fills out with k^d points in point-major order. Errors:
+InvalidInput.
+
+    my @out = (0) x 8; jittered_grid(2, 2, \@out, $rng);
+
+=head2 jittered_grid_f32
+
+Single precision form of L</jittered_grid>. Use its example with C<jittered_grid_f32>.
+
+=head2 choose_sorted
+
+Picks distinct integers in increasing order. n is u64; out has k entries, with k <= n. Returns
+undef; fills out with k distinct integers in [0, n). Errors: InvalidInput, NoConvergence.
+
+    my @out = (0) x 4; choose_sorted(10, \@out, $rng);
+
+=head2 choose_sorted_f32
+
+Same integer operation as L</choose_sorted>; no float conversion is made.
+
+=head2 reservoir_offer
+
+Offers one integer item to a fair stream sample. items is a nonempty u64 array. seen is a scalar
+reference initially 0, below 2^64-1. item is u64. Returns undef; updates items and seen. Errors:
+InvalidInput, NoConvergence.
+
+    my @items = (0) x 3; my $seen = 0; reservoir_offer(\@items, \$seen, 1, $rng);
+
+=head2 reservoir_offer_f32
+
+Same integer operation as L</reservoir_offer>; no float conversion is made.
+
+=head2 reservoir_skip_start
+
+Starts a stream sampler that skips items. k is a positive u64 count. First fill the reservoir with
+the first k items. Returns the initial Perl number w; rounding can reach an endpoint. Errors:
+InvalidInput.
+
+    my $w = reservoir_skip_start(3, $rng);
+
+=head2 reservoir_skip_start_f32
+
+Single precision form of L</reservoir_skip_start>. Use its example with C<reservoir_skip_start_f32>.
+
+=head2 reservoir_skip_next
+
+Finds a skip count and a slot to replace. k is a positive u64 count. w is a scalar reference to a
+finite number strictly between 0 and 1. Returns (skip, slot) in list context and updates w. Both
+results are integers; slot is in [0, k). Errors: InvalidInput, NoValue, NoConvergence.
+
+    my $w = 0.5; my ($skip, $slot) = reservoir_skip_next(3, \$w, $rng);
+
+=head2 reservoir_skip_next_f32
+
+Single precision form of L</reservoir_skip_next>. Use its example with C<reservoir_skip_next_f32>.
+
+=head2 weighted_reservoir_offer
+
+Offers one item to a weighted stream sample. items is a nonempty u64 array; keys has the same
+length. len is a scalar reference initially 0, at most the capacity. item is u64. weight is finite
+and nonnegative. Returns undef; updates items, keys, and len. Zero weight is ignored. Errors:
+InvalidInput, NoValue.
+
+    my @items = (0) x 3; my @keys = (0) x 3; my $len = 0; weighted_reservoir_offer(\@items, \@keys, \$len, 1, 2, $rng);
+
+=head2 weighted_reservoir_offer_f32
+
+Single precision form of L</weighted_reservoir_offer>. Use its example with C<weighted_reservoir_offer_f32>.
+
+=head2 latin_hypercube_centred
+
+Deprecated alias of L</latin_hypercube_centered>, with the same arguments, results, errors,
+and example. Use the canonical spelling in new code.
+
+=head2 latin_hypercube_centred_f32
+
+Deprecated alias of L</latin_hypercube_centered_f32>. It has the same contract and example.
 
 =head1 ERRORS
 
-A non-zero C code throws an object of a subclass of L<Math::RiceMath::Sampling::Error>
-with the fields of the C detail. A die in a random source is thrown again after the call.
+C errors throw objects derived from L<Math::RiceMath::Sampling::Error>.
+The subclasses below use the prefix C<Math::RiceMath::Sampling::Error::>:
+
+=over 4
+
+=item C<InvalidInput>
+
+An argument or buffer length is outside its domain.
+
+=item C<NoValue>
+
+A result cannot be represented, or a required sum is zero.
+
+=item C<NoConvergence>
+
+A rejection loop reached its round limit. Check the random source.
+
+=item C<NullPointer>
+
+A required C pointer or callback is null.
+
+=item C<Panic>
+
+The C boundary caught an internal Rust panic in a std build.
+
+=item C<UnknownError>
+
+The C boundary returned an unrecognized core error.
+
+=item C<LibraryNotFound>
+
+The native library could not be found. The reason gives installation guidance.
+This can occur when the module loads.
+
+=back
+
+All subclasses inherit C<message> and string conversion to that message.
+They expose C<status> (the full C code), C<kind>, C<kind_name>, C<field>,
+C<reason>, and C<position> (zero-based C argument position, or undef).
+C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return
+undef unless the C detail marks them present. LibraryNotFound supplies a reason;
+fields that were not supplied are undef. C<< Class->throw(%fields) >> throws a new object.
+C<< Math::RiceMath::Sampling::Error->class_for_kind($kind) >> returns its subclass name.
+
+Wrong argument counts and random-source failures are plain Perl exceptions.
+A used-up word array or callback error is rethrown after the C call returns.
+Buffers are copied back even on errors. Do not assume rollback.
+Catch failures with C<eval> and save C<$@> immediately:
+
+    my $ok = eval { exponential(-1, $rng); 1 };
+    if (!$ok) {
+        my $error = $@;
+        die $error unless ref $error
+            && $error->isa('Math::RiceMath::Sampling::Error::InvalidInput');
+        warn $error->field . ': ' . $error->reason;
+    }
+
+=head1 NUMBER TYPES AND ACCURACY
+
+Base functions use IEEE binary64 (f64), with 53 significant binary digits.
+The C<_f32> forms round float inputs and buffer entries to binary32 (f32),
+with 24 significant binary digits. Float results return as Perl numbers.
+Integer arguments, buffers, and results keep their integer C types in both forms.
+Bernoulli results are integer 0 or 1. Buffer-only functions return undef.
+C<reservoir_skip_next> returns two integers in list context.
+
+Use a Perl build with 64-bit unsigned integers. A u64 is in 0..18446744073709551615;
+a u32 is in 0..4294967295. C<size_t> counts elements and depends on the platform.
+Give values in range: the binding packs or passes them to the declared C type.
+Use exact integer scalars for large words and counts. A decimal string can be converted
+by Perl or FFI for its C argument type; it does not provide arbitrary precision.
+Do not convert a large integer through a float: f64 cannot represent every integer above 2^53.
+Perl C<rand> alone does not supply a full 64-bit random word.
+
+Arrays are array references. Read-only inputs stay unchanged. Outputs are copied back
+in place. Keep callbacks and mutable buffers separate for concurrent calls.
+Use one random source per thread. The C library stores no state between calls.
+A location, scale, and sample share your chosen unit. A rate uses its inverse unit.
+Probabilities, shapes, indices, and degrees of freedom have no unit.
+Rounding can give zero for a small positive sample or reach a stratum boundary.
+
+The Perl module gives the Rust results for the same random words through the same C library.
+Tests compare samples with independent high-precision values and use each fixture row's
+bound: a small multiple of machine epsilon times the scale of the calculation.
+Whole-number checks are exact. These are checks of tested inputs, not a universal error bound.
+See the L<validation report|https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/validation-report.json>.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath>, L<Math::RiceMath::Sampling::Error>,
+L<Math::RiceMath::Sampling::Library>, L<Math::RiceMath::Sampling::FFI>,
+L<https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/perl.md>,
+L<https://github.com/ricemath/ricemath-sampling/blob/HEAD/docs/c-api.md>,
+L<https://ricemath.com/>.
+
+=head1 SUPPORT
+
+Report problems at L<https://github.com/ricemath/ricemath-sampling/issues>.
+Read the module page at L<https://metacpan.org/pod/Math::RiceMath::Sampling>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice.
+Licensed under C<MIT OR Apache-2.0>, at your choice.
+See L<https://justanyone.com>.
 
 =cut
