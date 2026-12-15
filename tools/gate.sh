@@ -46,7 +46,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-aarch64.mjs
 
 step "workflow actions are pinned by full commit hash"
 shopt -s nullglob
@@ -223,6 +223,28 @@ step "SIMD: lint, batch equality, and no_std scalar fallback"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 SIMD: required tools and target"
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  if command -v qemu-aarch64-static >/dev/null 2>&1; then
+    QEMU_AARCH64=qemu-aarch64-static
+  fi
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+
+step "ARM64 SIMD: clippy and batch equality under NEON"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
