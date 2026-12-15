@@ -125,3 +125,11 @@
 - Order: null checks, core call, output on success, `detail`, return.
 - The code gives the C argument; `field` gives the core name; `set` and the number fields are 0.
 - The library stores no state between calls.
+
+## 6. Ada rows (`ada/`)
+
+1. An Ada row edits only `ada/` (its own packages and AUnit tests). It does not edit `tools/gate.sh`,
+   which holds every Ada step, or `ada/ricemath_sampling.gpr` and `ada/gnatcheck.rules`.
+2. A lint exception is `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<one-line reason>")` with the
+   matching `Exempt_Off`, on the smallest code range. A unit with float arithmetic has
+   `SPARK_Mode => Off` and a one-line reason in a comment.
