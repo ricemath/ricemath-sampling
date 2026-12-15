@@ -23,6 +23,10 @@ is
    is (not (Value < 0.0 or else Value > 0.0));
 
    function Unit_Gamma
+     (Alpha : Real; R : in out U.Random_Source'Class) return Result;
+
+   --  Marsaglia-Tsang; alpha below 1 uses the boost by U**(1/alpha).
+   function Unit_Gamma
      (Alpha : Real; R : in out U.Random_Source'Class) return Result
    is
       G       : Result;
@@ -111,7 +115,8 @@ is
      (Degrees_Of_Freedom : Real; R : in out U.Random_Source'Class)
       return Result
    is
-      E : constant Error := Positive (Degrees_Of_Freedom, "degrees_of_freedom");
+      E : constant Error :=
+        Positive (Degrees_Of_Freedom, "degrees_of_freedom");
       G : Result;
    begin
       if E.Kind /= Ok then
