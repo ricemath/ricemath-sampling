@@ -113,7 +113,8 @@ procedure Test_Main is
    procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Uniform_Tests.Test_All'Access, "Uniform replay and properties");
+      Register_Routine
+        (T, Uniform_Tests.Test_All'Access, "Uniform replay and properties");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
