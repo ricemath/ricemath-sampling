@@ -36,7 +36,7 @@ simd = []
 [[bench]]
 name = "batch"
 harness = false
-required-features = ["std"]
+required-features = ["std", "simd"]
 
 [dependencies]
 libm = "0.2"
