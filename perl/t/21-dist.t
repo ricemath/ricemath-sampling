@@ -19,6 +19,8 @@ BEGIN {
     }
 }
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+
 my $make  = 'make';
 my @paths = File::Spec->path;
 plan skip_all => "make is not installed ($make)"
@@ -59,7 +61,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     }
 }
 my @archives = glob '*.tar.gz';
-is( scalar @archives, 1, 'make dist produces one tarball' );
+is( \@archives, ['Math-RiceMath-Sampling-v0.1.1.tar.gz'], 'make dist produces the v0.1.1 tarball' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $original;
 

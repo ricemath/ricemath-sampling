@@ -41,7 +41,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel in use: `"scalar"`.
+/// The name of the selected kernel: `"scalar"`, `"avx2"`, or `"neon"`.
+/// The return range contains only these three kernel names.
 ///
 /// # Usage
 ///
@@ -50,14 +51,22 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_sampling::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
 ///
 /// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
+    }
     kernel::NAME
 }
 
@@ -161,4 +170,29 @@ pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), Ba
         first += u32::try_from(o.len()).unwrap_or(0);
     }
     Ok(())
+}
+
+#[cfg(all(feature = "simd", feature = "std"))]
+/// Run a closure with scalar batch kernels on this thread. Nesting is supported.
+///
+/// # Usage
+///
+/// Use this hook to check the reference path on the current thread.
+/// The closure can call batch functions with any valid slice length.
+/// Dispatch is restored when the closure returns or unwinds.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(all(feature = "simd", feature = "std"))]
+/// ricemath_sampling::batch::with_scalar_kernel(|| {
+///     assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// });
+/// ```
+///
+/// # See also
+///
+/// [`batch_kernel`] reports the current selection.
+pub fn with_scalar_kernel<R>(f: impl FnOnce() -> R) -> R {
+    crate::simd::with_scalar(f)
 }
