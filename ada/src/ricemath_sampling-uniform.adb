@@ -36,17 +36,16 @@ is
      (N : U64; R : in out Random_Source'Class) return Integer_Result
    is
       Product : Wide;
-      Hi, Lo  : U64;
+      Lo      : U64;
    begin
       if N = 0 then
          return (Invalid ("n", "must be at least 1"), 0);
       end if;
       for Round in 1 .. Below_Round_Limit loop
          Product := Wide (Next_U64 (R)) * Wide (N);
-         Hi := U64 (Product / 2**64);
          Lo := U64 (Product mod 2**64);
          if Lo >= N or else Lo >= (-N) mod N then
-            return ((Kind => Ok), Hi);
+            return ((Kind => Ok), U64 (Product / 2**64));
          end if;
       end loop;
       return

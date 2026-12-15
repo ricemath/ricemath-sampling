@@ -132,11 +132,10 @@ is
          Assert (Seen = 131, "all integer and source rows");
       end Integers;
       procedure Errors is
-         R : Source;
+         R : Source := (Zero => True, others => <>);
          B : U.Integer_Result;
          X : Real;
       begin
-         R := (Zero => True, others => <>);
          B := U.Uniform_Below (0, R);
          Assert
            (Display (B.Err) = "invalid input n: must be at least 1"
@@ -168,9 +167,8 @@ is
             declare
                W : constant Word := Next_U64 (R);
             begin
-               Assert
-                 (U.Uniform_Open (W) + U.Uniform_Open (not W) = 1.0,
-                  "symmetry");
+               X := U.Uniform_Open (W);
+               Assert (X + U.Uniform_Open (not W) = 1.0, "symmetry");
             end;
          end loop;
          R := (State => 5, others => <>);
@@ -206,14 +204,13 @@ is
          Assert (Chi < 30.0, "below frequencies");
       end Properties;
       procedure Permutations is
-         R      : Source;
+         R      : Source := (Zero => True, others => <>);
          B      : U.Integer_Result;
          V      : Items (10 .. 12);
          Empty  : Items (1 .. 0);
          Single : Items (7 .. 7) := [7 => 42];
          Seen   : array (0 .. 8) of Natural := [others => 0];
       begin
-         R := (Zero => True, others => <>);
          Shuffle (Empty, R, B.Err);
          Shuffle (Single, R, B.Err);
          Assert (R.Calls = 0 and then Single (7) = 42, "short arrays");

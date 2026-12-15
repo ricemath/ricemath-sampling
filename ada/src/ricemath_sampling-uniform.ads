@@ -16,6 +16,7 @@ is
    --  Dimensionless (2*j+1)*2**(-M), j = top M-1 bits. No errors.
    function Uniform_Open (Bits : U64) return Real;
    --  Dimensionless (2**(M-1)+t)*2**(-M-z). No errors.
+   --  z counts leading zeros, capped at -Machine_Emin; t uses a new word.
    function Uniform_Fine (R : in out Random_Source'Class) return Real;
    --  Unbiased dimensionless high64(word*n); reject low64 < 2**64 mod n.
    --  Invalid_Input n=0 before draws; No_Convergence after 64 rejections.
