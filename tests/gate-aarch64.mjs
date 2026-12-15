@@ -9,7 +9,10 @@ const start = gate.indexOf('step "ARM64 SIMD: required tools and target"');
 assert.ok(start >= 0, "ARM64 prerequisites must be mandatory");
 const checks = gate.slice(
   start,
-  gate.indexOf('step "ARM64 SIMD: clippy and batch equality under NEON"', start),
+  gate.indexOf(
+    'step "ARM64 SIMD: clippy and batch equality under NEON"',
+    start,
+  ),
 );
 
 function run(missing = "", staticOnly = false) {
