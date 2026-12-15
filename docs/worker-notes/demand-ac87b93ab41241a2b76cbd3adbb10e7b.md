@@ -1,0 +1,1 @@
+Plan: write docs/ada.md from functions.md text and the Ada specs, fill ada/alire.toml, add ada/examples program, add an AUnit docs test, add README line, drop the Ada section in under-construction.md. Then run the gate steps.
