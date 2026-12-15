@@ -38,7 +38,7 @@ is
       Uni, Rh : Real;
       Zr      : Result;
    begin
-      D :=Alpha - 1.0 / 3.0;
+      D := Alpha - 1.0 / 3.0;
       C := 1.0 / Ops.Sqrt (9.0 * D);
       for Round in 1 .. Round_Limit loop
          Zr := N.Standard_Normal (R);
