@@ -22,17 +22,18 @@ nice -n 10 cargo bench --features simd --bench batch --offline --locked -j 2
 
 | function | elements | scalar loop | batch, scalar kernel | batch, simd kernel |
 | --- | --- | --- | --- | --- |
-| uniform_open_batch | 64 | 10.45 ns | 8.26 ns | 1.93 ns |
-| stratified_batch | 64 | 8.00 ns | 8.24 ns | 2.21 ns |
-| uniform_open_batch | 1000 | 7.99 ns | 7.95 ns | 1.21 ns |
-| stratified_batch | 1000 | 8.71 ns | 8.03 ns | 2.61 ns |
-| uniform_open_batch | 100000 | 7.99 ns | 7.96 ns | 1.95 ns |
-| stratified_batch | 100000 | 11.25 ns | 10.53 ns | 3.97 ns |
+| uniform_open_batch | 64 | 9.42 ns | 7.06 ns | 1.52 ns |
+| stratified_batch | 64 | 8.60 ns | 10.85 ns | 3.81 ns |
+| uniform_open_batch | 1000 | 9.78 ns | 9.57 ns | 2.02 ns |
+| stratified_batch | 1000 | 10.04 ns | 10.94 ns | 3.81 ns |
+| uniform_open_batch | 100000 | 9.41 ns | 10.29 ns | 2.48 ns |
+| stratified_batch | 100000 | 11.56 ns | 10.45 ns | 2.90 ns |
 
 ## Notes
 
-- The SIMD kernel is 2 to 6 times faster than the scalar kernel on this processor.
-- The gain of `stratified_batch` is smaller than that of `uniform_open_batch`. It is about 2 to 4 times.
-- At 100,000 elements the gain is smaller than at 1,000. The memory traffic is larger there.
-- The batch function with the scalar kernel is not faster than the loop. It has the same speed, within noise.
+- The SIMD kernel is 2.8 to 4.8 times faster than the scalar kernel on this processor.
+- The gain of `stratified_batch` is smaller than that of `uniform_open_batch`. It is about 2.8 to 3.6 times.
+- For `uniform_open_batch`, the gain at 100,000 elements is smaller than at 1,000.
+- For `stratified_batch`, the largest measured gain is at 100,000 elements.
+- The scalar batch path can be faster or slower than the loop. Timings vary between runs.
 - The ARM64 (NEON) kernel was not measured here.
