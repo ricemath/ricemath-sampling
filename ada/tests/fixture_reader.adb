@@ -3,7 +3,6 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
    Tab  : constant Character := Character'Val (9);
-   Huge : Long_Float := Long_Float'Last;  --  a variable: no static folding
 
    function Image (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (N'Image, Ada.Strings.Left));
@@ -100,8 +99,10 @@ package body Fixture_Reader is
    is (Split (T.Rows (Row), Column));
 
    function Num (Text : String) return Long_Float is
-      Big : constant Long_Float := Huge * 2.0;
+      Big : Long_Float := 1.0;  --  a variable: no static folding
    begin
+      Big := Long_Float'Last;
+      Big := Big * 2.0;
       if Text = "nan" then
          return Big - Big;
       elsif Text = "inf" then

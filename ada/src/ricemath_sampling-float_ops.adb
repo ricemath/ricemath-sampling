@@ -5,14 +5,10 @@ package body Ricemath_Sampling.Float_Ops
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   Big : Real := Real'Last;  --  a variable: no static folding
-   pragma Volatile (Big);
-
-   function Infinity return Real;
-   function Nan_Value return Real;
-
    function Infinity return Real is
+      Big : Real := 1.0;  --  a variable: no static folding
    begin
+      Big := Real'Last;
       return Big * 2.0;
    end Infinity;
 
@@ -123,8 +119,7 @@ is
       end if;
       Exp :=
         Integer'Max
-          (Real'Exponent (X) - Digits_Real,
-           Real'Machine_Emin - Digits_Real);
+          (Real'Exponent (X) - Digits_Real, Real'Machine_Emin - Digits_Real);
       Sig := U64 (Real'Scaling (abs X, -Exp));
    end Decompose;
 

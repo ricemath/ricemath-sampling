@@ -3,11 +3,13 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Sampling.Float_Ops
-  with SPARK_Mode => Off  --  float arithmetic
+package Ricemath_Sampling.Float_Ops with
+    SPARK_Mode => Off  --  float arithmetic
 is
    type U64 is mod 2**64;
 
+   function Infinity return Real;
+   function Nan_Value return Real;
    function Is_NaN (X : Real) return Boolean;
    function Is_Finite (X : Real) return Boolean;
    function Abs_Of (X : Real) return Real;

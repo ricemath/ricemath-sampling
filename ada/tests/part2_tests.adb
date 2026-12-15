@@ -1,3 +1,4 @@
+with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
@@ -29,12 +30,13 @@ package body Part2_Tests is
 
    procedure Test_Bad_Rows (T : in out Case_Class) is
       pragma Unreferenced (T);
-      Path : constant String := "obj/bad_fixture.tsv";
+      Path : constant String := "target/ada/bad_fixture.tsv";
 
       function Message (Text : String) return String is
          File  : Ada.Text_IO.File_Type;
          Dummy : Table;
       begin
+         Ada.Directories.Create_Path ("target/ada");
          Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
          Ada.Text_IO.Put (File, Text);
          Ada.Text_IO.Close (File);
@@ -124,7 +126,7 @@ package body Part2_Tests is
         (Ops.Min (1.0, 2.0) = 1.0 and then Ops.Max (1.0, 2.0) = 2.0,
          "min max");
       Assert
-        (Ops.Is_Finite (1.0) and then not Ops.Is_Finite (Real'Last * 2.0),
+        (Ops.Is_Finite (1.0) and then not Ops.Is_Finite (Ops.Infinity),
          "finite");
       Ops.Decompose (-6.0, Sig, Ex);
       Assert (Real (Sig) * Real'Scaling (1.0, Ex) = 6.0, "decompose");
