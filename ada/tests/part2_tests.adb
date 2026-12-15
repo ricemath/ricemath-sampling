@@ -32,11 +32,11 @@ is
 
    procedure Test_Bad_Rows (T : in out Case_Class) is
       pragma Unreferenced (T);
-      Path : constant String := "target/ada/bad_fixture.tsv";
+      Path  : constant String := "target/ada/bad_fixture.tsv";
       Dummy : Table;
 
       function Message (Text : String) return String is
-         File  : Ada.Text_IO.File_Type;
+         File : Ada.Text_IO.File_Type;
       begin
          Ada.Directories.Create_Path ("target/ada");
          Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
@@ -66,14 +66,26 @@ is
       Assert
         (Message ("a" & Tab & "b" & LF & Tab & LF) = "accepted",
          "empty fields accepted");
-      Assert (Field (Dummy, 1, 1) = "" and then Field (Dummy, 1, 2) = "",
-              "empty fields preserved");
       Assert
-        (Message ("a" & Tab & "b" & Character'Val (13) & LF
-                  & "left" & Tab & "right" & Character'Val (13) & LF)
-         = "accepted", "CRLF accepted");
-      Assert (Col (Dummy, "b") = 2 and then Field (Dummy, 1, 2) = "right",
-              "CRLF matches Rust and Go");
+        (Field (Dummy, 1, 1) = "" and then Field (Dummy, 1, 2) = "",
+         "empty fields preserved");
+      Assert
+        (Message
+           ("a"
+            & Tab
+            & "b"
+            & Character'Val (13)
+            & LF
+            & "left"
+            & Tab
+            & "right"
+            & Character'Val (13)
+            & LF)
+         = "accepted",
+         "CRLF accepted");
+      Assert
+        (Col (Dummy, "b") = 2 and then Field (Dummy, 1, 2) = "right",
+         "CRLF matches Rust and Go");
    end Test_Bad_Rows;
 
    procedure Test_Num (T : in out Case_Class) is

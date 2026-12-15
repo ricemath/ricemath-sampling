@@ -33,7 +33,13 @@ package body Fixture_Reader is
       while not Ada.Text_IO.End_Of_File (File) loop
          Number := Number + 1;
          declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Raw  : constant String := Ada.Text_IO.Get_Line (File);
+            Last : constant Natural :=
+              Raw'Last
+              - Boolean'Pos
+                  (Raw'Length > 0
+                   and then Raw (Raw'Last) = Character'Val (13));
+            Line : constant String := Raw (Raw'First .. Last);
          begin
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
