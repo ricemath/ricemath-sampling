@@ -5,7 +5,7 @@ mod common;
 use ricemath_sampling::batch::{BatchError, batch_kernel, stratified_batch, uniform_open_batch};
 use ricemath_sampling::{Error, Float, RandomSource, stratified, uniform_open};
 
-const LANES: [usize; 14] = [0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 63, 64, 65, 200];
+const LANES: [usize; 15] = [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 63, 64, 65, 200];
 
 fn words(n: usize) -> Vec<u64> {
     let mut s = 7_u64;
@@ -104,7 +104,10 @@ fn empty_stratified_has_the_scalar_error() {
 }
 
 #[test]
-#[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
+#[cfg(not(all(
+    feature = "simd",
+    any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))
+)))]
 fn the_kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
@@ -162,4 +165,24 @@ fn scalar_hook_restores_after_nesting_and_panic() {
     let result = std::panic::catch_unwind(|| with_scalar_kernel(|| panic!("restore test")));
     assert!(result.is_err());
     assert_eq!(batch_kernel(), selected);
+}
+
+// Given ARM64 with simd, when both batch functions run, then NEON keeps the scalar bits.
+#[test]
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+fn neon_dispatch_matches_scalar() {
+    assert_eq!(batch_kernel(), "neon");
+    open_lanes::<f64>();
+    open_lanes::<f32>();
+    stratified_lanes::<f64>();
+    stratified_lanes::<f32>();
+    #[cfg(feature = "std")]
+    ricemath_sampling::batch::with_scalar_kernel(|| {
+        assert_eq!(batch_kernel(), "scalar");
+        open_lanes::<f64>();
+        open_lanes::<f32>();
+        stratified_lanes::<f64>();
+        stratified_lanes::<f32>();
+    });
+    assert_eq!(batch_kernel(), "neon");
 }
