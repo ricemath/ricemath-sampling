@@ -22,7 +22,7 @@ pub(crate) fn with_scalar<R>(f: impl FnOnce() -> R) -> R {
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        return !SCALAR.get() && std::is_x86_feature_detected!("avx2");
+        !SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     false

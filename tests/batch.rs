@@ -1,10 +1,11 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 #![cfg(test)]
+mod common;
 
 use ricemath_sampling::batch::{BatchError, batch_kernel, stratified_batch, uniform_open_batch};
 use ricemath_sampling::{Error, Float, RandomSource, stratified, uniform_open};
 
-const LANES: [usize; 6] = [0, 1, 63, 64, 65, 200];
+const LANES: [usize; 14] = [0, 1, 3, 4, 5, 7, 8, 9, 15, 16, 63, 64, 65, 200];
 
 fn words(n: usize) -> Vec<u64> {
     let mut s = 7_u64;

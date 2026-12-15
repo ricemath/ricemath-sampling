@@ -1,6 +1,11 @@
 //! AVX2 lanes. Products and sums remain separate.
 use crate::{Float, uniform_open};
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_castsi256_pd, _mm256_cvtepi32_ps,
+    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_loadu_si256,
+    _mm256_mul_pd, _mm256_mul_ps, _mm256_or_si256, _mm256_set1_epi64x, _mm256_set1_pd,
+    _mm256_set1_ps, _mm256_srli_epi64, _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd,
+};
 
 #[target_feature(enable = "avx2")]
 unsafe fn open64(words: &[u64; 4]) -> __m256d {

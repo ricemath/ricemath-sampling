@@ -187,8 +187,7 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
                  '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
                  'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
                  'scalar kernels are the reference"))]mod simd;')
-    compact = lambda value: re.sub(r"\s+", "", value)
-    if policy not in text or compact(exception) not in compact(text):
+    if policy not in text or re.sub(r"\s+", "", exception) not in re.sub(r"\s+", "", text):
         faults.append("src/lib.rs: needs the guarded SIMD unsafe policy and module exception")
     exceptions = [(path, match) for path in files(root / "src", ".rs")
                   for match in EXPECT_RE.finditer(path.read_text(encoding="utf-8"))
