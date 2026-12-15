@@ -1,2 +1,0 @@
-Plan: write docs/ada.md from functions.md text and the Ada specs, fill ada/alire.toml, add ada/examples program, add an AUnit docs test, add README line, drop the Ada section in under-construction.md. Then run the gate steps.
-- 2026-12-15T23:53:48Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: ada/examples/run_example.adb, ada/examples/sampling_example.adb, ada/examples/sampling_example.ads, docs/worker-notes/demand-ac87b93ab41241a2b76cbd3adbb10e7b.md.
