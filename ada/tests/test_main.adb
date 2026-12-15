@@ -6,6 +6,7 @@ with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Part2_Tests;
 with Uniform_Tests;
+with Inversion_Alias_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
 procedure Test_Main is
@@ -114,6 +115,8 @@ procedure Test_Main is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Uniform_Tests.Test_All'Access, "Uniform");
+      Register_Routine
+        (T, Inversion_Alias_Tests.Test_All'Access, "Inversion and alias");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
