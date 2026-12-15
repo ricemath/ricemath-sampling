@@ -8,6 +8,7 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 REPO_ROOT=$PWD
