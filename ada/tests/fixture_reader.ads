@@ -3,7 +3,9 @@
 --  other line holds the column names, every row has as many fields.
 with Ada.Containers.Indefinite_Vectors;
 
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off  --  Numeric fields use floating-point arithmetic.
+is
    package Line_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
 

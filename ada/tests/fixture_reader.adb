@@ -1,7 +1,9 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 
-package body Fixture_Reader is
+package body Fixture_Reader
+  with SPARK_Mode => Off  --  Numeric fields use floating-point arithmetic.
+is
    Tab : constant Character := Character'Val (9);
 
    function Image (N : Natural) return String
