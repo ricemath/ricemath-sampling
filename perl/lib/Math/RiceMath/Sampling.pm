@@ -277,9 +277,8 @@ Inputs are checked before draws. Buffers can change on failure.
 
 Each entry names its normal core errors. These names refer to subclasses of
 C<Math::RiceMath::Sampling::Error>. All functions can also report the binding errors in L</ERRORS>.
-Each paired C<_f32> name shares the call form, domains, return type, errors, and example of its base
-heading, with the precision rules in L</NUMBER TYPES AND ACCURACY>. Replace the function name in
-that example to use its twin.
+Each C<_f32> entry links to its shared inputs, limits, return type, and errors. See
+L</NUMBER TYPES AND ACCURACY> for precision rules.
 
 =head2 uniform_open
 
@@ -289,9 +288,7 @@ strictly between 0 and 1. Errors: None from the core. Example: C<< my $u = unifo
 
 =head2 uniform_open_f32
 
-Uses binary32 float inputs and calculations for L</uniform_open>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</uniform_open> for inputs, limits, return types, and errors.
 Example: C<< my $u = uniform_open_f32(1 << 63); >>.
 
 =head2 uniform_fine
@@ -302,9 +299,7 @@ Example: C<< my $u = uniform_fine($rng); >>.
 
 =head2 uniform_fine_f32
 
-Uses binary32 float inputs and calculations for L</uniform_fine>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</uniform_fine> for inputs, limits, return types, and errors.
 Example: C<< my $u = uniform_fine_f32($rng); >>.
 
 =head2 uniform_below
@@ -314,9 +309,7 @@ through n - 1. Errors: InvalidInput, NoConvergence. Example: C<< my $i = uniform
 
 =head2 uniform_below_f32
 
-Calls the same integer function as L</uniform_below>. The arguments, input limits, return type, and
-errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</uniform_below> for inputs, limits, return types, and errors.
 Example: C<< my $i = uniform_below_f32(6, $rng); >>.
 
 =head2 shuffle
@@ -327,9 +320,7 @@ Example: C<< my @items = (1 .. 5); shuffle(\@items, $rng); >>.
 
 =head2 shuffle_f32
 
-Calls the same integer function as L</shuffle>. The arguments, input limits, return type, and errors
-are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</shuffle> for inputs, limits, return types, and errors.
 Example: C<< my @items = (1 .. 5); shuffle_f32(\@items, $rng); >>.
 
 =head2 alias_build
@@ -341,9 +332,7 @@ Example: C<< my $total = alias_build([3, 1, 2], [(0) x 3], [(0) x 3], [(0) x 3])
 
 =head2 alias_build_f32
 
-Calls the same integer function as L</alias_build>. The arguments, input limits, return type, and
-errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</alias_build> for inputs, limits, return types, and errors.
 Example: C<< my $total = alias_build_f32([3, 1, 2], [(0) x 3], [(0) x 3], [(0) x 3]); >>.
 
 =head2 alias_sample
@@ -355,9 +344,7 @@ alias_sample([1], [0], 1, $rng); >>.
 
 =head2 alias_sample_f32
 
-Calls the same integer function as L</alias_sample>. The arguments, input limits, return type, and
-errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</alias_sample> for inputs, limits, return types, and errors.
 Example: C<< my $i = alias_sample_f32([1], [0], 1, $rng); >>.
 
 =head2 alias_weights_from_float
@@ -369,9 +356,8 @@ $lost = alias_weights_from_float([0.5, 1], \@scaled); >>.
 
 =head2 alias_weights_from_float_f32
 
-Uses binary32 float inputs and calculations for L</alias_weights_from_float>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</alias_weights_from_float> for inputs, limits, return types,
+and errors.
 Example: C<< my @scaled = (0, 0); my $lost = alias_weights_from_float_f32([0.5, 1], \@scaled); >>.
 
 =head2 alias_build_float
@@ -384,9 +370,8 @@ work. Errors: InvalidInput. Example: C<< my $total = alias_build_float([0.5], [0
 
 =head2 alias_build_float_f32
 
-Uses binary32 float inputs and calculations for L</alias_build_float>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</alias_build_float> for inputs, limits, return types, and
+errors.
 Example: C<< my $total = alias_build_float_f32([0.5], [0], [0], [0], [0]); >>.
 
 =head2 exponential
@@ -397,9 +382,7 @@ exponential(2, $rng); >>.
 
 =head2 exponential_f32
 
-Uses binary32 float inputs and calculations for L</exponential>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</exponential> for inputs, limits, return types, and errors.
 Example: C<< my $x = exponential_f32(2, $rng); >>.
 
 =head2 weibull
@@ -410,9 +393,7 @@ C<< my $x = weibull(2, 3, $rng); >>.
 
 =head2 weibull_f32
 
-Uses binary32 float inputs and calculations for L</weibull>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</weibull> for inputs, limits, return types, and errors.
 Example: C<< my $x = weibull_f32(2, 3, $rng); >>.
 
 =head2 gumbel
@@ -423,9 +404,7 @@ NoConvergence. Example: C<< my $x = gumbel(0, 1, $rng); >>.
 
 =head2 gumbel_f32
 
-Uses binary32 float inputs and calculations for L</gumbel>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</gumbel> for inputs, limits, return types, and errors.
 Example: C<< my $x = gumbel_f32(0, 1, $rng); >>.
 
 =head2 logistic
@@ -436,9 +415,7 @@ InvalidInput, NoValue, NoConvergence. Example: C<< my $x = logistic(0, 1, $rng);
 
 =head2 logistic_f32
 
-Uses binary32 float inputs and calculations for L</logistic>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</logistic> for inputs, limits, return types, and errors.
 Example: C<< my $x = logistic_f32(0, 1, $rng); >>.
 
 =head2 cauchy
@@ -449,9 +426,7 @@ NoValue, NoConvergence. Example: C<< my $x = cauchy(0, 1, $rng); >>.
 
 =head2 cauchy_f32
 
-Uses binary32 float inputs and calculations for L</cauchy>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</cauchy> for inputs, limits, return types, and errors.
 Example: C<< my $x = cauchy_f32(0, 1, $rng); >>.
 
 =head2 pareto
@@ -462,9 +437,7 @@ NoConvergence. Example: C<< my $x = pareto(2, 1, $rng); >>.
 
 =head2 pareto_f32
 
-Uses binary32 float inputs and calculations for L</pareto>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</pareto> for inputs, limits, return types, and errors.
 Example: C<< my $x = pareto_f32(2, 1, $rng); >>.
 
 =head2 standard_normal
@@ -474,9 +447,8 @@ Returns a finite Perl number. Errors: NoConvergence. Example: C<< my $z = standa
 
 =head2 standard_normal_f32
 
-Uses binary32 float inputs and calculations for L</standard_normal>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</standard_normal> for inputs, limits, return types, and
+errors.
 Example: C<< my $z = standard_normal_f32($rng); >>.
 
 =head2 normal
@@ -487,9 +459,7 @@ NoConvergence. Example: C<< my $x = normal(10, 2, $rng); >>.
 
 =head2 normal_f32
 
-Uses binary32 float inputs and calculations for L</normal>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</normal> for inputs, limits, return types, and errors.
 Example: C<< my $x = normal_f32(10, 2, $rng); >>.
 
 =head2 normal_tail
@@ -500,9 +470,7 @@ $rng); >>.
 
 =head2 normal_tail_f32
 
-Uses binary32 float inputs and calculations for L</normal_tail>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</normal_tail> for inputs, limits, return types, and errors.
 Example: C<< my $x = normal_tail_f32(2, $rng); >>.
 
 =head2 normal_truncated
@@ -514,9 +482,8 @@ normal_truncated(-1, 1, $rng); >>.
 
 =head2 normal_truncated_f32
 
-Uses binary32 float inputs and calculations for L</normal_truncated>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</normal_truncated> for inputs, limits, return types, and
+errors.
 Example: C<< my $x = normal_truncated_f32(-1, 1, $rng); >>.
 
 =head2 normal_between
@@ -528,9 +495,8 @@ Example: C<< my $x = normal_between(10, 2, 8, 12, $rng); >>.
 
 =head2 normal_between_f32
 
-Uses binary32 float inputs and calculations for L</normal_between>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</normal_between> for inputs, limits, return types, and
+errors.
 Example: C<< my $x = normal_between_f32(10, 2, 8, 12, $rng); >>.
 
 =head2 cholesky_lower
@@ -542,9 +508,8 @@ C<< my @lower = (0) x 4; cholesky_lower([1, 0, 0, 1], 2, \@lower); >>.
 
 =head2 cholesky_lower_f32
 
-Uses binary32 float inputs and calculations for L</cholesky_lower>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</cholesky_lower> for inputs, limits, return types, and
+errors.
 Example: C<< my @lower = (0) x 4; cholesky_lower_f32([1, 0, 0, 1], 2, \@lower); >>.
 
 =head2 multivariate_normal
@@ -556,9 +521,8 @@ fills out with mean + L*z. Errors: InvalidInput, NoValue, NoConvergence. Example
 
 =head2 multivariate_normal_f32
 
-Uses binary32 float inputs and calculations for L</multivariate_normal>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</multivariate_normal> for inputs, limits, return types, and
+errors.
 Example: C<< my @out = (0, 0); multivariate_normal_f32([0, 0], [1, 0, 0, 1], \@out, $rng); >>.
 
 =head2 unit_sphere
@@ -569,9 +533,7 @@ NoConvergence. Example: C<< my @out = (0) x 3; unit_sphere(\@out, $rng); >>.
 
 =head2 unit_sphere_f32
 
-Uses binary32 float inputs and calculations for L</unit_sphere>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</unit_sphere> for inputs, limits, return types, and errors.
 Example: C<< my @out = (0) x 3; unit_sphere_f32(\@out, $rng); >>.
 
 =head2 unit_ball
@@ -582,9 +544,7 @@ NoConvergence. Example: C<< my @out = (0) x 3; unit_ball(\@out, $rng); >>.
 
 =head2 unit_ball_f32
 
-Uses binary32 float inputs and calculations for L</unit_ball>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</unit_ball> for inputs, limits, return types, and errors.
 Example: C<< my @out = (0) x 3; unit_ball_f32(\@out, $rng); >>.
 
 =head2 gamma
@@ -594,9 +554,7 @@ Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = gamma(2, 3, $
 
 =head2 gamma_f32
 
-Uses binary32 float inputs and calculations for L</gamma>. The arguments, input limits, return type,
-and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</gamma> for inputs, limits, return types, and errors.
 Example: C<< my $x = gamma_f32(2, 3, $rng); >>.
 
 =head2 beta
@@ -606,9 +564,7 @@ InvalidInput, NoValue, NoConvergence. Example: C<< my $x = beta(2, 3, $rng); >>.
 
 =head2 beta_f32
 
-Uses binary32 float inputs and calculations for L</beta>. The arguments, input limits, return type,
-and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</beta> for inputs, limits, return types, and errors.
 Example: C<< my $x = beta_f32(2, 3, $rng); >>.
 
 =head2 chi_squared
@@ -618,9 +574,7 @@ number. Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = chi_s
 
 =head2 chi_squared_f32
 
-Uses binary32 float inputs and calculations for L</chi_squared>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</chi_squared> for inputs, limits, return types, and errors.
 Example: C<< my $x = chi_squared_f32(4, $rng); >>.
 
 =head2 student_t
@@ -630,9 +584,7 @@ Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = student_t(4, 
 
 =head2 student_t_f32
 
-Uses binary32 float inputs and calculations for L</student_t>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</student_t> for inputs, limits, return types, and errors.
 Example: C<< my $x = student_t_f32(4, $rng); >>.
 
 =head2 dirichlet
@@ -644,9 +596,7 @@ Errors: InvalidInput, NoValue, NoConvergence. Example: C<< my $x = dirichlet([2,
 
 =head2 dirichlet_f32
 
-Uses binary32 float inputs and calculations for L</dirichlet>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</dirichlet> for inputs, limits, return types, and errors.
 Example: C<< my $x = dirichlet_f32([2, 3], [0, 0], $rng); >>.
 
 =head2 fisher_f
@@ -657,9 +607,7 @@ $rng); >>.
 
 =head2 fisher_f_f32
 
-Uses binary32 float inputs and calculations for L</fisher_f>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</fisher_f> for inputs, limits, return types, and errors.
 Example: C<< my $x = fisher_f_f32(4, 6, $rng); >>.
 
 =head2 poisson
@@ -670,9 +618,7 @@ $rng); >>.
 
 =head2 poisson_f32
 
-Uses binary32 float inputs and calculations for L</poisson>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</poisson> for inputs, limits, return types, and errors.
 Example: C<< my $x = poisson_f32(3, $rng); >>.
 
 =head2 binomial
@@ -683,9 +629,7 @@ Example: C<< my $x = binomial(10, 0.25, $rng); >>.
 
 =head2 binomial_f32
 
-Uses binary32 float inputs and calculations for L</binomial>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</binomial> for inputs, limits, return types, and errors.
 Example: C<< my $x = binomial_f32(10, 0.25, $rng); >>.
 
 =head2 bernoulli
@@ -696,9 +640,7 @@ bernoulli(0.25, $rng); >>.
 
 =head2 bernoulli_f32
 
-Uses binary32 float inputs and calculations for L</bernoulli>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</bernoulli> for inputs, limits, return types, and errors.
 Example: C<< my $yes = bernoulli_f32(0.25, $rng); >>.
 
 =head2 bernoulli_ratio
@@ -710,9 +652,8 @@ $rng); >>.
 
 =head2 bernoulli_ratio_f32
 
-Calls the same integer function as L</bernoulli_ratio>. The arguments, input limits, return type,
-and errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</bernoulli_ratio> for inputs, limits, return types, and
+errors.
 Example: C<< my $yes = bernoulli_ratio_f32(1, 3, $rng); >>.
 
 =head2 geometric
@@ -722,9 +663,7 @@ integer. Errors: InvalidInput, NoValue. Example: C<< my $count = geometric(0.25,
 
 =head2 geometric_f32
 
-Uses binary32 float inputs and calculations for L</geometric>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</geometric> for inputs, limits, return types, and errors.
 Example: C<< my $count = geometric_f32(0.25, $rng); >>.
 
 =head2 hypergeometric
@@ -736,9 +675,8 @@ C<< my $count = hypergeometric(100, 30, 10, $rng); >>.
 
 =head2 hypergeometric_f32
 
-Calls the same integer function as L</hypergeometric>. The arguments, input limits, return type, and
-errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</hypergeometric> for inputs, limits, return types, and
+errors.
 Example: C<< my $count = hypergeometric_f32(100, 30, 10, $rng); >>.
 
 =head2 multinomial
@@ -750,9 +688,7 @@ Example: C<< my @out = (0, 0); multinomial(10, [1, 2], \@out, $rng); >>.
 
 =head2 multinomial_f32
 
-Uses binary32 float inputs and calculations for L</multinomial>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</multinomial> for inputs, limits, return types, and errors.
 Example: C<< my @out = (0, 0); multinomial_f32(10, [1, 2], \@out, $rng); >>.
 
 =head2 stratified
@@ -763,9 +699,7 @@ Example: C<< my @out = (0) x 4; stratified(\@out, $rng); >>.
 
 =head2 stratified_f32
 
-Uses binary32 float inputs and calculations for L</stratified>. The arguments, input limits, return
-type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</stratified> for inputs, limits, return types, and errors.
 Example: C<< my @out = (0) x 4; stratified_f32(\@out, $rng); >>.
 
 =head2 latin_hypercube
@@ -777,9 +711,8 @@ updates perm. Errors: InvalidInput, NoConvergence. Example: C<< my @out = (0) x 
 
 =head2 latin_hypercube_f32
 
-Uses binary32 float inputs and calculations for L</latin_hypercube>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</latin_hypercube> for inputs, limits, return types, and
+errors.
 Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_f32(3, \@out, \@perm, $rng); >>.
 
 =head2 latin_hypercube_centered
@@ -791,9 +724,8 @@ x 6; my @perm = (0) x 3; latin_hypercube_centered(3, \@out, \@perm, $rng); >>.
 
 =head2 latin_hypercube_centered_f32
 
-Uses binary32 float inputs and calculations for L</latin_hypercube_centered>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</latin_hypercube_centered> for inputs, limits, return types,
+and errors.
 Example: C<< my @out = (0) x 6; my @perm = (0) x 3; latin_hypercube_centered_f32(3, \@out, \@perm,
 $rng); >>.
 
@@ -805,9 +737,8 @@ InvalidInput. Example: C<< my @out = (0) x 8; jittered_grid(2, 2, \@out, $rng); 
 
 =head2 jittered_grid_f32
 
-Uses binary32 float inputs and calculations for L</jittered_grid>. The arguments, input limits,
-return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</jittered_grid> for inputs, limits, return types, and
+errors.
 Example: C<< my @out = (0) x 8; jittered_grid_f32(2, 2, \@out, $rng); >>.
 
 =head2 choose_sorted
@@ -818,9 +749,7 @@ C<< my @out = (0) x 4; choose_sorted(10, \@out, $rng); >>.
 
 =head2 choose_sorted_f32
 
-Calls the same integer function as L</choose_sorted>. The arguments, input limits, return type, and
-errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</choose_sorted> for inputs, limits, return types, and errors.
 Example: C<< my @out = (0) x 4; choose_sorted_f32(10, \@out, $rng); >>.
 
 =head2 reservoir_offer
@@ -832,9 +761,8 @@ reservoir_offer(\@items, \$seen, 1, $rng); >>.
 
 =head2 reservoir_offer_f32
 
-Calls the same integer function as L</reservoir_offer>. The arguments, input limits, return type,
-and errors are described there. Integer values keep their integer types.
-
+Calls the same integer function. See L</reservoir_offer> for inputs, limits, return types, and
+errors.
 Example: C<< my @items = (0) x 3; my $seen = 0; reservoir_offer_f32(\@items, \$seen, 1, $rng); >>.
 
 =head2 reservoir_skip_start
@@ -845,9 +773,8 @@ InvalidInput. Example: C<< my $w = reservoir_skip_start(3, $rng); >>.
 
 =head2 reservoir_skip_start_f32
 
-Uses binary32 float inputs and calculations for L</reservoir_skip_start>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</reservoir_skip_start> for inputs, limits, return types, and
+errors.
 Example: C<< my $w = reservoir_skip_start_f32(3, $rng); >>.
 
 =head2 reservoir_skip_next
@@ -859,9 +786,8 @@ my $w = 0.5; my ($skip, $slot) = reservoir_skip_next(3, \$w, $rng); >>.
 
 =head2 reservoir_skip_next_f32
 
-Uses binary32 float inputs and calculations for L</reservoir_skip_next>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</reservoir_skip_next> for inputs, limits, return types, and
+errors.
 Example: C<< my $w = 0.5; my ($skip, $slot) = reservoir_skip_next_f32(3, \$w, $rng); >>.
 
 =head2 weighted_reservoir_offer
@@ -874,9 +800,8 @@ weighted_reservoir_offer(\@items, \@keys, \$len, 1, 2, $rng); >>.
 
 =head2 weighted_reservoir_offer_f32
 
-Uses binary32 float inputs and calculations for L</weighted_reservoir_offer>. The arguments, input
-limits, return type, and errors are described there. Integer values keep their integer types.
-
+Uses binary32 float calculations. See L</weighted_reservoir_offer> for inputs, limits, return types,
+and errors.
 Example: C<< my @items = (0) x 3; my @keys = (0) x 3; my $len = 0;
 weighted_reservoir_offer_f32(\@items, \@keys, \$len, 1, 2, $rng); >>.
 
