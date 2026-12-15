@@ -194,6 +194,12 @@ is
       end loop;
       Ops.Decompose (Real'Scaling (1.0, Min_Exp), Sig, Ex);
       Assert (Sig = 1 and then Ex = Min_Exp, "smallest subnormal");
+      Assert
+        (Ops.Min (Ops.Nan_Value, 1.0) = 1.0
+         and then Ops.Max (Ops.Nan_Value, 1.0) = 1.0
+         and then Ops.Is_NaN (Ops.Min (1.0, Ops.Nan_Value))
+         and then Ops.Is_NaN (Ops.Max (1.0, Ops.Nan_Value)),
+         "Go NaN selection");
       Ops.Floor_To_U64 (2.75, Sig, Ok);
       Assert (Ok and then Sig = 2, "Go floor input");
    end Check_Go_Values;
@@ -279,6 +285,26 @@ is
          & Tab
          & "nan");
       Assert (Check_Row (Tbl, 1, Good, 2.0**(-52)) /= "", "exact route X");
+      Tbl.Rows.Replace_Element
+        (1,
+         "zero"
+         & Tab
+         & "case"
+         & Tab
+         & "-"
+         & Tab
+         & "-"
+         & Tab
+         & "inf"
+         & Tab
+         & "0"
+         & Tab
+         & "0"
+         & Tab
+         & "-");
+      Assert
+        (Check_Row (Tbl, 1, (Good.Err, Num ("inf")), 2.0**(-52)) = "",
+         "exact infinity bits");
       begin
          Seen := Count (Tbl, "absent", 2.0**(-52), Bad);
          Assert (Seen > 0, "unreachable missing rows");
@@ -332,11 +358,49 @@ is
       Assert (Bad > 0, "a constant 0 result fails");
    end Check_Table;
 
+   --  Given error rows, match both the kind and the invalid argument name.
+   procedure Check_Error_Rows is
+      use Ricemath_Sampling;
+      Tbl  : constant Table := Read ("tests/fixtures/values.tsv");
+      Seen : Natural := 0;
+   begin
+      for Row in 1 .. Row_Count (Tbl) loop
+         declare
+            Want : constant String := Field (Tbl, Row, Col (Tbl, "error"));
+            Got  : Outcome;
+         begin
+            if Want /= "-" then
+               Seen := Seen + 1;
+               if Want = "NoValue" then
+                  Got.Err := No_Value_Error ("test");
+               elsif Want = "NoConvergence" then
+                  Got.Err := No_Convergence_Error ("test");
+               else
+                  Got.Err := Invalid (Want (14 .. Want'Last), "test");
+               end if;
+               Assert
+                 (Check_Row (Tbl, Row, Got, 2.0**(-52)) = "",
+                  "expected error passes");
+               Got.Err := (Kind => Ok);
+               Assert
+                 (Check_Row (Tbl, Row, Got, 2.0**(-52)) /= "",
+                  "unexpected success fails");
+               Got.Err := Invalid ("wrong", "test");
+               Assert
+                 (Check_Row (Tbl, Row, Got, 2.0**(-52)) /= "",
+                  "wrong error fails");
+            end if;
+         end;
+      end loop;
+      Assert (Seen > 0, "error rows checked");
+   end Check_Error_Rows;
+
    --  Given both precisions, oracle rows pass and wrong results fail.
    procedure Test_Replay (T : in out Case_Class) is
       pragma Unreferenced (T);
    begin
       Check_Table ("tests/fixtures/values.tsv", 2.0**(-52));
       Check_Table ("tests/fixtures/values_f32.tsv", 2.0**(-23));
+      Check_Error_Rows;
    end Test_Replay;
 end Part2_Tests;

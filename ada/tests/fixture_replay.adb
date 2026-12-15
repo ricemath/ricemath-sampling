@@ -40,11 +40,14 @@ is
       end if;
       O := Num (F ("o"));
       Bound := Num (F ("k")) * (Eps * Num (F ("scale")));
-      if Bound <= 0.0 and then Bits (Y) /= Bits (O) then
-         return "route O: not exact";
+      if Bound <= 0.0 then
+         if Bits (Y) /= Bits (O) then
+            return "route O: not exact";
+         end if;
       elsif not (abs (Y - O) <= Bound) then
          return "route O: error above the bound";
-      elsif not Is_Absent (F ("x"))
+      end if;
+      if not Is_Absent (F ("x"))
         and then not (abs (Y - Num (F ("x")))
                       <= Bound + abs (Num (F ("x")) - O))
       then
