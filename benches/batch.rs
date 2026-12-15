@@ -54,7 +54,11 @@ fn main() {
     );
     let _ = writeln!(out, "| --- | --- | --- | --- | --- |");
     for n in [64_usize, 1_000, 100_000] {
-        let reps = if full { (20_000_000 / n).min(4_000_000) } else { 1 };
+        let reps = if full {
+            (20_000_000 / n).min(4_000_000)
+        } else {
+            1
+        };
         let w = words(n);
         let mut o = vec![0.0_f64; n];
 
@@ -72,7 +76,10 @@ fn main() {
         let v = time(n, reps, || {
             let _ = uniform_open_batch(black_box(&w), &mut o);
         });
-        let _ = writeln!(out, "| uniform_open_batch | {n} | {l:.2} ns | {s:.2} ns | {v:.2} ns |");
+        let _ = writeln!(
+            out,
+            "| uniform_open_batch | {n} | {l:.2} ns | {s:.2} ns | {v:.2} ns |"
+        );
 
         let l = time(n, reps, || {
             let _ = stratified::<f64, _>(&mut o, &mut Words(black_box(&w), 0));
@@ -85,6 +92,9 @@ fn main() {
         let v = time(n, reps, || {
             let _ = stratified_batch(black_box(&w), &mut o);
         });
-        let _ = writeln!(out, "| stratified_batch | {n} | {l:.2} ns | {s:.2} ns | {v:.2} ns |");
+        let _ = writeln!(
+            out,
+            "| stratified_batch | {n} | {l:.2} ns | {s:.2} ns | {v:.2} ns |"
+        );
     }
 }
