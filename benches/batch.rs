@@ -63,18 +63,20 @@ fn main() {
         let mut o = vec![0.0_f64; n];
 
         let l = time(n, reps, || {
-            for (x, &word) in o.iter_mut().zip(&w) {
-                *x = uniform_open::<f64>(black_box(word));
+            for (x, &word) in o.iter_mut().zip(black_box(&w)) {
+                *x = uniform_open::<f64>(word);
             }
             black_box(&o);
         });
         let s = with_scalar_kernel(|| {
             time(n, reps, || {
-                let _ = uniform_open_batch(black_box(&w), &mut o);
+                assert!(uniform_open_batch(black_box(&w), &mut o).is_ok());
+                black_box(&o);
             })
         });
         let v = time(n, reps, || {
-            let _ = uniform_open_batch(black_box(&w), &mut o);
+            assert!(uniform_open_batch(black_box(&w), &mut o).is_ok());
+            black_box(&o);
         });
         let _ = writeln!(
             out,
@@ -82,15 +84,18 @@ fn main() {
         );
 
         let l = time(n, reps, || {
-            let _ = stratified::<f64, _>(&mut o, &mut Words(black_box(&w), 0));
+            assert!(stratified::<f64, _>(&mut o, &mut Words(black_box(&w), 0)).is_ok());
+            black_box(&o);
         });
         let s = with_scalar_kernel(|| {
             time(n, reps, || {
-                let _ = stratified_batch(black_box(&w), &mut o);
+                assert!(stratified_batch(black_box(&w), &mut o).is_ok());
+                black_box(&o);
             })
         });
         let v = time(n, reps, || {
-            let _ = stratified_batch(black_box(&w), &mut o);
+            assert!(stratified_batch(black_box(&w), &mut o).is_ok());
+            black_box(&o);
         });
         let _ = writeln!(
             out,
