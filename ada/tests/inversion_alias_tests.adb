@@ -100,7 +100,7 @@ is
          Next  : Natural := 0;
       begin
          for I in S'Range loop
-            if S (I) = ',' or else I = S'Last then
+            if S /= "-" and then (S (I) = ',' or else I = S'Last) then
                Out_W (Next) :=
                  Unsigned_64'Value
                    (S (Pos .. (if S (I) = ',' then I - 1 else I)));
