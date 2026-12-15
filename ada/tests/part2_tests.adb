@@ -376,7 +376,8 @@ is
                elsif Want = "NoConvergence" then
                   Got.Err := No_Convergence_Error ("test");
                else
-                  Got.Err := Invalid (Want (14 .. Want'Last), "test");
+                  Got.Err :=
+                    Invalid (Want (Want'First + 13 .. Want'Last), "test");
                end if;
                Assert
                  (Check_Row (Tbl, Row, Got, 2.0**(-52)) = "",
