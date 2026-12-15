@@ -17,8 +17,7 @@ sub read_text {
     close $file;
     return $text;
 }
-my $dist   = File::Spec->rel2abs("$Bin/..");
-my $lib    = "$dist/lib";
+my $lib    = File::Spec->rel2abs("$Bin/../lib");
 my $source = read_text("$lib/Math/RiceMath/Sampling.pm");
 my ($pod)  = $source =~ /^__END__\s*$(.*)/msx;
 
@@ -59,11 +58,8 @@ my %entries = $pod =~ /^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|\z)/gmsx;
 like( $entries{$_} // q{}, qr/\b\Q$_\E\(/msx, "$_ has a call example" ) for @exports;
 
 my ($version) = $source =~ /our\s+\$VERSION\s*=\s*'v?([^']+)'/msx;
-like(
-    read_text("$dist/Changes"),
-    qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx,
-    'Changes exists and mentions the current version'
-);
+my $changes = read_text("$Bin/../Changes");
+like( $changes, qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx, 'Changes names the current version' );
 
 my ($synopsis) = $pod =~ /^=head1\s+SYNOPSIS\s*\n(.*?)(?=^=head1|\z)/msx;
 my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)([^\n]*)$/gmsx;
