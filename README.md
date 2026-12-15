@@ -60,7 +60,8 @@ impl RandomSource for Counter {
 }
 fn main() {
     let mut rng = Counter(1);
-    let height: f64 = normal(170.0, 8.0, &mut rng).unwrap(); // mean 170, spread 8
+    // mean 170, spread 8
+    let height: f64 = normal(170.0, 8.0, &mut rng).unwrap();
     println!("{height:.2}");
 }
 ```
@@ -226,7 +227,10 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
+pub fn uniform_below<R: RandomSource>(
+    n: u64,
+    rng: &mut R,
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
@@ -262,7 +266,10 @@ println!("{roll}");
 - **Call:**
 
 ```rust
-pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), Error>
+pub fn shuffle<V, R: RandomSource>(
+    items: &mut [V],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -298,7 +305,10 @@ The six functions of this group use inversion. They have the same errors: `Inval
 - **Call:**
 
 ```rust
-pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T, Error>
+pub fn exponential<T: Float, R: RandomSource>(
+    rate: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -313,7 +323,8 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
 ```rust
 use ricemath_sampling::exponential;
 let mut rng = Counter(1);
-let minutes: f64 = exponential(0.5, &mut rng).unwrap(); // 0.5 calls each minute
+// 0.5 calls each minute
+let minutes: f64 = exponential(0.5, &mut rng).unwrap();
 println!("{minutes:.4}");
 ```
 
@@ -329,7 +340,11 @@ println!("{minutes:.4}");
 - **Call:**
 
 ```rust
-pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn weibull<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -345,7 +360,8 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
 ```rust
 use ricemath_sampling::weibull;
 let mut rng = Counter(1);
-let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap(); // wear out, typical 1000 h
+// wear out, typical 1000 h
+let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap();
 println!("{hours:.2}");
 ```
 
@@ -361,7 +377,11 @@ println!("{hours:.2}");
 - **Call:**
 
 ```rust
-pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn gumbel<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -393,7 +413,11 @@ println!("{flood:.4}");
 - **Call:**
 
 ```rust
-pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn logistic<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -425,7 +449,11 @@ println!("{noise:.4}");
 - **Call:**
 
 ```rust
-pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn cauchy<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -457,7 +485,11 @@ println!("{outlier:.4}");
 - **Call:**
 
 ```rust
-pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn pareto<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -473,7 +505,8 @@ pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Res
 ```rust
 use ricemath_sampling::pareto;
 let mut rng = Counter(1);
-let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap(); // never below 100
+// never below 100
+let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap();
 println!("{size:.2}");
 ```
 
@@ -491,7 +524,9 @@ println!("{size:.2}");
 - **Call:**
 
 ```rust
-pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error>
+pub fn standard_normal<T: Float, R: RandomSource>(
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -521,7 +556,11 @@ println!("{z:.4}");
 - **Call:**
 
 ```rust
-pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &mut R) -> Result<T, Error>
+pub fn normal<T: Float, R: RandomSource>(
+    mean: T,
+    standard_deviation: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -537,7 +576,8 @@ pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &m
 ```rust
 use ricemath_sampling::normal;
 let mut rng = Counter(1);
-let error: f64 = normal(0.0, 0.5, &mut rng).unwrap(); // mean 0, spread 0.5
+// mean 0, spread 0.5
+let error: f64 = normal(0.0, 0.5, &mut rng).unwrap();
 println!("{error:.4}");
 ```
 
@@ -553,7 +593,10 @@ println!("{error:.4}");
 - **Call:**
 
 ```rust
-pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error>
+pub fn normal_tail<T: Float, R: RandomSource>(
+    a: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -586,7 +629,11 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn gamma<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -602,7 +649,8 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ```rust
 use ricemath_sampling::gamma;
 let mut rng = Counter(1);
-let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap(); // 3 steps of 2 minutes
+// 3 steps of 2 minutes
+let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap();
 println!("{minutes:.4}");
 ```
 
@@ -618,7 +666,11 @@ println!("{minutes:.4}");
 - **Call:**
 
 ```rust
-pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error>
+pub fn beta<T: Float, R: RandomSource>(
+    a: T,
+    b: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -650,7 +702,10 @@ println!("{rate:.4}");
 - **Call:**
 
 ```rust
-pub fn chi_squared<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
+pub fn chi_squared<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -681,7 +736,10 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn student_t<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
+pub fn student_t<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -714,7 +772,10 @@ println!("{t:.4}");
 - **Call:**
 
 ```rust
-pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error>
+pub fn bernoulli<T: Float, R: RandomSource>(
+    p: T,
+    rng: &mut R,
+) -> Result<bool, Error>
 ```
 
 - **Inputs:**
@@ -745,7 +806,11 @@ false
 - **Call:**
 
 ```rust
-pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &mut R) -> Result<bool, Error>
+pub fn bernoulli_ratio<R: RandomSource>(
+    numerator: u64,
+    denominator: u64,
+    rng: &mut R,
+) -> Result<bool, Error>
 ```
 
 - **Inputs:**
@@ -761,7 +826,8 @@ pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &
 ```rust
 use ricemath_sampling::bernoulli_ratio;
 let mut rng = Counter(1);
-let hit = bernoulli_ratio(3, 7, &mut rng).unwrap(); // true in 3 cases of 7
+// true in 3 cases of 7
+let hit = bernoulli_ratio(3, 7, &mut rng).unwrap();
 println!("{hit}");
 ```
 
@@ -777,7 +843,10 @@ false
 - **Call:**
 
 ```rust
-pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error>
+pub fn geometric<T: Float, R: RandomSource>(
+    p: T,
+    rng: &mut R,
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
@@ -792,7 +861,8 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 ```rust
 use ricemath_sampling::geometric;
 let mut rng = Counter(1);
-let failures = geometric(0.2_f64, &mut rng).unwrap(); // success in 1 try of 5
+// success in 1 try of 5
+let failures = geometric(0.2_f64, &mut rng).unwrap();
 println!("{failures}");
 ```
 
@@ -810,7 +880,12 @@ println!("{failures}");
 - **Call:**
 
 ```rust
-pub fn alias_build(weights: &[u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
+pub fn alias_build(
+    weights: &[u64],
+    threshold: &mut [u64],
+    alias: &mut [u32],
+    work: &mut [u32],
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
@@ -830,7 +905,12 @@ let weights = [1_u64, 2, 7];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
-let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+let total = alias_build(
+    &weights,
+    &mut threshold,
+    &mut alias,
+    &mut work,
+).unwrap();
 println!("total {total}, alias {alias:?}");
 ```
 
@@ -846,7 +926,12 @@ total 10, alias [2, 2, 2]
 - **Call:**
 
 ```rust
-pub fn alias_sample<R: RandomSource>(threshold: &[u64], alias: &[u32], total: u64, rng: &mut R) -> Result<usize, Error>
+pub fn alias_sample<R: RandomSource>(
+    threshold: &[u64],
+    alias: &[u32],
+    total: u64,
+    rng: &mut R,
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
@@ -867,7 +952,12 @@ let weights = [1_u64, 2, 7];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
-let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+let total = alias_build(
+    &weights,
+    &mut threshold,
+    &mut alias,
+    &mut work,
+).unwrap();
 let index = alias_sample(&threshold, &alias, total, &mut rng).unwrap();
 println!("{index}");
 ```
@@ -884,7 +974,11 @@ println!("{index}");
 - **Call:**
 
 ```rust
-pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error>
+pub fn choose_sorted<R: RandomSource>(
+    n: u64,
+    out: &mut [u64],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -917,7 +1011,12 @@ println!("{picked:?}");
 - **Call:**
 
 ```rust
-pub fn reservoir_offer<R: RandomSource>(items: &mut [u64], seen: &mut u64, item: u64, rng: &mut R) -> Result<(), Error>
+pub fn reservoir_offer<R: RandomSource>(
+    items: &mut [u64],
+    seen: &mut u64,
+    item: u64,
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -954,7 +1053,14 @@ println!("{sample:?} after {seen} items");
 - **Call:**
 
 ```rust
-pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(items: &mut [u64], keys: &mut [T], len: &mut usize, item: u64, weight: T, rng: &mut R) -> Result<(), Error>
+pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
+    items: &mut [u64],
+    keys: &mut [T],
+    len: &mut usize,
+    item: u64,
+    weight: T,
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -979,7 +1085,14 @@ let mut len = 0_usize;
 for item in 1_u32..=5 {
     let weight = f64::from(item); // a higher number counts more
     let item = u64::from(item);
-    weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
+    weighted_reservoir_offer(
+        &mut items,
+        &mut keys,
+        &mut len,
+        item,
+        weight,
+        &mut rng,
+    )
         .unwrap();
 }
 println!("{items:?} with {len} in use");
@@ -999,7 +1112,10 @@ println!("{items:?} with {len} in use");
 - **Call:**
 
 ```rust
-pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error>
+pub fn stratified<T: Float, R: RandomSource>(
+    out: &mut [T],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -1031,7 +1147,12 @@ println!("{points:.2?}");
 - **Call:**
 
 ```rust
-pub fn latin_hypercube<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+pub fn latin_hypercube<T: Float, R: RandomSource>(
+    n: usize,
+    out: &mut [T],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
