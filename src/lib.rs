@@ -56,6 +56,7 @@ mod float;
 pub mod tables;
 
 pub mod alias;
+pub mod batch;
 pub mod bernoulli;
 pub mod gamma;
 pub mod inversion;

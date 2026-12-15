@@ -6,14 +6,21 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsampling"
-version = "0.1.1"
+version = "0.1.2"
 description = "Reproducible random sampling for Python: normal, gamma, beta, reservoir and more, from your own random words."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["random", "sampling", "random numbers", "normal", "gamma", "beta", "shuffle", "reproducible", "statistics", "distributions"]
 classifiers = [
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",

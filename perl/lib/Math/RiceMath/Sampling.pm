@@ -7,7 +7,7 @@ use warnings;
 use Exporter                        qw(import);
 use Math::RiceMath::Sampling::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Loaded when this module runs, not when it compiles (a syntax check needs no FFI::Platypus).
 require Math::RiceMath::Sampling::FFI;

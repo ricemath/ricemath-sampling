@@ -9,7 +9,7 @@ use overload
     q{""}    => \&message,
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 my @KIND_CLASS = ( undef, qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError) );
 for my $suffix ( @KIND_CLASS[ 1 .. $#KIND_CLASS ], 'LibraryNotFound' ) {

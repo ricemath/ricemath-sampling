@@ -20,11 +20,10 @@ for my $position ( 0 .. $#FIELDS ) {
 
 package Math::RiceMath::Sampling::FFI;    ## no critic (Modules::ProhibitMultiplePackages) -- the detail buffer class sits beside its only user
 
-use File::Basename                  qw(dirname);
-use File::Spec                      ();
-use Math::RiceMath::Sampling::Error ();
+use Math::RiceMath::Sampling::Error   ();
+use Math::RiceMath::Sampling::Library ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Loaded when this module runs, not when it compiles: a syntax check needs no FFI::Platypus.
 require FFI::Platypus;
@@ -35,23 +34,7 @@ sub buffer_pointer {    ## no critic (Subroutines::RequireArgUnpacking) -- needs
     return ( FFI::Platypus::Buffer::scalar_to_buffer( $_[0] ) )[0];
 }
 
-sub library_path {
-    my $explicit  = $ENV{RICEMATH_SAMPLING_LIB};
-    my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $root      = File::Spec->catdir( dirname(__FILE__), ( File::Spec->updir ) x 5 );
-    my $built
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_sampling_capi.$extension" );
-    for my $path ( grep { defined && length } $explicit, $built ) {
-        return $path if -f $path;
-    }
-    Math::RiceMath::Sampling::Error::LibraryNotFound->throw(
-              reason => 'library not found: RICEMATH_SAMPLING_LIB='
-            . ( $explicit // '(unset)' )
-            . " or $built" );
-    return;
-}
-
-my $ffi = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
+my $ffi = FFI::Platypus->new( api => 2, lib => [ Math::RiceMath::Sampling::Library::find() ] );
 $ffi->type( '(opaque)->uint64' => 'next_u64' );
 my $kind_of      = $ffi->function( rm_sampling_error_kind      => ['sint32'] => 'sint32' );
 my $kind_name_of = $ffi->function( rm_sampling_error_kind_name => ['sint32'] => 'string' );
@@ -70,6 +53,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Sampling::FFI - Internal: finds the C library (C<RICEMATH_SAMPLING_LIB>, else C<target/release/libricemath_sampling_capi.so>) and binds it
+Math::RiceMath::Sampling::FFI - Internal: finds the C library (see Math::RiceMath::Sampling::Library) and binds it
 
 =cut

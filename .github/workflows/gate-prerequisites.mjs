@@ -468,29 +468,60 @@ test("a failing cargo package fails the step", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("the release workflow publishes by tag through trusted publishing only", () => {
+test("the release workflow publishes by tag with the organization token only", () => {
   // Given release.yml, when read, then its facts match the release plan.
   const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:/m);
   assert.equal((workflow.match(/^on:/gm) ?? []).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule/);
-  assert.doesNotMatch(workflow, /secrets\./);
-  assert.match(workflow, /never run/);
+  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  assert.doesNotMatch(workflow, /never run/);
   const publish = workflow.indexOf("\n  publish-crate:\n");
   assert.notEqual(publish, -1);
   const check = workflow.slice(0, publish);
   const job = workflow.slice(publish);
-  assert.doesNotMatch(check, /id-token/);
+  assert.doesNotMatch(check, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
   assert.match(job, /needs: check/);
   assert.match(job, /environment: crates-io/);
-  assert.match(job, /permissions:\n      contents: read\n      id-token: write/);
+  assert.match(job, /permissions:\n      contents: read\n    \S/);
   for (const line of workflow.split("\n").filter((l) => l.includes("uses:")))
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # v\S+$/);
-  assert.match(job, /crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(job, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal((job.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 2);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.match(job, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.equal((job.match(/if: steps\.exists\.outputs\.found == 'false'/g) ?? []).length, 1);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
+});
+
+test("the setup script provides every tool that the gate needs", () => {
+  // Given the gate tool list, when gate-setup.sh is read, then each tool has a provider.
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  const image = new Set("c++ cc g++ gcc node perl prove python3 cargo rustup go".split(" "));
+  const provider = {
+    "clang-tidy": "clang-tidy",
+    cppcheck: "CPPCHECK_VERSION=",
+    gofumpt: "gofumpt@",
+    goimports: "goimports@",
+    staticcheck: "staticcheck@",
+    "golangci-lint": "golangci-lint",
+    mh_lint: "miss_hit==",
+    mh_metric: "miss_hit==",
+    mh_style: "miss_hit==",
+    mkoctfile: "octave-dev",
+    octave: "octave",
+    perlcritic: "libperl-critic-perl",
+    perltidy: "perltidy",
+    ruff: "ruff==",
+    tsc: "typescript@",
+    wine: "wine",
+    "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  };
+  for (const name of tools) {
+    if (image.has(name)) continue;
+    assert.ok(provider[name], `no provider is listed for tool ${name}`);
+    assert.ok(setup.includes(provider[name]), `gate-setup.sh does not install tool ${name}`);
+  }
 });

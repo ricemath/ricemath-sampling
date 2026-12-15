@@ -1,27 +1,49 @@
-# Changelog
+# Release notes
 
-## Unreleased
+This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
-- Python package `python/ricemath_sampling` via ctypes, fixture replay, thread checks and a checked example in `docs/python.md` (not published, no wheel).
-- C library `capi/` (static and shared library, generated header `capi/include/ricemath_sampling.h`, every sampler in f64 and f32 with a caller random source and an optional error detail struct, not published).
-- WebAssembly module `wasm/` with the JavaScript wrapper `wasm/js/sampling.js`, `docs/wasm.md` and a Node example checked by the gate (not published).
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
-## 0.1.0 (not yet published)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new module `batch` with the batch functions `uniform_open_batch` and `stratified_batch`, and `batch_kernel`. Each lane has the same bits as the single function. A wrong slice length or a rejected call gives `BatchError`.
+- No change to the other functions or their results. The Python package has no batch functions.
 
-- Exact uniforms and permutations: `uniform_open`, `uniform_fine`, `uniform_below`, `shuffle`.
-- Two-sided deep-tail inversion: `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`.
-- Normal samples: `standard_normal`, `normal`, `normal_tail`, with a generated 256-layer ziggurat table.
+## JavaScript and TypeScript 0.1.1 (2026-12-12)
+
+- First release of the npm package `@ricemath/sampling`.
+- It runs the samplers of the library in a browser or in Node, as a WebAssembly module with a JavaScript wrapper.
+- Install it with `npm install @ricemath/sampling`. See [the page for JavaScript](wasm/js/README.md).
+
+## Python 0.1.1 (2026-12-10)
+
+- First release of the PyPI package `pyrmathsampling`.
+- It gives Python programs the samplers of the library, with checked inputs and the same results as the Rust crate.
+- Install it with `pip install pyrmathsampling`. See [the page for Python](python/README.md).
+
+## Rust 0.1.1 (2026-12-09)
+
+- Update of the crate `ricemath-sampling` on crates.io. The functions of 0.1.0 stay the same.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-sampling` on crates.io.
+
+- Exact uniform numbers and permutations: `uniform_open`, `uniform_fine`, `uniform_below`, `shuffle`.
+- Waiting times, lifetimes and heavy tails, with exact far tails: `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`.
+- Bell-curve numbers: `standard_normal`, `normal`, `normal_tail`.
 - Gamma family: `gamma`, `beta`, `chi_squared`, `student_t`.
-- Exact trials and geometric samples: `bernoulli`, `bernoulli_ratio`, `geometric`.
-- Integer-weight alias tables: `alias_build`, `alias_sample`.
-- Subsets and reservoirs: `choose_sorted`, `reservoir_offer`, `weighted_reservoir_offer`.
-- Stratified designs: `stratified`, `latin_hypercube`.
-- All 27 functions are available at the crate root and through their modules.
-- Caller-provided `RandomSource`, sealed `Float` for f32/f64, checked inputs and `Error`;
-  no allocation, no unsafe code, `no_std` support, and `libm` as the only dependency.
-- Specs and generated fixtures validate replay against route O (mpmath/Python integers),
-  route X (scipy/numpy where applicable), independent method checks, and properties.
-  [Validation report](docs/validation-report.json) records row counts, errors and measured agreement.
-- Offline gate checks fixtures, specs, lint standard v1, tests, docs and available no_std targets.
-- Release metadata and the [owner checklist](docs/release-checklist-0.1.md) prepare the first publish;
-  `publish = false` remains set. Nothing has been published.
+- Exact trials and counts: `bernoulli`, `bernoulli_ratio`, `geometric`.
+- Weighted choice with whole-number weights: `alias_build`, `alias_sample`.
+- Random subsets and streams: `choose_sorted`, `reservoir_offer`, `weighted_reservoir_offer`.
+- Evenly spread points: `stratified`, `latin_hypercube`.
+- All 27 functions are at the crate root and in their modules.
+- You give the random source. The library checks each input and reports a clear error.
+- It does not allocate memory, has no `unsafe` code, works with `no_std`, and uses only `libm`.
+- The [validation report](docs/validation-report.json) lists the checks of the results against independent methods.
+
+## Not in a package registry
+
+These parts are in this repository. You build them from a checkout.
+
+- Go: `go get` does not work yet. See [the page for Go](go/README.md).
+- C library, Perl, MATLAB and Octave, and Excel: see [the C page](docs/c-api.md), [Perl](docs/perl.md), [MATLAB and Octave](docs/matlab.md) and [Excel](docs/excel.md).
