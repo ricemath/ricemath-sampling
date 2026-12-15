@@ -33,10 +33,10 @@ is
    procedure Test_Bad_Rows (T : in out Case_Class) is
       pragma Unreferenced (T);
       Path : constant String := "target/ada/bad_fixture.tsv";
+      Dummy : Table;
 
       function Message (Text : String) return String is
          File  : Ada.Text_IO.File_Type;
-         Dummy : Table;
       begin
          Ada.Directories.Create_Path ("target/ada");
          Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
@@ -63,6 +63,17 @@ is
          "long row names line 2");
       Assert (Has (Message ("# none" & LF), "no header"), "no header");
       Assert (Has (Message ("a" & LF), "accepted"), "header only is a table");
+      Assert
+        (Message ("a" & Tab & "b" & LF & Tab & LF) = "accepted",
+         "empty fields accepted");
+      Assert (Field (Dummy, 1, 1) = "" and then Field (Dummy, 1, 2) = "",
+              "empty fields preserved");
+      Assert
+        (Message ("a" & Tab & "b" & Character'Val (13) & LF
+                  & "left" & Tab & "right" & Character'Val (13) & LF)
+         = "accepted", "CRLF accepted");
+      Assert (Col (Dummy, "b") = 2 and then Field (Dummy, 1, 2) = "right",
+              "CRLF matches Rust and Go");
    end Test_Bad_Rows;
 
    procedure Test_Num (T : in out Case_Class) is
@@ -219,6 +230,17 @@ is
       Go_Long;
    end Test_Helpers;
 
+   function Fields (Text : String) return String is
+      Result : String := Text;
+   begin
+      for C of Result loop
+         if C = '|' then
+            C := Tab;
+         end if;
+      end loop;
+      return Result;
+   end Fields;
+
    --  Given exact and route X rows, reject wrong bits and wrong route X values.
    procedure Test_Replay_Edges (T : in out Case_Class) is
       pragma Unreferenced (T);
@@ -234,74 +256,12 @@ is
       Bad, Seen : Natural;
       Raised    : Boolean := False;
    begin
-      Tbl.Header.Append
-        ("function"
-         & Tab
-         & "variant"
-         & Tab
-         & "args"
-         & Tab
-         & "error"
-         & Tab
-         & "o"
-         & Tab
-         & "scale"
-         & Tab
-         & "k"
-         & Tab
-         & "x");
-      Tbl.Rows.Append
-        ("zero"
-         & Tab
-         & "case"
-         & Tab
-         & "-"
-         & Tab
-         & "-"
-         & Tab
-         & "-0.0"
-         & Tab
-         & "0"
-         & Tab
-         & "0"
-         & Tab
-         & "-");
+      Tbl.Header.Append (Fields ("function|variant|args|error|o|scale|k|x"));
+      Tbl.Rows.Append (Fields ("zero|case|-|-|-0.0|0|0|-"));
       Assert (Check_Row (Tbl, 1, Good, 2.0**(-52)) /= "", "signed zero bits");
-      Tbl.Rows.Replace_Element
-        (1,
-         "zero"
-         & Tab
-         & "case"
-         & Tab
-         & "-"
-         & Tab
-         & "-"
-         & Tab
-         & "0"
-         & Tab
-         & "0"
-         & Tab
-         & "0"
-         & Tab
-         & "nan");
+      Tbl.Rows.Replace_Element (1, Fields ("zero|case|-|-|0|0|0|nan"));
       Assert (Check_Row (Tbl, 1, Good, 2.0**(-52)) /= "", "exact route X");
-      Tbl.Rows.Replace_Element
-        (1,
-         "zero"
-         & Tab
-         & "case"
-         & Tab
-         & "-"
-         & Tab
-         & "-"
-         & Tab
-         & "inf"
-         & Tab
-         & "0"
-         & Tab
-         & "0"
-         & Tab
-         & "-");
+      Tbl.Rows.Replace_Element (1, Fields ("zero|case|-|-|inf|0|0|-"));
       Assert
         (Check_Row (Tbl, 1, (Good.Err, Num ("inf")), 2.0**(-52)) = "",
          "exact infinity bits");
