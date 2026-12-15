@@ -7,6 +7,7 @@ with AUnit.Test_Suites;
 with Part2_Tests;
 with Uniform_Tests;
 with Inversion_Alias_Tests;
+with Normal_Gamma_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
 procedure Test_Main is
@@ -117,6 +118,8 @@ procedure Test_Main is
       Register_Routine (T, Uniform_Tests.Test_All'Access, "Uniform");
       Register_Routine
         (T, Inversion_Alias_Tests.Test_All'Access, "Inversion and alias");
+      Register_Routine
+        (T, Normal_Gamma_Tests.Test_All'Access, "Normal and gamma");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine
