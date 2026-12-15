@@ -81,14 +81,12 @@ is
                Name   : constant String := F ("function");
                V      : constant String := F ("variant");
                Want   : constant String := F ("o");
+               Mix    : constant Boolean := Name = "splitmix64";
                Actual : Unbounded_String;
                N      : Natural := 0;
                Vals   : Items (0 .. 99);
             begin
-               if Name = "uniform_below"
-                 or else Name = "shuffle"
-                 or else Name = "splitmix64"
-               then
+               if Name in "uniform_below" | "shuffle" | "splitmix64" then
                   Seen := Seen + 1;
                   R := (State => Segment (V, 's'), others => <>);
                   if Name = "uniform_below" then
@@ -108,15 +106,9 @@ is
                            V);
                      end if;
                   else
-                     N :=
-                       (if Name = "splitmix64"
-                        then 4
-                        else Natural'Value (F ("args")));
+                     N := (if Mix then 4 else Natural'Value (F ("args")));
                      for I in 0 .. N - 1 loop
-                        Vals (I) :=
-                          (if Name = "splitmix64"
-                           then Next_U64 (R)
-                           else Word (I));
+                        Vals (I) := (if Mix then Next_U64 (R) else Word (I));
                      end loop;
                      if Name = "shuffle" then
                         Shuffle (Vals (0 .. N - 1), R, B.Err);
@@ -152,11 +144,9 @@ is
             "check before draw");
          B := U.Uniform_Below (3, R);
          Assert
-           (B.Err.Kind = No_Convergence and then R.Calls = 64,
-            "rejection limit");
-         Assert
            (Display (B.Err)
-            = "no convergence: uniform_below: every word was rejected",
+            = "no convergence: uniform_below: every word was rejected"
+            and then R.Calls = 64,
             "rejection text");
          R.Calls := 0;
          X := U.Uniform_Fine (R);
@@ -239,9 +229,8 @@ is
             Assert
               (B.Err.Kind = Ok
                and then V (10) + V (11) + V (12) = 3
-               and then V (10) /= V (11)
-               and then V (11) /= V (12)
-               and then V (10) /= V (12),
+               and then V (10) * V (11) * V (12) = 0
+               and then V (10)**2 + V (11)**2 + V (12)**2 = 5,
                "permutation");
             Seen (Natural (3 * V (10) + V (11))) :=
               Seen (Natural (3 * V (10) + V (11))) + 1;
@@ -263,7 +252,6 @@ is
          Seen :=
            Replay (Tbl, "uniform_fine", 2.0**(1 - Real'Machine_Mantissa), Bad);
          Assert (Seen = 29 and then Bad = 0, "fine fixture replay");
-
          Integers;
          Errors;
          Properties;
