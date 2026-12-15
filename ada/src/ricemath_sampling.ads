@@ -1,5 +1,6 @@
 --  Ricemath_Sampling: version, error values and the shared constants.
 --  The error texts equal the Display texts of src/error.rs.
+
 package Ricemath_Sampling
   with SPARK_Mode => On
 is
