@@ -180,6 +180,7 @@ is
          Err   : Error := (Kind => Ok);
          Text  : String (1 .. 4096);
          Last  : Natural := 0;
+         Drawn  : Natural := 0;
       begin
          if Name = "choose_sorted" then
             declare
@@ -221,6 +222,7 @@ is
                P : Sub.U64_Array (0 .. K - 1);
             begin
                for J in 1 .. C loop
+                  Drawn := R.Calls;
                   W.Weighted_Reservoir_Offer
                     (X, Y, L, Unsigned_64 (J - 1),
                      Real (Num (Item (Args, J))), R, Err);
@@ -241,7 +243,7 @@ is
          if Want = "-" then
             Check_Row (Name, V, Args, Value, Text (1 .. Last));
          else
-            Assert (R.Calls = 0, "an error drew a word: " & V);
+            Assert (R.Calls = Drawn, "an error drew a word: " & V);
          end if;
       end Row;
 
