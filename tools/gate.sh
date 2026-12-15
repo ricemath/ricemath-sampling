@@ -5,6 +5,9 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 REPO_ROOT=$PWD
@@ -27,11 +30,12 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
+gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -319,33 +323,19 @@ rm -rf "$go_tmp"
 
 ADA_BUILD="$PWD/target/ada"
 ada_before=$(git status --porcelain -- ada)
-ada_tool() {
-  if command -v "$1" >/dev/null 2>&1; then return 0; fi
-  printf 'SKIPPED: %s\n' "$1"
-  return 1
-}
 step "Ada: build with warnings as errors (ada/)"
-if ada_tool gprbuild; then
-  mkdir -p "$ADA_BUILD"
-  gprbuild -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
-fi
+mkdir -p "$ADA_BUILD"
+gprbuild -q -p -j2 -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
 step "Ada: gnatformat --check"
-if ada_tool gnatformat; then
-  gnatformat --check -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
-fi
+gnatformat --check -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+gnatformat --check --no-subprojects -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
 step "Ada: gnatcheck"
-if ada_tool gnatcheck; then
-  gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=ada/gnatcheck.rules
-fi
+gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove, level 2, silver"
-if ada_tool gnatprove; then
-  gnatprove -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error -j2
-fi
+gnatprove -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error --checks-as-errors=on -j2
 step "Ada: AUnit tests (Float and Long_Float)"
-if ada_tool gprbuild; then
-  gprbuild -q -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
-  "$ADA_BUILD/test_main"
-fi
+gprbuild -q -p -j2 -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+"$ADA_BUILD/test_main"
 [ "$(git status --porcelain -- ada)" = "$ada_before" ] || fail "the Ada steps changed files under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
