@@ -44,7 +44,8 @@
 //! let u: f64 = uniform_fine(&mut rng);
 //! assert!(u > 0.0 && u < 1.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -105,3 +106,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(feature = "simd")]
+#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]
+mod simd;

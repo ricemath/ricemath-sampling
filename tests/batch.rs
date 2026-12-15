@@ -103,6 +103,7 @@ fn empty_stratified_has_the_scalar_error() {
 }
 
 #[test]
+#[cfg(not(all(feature = "simd", feature = "std", target_arch = "x86_64")))]
 fn the_kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }

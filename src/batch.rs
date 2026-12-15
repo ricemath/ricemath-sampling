@@ -41,7 +41,7 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel in use: `"scalar"`.
+/// The name of the selected kernel: `"scalar"` or `"avx2"`.
 ///
 /// # Usage
 ///
@@ -50,14 +50,16 @@ impl core::error::Error for BatchError {}
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_sampling::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_sampling::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
 ///
 /// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() { return "avx2"; }
     kernel::NAME
 }
 
@@ -161,4 +163,12 @@ pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), Ba
         first += u32::try_from(o.len()).unwrap_or(0);
     }
     Ok(())
+}
+
+#[cfg(all(feature = "simd", feature = "std"))]
+/// Run a closure with scalar batch kernels on this thread. Nesting is supported.
+///
+/// This hook allows callers to check the reference path.
+pub fn with_scalar_kernel<R>(f: impl FnOnce() -> R) -> R {
+    crate::simd::with_scalar(f)
 }
