@@ -140,6 +140,13 @@ is
            "normal result is not finite");
    end Normal;
 
+   function Uniform_Proposal
+     (Lo, Hi : Real; Shifted : Boolean; R : in out U.Random_Source'Class)
+      return Result;
+
+   function Truncated_Core
+     (Lo, Hi : Real; R : in out U.Random_Source'Class) return Result;
+
    --  Uniform proposal on [Lo, Hi]; the log ratio is (Lo2 - z*z)/2 when
    --  Shifted, else -z*z/2.
    function Uniform_Proposal

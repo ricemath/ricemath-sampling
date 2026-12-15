@@ -4,6 +4,7 @@ with AUnit.Assertions;      use AUnit.Assertions;
 with Fixture_Reader;        use Fixture_Reader;
 with Fixture_Replay;        use Fixture_Replay;
 with Ricemath_Sampling;     use Ricemath_Sampling;
+with Ricemath_Sampling.Float_Ops;
 with Ricemath_Sampling.Uniform;
 with Ricemath_Sampling.Normal;
 with Ricemath_Sampling.Gamma;
@@ -17,6 +18,7 @@ is
       procedure Run (Path : String);
    end Checks;
    package body Checks is
+      package Ops is new Ricemath_Sampling.Float_Ops (Real);
       package U is new Ricemath_Sampling.Uniform (Real);
       package N is new Ricemath_Sampling.Normal (Real, U);
       package G is new Ricemath_Sampling.Gamma (Real, U, N);
@@ -87,7 +89,7 @@ is
       --  Ports of the checks-before-draws and error texts of src/.
       procedure Checks_Before_Draws is
          Zero : Source;
-         Huge : constant Real := Real'Last;
+         Huge : constant Real := Ops.Infinity;
          Out2 : G.Real_Array (0 .. 1);
          Err  : Error;
          Res  : N.Result;
@@ -103,7 +105,7 @@ is
          Assert
            (Display (Res.Err) = "invalid input upper: must be above lower",
             "truncated order");
-         Res := N.Normal_Between (Huge * 2.0, 1.0, 0.0, 1.0, Zero);
+         Res := N.Normal_Between (Huge, 1.0, 0.0, 1.0, Zero);
          Assert (Image (Res.Err.Name) = "mean", "between mean");
          Res := G.Gamma (0.0, 1.0, Zero);
          Assert
