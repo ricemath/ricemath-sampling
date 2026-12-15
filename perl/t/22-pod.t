@@ -22,14 +22,12 @@ my $source = read_text("$lib/Math/RiceMath/Sampling.pm");
 my ($pod)  = $source =~ /^__END__\s*$(.*)/msx;
 
 find(
-    {   no_chdir => 1,
-        wanted   => sub {
-            return if !-f $File::Find::name || !/[.]pm\z/msx;
-            my $checker = Pod::Checker->new( -warnings => 2 );
-            $checker->parse_from_file( $File::Find::name, File::Spec->devnull );
-            is( $checker->num_errors + $checker->num_warnings,
-                0, "$File::Find::name has no POD errors or warnings" );
-        }
+    sub {
+        return if !-f $File::Find::name || !/[.]pm\z/msx;
+        my $checker = Pod::Checker->new( -warnings => 2 );
+        $checker->parse_from_file( $File::Find::name, File::Spec->devnull );
+        is( $checker->num_errors + $checker->num_warnings,
+            0, "$File::Find::name has no POD errors or warnings" );
     },
     $lib
 );
