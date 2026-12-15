@@ -76,10 +76,11 @@ ok( @exports > 2, 'public function inventory is nonempty' );
 my %entries;
 while ( $pod =~ /^=head2\s+([^\n]+)\n(.*?)(?=^=head[12]|\z)/gmsx ) {
     my ( $names, $body ) = ( $1, $2 );
-    $entries{$_} = $body for split /,\s*/msx, $names;
+    $entries{$names} = $body;
 }
 for my $name (@exports) {
-    ok( defined $entries{$name} && $entries{$name} =~ /\S/msx, "$name has a documented head2" );
+    ok( defined $entries{$name} && $entries{$name} =~ /\S/msx, "$name has its own documented head2" );
+    like( $entries{$name} // q{}, qr/\b\Q$name\E\(/msx, "$name has a call example" );
 }
 
 # Given the release, when Changes is read, then it names the current version.
