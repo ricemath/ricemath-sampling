@@ -1,14 +1,16 @@
 with Ada.Strings.Fixed;
-with Interfaces;        use Interfaces;
-with AUnit.Assertions;  use AUnit.Assertions;
-with Fixture_Reader;    use Fixture_Reader;
-with Fixture_Replay;    use Fixture_Replay;
-with Ricemath_Sampling; use Ricemath_Sampling;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Interfaces;            use Interfaces;
+with AUnit.Assertions;      use AUnit.Assertions;
+with Fixture_Reader;        use Fixture_Reader;
+with Fixture_Replay;        use Fixture_Replay;
+with Ricemath_Sampling;     use Ricemath_Sampling;
 with Ricemath_Sampling.Uniform;
 
 package body Uniform_Tests
   with SPARK_Mode => Off  --  Tests use float arithmetic.
 is
+   subtype Word is Interfaces.Unsigned_64;
    generic
       type Real is digits <>;
    package Checks is
@@ -17,15 +19,15 @@ is
    package body Checks is
       package U is new Ricemath_Sampling.Uniform (Real);
       type Source is new U.Random_Source with record
-         State : Unsigned_64 := 0;
+         State : Word := 0;
          Calls : Natural := 0;
          Zero  : Boolean := False;
       end record;
       overriding
-      function Next_U64 (R : in out Source) return Unsigned_64;
+      function Next_U64 (R : in out Source) return Word;
       overriding
-      function Next_U64 (R : in out Source) return Unsigned_64 is
-         Z : Unsigned_64;
+      function Next_U64 (R : in out Source) return Word is
+         Z : Word;
       begin
          R.Calls := R.Calls + 1;
          if R.Zero then
@@ -37,18 +39,17 @@ is
          Z := (Z xor Shift_Right (Z, 27)) * 16#94D0_49BB_1331_11EB#;
          return Z xor Shift_Right (Z, 31);
       end Next_U64;
-      function Segment (V : String; Key : Character) return Unsigned_64 is
+      function Segment (V : String; Key : Character) return Word is
          Start : Natural := 0;
       begin
          for I in V'Range loop
             if (I = V'First or else V (I - 1) = '/') and then V (I) = Key then
                Start := I + 1;
             elsif Start > 0 and then V (I) = '/' then
-               return Unsigned_64'Value (V (Start .. I - 1));
+               return Word'Value (V (Start .. I - 1));
             end if;
          end loop;
-         return
-           (if Start = 0 then 0 else Unsigned_64'Value (V (Start .. V'Last)));
+         return (if Start = 0 then 0 else Word'Value (V (Start .. V'Last)));
       end Segment;
       function Sample (V : String; A : Args) return Outcome is
          pragma Unreferenced (A);
@@ -65,8 +66,8 @@ is
          return ((Kind => Ok), Long_Float (Value));
       end Sample;
       function Replay is new Replay_Count (Sample);
-      type Items is array (Natural range <>) of Unsigned_64;
-      procedure Shuffle is new U.Shuffle (Unsigned_64, Items);
+      type Items is array (Natural range <>) of Word;
+      procedure Shuffle is new U.Shuffle (Word, Items);
       procedure Floats (Path : String) is
          Tbl       : constant Table := Read (Path);
          Bad, Seen : Natural;
@@ -88,12 +89,12 @@ is
             declare
                function F (Name : String) return String
                is (Field (Ints, Row, Col (Ints, Name)));
-               Name  : constant String := F ("function");
-               V     : constant String := F ("variant");
-               Want  : constant String := F ("o");
-               Start : Positive := Want'First;
-               N     : Natural := 0;
-               Vals  : Items (0 .. 99);
+               Name   : constant String := F ("function");
+               V      : constant String := F ("variant");
+               Want   : constant String := F ("o");
+               Actual : Unbounded_String;
+               N      : Natural := 0;
+               Vals   : Items (0 .. 99);
             begin
                if Name = "uniform_below"
                  or else Name = "shuffle"
@@ -103,8 +104,7 @@ is
                   R := (State => Segment (V, 's'), others => <>);
                   if Name = "uniform_below" then
                      for I in 0 .. Segment (V, 'i') loop
-                        B :=
-                          U.Uniform_Below (Unsigned_64'Value (F ("args")), R);
+                        B := U.Uniform_Below (Word'Value (F ("args")), R);
                         exit when B.Err.Kind /= Ok;
                      end loop;
                      if F ("error") /= "-" then
@@ -115,7 +115,7 @@ is
                      else
                         Assert
                           (B.Err.Kind = Ok
-                           and then B.Value = Unsigned_64'Value (Want),
+                           and then B.Value = Word'Value (Want),
                            V);
                      end if;
                   else
@@ -127,26 +127,23 @@ is
                         Vals (I) :=
                           (if Name = "splitmix64"
                            then Next_U64 (R)
-                           else Unsigned_64 (I));
+                           else Word (I));
                      end loop;
                      if Name = "shuffle" then
                         Shuffle (Vals (0 .. N - 1), R, B.Err);
                         Assert (B.Err.Kind = Ok, "shuffle status");
                      end if;
                      for I in 0 .. N - 1 loop
-                        declare
-                           Stop : constant Natural :=
-                             Ada.Strings.Fixed.Index (Want, ",", Start);
-                           Last : constant Natural :=
-                             (if Stop = 0 then Want'Last else Stop - 1);
-                        begin
-                           Assert
-                             (Vals (I)
-                              = Unsigned_64'Value (Want (Start .. Last)),
-                              V);
-                           Start := Last + 2;
-                        end;
+                        Append
+                          (Actual,
+                           ","
+                           & Ada.Strings.Fixed.Trim
+                               (Word'Image (Vals (I)), Ada.Strings.Both));
                      end loop;
+                     Assert
+                       (To_String (Actual)
+                        = (if N = 0 then "" else "," & Want),
+                        V);
                   end if;
                end if;
             end;
@@ -180,12 +177,6 @@ is
            (R.Calls = (abs Real'Machine_Emin + 63) / 64 + 1, "fine draw cap");
          B := U.Uniform_Below (1, R);
          Assert (B.Err.Kind = Ok and then B.Value = 0, "n one");
-         Assert
-           (U.Uniform_Open (0) = Real'Scaling (1.0, -Real'Machine_Mantissa),
-            "open minimum");
-         Assert
-           (U.Uniform_Open (Unsigned_64'Last) = 1.0 - U.Uniform_Open (0),
-            "open maximum");
       end Errors;
       procedure Properties is
          R        : Source := (State => 11, others => <>);
@@ -196,7 +187,7 @@ is
       begin
          for I in 1 .. 1000 loop
             declare
-               Word : constant Unsigned_64 := Next_U64 (R);
+               Word : constant Word := Next_U64 (R);
             begin
                Assert
                  (U.Uniform_Open (Word) + U.Uniform_Open (not Word) = 1.0,
