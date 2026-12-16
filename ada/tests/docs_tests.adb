@@ -7,7 +7,7 @@ with Sampling_Example;
 package body Docs_Tests is
    package Line_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
-   use type Line_Vectors.Vector;
+   use type Ada.Containers.Count_Type;
 
    Doc_Path   : constant String := "docs/ada.md";
    Alire_Path : constant String := "ada/alire.toml";
@@ -46,17 +46,23 @@ package body Docs_Tests is
    function Has (Line, Part : String) return Boolean
    is (Ada.Strings.Fixed.Index (Line, Part) > 0);
 
+   Function_Key  : aliased constant String := "   function ";
+   Procedure_Key : aliased constant String := "   procedure ";
+
+   Call_Mark    : aliased constant String := "**Ada call";
+   Units_Mark   : aliased constant String := "**Units:**";
+   Errors_Mark  : aliased constant String := "**It fails when:**";
+   Example_Mark : aliased constant String := "**Example:**";
+
    --  The name after "   function " or "   procedure ", or "".
    function Subprogram_Name (Line : String) return String is
-      Keys : constant array (1 .. 2) of Package_Name :=
-        ["   function         ", "   procedure        "];
+      Keys : constant array (1 .. 2) of access constant String :=
+        [Function_Key'Access, Procedure_Key'Access];
    begin
       for K of Keys loop
-         if Starts (Line, Ada.Strings.Fixed.Trim (K, Ada.Strings.Right)) then
+         if Starts (Line, K.all) then
             declare
-               Key   : constant String :=
-                 Ada.Strings.Fixed.Trim (K, Ada.Strings.Right) & " ";
-               First : constant Positive := Line'First + Key'Length;
+               First : constant Positive := Line'First + K'Length;
                Last  : Natural := First;
             begin
                while Last <= Line'Last
@@ -77,10 +83,10 @@ package body Docs_Tests is
       Start   : Natural := 0;
       Found   : array (1 .. 4) of Boolean := [others => False];
       Marks   : constant array (1 .. 4) of access constant String :=
-        [new String'("**Ada call"),
-         new String'("**Units:**"),
-         new String'("**It fails when:**"),
-         new String'("**Example:**")];
+        [Call_Mark'Access,
+         Units_Mark'Access,
+         Errors_Mark'Access,
+         Example_Mark'Access];
    begin
       for I in Doc.First_Index .. Doc.Last_Index loop
          if Doc (I) = Heading then
