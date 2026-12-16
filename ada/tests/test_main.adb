@@ -10,6 +10,7 @@ with Inversion_Alias_Tests;
 with Normal_Gamma_Tests;
 with Bernoulli_Tests;
 with Stratified_Subset_Tests;
+with Docs_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
 
 procedure Test_Main is
@@ -132,6 +133,13 @@ procedure Test_Main is
         (T,
          Stratified_Subset_Tests.Test_Properties'Access,
          "Part 8 properties");
+      Register_Routine
+        (T,
+         Docs_Tests.Test_Functions_Documented'Access,
+         "Every function is in docs/ada.md");
+      Register_Routine (T, Docs_Tests.Test_Alire'Access, "Alire fields");
+      Register_Routine
+        (T, Docs_Tests.Test_Example'Access, "Example equals docs/ada.md");
       Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine

@@ -14,12 +14,6 @@ Under construction. The package for R will calculate random numbers and samples 
 
 Under construction. The package for Java will give Java programs the same random samplers, such as normal, gamma and weighted choice. Today, use the [C page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) or the [Rust page](https://github.com/ricemath/ricemath-sampling/blob/main/README.md).
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package for Ada will give Ada programs the same random samplers, with checked inputs. Today, use the [C page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md).
-
 <a id="kotlin"></a>
 
 ## Kotlin
