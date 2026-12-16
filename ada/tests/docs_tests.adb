@@ -52,8 +52,7 @@ package body Docs_Tests is
         ["   function         ", "   procedure        "];
    begin
       for K of Keys loop
-         if Starts (Line, Ada.Strings.Fixed.Trim (K, Ada.Strings.Right))
-         then
+         if Starts (Line, Ada.Strings.Fixed.Trim (K, Ada.Strings.Right)) then
             declare
                Key   : constant String :=
                  Ada.Strings.Fixed.Trim (K, Ada.Strings.Right) & " ";
@@ -160,13 +159,11 @@ package body Docs_Tests is
       Assert
         (Starts (Value_Of ("long-description"), """"),
          "long-description is not text");
-      Assert
-        (Value_Of ("name") = """ricemath_sampling""", "name");
+      Assert (Value_Of ("name") = """ricemath_sampling""", "name");
       Assert
         (Value_Of ("website") = """https://ricemath.com/sampling""",
          "website");
-      Assert
-        (Value_Of ("authors") = "[""Kevin J. Rice""]", "authors");
+      Assert (Value_Of ("authors") = "[""Kevin J. Rice""]", "authors");
       Assert
         (Value_Of ("maintainers") = "[""Kevin J. Rice <info@ricemath.com>""]",
          "maintainers");
