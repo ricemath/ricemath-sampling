@@ -1381,7 +1381,7 @@ Output:
 <!-- ada-example-output -->
 ```text
 uniform_open 0.250000
-normal 13.175502 X
+normal 13.175502
 stratified 0.059017
 stratified 0.463525
 stratified 0.618034
