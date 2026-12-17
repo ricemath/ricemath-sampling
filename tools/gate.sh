@@ -5,6 +5,10 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 REPO_ROOT=$PWD
@@ -27,11 +31,12 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
+gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -46,7 +51,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/gate-aarch64.mjs
 
 step "workflow actions are pinned by full commit hash"
 shopt -s nullglob
@@ -219,6 +224,33 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: lint, batch equality, and no_std scalar fallback"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+
+step "ARM64 SIMD: required tools and target"
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  if command -v qemu-aarch64-static >/dev/null 2>&1; then
+    QEMU_AARCH64=qemu-aarch64-static
+  fi
+fi
+for tool in "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+
+step "ARM64 SIMD: clippy and batch equality under NEON"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -289,6 +321,23 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
   && test "$(go list -m)" = ricemath.com/sampling \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$go_tmp"
+
+ADA_BUILD="$PWD/target/ada"
+ada_before=$(git status --porcelain -- ada)
+step "Ada: build with warnings as errors (ada/)"
+mkdir -p "$ADA_BUILD"
+gprbuild -q -p -j2 -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+gnatformat --check --no-subprojects -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove, level 2, silver"
+gnatprove -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error --checks-as-errors=on -j2
+step "Ada: AUnit tests (Float and Long_Float)"
+gprbuild -q -p -j2 -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
+"$ADA_BUILD/test_main"
+[ "$(git status --porcelain -- ada)" = "$ada_before" ] || fail "the Ada steps changed files under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sampling-wasm

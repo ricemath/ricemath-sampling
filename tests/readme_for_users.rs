@@ -110,7 +110,6 @@ fn each_function_has_a_full_section() {
             "- **In plain words:** ",
             "- **Call:**",
             "- **Inputs:**",
-            "| Name | Type | Unit | Meaning | Limits |",
             "- **Result:**",
             "- **Errors:**",
             "- **Example:**",

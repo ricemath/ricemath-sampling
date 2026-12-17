@@ -7,6 +7,8 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
 - Rust: new module `batch` with the batch functions `uniform_open_batch` and `stratified_batch`, and `batch_kernel`. Each lane has the same bits as the single function. A wrong slice length or a rejected call gives `BatchError`.
 - No change to the other functions or their results. The Python package has no batch functions.
+- Optional `simd` feature: AVX2 batch kernels use runtime detection with `std`. ARM64 builds use NEON, also without `std`. Other builds use scalar kernels. Each lane keeps the scalar bits.
+- New in the Rust library: the batch functions `uniform_open_batch` and `stratified_batch`, and `batch_kernel`. Each lane has the same bits as the single function.
 
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 

@@ -1,5 +1,7 @@
 # ricemath-sampling
 
+**Perl install:** `cpanm Math::RiceMath::Sampling`. See [docs/perl.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/perl.md).
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-sampling/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sampling/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sampling/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sampling/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sampling/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sampling/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sampling/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#vb)
 
 This library makes random numbers for you. A computer cannot roll a die, so it needs a method to make numbers that look random. Many jobs need random numbers in a special pattern, for example the waiting time for a bus or the height of a random person. This library gives you each of those patterns. People use it for games, simulations, tests and experiments. For example, you can make 1,000 random heights of adults to test a program. The numbers are exact, and the library never fails without telling you.
@@ -7,6 +9,8 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 The crate makes random samples from the normal (Gaussian), exponential, gamma, beta, Weibull and other distributions. It also draws random subsets, weighted choices and Latin hypercube samples. It is for engineers and scientists who need repeatable samples.
 
 You give the random bits. The crate has no random number generator of its own.
+
+**Ada:** the native Ada 2022 port is in `ada/`. Install it with `alr with ricemath_sampling`. See [docs/ada.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/ada.md).
 
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform: the 64-bit words of your source fix each sample.
@@ -58,7 +62,8 @@ impl RandomSource for Counter {
 }
 fn main() {
     let mut rng = Counter(1);
-    let height: f64 = normal(170.0, 8.0, &mut rng).unwrap(); // mean 170, spread 8
+    // mean 170, spread 8
+    let height: f64 = normal(170.0, 8.0, &mut rng).unwrap();
     println!("{height:.2}");
 }
 ```
@@ -168,9 +173,7 @@ pub fn uniform_open<T: Float>(bits: u64) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `bits` | `u64` | none | the random bits to turn into a number | any value |
+- `bits` (`u64`, none): the random bits to turn into a number. Limits: any value.
 
 - **Result:** `T` (`f32` or `f64`), no unit. A number strictly between 0 and 1. `T` is any type that implements the sealed trait `Float`. Only `f32` and `f64` do. The type of your variable selects it.
 - **Errors:** none. The function never fails, and it does not return a `Result`.
@@ -199,9 +202,7 @@ pub fn uniform_fine<T: Float, R: RandomSource>(rng: &mut R) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 `RandomSource` is a trait with one method, `fn next_u64(&mut self) -> u64`. It must give 64 random bits each time you call it. The library does not check the quality of your source.
 
@@ -228,15 +229,16 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
+pub fn uniform_below<R: RandomSource>(
+    n: u64,
+    rng: &mut R,
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | count | how many values to pick from | 1 or more |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `n` (`u64`, count): how many values to pick from. Limits: 1 or more.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `u64`, a count. A whole number from 0 to n minus 1. Each value has the same chance.
 - **Errors:** The type is `ricemath_sampling::Error`, a `#[non_exhaustive]` enum. All functions use it. It has these variants:
@@ -266,15 +268,16 @@ println!("{roll}");
 - **Call:**
 
 ```rust
-pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), Error>
+pub fn shuffle<V, R: RandomSource>(
+    items: &mut [V],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `items` | `&mut [V]` | none | the list to mix | any item type; any length that fits in a 64-bit count |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `items` (`&mut [V]`, none): the list to mix. Limits: any item type; any length that fits in a 64-bit count.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. The list is changed in place. Each order has the same chance.
 - **Errors:** `InvalidInput` with `name: "items"` when the list length does not fit in a 64-bit count: use a shorter list. `NoConvergence` when the random source is bad: use a good source.
@@ -304,15 +307,16 @@ The six functions of this group use inversion. They have the same errors: `Inval
 - **Call:**
 
 ```rust
-pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T, Error>
+pub fn exponential<T: Float, R: RandomSource>(
+    rate: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rate` | `T` | events per unit of time | how often events come | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `rate` (`T`, events per unit of time): how often events come. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of time that matches `rate`. A time above 0. Its average is 1 divided by the rate.
 - **Errors:** `InvalidInput` with `name: "rate"` when `rate` is NaN, infinite, 0 or below 0: give a finite rate above 0. `NoValue` when the result is not finite.
@@ -321,7 +325,8 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
 ```rust
 use ricemath_sampling::exponential;
 let mut rng = Counter(1);
-let minutes: f64 = exponential(0.5, &mut rng).unwrap(); // 0.5 calls each minute
+// 0.5 calls each minute
+let minutes: f64 = exponential(0.5, &mut rng).unwrap();
 println!("{minutes:.4}");
 ```
 
@@ -337,16 +342,18 @@ println!("{minutes:.4}");
 - **Call:**
 
 ```rust
-pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn weibull<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `shape` | `T` | none | below 1 means early failures, above 1 means wear out | finite and above 0 |
-| `scale` | `T` | unit of the result | a typical lifetime | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `shape` (`T`, none): below 1 means early failures, above 1 means wear out. Limits: finite and above 0.
+- `scale` (`T`, unit of the result): a typical lifetime. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `scale`. A lifetime above 0.
 - **Errors:** `InvalidInput` with `name: "shape"` or `name: "scale"` when that input is not finite or is not above 0. `NoValue` when the result is not finite.
@@ -355,7 +362,8 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
 ```rust
 use ricemath_sampling::weibull;
 let mut rng = Counter(1);
-let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap(); // wear out, typical 1000 h
+// wear out, typical 1000 h
+let hours: f64 = weibull(1.5, 1000.0, &mut rng).unwrap();
 println!("{hours:.2}");
 ```
 
@@ -371,16 +379,18 @@ println!("{hours:.2}");
 - **Call:**
 
 ```rust
-pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn gumbel<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `location` | `T` | any unit | the most likely value | any finite number |
-| `scale` | `T` | same unit as `location` | the spread | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `location` (`T`, any unit): the most likely value. Limits: any finite number.
+- `scale` (`T`, same unit as `location`): the spread. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `location`. Any finite number.
 - **Errors:** `InvalidInput` with `name: "location"` or `name: "scale"` when that input is not finite, or `scale` is not above 0. `NoValue` when the result is not finite.
@@ -405,16 +415,18 @@ println!("{flood:.4}");
 - **Call:**
 
 ```rust
-pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn logistic<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `location` | `T` | any unit | the centre | any finite number |
-| `scale` | `T` | same unit as `location` | the spread | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `location` (`T`, any unit): the centre. Limits: any finite number.
+- `scale` (`T`, same unit as `location`): the spread. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `location`. Any finite number.
 - **Errors:** `InvalidInput` with `name: "location"` or `name: "scale"` when that input is not finite, or `scale` is not above 0. `NoValue` when the result is not finite.
@@ -439,16 +451,18 @@ println!("{noise:.4}");
 - **Call:**
 
 ```rust
-pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn cauchy<T: Float, R: RandomSource>(
+    location: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `location` | `T` | any unit | the centre | any finite number |
-| `scale` | `T` | same unit as `location` | the spread | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `location` (`T`, any unit): the centre. Limits: any finite number.
+- `scale` (`T`, same unit as `location`): the spread. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `location`. Any finite number. The average of many results does not settle.
 - **Errors:** `InvalidInput` with `name: "location"` or `name: "scale"` when that input is not finite, or `scale` is not above 0. `NoValue` when the result is not finite.
@@ -473,16 +487,18 @@ println!("{outlier:.4}");
 - **Call:**
 
 ```rust
-pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn pareto<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `shape` | `T` | none | a higher value makes huge sizes rarer | finite and above 0 |
-| `scale` | `T` | unit of the result | the smallest possible size | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `shape` (`T`, none): a higher value makes huge sizes rarer. Limits: finite and above 0.
+- `scale` (`T`, unit of the result): the smallest possible size. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `scale`. A number at or above the scale.
 - **Errors:** `InvalidInput` with `name: "shape"` or `name: "scale"` when that input is not finite or is not above 0. `NoValue` when the result is not finite.
@@ -491,7 +507,8 @@ pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Res
 ```rust
 use ricemath_sampling::pareto;
 let mut rng = Counter(1);
-let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap(); // never below 100
+// never below 100
+let size: f64 = pareto(2.0, 100.0, &mut rng).unwrap();
 println!("{size:.2}");
 ```
 
@@ -509,14 +526,14 @@ println!("{size:.2}");
 - **Call:**
 
 ```rust
-pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error>
+pub fn standard_normal<T: Float, R: RandomSource>(
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T` (`f32` or `f64`), no unit. A finite number. Most results are between -3 and 3. The tails reach about 41 for `f64` and about 17 for `f32`.
 - **Errors:** `NoConvergence` when the random source is bad and the rejection loop reaches its limit of 1000 rounds: use a good source.
@@ -541,16 +558,18 @@ println!("{z:.4}");
 - **Call:**
 
 ```rust
-pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &mut R) -> Result<T, Error>
+pub fn normal<T: Float, R: RandomSource>(
+    mean: T,
+    standard_deviation: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mean` | `T` | any unit | the centre | any finite number |
-| `standard_deviation` | `T` | same unit as `mean` | the spread | finite and 0 or more |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `mean` (`T`, any unit): the centre. Limits: any finite number.
+- `standard_deviation` (`T`, same unit as `mean`): the spread. Limits: finite and 0 or more.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `mean`. A finite number.
 - **Errors:** `InvalidInput` with `name: "mean"` or `name: "standard_deviation"` when that input is not finite, or the spread is below 0. `NoValue` when the result is not finite. `NoConvergence` when the random source is bad.
@@ -559,7 +578,8 @@ pub fn normal<T: Float, R: RandomSource>(mean: T, standard_deviation: T, rng: &m
 ```rust
 use ricemath_sampling::normal;
 let mut rng = Counter(1);
-let error: f64 = normal(0.0, 0.5, &mut rng).unwrap(); // mean 0, spread 0.5
+// mean 0, spread 0.5
+let error: f64 = normal(0.0, 0.5, &mut rng).unwrap();
 println!("{error:.4}");
 ```
 
@@ -575,15 +595,16 @@ println!("{error:.4}");
 - **Call:**
 
 ```rust
-pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error>
+pub fn normal_tail<T: Float, R: RandomSource>(
+    a: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | standard deviations | the limit | finite, from 0 to 2^32 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `a` (`T`, standard deviations): the limit. Limits: finite, from 0 to 2^32.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in standard deviations. A number at or above `a`.
 - **Errors:** `InvalidInput` with `name: "a"` when `a` is not finite, is below 0 or is above 2^32: give a limit from 0 to 2^32. `NoConvergence` when the random source is bad.
@@ -610,16 +631,18 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error>
+pub fn gamma<T: Float, R: RandomSource>(
+    shape: T,
+    scale: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `shape` | `T` | none | how many events, can be a fraction | finite and above 0 |
-| `scale` | `T` | unit of the result | the time for one event | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `shape` (`T`, none): how many events, can be a fraction. Limits: finite and above 0.
+- `scale` (`T`, unit of the result): the time for one event. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, in the unit of `scale`. A number above 0. A shape below about 0.01 can underflow to 0.
 - **Errors:** `InvalidInput` with `name: "shape"` or `name: "scale"` when that input is not finite or is not above 0. `NoValue` when the result is not finite. `NoConvergence` when the random source is bad.
@@ -628,7 +651,8 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ```rust
 use ricemath_sampling::gamma;
 let mut rng = Counter(1);
-let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap(); // 3 steps of 2 minutes
+// 3 steps of 2 minutes
+let minutes: f64 = gamma(3.0, 2.0, &mut rng).unwrap();
 println!("{minutes:.4}");
 ```
 
@@ -644,16 +668,18 @@ println!("{minutes:.4}");
 - **Call:**
 
 ```rust
-pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error>
+pub fn beta<T: Float, R: RandomSource>(
+    a: T,
+    b: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `T` | none | the first shape | finite and above 0 |
-| `b` | `T` | none | the second shape | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `a` (`T`, none): the first shape. Limits: finite and above 0.
+- `b` (`T`, none): the second shape. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, no unit. A number from 0 to 1.
 - **Errors:** `InvalidInput` with `name: "a"` or `name: "b"` when that input is not finite or is not above 0. `NoValue` when the sum of the two gamma numbers is 0 (use larger shapes). `NoConvergence` when the random source is bad.
@@ -678,15 +704,16 @@ println!("{rate:.4}");
 - **Call:**
 
 ```rust
-pub fn chi_squared<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
+pub fn chi_squared<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `degrees_of_freedom` | `T` | count (may be a fraction) | how many squares | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `degrees_of_freedom` (`T`, count (may be a fraction)): how many squares. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, no unit. A number above 0.
 - **Errors:** `InvalidInput` with `name: "degrees_of_freedom"` when it is not finite or is not above 0. `NoValue` when the result is not finite. `NoConvergence` when the random source is bad.
@@ -711,15 +738,16 @@ println!("{x:.4}");
 - **Call:**
 
 ```rust
-pub fn student_t<T: Float, R: RandomSource>(degrees_of_freedom: T, rng: &mut R) -> Result<T, Error>
+pub fn student_t<T: Float, R: RandomSource>(
+    degrees_of_freedom: T,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `degrees_of_freedom` | `T` | count (may be a fraction) | a low value gives heavier tails | finite and above 0 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `degrees_of_freedom` (`T`, count (may be a fraction)): a low value gives heavier tails. Limits: finite and above 0.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `T`, no unit. A finite number.
 - **Errors:** `InvalidInput` with `name: "degrees_of_freedom"` when it is not finite or is not above 0. `NoValue` when the result is not finite. `NoConvergence` when the random source is bad.
@@ -746,15 +774,16 @@ println!("{t:.4}");
 - **Call:**
 
 ```rust
-pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error>
+pub fn bernoulli<T: Float, R: RandomSource>(
+    p: T,
+    rng: &mut R,
+) -> Result<bool, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | chance, no unit | the chance of true | finite, from 0 to 1 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `p` (`T`, chance, no unit): the chance of true. Limits: finite, from 0 to 1.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `bool`. True with probability `p`. The chance is exact for any float `p`.
 - **Errors:** `InvalidInput` with `name: "p"` when `p` is not finite or is outside 0 to 1: give a chance from 0 to 1.
@@ -779,16 +808,18 @@ false
 - **Call:**
 
 ```rust
-pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &mut R) -> Result<bool, Error>
+pub fn bernoulli_ratio<R: RandomSource>(
+    numerator: u64,
+    denominator: u64,
+    rng: &mut R,
+) -> Result<bool, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `numerator` | `u64` | count | the top of the fraction | 0 up to the denominator |
-| `denominator` | `u64` | count | the bottom of the fraction | 1 or more |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `numerator` (`u64`, count): the top of the fraction. Limits: 0 up to the denominator.
+- `denominator` (`u64`, count): the bottom of the fraction. Limits: 1 or more.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `bool`. The chance of true is exactly numerator divided by denominator.
 - **Errors:** `InvalidInput` with `name: "denominator"` when it is 0, or with `name: "numerator"` when it is above the denominator. `NoConvergence` when the random source is bad.
@@ -797,7 +828,8 @@ pub fn bernoulli_ratio<R: RandomSource>(numerator: u64, denominator: u64, rng: &
 ```rust
 use ricemath_sampling::bernoulli_ratio;
 let mut rng = Counter(1);
-let hit = bernoulli_ratio(3, 7, &mut rng).unwrap(); // true in 3 cases of 7
+// true in 3 cases of 7
+let hit = bernoulli_ratio(3, 7, &mut rng).unwrap();
 println!("{hit}");
 ```
 
@@ -813,15 +845,16 @@ false
 - **Call:**
 
 ```rust
-pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error>
+pub fn geometric<T: Float, R: RandomSource>(
+    p: T,
+    rng: &mut R,
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | chance, no unit | the chance of success in one try | finite, above 0, up to 1 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `p` (`T`, chance, no unit): the chance of success in one try. Limits: finite, above 0, up to 1.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `u64`, a count. A whole number, 0 or more.
 - **Errors:** `InvalidInput` with `name: "p"` when `p` is not finite, is 0 or is above 1. `NoValue` when the result is not below 2^64: use a larger `p`.
@@ -830,7 +863,8 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 ```rust
 use ricemath_sampling::geometric;
 let mut rng = Counter(1);
-let failures = geometric(0.2_f64, &mut rng).unwrap(); // success in 1 try of 5
+// success in 1 try of 5
+let failures = geometric(0.2_f64, &mut rng).unwrap();
 println!("{failures}");
 ```
 
@@ -848,17 +882,20 @@ println!("{failures}");
 - **Call:**
 
 ```rust
-pub fn alias_build(weights: &[u64], threshold: &mut [u64], alias: &mut [u32], work: &mut [u32]) -> Result<u64, Error>
+pub fn alias_build(
+    weights: &[u64],
+    threshold: &mut [u64],
+    alias: &mut [u32],
+    work: &mut [u32],
+) -> Result<u64, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `weights` | `&[u64]` | none | the weight of each item | not empty; fewer than 2^32 items; sum from 1 to below 2^64 |
-| `threshold` | `&mut [u64]` | none | space for the table | one place for each weight |
-| `alias` | `&mut [u32]` | none | space for the table | one place for each weight |
-| `work` | `&mut [u32]` | none | work space | one place for each weight |
+- `weights` (`&[u64]`, none): the weight of each item. Limits: not empty; fewer than 2^32 items; sum from 1 to below 2^64.
+- `threshold` (`&mut [u64]`, none): space for the table. Limits: one place for each weight.
+- `alias` (`&mut [u32]`, none): space for the table. Limits: one place for each weight.
+- `work` (`&mut [u32]`, none): work space. Limits: one place for each weight.
 
 - **Result:** `u64`, the sum of the weights. The table is in `threshold` and `alias`.
 - **Errors:** `InvalidInput` with `name: "weights"` when the weights are empty, too many, or have a sum of 0 or too large. `InvalidInput` with the name of a list (`threshold`, `alias` or `work`) when it has the wrong length: give it one place for each weight.
@@ -870,7 +907,12 @@ let weights = [1_u64, 2, 7];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
-let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+let total = alias_build(
+    &weights,
+    &mut threshold,
+    &mut alias,
+    &mut work,
+).unwrap();
 println!("total {total}, alias {alias:?}");
 ```
 
@@ -886,17 +928,20 @@ total 10, alias [2, 2, 2]
 - **Call:**
 
 ```rust
-pub fn alias_sample<R: RandomSource>(threshold: &[u64], alias: &[u32], total: u64, rng: &mut R) -> Result<usize, Error>
+pub fn alias_sample<R: RandomSource>(
+    threshold: &[u64],
+    alias: &[u32],
+    total: u64,
+    rng: &mut R,
+) -> Result<usize, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `threshold` | `&[u64]` | none | the table from `alias_build` | not empty; same length as `alias` |
-| `alias` | `&[u32]` | none | the table from `alias_build` | not empty; same length as `threshold` |
-| `total` | `u64` | none | the sum from `alias_build` | 1 or more |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `threshold` (`&[u64]`, none): the table from `alias_build`. Limits: not empty; same length as `alias`.
+- `alias` (`&[u32]`, none): the table from `alias_build`. Limits: not empty; same length as `threshold`.
+- `total` (`u64`, none): the sum from `alias_build`. Limits: 1 or more.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `usize`, an item number from 0. The chance of an item is its weight divided by the total.
 - **Errors:** `InvalidInput` when the table is empty (`threshold`), the lists differ in length (`alias`), `total` is 0 (`total`), or the table has a bad index (`alias`; this error can come after the draws). Pass the table that `alias_build` made. `NoConvergence` when the random source is bad.
@@ -909,7 +954,12 @@ let weights = [1_u64, 2, 7];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
-let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
+let total = alias_build(
+    &weights,
+    &mut threshold,
+    &mut alias,
+    &mut work,
+).unwrap();
 let index = alias_sample(&threshold, &alias, total, &mut rng).unwrap();
 println!("{index}");
 ```
@@ -926,16 +976,18 @@ println!("{index}");
 - **Call:**
 
 ```rust
-pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error>
+pub fn choose_sorted<R: RandomSource>(
+    n: u64,
+    out: &mut [u64],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | count | the size of the population | at least the length of `out` |
-| `out` | `&mut [u64]` | none | the place for the result; its length is k, the count to pick | length at most `n` |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `n` (`u64`, count): the size of the population. Limits: at least the length of `out`.
+- `out` (`&mut [u64]`, none): the place for the result; its length is k, the count to pick. Limits: length at most `n`.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. The list `out` holds k different numbers from 0 to n minus 1, in increasing order.
 - **Errors:** `InvalidInput` with `name: "out"` when its length is above `n`: use a shorter `out` or a larger `n`. `NoConvergence` when the random source is bad.
@@ -961,17 +1013,20 @@ println!("{picked:?}");
 - **Call:**
 
 ```rust
-pub fn reservoir_offer<R: RandomSource>(items: &mut [u64], seen: &mut u64, item: u64, rng: &mut R) -> Result<(), Error>
+pub fn reservoir_offer<R: RandomSource>(
+    items: &mut [u64],
+    seen: &mut u64,
+    item: u64,
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `items` | `&mut [u64]` | none | the sample | not empty |
-| `seen` | `&mut u64` | count | how many items you offered before; start at 0 | below the largest 64-bit number |
-| `item` | `u64` | none | the new item | any value |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `items` (`&mut [u64]`, none): the sample. Limits: not empty.
+- `seen` (`&mut u64`, count): how many items you offered before; start at 0. Limits: below the largest 64-bit number.
+- `item` (`u64`, none): the new item. Limits: any value.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. `items` and `seen` change in place.
 - **Errors:** `InvalidInput` with `name: "items"` when it is empty, or with `name: "seen"` when it is at the largest 64-bit number. `NoConvergence` when the random source is bad.
@@ -1000,19 +1055,24 @@ println!("{sample:?} after {seen} items");
 - **Call:**
 
 ```rust
-pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(items: &mut [u64], keys: &mut [T], len: &mut usize, item: u64, weight: T, rng: &mut R) -> Result<(), Error>
+pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
+    items: &mut [u64],
+    keys: &mut [T],
+    len: &mut usize,
+    item: u64,
+    weight: T,
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `items` | `&mut [u64]` | none | the sample | not empty |
-| `keys` | `&mut [T]` | none | the random keys of the items | same length as `items` |
-| `len` | `&mut usize` | count | how many places are in use; start at 0 | not above the length of `items` |
-| `item` | `u64` | none | the new item | any value |
-| `weight` | `T` | any unit | how much the item counts | finite and 0 or more |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `items` (`&mut [u64]`, none): the sample. Limits: not empty.
+- `keys` (`&mut [T]`, none): the random keys of the items. Limits: same length as `items`.
+- `len` (`&mut usize`, count): how many places are in use; start at 0. Limits: not above the length of `items`.
+- `item` (`u64`, none): the new item. Limits: any value.
+- `weight` (`T`, any unit): how much the item counts. Limits: finite and 0 or more.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. The lists and `len` change in place.
 - **Errors:** `InvalidInput` with `name: "items"` when it is empty, `"keys"` when its length is different, `"len"` when it is too large, or `"weight"` when it is not finite or is below 0.
@@ -1027,7 +1087,14 @@ let mut len = 0_usize;
 for item in 1_u32..=5 {
     let weight = f64::from(item); // a higher number counts more
     let item = u64::from(item);
-    weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, weight, &mut rng)
+    weighted_reservoir_offer(
+        &mut items,
+        &mut keys,
+        &mut len,
+        item,
+        weight,
+        &mut rng,
+    )
         .unwrap();
 }
 println!("{items:?} with {len} in use");
@@ -1047,15 +1114,16 @@ println!("{items:?} with {len} in use");
 - **Call:**
 
 ```rust
-pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error>
+pub fn stratified<T: Float, R: RandomSource>(
+    out: &mut [T],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `out` | `&mut [T]` | none | the place for the points; its length is the number of parts | length from 1 to below 2^32 |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `out` (`&mut [T]`, none): the place for the points; its length is the number of parts. Limits: length from 1 to below 2^32.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. The list `out` holds one point in each part of [0, 1), in random order.
 - **Errors:** `InvalidInput` with `name: "out"` when its length is 0 or 2^32 or more: give a length from 1 to below 2^32.
@@ -1081,17 +1149,20 @@ println!("{points:.2?}");
 - **Call:**
 
 ```rust
-pub fn latin_hypercube<T: Float, R: RandomSource>(n: usize, out: &mut [T], perm: &mut [u32], rng: &mut R) -> Result<(), Error>
+pub fn latin_hypercube<T: Float, R: RandomSource>(
+    n: usize,
+    out: &mut [T],
+    perm: &mut [u32],
+    rng: &mut R,
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | the number of points | from 1 to below 2^32 |
-| `out` | `&mut [T]` | none | the place for the points, point by point | length a multiple of `n`, at least `n` |
-| `perm` | `&mut [u32]` | none | work space | length `n` |
-| `rng` | `&mut R` (`R: RandomSource`) | none | your source of random bits | any source |
+- `n` (`usize`, count): the number of points. Limits: from 1 to below 2^32.
+- `out` (`&mut [T]`, none): the place for the points, point by point. Limits: length a multiple of `n`, at least `n`.
+- `perm` (`&mut [u32]`, none): work space. Limits: length `n`.
+- `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
 - **Result:** `()`. The list `out` holds `n` points of [0, 1)^d, where `d` is the length of `out` divided by `n`. Each dimension has one point in each of `n` equal parts.
 - **Errors:** `InvalidInput` with `name: "n"` when it is outside its range, `"out"` when its length is wrong, or `"perm"` when its length is not `n`. `NoConvergence` when the random source is bad.
@@ -1172,9 +1243,19 @@ These functions work on whole lists. Each result has the same bits as the single
 **It fails when:** The lists have different lengths, or the list is empty. Then `out` is not changed.
 **Method:** Adds the index to the fraction of the word and divides by n.
 
+### The feature `simd`
+
+The feature `simd` is off by default. It adds fast code for x86-64 (AVX2) and ARM64 (NEON). Turn it on in `Cargo.toml`:
+
+```toml
+ricemath-sampling = { version = "0.1", features = ["simd"] }
+```
+
+It can make the batch functions faster. The gain depends on the processor and the batch size. Results do not change: each result has the same bits as the single function, with or without the feature. `batch_kernel` tells which code runs. [docs/benchmarks.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/benchmarks.md) has the measured times and the command to repeat them.
+
 ### `batch_kernel`
 
-**In plain words:** Tells you which code the batch functions use. Today the answer is the text "scalar".
+**In plain words:** Tells you which code the batch functions use. The answer is "scalar", "avx2" or "neon".
 
 **Inputs:** None.
 **Result:** The name of the kernel.
