@@ -31,7 +31,7 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -557,5 +557,10 @@ cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixt
 # The harness passes this argument to LoadLibraryW, which needs Windows separators.
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_sampling.xll' target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL wine harness: %s seconds\n' "$SECONDS"
+
+step "COBOL: cobc (GnuCOBOL 3 or later) build and replay of the reference rows (cobol/)"
+SECONDS=0
+bash tools/cobol/run_tests.sh
+printf 'COBOL build and tests: %s seconds\n' "$SECONDS"
 
 printf '\nGATE GREEN\n'
