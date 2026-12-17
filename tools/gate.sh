@@ -45,7 +45,16 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 for tool in eslint prettier; do require_tool "$tool"; done
 for tool in R Rscript; do require_tool "$tool"; done
-Rscript -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1 || fail "required R package testthat is missing"
+# Use the first R that has testthat: the one on PATH, else the one in $HOME/.local/rlang/bin.
+# Its folder goes to the front of PATH for the R steps only: it also holds compilers.
+R_BIN=""
+for dir in "$(dirname "$(command -v Rscript)")" "$HOME/.local/rlang/bin"; do
+  if "$dir/Rscript" -e 'quit(status = !requireNamespace("testthat", quietly = TRUE))' >/dev/null 2>&1; then
+    R_BIN=$dir
+    break
+  fi
+done
+[ -n "$R_BIN" ] || fail "required R package testthat is missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing"
 done
@@ -569,10 +578,10 @@ R_PACK=$(mktemp -d)
 R_LIB=$(mktemp -d)
 cp -R r/. "$R_PACK/"
 RICEMATH_SAMPLING_INCLUDE="$REPO_ROOT/capi/include" RICEMATH_SAMPLING_ARCHIVE="$REPO_ROOT/target/release/libricemath_sampling_capi.a" \
-  R CMD INSTALL --no-test-load --library="$R_LIB" "$R_PACK"
-Rscript -e 'for (f in list.files("r/man", full.names = TRUE)) if (length(tools::checkRd(f))) quit(status = 1)'
-RICEMATH_SAMPLING_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$R_LIB" \
-  Rscript -e 'library(testthat); library(ricemathsampling); test_dir("r/tests/testthat", package = "ricemathsampling", load_package = "installed", stop_on_failure = TRUE)'
+  PATH="$R_BIN:$PATH" "$R_BIN/R" CMD INSTALL --no-test-load --library="$R_LIB" "$R_PACK"
+PATH="$R_BIN:$PATH" "$R_BIN/Rscript" -e 'for (f in list.files("r/man", full.names = TRUE)) if (length(tools::checkRd(f))) quit(status = 1)'
+RICEMATH_SAMPLING_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$R_LIB" PATH="$R_BIN:$PATH" \
+  "$R_BIN/Rscript" -e 'library(testthat); library(ricemathsampling); test_dir("r/tests/testthat", package = "ricemathsampling", load_package = "installed", stop_on_failure = TRUE)'
 rm -rf "$R_PACK" "$R_LIB"
 printf 'R build and tests: %s seconds\n' "$SECONDS"
 
