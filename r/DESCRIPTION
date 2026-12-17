@@ -1,0 +1,15 @@
+Package: ricemathsampling
+Type: Package
+Title: Random Numbers and Samples from the ricemath-sampling Library
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "maintainer@example.invalid")
+Description: Draws random numbers and samples with the exact methods of the
+    ricemath-sampling C library. It covers normal, gamma, beta and other
+    distributions, shuffles, alias tables, reservoir sampling and stratified
+    designs. You give the random source; the library turns its bits into samples.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+SystemRequirements: the ricemath-sampling C library (static archive and header)

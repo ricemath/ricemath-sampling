@@ -1,0 +1,5 @@
+# The C library: header folder and static archive. Set the two variables to use another build.
+RICEMATH_SAMPLING_INCLUDE ?= ../../capi/include
+RICEMATH_SAMPLING_ARCHIVE ?= ../../target/release/libricemath_sampling_capi.a
+PKG_CPPFLAGS = -I$(RICEMATH_SAMPLING_INCLUDE)
+PKG_LIBS = $(RICEMATH_SAMPLING_ARCHIVE) -ldl -lpthread -lm
