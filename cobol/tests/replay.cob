@@ -117,6 +117,11 @@
               STRING "rm_sampling_" FUNCTION TRIM(NAME)
                  DELIMITED BY SIZE INTO FN
            END-IF
+*> libcob cannot resolve a name of more than 31 characters by a variable: count the row as skipped.
+           IF FUNCTION LENGTH(FUNCTION TRIM(FN)) > 31
+              ADD 1 TO SKIPPED
+              EXIT PARAGRAPH
+           END-IF
            PERFORM LOAD-SLOTS
            PERFORM CALL-IT
            PERFORM COMPARE-IT
