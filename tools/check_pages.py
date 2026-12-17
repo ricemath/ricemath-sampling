@@ -15,7 +15,7 @@ LINKS = (
     ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"),
     ("C", "docs/c-api.md"),
-    ("R (under construction)", UC + "r"),
+    ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"),
@@ -45,6 +45,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "r/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
