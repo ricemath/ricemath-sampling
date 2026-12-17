@@ -38,7 +38,11 @@ func runPageProgram(t *testing.T, code string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = os.RemoveAll(dir) }()
+	defer func() {
+		if rmErr := os.RemoveAll(dir); rmErr != nil {
+			t.Logf("remove %s: %v", dir, rmErr)
+		}
+	}()
 	if err = os.WriteFile(dir+"/main.go", []byte(code), 0o600); err != nil {
 		t.Fatal(err)
 	}
