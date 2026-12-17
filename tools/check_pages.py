@@ -44,7 +44,8 @@ BANNED = (
     "not yet published", "names no overlap",
 )
 PAGES = (
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md", "r/README.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "r/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
