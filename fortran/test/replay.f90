@@ -124,8 +124,7 @@ contains
     end do
     bits = 0
     if (f(1) == 'uniform_open') then
-      read (f(2)(2:), *) bits ! the variant b<bits>; 64-bit values above huge wrap below
-      if (field(f(2), 'b') == -1) bits = ubits(f(2)(2:))
+      bits = ubits(f(2)(2:)) ! the variant is b<bits>
     end if
     sd = field(f(2), 's'); idx = max(field(f(2), 'i'), 0_c_int64_t)
     call seed(sd)
