@@ -27,6 +27,7 @@ LINKS = (
     ("PHP (under construction)", UC + "php"),
     ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
+    ("COBOL", "cobol/README.md"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{a}]({BASE}{b})" for a, b in LINKS)
 MARK = "<!-- user-page -->"
@@ -42,7 +43,9 @@ BANNED = (
     "route O", "route X",
     "not yet published", "names no overlap",
 )
-PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+PAGES = (
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
