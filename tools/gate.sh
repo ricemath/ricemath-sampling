@@ -31,7 +31,7 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -575,5 +575,10 @@ RICEMATH_SAMPLING_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$R_LIB" \
   Rscript -e 'library(testthat); library(ricemathsampling); test_dir("r/tests/testthat", package = "ricemathsampling", load_package = "installed", stop_on_failure = TRUE)'
 rm -rf "$R_PACK" "$R_LIB"
 printf 'R build and tests: %s seconds\n' "$SECONDS"
+
+step "COBOL: cobc (GnuCOBOL 3 or later) build and replay of the reference rows (cobol/)"
+SECONDS=0
+bash tools/cobol/run_tests.sh
+printf 'COBOL build and tests: %s seconds\n' "$SECONDS"
 
 printf '\nGATE GREEN\n'
