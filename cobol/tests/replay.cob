@@ -88,6 +88,7 @@
            PERFORM REJECT-PROBE
            DISPLAY "cobol replay: checked " CHECKED " skipped " SKIPPED
               " failed " FAILED
+           MOVE 0 TO RETURN-CODE
            IF FAILED > 0 OR CHECKED = 0
               MOVE 1 TO RETURN-CODE
            END-IF
