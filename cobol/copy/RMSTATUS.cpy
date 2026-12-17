@@ -1,5 +1,5 @@
-      * Status codes and constants of capi/include/ricemath_sampling.h.
-      * A code is 0, or a kind (1 to 6), or kind + 256 * (argument position + 1).
+*> Status codes and constants of capi/include/ricemath_sampling.h.
+*> A code is 0, or a kind (1 to 6), or kind + 256 * (argument position + 1).
        01 RM-STATUS-CODES.
           05 RM-SAMPLING-OK              BINARY-LONG VALUE 0.
           05 RM-SAMPLING-INVALID-INPUT   BINARY-LONG VALUE 1.
@@ -8,7 +8,7 @@
           05 RM-SAMPLING-NULL-POINTER    BINARY-LONG VALUE 4.
           05 RM-SAMPLING-PANIC           BINARY-LONG VALUE 5.
           05 RM-SAMPLING-UNKNOWN-ERROR   BINARY-LONG VALUE 6.
-      * Bits of the set field of the detail struct, and the limit of uniform_below rounds.
+*> Bits of the set field of the detail struct, and the limit of uniform_below rounds.
        01 RM-DETAIL-FLAGS.
           05 RM-SAMPLING-BELOW-ROUND-LIMIT   BINARY-LONG UNSIGNED VALUE 64.
           05 RM-SAMPLING-DETAIL-EXPECTED     BINARY-LONG UNSIGNED VALUE 1.

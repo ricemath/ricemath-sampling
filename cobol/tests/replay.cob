@@ -1,7 +1,7 @@
-      * Replay of the reference rows of the library (the stream that tools/cobol/run_tests.sh makes).
-      * Each row holds the inputs, the random words, the status and the bits of the result.
-      * This program calls the C function with CALL and compares status and result bits.
-      * Rows of functions that this program does not call are counted as skipped.
+*> Replay of the reference rows of the library (the stream that tools/cobol/run_tests.sh makes).
+*> Each row holds the inputs, the random words, the status and the bits of the result.
+*> This program calls the C function with CALL and compares status and result bits.
+*> Rows of functions that this program does not call are counted as skipped.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPLAY.
        ENVIRONMENT DIVISION.
@@ -27,7 +27,7 @@
        01 FIELD-TXT PIC X(40).
        01 FN PIC X(80).
        01 N-ARGS BINARY-LONG.
-       01 FIXED BINARY-LONG.
+       01 NFIX BINARY-LONG.
        01 N-WORDS BINARY-LONG.
        01 K BINARY-LONG.
        01 I BINARY-LONG.
@@ -40,7 +40,7 @@
        01 HEX16 PIC X(16).
        01 HI BINARY-LONG.
        01 LO BINARY-LONG.
-       01 CH BINARY-LONG.
+       01 CHV BINARY-LONG.
        01 POS BINARY-LONG.
        01 SLOT-X PIC X(8).
        01 ARG-AREA.
@@ -68,11 +68,11 @@
           05 EXP-D COMP-2.
        01 ST BINARY-LONG.
        01 WANT-ST BINARY-LONG.
-       01 KIND BINARY-LONG.
+       01 ERR-KIND BINARY-LONG.
        01 NAME-PTR USAGE POINTER.
        01 PROBE-RATE COMP-2 VALUE -1.0.
        LINKAGE SECTION.
-       01 KIND-NAME PIC X(32).
+       01 ERR-KIND-NAME PIC X(32).
        PROCEDURE DIVISION.
        MAIN.
            ACCEPT CASE-PATH FROM COMMAND-LINE
@@ -122,51 +122,51 @@
            PERFORM COMPARE-IT
            ADD 1 TO CHECKED.
 
-      * FIXED is the count of the leading input slots, KNOWN says that this program calls it.
+*> NFIX is the count of the leading input slots, KNOWN says that this program calls it.
        CLASSIFY.
            MOVE "Y" TO KNOWN
            MOVE "N" TO NUMERIC-RESULT
            EVALUATE FUNCTION TRIM(NAME)
               WHEN "standard_normal" WHEN "uniform_fine"
-                 MOVE 0 TO FIXED
+                 MOVE 0 TO NFIX
               WHEN "normal_tail" WHEN "exponential" WHEN "chi_squared"
               WHEN "student_t" WHEN "reservoir_skip_start"
-                 MOVE 1 TO FIXED
+                 MOVE 1 TO NFIX
               WHEN "normal" WHEN "weibull" WHEN "gumbel" WHEN "logistic"
               WHEN "cauchy" WHEN "pareto" WHEN "gamma" WHEN "beta"
               WHEN "normal_truncated" WHEN "fisher_f"
-                 MOVE 2 TO FIXED
+                 MOVE 2 TO NFIX
               WHEN "normal_between"
-                 MOVE 4 TO FIXED
+                 MOVE 4 TO NFIX
               WHEN "uniform_open" WHEN "geometric" WHEN "uniform_below"
               WHEN "poisson"
-                 MOVE 1 TO FIXED
+                 MOVE 1 TO NFIX
               WHEN "bernoulli"
-                 MOVE 1 TO FIXED
+                 MOVE 1 TO NFIX
                  MOVE "Y" TO NUMERIC-RESULT
               WHEN "bernoulli_ratio"
-                 MOVE 2 TO FIXED
+                 MOVE 2 TO NFIX
                  MOVE "Y" TO NUMERIC-RESULT
               WHEN "binomial"
-                 MOVE 2 TO FIXED
+                 MOVE 2 TO NFIX
               WHEN "hypergeometric"
-                 MOVE 3 TO FIXED
+                 MOVE 3 TO NFIX
               WHEN OTHER
                  MOVE "N" TO KNOWN
            END-EVALUATE.
 
-      * Turn the hex slots into 8 byte values: the first FIXED go to ARG-X, the rest to W-X.
+*> Turn the hex slots into 8 byte values: the first NFIX go to ARG-X, the rest to W-X.
        LOAD-SLOTS.
            MOVE 0 TO N-ARGS
            IF ARGS(1:1) NOT = "-"
               COMPUTE N-ARGS =
                  (FUNCTION LENGTH(FUNCTION TRIM(ARGS TRAILING)) + 1) / 17
            END-IF
-           IF N-ARGS < FIXED
-              MOVE FIXED TO N-ARGS
+           IF N-ARGS < NFIX
+              MOVE NFIX TO N-ARGS
            END-IF
            MOVE LOW-VALUES TO ARG-AREA
-           COMPUTE N-WORDS = N-ARGS - FIXED
+           COMPUTE N-WORDS = N-ARGS - NFIX
            IF FUNCTION TRIM(NAME) = "uniform_open"
               MOVE 0 TO N-WORDS
            END-IF
@@ -175,11 +175,11 @@
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > N-ARGS
               MOVE ARGS((K - 1) * 17 + 1:16) TO HEX16
               PERFORM HEX-TO-SLOT
-              IF K <= FIXED
+              IF K <= NFIX
                  MOVE SLOT-X TO ARG-X(K)
               ELSE
-                 IF K - FIXED <= N-WORDS
-                    MOVE SLOT-X TO W-X(K - FIXED)
+                 IF K - NFIX <= N-WORDS
+                    MOVE SLOT-X TO W-X(K - NFIX)
                  END-IF
               END-IF
            END-PERFORM
@@ -196,21 +196,21 @@
               END-IF
            END-PERFORM.
 
-      * HEX16 holds a 64 bit value, high digit first; SLOT-X gets the bytes in memory order.
+*> HEX16 holds a 64 bit value, high digit first; SLOT-X gets the bytes in memory order.
        HEX-TO-SLOT.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 8
               COMPUTE POS = 2 * (8 - I) + 1
-              COMPUTE CH = FUNCTION ORD(HEX16(POS:1)) - 1
-              IF CH > 96
-                 COMPUTE HI = CH - 87
+              COMPUTE CHV = FUNCTION ORD(HEX16(POS:1)) - 1
+              IF CHV > 96
+                 COMPUTE HI = CHV - 87
               ELSE
-                 COMPUTE HI = CH - 48
+                 COMPUTE HI = CHV - 48
               END-IF
-              COMPUTE CH = FUNCTION ORD(HEX16(POS + 1:1)) - 1
-              IF CH > 96
-                 COMPUTE LO = CH - 87
+              COMPUTE CHV = FUNCTION ORD(HEX16(POS + 1:1)) - 1
+              IF CHV > 96
+                 COMPUTE LO = CHV - 87
               ELSE
-                 COMPUTE LO = CH - 48
+                 COMPUTE LO = CHV - 48
               END-IF
               MOVE FUNCTION CHAR(HI * 16 + LO + 1) TO SLOT-X(I:1)
            END-PERFORM.
@@ -234,10 +234,10 @@
                  PERFORM CALL-FLOAT-FAMILY
            END-EVALUATE.
 
-      * double (COMP-2) or float (COMP-1) inputs BY VALUE, then the callback, ctx, out, detail.
+*> double (COMP-2) or float (COMP-1) inputs BY VALUE, then the callback, ctx, out, detail.
        CALL-FLOAT-FAMILY.
            IF IS-F32 = "N"
-              EVALUATE FIXED
+              EVALUATE NFIX
                  WHEN 0
                     CALL FN USING BY VALUE NEXT-PTR BY REFERENCE
                        WORD-AREA OUT-D RM-SAMPLING-ERROR-DETAIL
@@ -256,7 +256,7 @@
                        RM-SAMPLING-ERROR-DETAIL RETURNING ST
               END-EVALUATE
            ELSE
-              EVALUATE FIXED
+              EVALUATE NFIX
                  WHEN 0
                     CALL FN USING BY VALUE NEXT-PTR BY REFERENCE
                        WORD-AREA OUT-F RM-SAMPLING-ERROR-DETAIL
@@ -277,7 +277,7 @@
               CALL "rm_cobol_widen" USING OUT-F OUT-D
            END-IF.
 
-      * fisher_f(d1, d2, out, next_u64, ctx, detail): the output comes before the callback.
+*> fisher_f(d1, d2, out, next_u64, ctx, detail): the output comes before the callback.
        CALL-FISHER.
            IF IS-F32 = "N"
               CALL FN USING BY VALUE ARG-D(1) ARG-D(2) BY REFERENCE OUT-D
@@ -300,7 +300,7 @@
               CALL "rm_cobol_widen" USING OUT-F OUT-D
            END-IF.
 
-      * bernoulli(p, next, ctx, int32 out, detail) and bernoulli_ratio(num, den, next, ctx, out, detail).
+*> bernoulli(p, next, ctx, int32 out, detail) and bernoulli_ratio(num, den, next, ctx, out, detail).
        CALL-INT32-OUT.
            IF FUNCTION TRIM(NAME) = "bernoulli_ratio"
               CALL FN USING BY VALUE ARG-U(1) ARG-U(2) NEXT-PTR
@@ -316,7 +316,7 @@
               END-IF
            END-IF.
 
-      * Functions with a uint64 result. Each has its own order of arguments.
+*> Functions with a uint64 result. Each has its own order of arguments.
        CALL-U64-OUT.
            EVALUATE FUNCTION TRIM(NAME)
               WHEN "uniform_below"
@@ -358,7 +358,7 @@
                     WORD-AREA RM-SAMPLING-ERROR-DETAIL RETURNING ST
            END-EVALUATE.
 
-      * The row holds the C status. The result bits count only when the status is 0.
+*> The row holds the C status. The result bits count only when the status is 0.
        COMPARE-IT.
            COMPUTE WANT-ST = FUNCTION NUMVAL(STATUS-TXT)
            IF ST NOT = WANT-ST
@@ -384,19 +384,19 @@
               END-IF
            END-IF.
 
-      * Input that the library rejects: the caller gets a status, the process goes on.
+*> Input that the library rejects: the caller gets a status, the process goes on.
        REJECT-PROBE.
            MOVE LOW-VALUES TO WORD-AREA
            CALL "rm_sampling_exponential" USING BY VALUE PROBE-RATE
               NEXT-PTR BY REFERENCE WORD-AREA OUT-D
               RM-SAMPLING-ERROR-DETAIL RETURNING ST
-           CALL "rm_sampling_error_kind" USING BY VALUE ST RETURNING KIND
+           CALL "rm_sampling_error_kind" USING BY VALUE ST RETURNING ERR-KIND
            CALL "rm_sampling_error_kind_name" USING BY VALUE ST
               RETURNING NAME-PTR
-           SET ADDRESS OF KIND-NAME TO NAME-PTR
-           IF ST = 0 OR KIND NOT = RM-SAMPLING-INVALID-INPUT
+           SET ADDRESS OF ERR-KIND-NAME TO NAME-PTR
+           IF ST = 0 OR ERR-KIND NOT = RM-SAMPLING-INVALID-INPUT
               ADD 1 TO FAILED
               DISPLAY "FAIL reject probe status " ST
            ELSE
-              DISPLAY "rejected input: status " ST " kind " KIND
+              DISPLAY "rejected input: status " ST " kind " ERR-KIND
            END-IF.

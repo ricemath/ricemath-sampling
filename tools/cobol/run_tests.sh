@@ -12,7 +12,7 @@ cargo build --offline --locked -j 2 --release -p ricemath-sampling-capi
 cargo run --offline --locked -j 2 --quiet -p ricemath-sampling-wasm --example fixture_results > "$out/fixture_results.tsv"
 # Rows longer than a COBOL record (4000 characters) are left out of this replay.
 awk 'length($0) < 3900' "$out/fixture_results.tsv" > "$out/cases.tsv"
-cobc -x -fixed -Wall -I cobol/copy -I capi/include -o "$out/replay" cobol/tests/replay.cob \
+cobc -x -free -Wall -I cobol/copy -I capi/include -o "$out/replay" cobol/tests/replay.cob \
   cobol/shim/rm_cobol_shim.c -L target/release -lricemath_sampling_capi -lm
 # The program exits with 1 when a row differs or no row was checked; pipefail passes that on.
 LD_LIBRARY_PATH="$PWD/target/release" "$out/replay" "$out/cases.tsv" | tee "$out/replay.out"

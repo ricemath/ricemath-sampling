@@ -1,5 +1,5 @@
-      * struct rm_sampling_error_detail of capi/include/ricemath_sampling.h (208 bytes).
-      * Use one per call in progress. Pass it BY REFERENCE as the last argument.
+*> struct rm_sampling_error_detail of capi/include/ricemath_sampling.h (208 bytes).
+*> Use one per call in progress. Pass it BY REFERENCE as the last argument.
        01 RM-SAMPLING-ERROR-DETAIL.
           05 RM-DETAIL-CODE           BINARY-LONG.
           05 RM-DETAIL-SET            BINARY-LONG UNSIGNED.
