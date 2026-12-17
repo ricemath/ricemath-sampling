@@ -49,7 +49,7 @@ LAYOUT <- list(
   latin_hypercube_centered = c("n:n out:O rng:r", "out:f"),
   jittered_grid = c("k:n d:n rng:r", "out:f"),
   reservoir_skip_start = c("k:b rng:r", "result:f"),
-  reservoir_skip_next = c("k:b w:f rng:r", "w:f result:b")
+  reservoir_skip_next = c("k:b w:f rng:r", "w:f result:b slot:b")
 )
 
 hex_double <- function(h) {
