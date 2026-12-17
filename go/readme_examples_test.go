@@ -65,7 +65,7 @@ func TestPageExamplesPrintTheShownOutput(t *testing.T) {
 		t.Fatalf("README.md: %d examples, want at least 29", len(examples))
 	}
 	var program []string
-	program = append(program, "package main\n\nimport (\n\t\"fmt\"\n\n\tsampling \"ricemath.com/sampling\"\n)\n\n" + source + "\n")
+	program = append(program, "package main\n\nimport (\n\t\"fmt\"\n\n\tsampling \"ricemath.com/sampling\"\n)\n\n"+source+"\n")
 	var wants []string
 	count := 0
 	for _, ex := range examples {
@@ -75,13 +75,13 @@ func TestPageExamplesPrintTheShownOutput(t *testing.T) {
 			}
 			continue
 		}
-		program = append(program, "func example" + string(rune('A'+count/26)) + string(rune('a'+count%26)) + "() {\n" + ex.code + "\n}\n\n")
+		program = append(program, "func example"+string(rune('A'+count/26))+string(rune('a'+count%26))+"() {\n"+ex.code+"\n}\n\n")
 		wants = append(wants, ex.want)
 		count++
 	}
 	program = append(program, "func main() {\n")
 	for i := range wants {
-		program = append(program, "\texample" + string(rune('A'+i/26)) + string(rune('a'+i%26)) + "()\n\tfmt.Println(\"=====\")\n")
+		program = append(program, "\texample"+string(rune('A'+i/26))+string(rune('a'+i%26))+"()\n\tfmt.Println(\"=====\")\n")
 	}
 	program = append(program, "}\n")
 	got := strings.Split(runPageProgram(t, strings.Join(program, "")), "=====\n")
