@@ -178,11 +178,280 @@ static SEXP mk_t_f32(const float *p, size_t n)
     return r;
 }
 
-/* A named list of up to 5 values; the names are given as separate strings. */
-static SEXP named(SEXP *v, int n, const char *n0, const char *n1, const char *n2, ...)
+/* A named list of n values; the n names follow as strings. */
+static SEXP named(SEXP *v, int n, ...)
 {
-    (void)n2;
-    const char *names[5] = {n0, n1, NULL, NULL, NULL};
-    (void)names;
-    return R_NilValue + 0 * (size_t)(v == NULL) + 0 * (size_t)n;
+    va_list ap;
+    SEXP r = PROTECT(Rf_allocVector(VECSXP, n));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, n));
+    va_start(ap, n);
+    for (int k = 0; k < n; k++) {
+        SET_VECTOR_ELT(r, k, v[k]);
+        SET_STRING_ELT(nm, k, Rf_mkChar(va_arg(ap, const char *)));
+    }
+    va_end(ap);
+    Rf_setAttrib(r, R_NamesSymbol, nm);
+    UNPROTECT(2);
+    return r;
+}
+
+/* The answer of every call: list(status, field, reason, value). */
+static SEXP fin(int32_t code, const rm_det *d, SEXP value)
+{
+    PROTECT(value);
+    SEXP v[4];
+    v[0] = PROTECT(Rf_ScalarInteger(code));
+    v[1] = PROTECT(Rf_mkString(code ? d->field : ""));
+    v[2] = PROTECT(Rf_mkString(code ? d->reason : ""));
+    v[3] = value;
+    SEXP r = named(v, 4, "status", "field", "reason", "value");
+    UNPROTECT(4);
+    return r;
+}
+
+typedef SEXP (*rm_fn)(SEXP, rm_rng *);
+
+static SEXP f_uniform_below(SEXP a, rm_rng *g)
+{
+    size_t k = 0;
+    uint64_t o = 0;
+    rm_det d = {0};
+    uint64_t n = *u64s(a, 0, &k);
+    int32_t c = rm_sampling_uniform_below(n, next_word, g, &o, &d);
+    return fin(c, &d, c ? R_NilValue : mk_hex(&o, 1));
+}
+
+static SEXP f_bernoulli_ratio(SEXP a, rm_rng *g)
+{
+    size_t k = 0;
+    int32_t o = 0;
+    rm_det d = {0};
+    uint64_t numer = *u64s(a, 0, &k);
+    uint64_t den = *u64s(a, 1, &k);
+    int32_t c = rm_sampling_bernoulli_ratio(numer, den, next_word, g, &o, &d);
+    return fin(c, &d, c ? R_NilValue : Rf_ScalarInteger(o));
+}
+
+static SEXP f_hypergeometric(SEXP a, rm_rng *g)
+{
+    size_t k = 0;
+    uint64_t o = 0;
+    rm_det d = {0};
+    uint64_t p = *u64s(a, 0, &k);
+    uint64_t s = *u64s(a, 1, &k);
+    uint64_t n = *u64s(a, 2, &k);
+    int32_t c = rm_sampling_hypergeometric(p, s, n, &o, next_word, g, &d);
+    return fin(c, &d, c ? R_NilValue : mk_hex(&o, 1));
+}
+
+static SEXP f_shuffle(SEXP a, rm_rng *g)
+{
+    size_t n = 0;
+    rm_det d = {0};
+    uint64_t *items = u64s(a, 0, &n);
+    int32_t c = rm_sampling_shuffle_u64(items, n, next_word, g, &d);
+    return fin(c, &d, c ? R_NilValue : mk_hex(items, n));
+}
+
+static SEXP f_choose_sorted(SEXP a, rm_rng *g)
+{
+    size_t k = 0;
+    rm_det d = {0};
+    uint64_t n = *u64s(a, 0, &k);
+    size_t m = count(a, 1);
+    uint64_t *out = (uint64_t *)R_alloc(m + 1, sizeof(uint64_t));
+    memset(out, 0, (m + 1) * sizeof(uint64_t));
+    int32_t c = rm_sampling_choose_sorted(n, out, m, next_word, g, &d);
+    return fin(c, &d, c ? R_NilValue : mk_hex(out, m));
+}
+
+static SEXP f_reservoir_offer(SEXP a, rm_rng *g)
+{
+    size_t n = 0, k = 0;
+    rm_det d = {0};
+    uint64_t *items = u64s(a, 0, &n);
+    uint64_t seen = *u64s(a, 1, &k);
+    uint64_t item = *u64s(a, 2, &k);
+    int32_t c = rm_sampling_reservoir_offer(items, n, &seen, item, next_word, g, &d);
+    if (c)
+        return fin(c, &d, R_NilValue);
+    SEXP v[2];
+    v[0] = PROTECT(mk_hex(items, n));
+    v[1] = PROTECT(mk_hex(&seen, 1));
+    SEXP r = fin(0, &d, named(v, 2, "items", "seen"));
+    UNPROTECT(2);
+    return r;
+}
+
+static SEXP f_alias_build(SEXP a, rm_rng *g)
+{
+    size_t n = 0;
+    rm_det d = {0};
+    uint64_t total = 0;
+    (void)g;
+    uint64_t *w = u64s(a, 0, &n);
+    uint64_t *thr = (uint64_t *)R_alloc(n + 1, sizeof(uint64_t));
+    uint32_t *al = (uint32_t *)R_alloc(n + 1, sizeof(uint32_t));
+    uint32_t *wk = (uint32_t *)R_alloc(n + 1, sizeof(uint32_t));
+    memset(thr, 0, (n + 1) * sizeof(uint64_t));
+    memset(al, 0, (n + 1) * sizeof(uint32_t));
+    memset(wk, 0, (n + 1) * sizeof(uint32_t));
+    int32_t c = rm_sampling_alias_build(w, n, thr, n, al, n, wk, n, &total, &d);
+    if (c)
+        return fin(c, &d, R_NilValue);
+    SEXP v[4];
+    v[0] = PROTECT(mk_hex(&total, 1));
+    v[1] = PROTECT(mk_hex(thr, n));
+    v[2] = PROTECT(mk_u32(al, n));
+    v[3] = PROTECT(mk_u32(wk, n));
+    SEXP r = fin(0, &d, named(v, 4, "result", "threshold", "alias", "work"));
+    UNPROTECT(4);
+    return r;
+}
+
+static SEXP f_alias_sample(SEXP a, rm_rng *g)
+{
+    size_t tl = 0, al = 0, k = 0, o = 0;
+    rm_det d = {0};
+    uint64_t *thr = u64s(a, 0, &tl);
+    uint32_t *alias = u32s(a, 1, &al);
+    uint64_t total = *u64s(a, 2, &k);
+    int32_t c = rm_sampling_alias_sample(thr, tl, alias, al, total, next_word, g, &o, &d);
+    return fin(c, &d, c ? R_NilValue : Rf_ScalarReal((double)o));
+}
+
+#define T double
+#define SFX
+#include "ricemath_t.h"
+#undef T
+#undef SFX
+#define T float
+#define SFX _f32
+#include "ricemath_t.h"
+#undef T
+#undef SFX
+
+#define E(n) {#n, f_##n}
+#define E32(n) {#n "_f32", f_##n##_f32}
+#define BOTH(n) E(n), E32(n)
+
+static const struct {
+    const char *name;
+    rm_fn fn;
+} TABLE[] = {
+    BOTH(standard_normal), BOTH(uniform_fine), BOTH(normal_tail), BOTH(exponential),
+    BOTH(chi_squared), BOTH(student_t), BOTH(normal), BOTH(weibull), BOTH(gumbel),
+    BOTH(logistic), BOTH(cauchy), BOTH(pareto), BOTH(gamma), BOTH(beta),
+    BOTH(normal_truncated), BOTH(normal_between), BOTH(fisher_f), BOTH(uniform_open),
+    BOTH(bernoulli), BOTH(geometric), BOTH(poisson), BOTH(binomial), BOTH(multinomial),
+    BOTH(weighted_reservoir_offer), BOTH(alias_weights_from_float), BOTH(alias_build_float),
+    BOTH(stratified), BOTH(latin_hypercube), BOTH(latin_hypercube_centered),
+    BOTH(jittered_grid), BOTH(cholesky_lower), BOTH(multivariate_normal), BOTH(unit_sphere),
+    BOTH(unit_ball), BOTH(dirichlet), BOTH(reservoir_skip_start), BOTH(reservoir_skip_next),
+    E(uniform_below), E(bernoulli_ratio), E(hypergeometric), E(shuffle), E(choose_sorted),
+    E(reservoir_offer), E(alias_build), E(alias_sample),
+};
+
+static void rng_free(SEXP p)
+{
+    rm_rng *g = (rm_rng *)R_ExternalPtrAddr(p);
+    if (g) {
+        free(g->words);
+        free(g);
+        R_ClearExternalPtr(p);
+    }
+}
+
+/* kind 0: the words of x in order; kind 1: SplitMix64 with the seed x. */
+SEXP rm_rng_new(SEXP kind, SEXP x)
+{
+    int k = Rf_asInteger(kind);
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, 1));
+    SET_VECTOR_ELT(list, 0, x);
+    size_t n = 0;
+    uint64_t *w = u64s(list, 0, &n);
+    if (k != 0 && n != 1)
+        Rf_error("the seed must be one number");
+    rm_rng *g = (rm_rng *)calloc(1, sizeof(rm_rng));
+    if (g == NULL)
+        Rf_error("out of memory");
+    g->kind = k == 0 ? 0 : 1;
+    if (g->kind == 0) {
+        g->words = (uint64_t *)malloc((n + 1) * sizeof(uint64_t));
+        if (g->words == NULL) {
+            free(g);
+            Rf_error("out of memory");
+        }
+        memcpy(g->words, w, n * sizeof(uint64_t));
+        g->n = n;
+    } else {
+        g->state = w[0];
+    }
+    SEXP p = PROTECT(R_MakeExternalPtr(g, Rf_install("ricemath_rng"), R_NilValue));
+    R_RegisterCFinalizerEx(p, rng_free, TRUE);
+    UNPROTECT(2);
+    return p;
+}
+
+/* Words left in a replay source; NA for a SplitMix64 source. */
+SEXP rm_rng_left(SEXP p)
+{
+    rm_rng *g = TYPEOF(p) == EXTPTRSXP ? (rm_rng *)R_ExternalPtrAddr(p) : NULL;
+    if (g == NULL)
+        Rf_error("the random source is not valid");
+    return Rf_ScalarReal(g->kind == 0 ? (double)(g->n - g->pos) : NA_REAL);
+}
+
+SEXP rm_call(SEXP name, SEXP args, SEXP rng)
+{
+    if (!Rf_isString(name) || XLENGTH(name) != 1)
+        Rf_error("the function name must be one string");
+    rm_rng *g = TYPEOF(rng) == EXTPTRSXP ? (rm_rng *)R_ExternalPtrAddr(rng) : NULL;
+    rm_rng none = {0};
+    if (g == NULL)
+        g = &none; /* functions without a random source never call it; the others get zero words */
+    const char *nm = CHAR(STRING_ELT(name, 0));
+    for (size_t k = 0; k < sizeof TABLE / sizeof TABLE[0]; k++) {
+        if (strcmp(TABLE[k].name, nm) != 0)
+            continue;
+        g->exhausted = 0;
+        SEXP r = PROTECT(TABLE[k].fn(args, g));
+        if (g->exhausted && INTEGER(VECTOR_ELT(r, 0))[0] == 0)
+            Rf_error("the random source ran out of words");
+        UNPROTECT(1);
+        return r;
+    }
+    Rf_error("unknown function %s", nm);
+    return R_NilValue;
+}
+
+SEXP rm_version(void)
+{
+    return Rf_mkString(rm_sampling_version());
+}
+
+SEXP rm_error_kind(SEXP code)
+{
+    int32_t c = (int32_t)Rf_asInteger(code);
+    SEXP v[2];
+    v[0] = PROTECT(Rf_ScalarInteger(rm_sampling_error_kind(c)));
+    v[1] = PROTECT(Rf_mkString(rm_sampling_error_kind_name(c)));
+    SEXP r = named(v, 2, "kind", "name");
+    UNPROTECT(2);
+    return r;
+}
+
+static const R_CallMethodDef CALLS[] = {
+    {"rm_rng_new", (DL_FUNC)&rm_rng_new, 2},
+    {"rm_rng_left", (DL_FUNC)&rm_rng_left, 1},
+    {"rm_call", (DL_FUNC)&rm_call, 3},
+    {"rm_version", (DL_FUNC)&rm_version, 0},
+    {"rm_error_kind", (DL_FUNC)&rm_error_kind, 1},
+    {NULL, NULL, 0},
+};
+
+void R_init_ricemathsampling(DllInfo *dll)
+{
+    R_registerRoutines(dll, NULL, CALLS, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
 }
