@@ -10,7 +10,7 @@ is
    function From_F64 (C64 : Long_Float) return Real
    with SPARK_Mode => Off;  --  float arithmetic
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    Max_Text : constant := 64;
 
