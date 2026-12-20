@@ -31,7 +31,7 @@ console.log(m.f64.uniformBelow(10n, words));
 ```
 
 ```text
-0.1.1
+0.1.2
 1.6004459762362668
 0.46402251474585177
 6n
@@ -1746,7 +1746,7 @@ console.log(m.version);
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Instantiates the supplied WebAssembly module.

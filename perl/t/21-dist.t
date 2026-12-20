@@ -61,7 +61,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     }
 }
 my @archives = glob '*.tar.gz';
-is( \@archives, ['Math-RiceMath-Sampling-v0.1.1.tar.gz'], 'make dist produces the v0.1.1 tarball' );
+is( \@archives, ['Math-RiceMath-Sampling-v0.1.2.tar.gz'], 'make dist produces the v0.1.2 tarball' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $original;
 

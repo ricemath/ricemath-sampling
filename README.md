@@ -1266,6 +1266,12 @@ It can make the batch functions faster. The gain depends on the processor and th
 
 The newest release is first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `uniform_open_batch` and `stratified_batch`: one call fills a slice. Each value has the same bits as the function for one value. A wrong slice length or a rejected call gives `BatchError`. `batch_kernel` gives the name of the code that they use.
+- No change to the other functions or their results.
+
 ### Rust 0.1.1 (2026-12-09)
 
 - Update of the crate `ricemath-sampling` on crates.io. The functions of 0.1.0 stay the same.

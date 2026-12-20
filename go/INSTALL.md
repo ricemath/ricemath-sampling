@@ -11,7 +11,7 @@
 go get ricemath.com/sampling@latest
 ```
 
-To fix a version, use `@v0.1.1`.
+To fix a version, use `@v0.1.2`.
 
 ## Import
 

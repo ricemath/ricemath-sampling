@@ -23,7 +23,7 @@ package Math::RiceMath::Sampling::FFI;    ## no critic (Modules::ProhibitMultipl
 use Math::RiceMath::Sampling::Error   ();
 use Math::RiceMath::Sampling::Library ();
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Loaded when this module runs, not when it compiles: a syntax check needs no FFI::Platypus.
 require FFI::Platypus;
