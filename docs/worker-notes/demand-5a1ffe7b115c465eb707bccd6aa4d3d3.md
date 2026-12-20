@@ -9,3 +9,4 @@ Rust, C binding, WebAssembly, and doctest suites passed. The full gate is now ch
 SIMD suites passed, including scalar fallback and dispatch equality. The gate has moved to ARM64/NEON cross-target checks; no code changes since the requested release edits.
 ARM64/NEON tests passed both configurations; host no_std tests are progressing without failures, including release notes. Continue waiting for the complete declared gate.
 Host no_std, docs, microcontroller builds, C smoke tests (1088 checks), and C example comparisons passed. Gate reached Go package checks.
+Go formatting, staticcheck, and golangci-lint passed with zero issues. Race-detector tests and benchmark smoke checks are running.
