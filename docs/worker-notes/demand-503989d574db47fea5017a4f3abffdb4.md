@@ -10,3 +10,4 @@ Gate prerequisites, metadata, fixture integrity, lint and formatting checks have
 - 2026-12-20T18:32:46Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: ada/alire.toml, ada/src/ricemath_sampling.ads, docs/worker-notes/demand-503989d574db47fea5017a4f3abffdb4.md, python/pyo3/Cargo.lock.
 The main Rust test suite and all 51 doctests passed. Gate continues with SIMD and no_std checks before the language binding stages.
 SIMD clippy passed; the feature-specific test build is still compiling. No new failure or source change.
+SIMD batch equality, scalar fallback, and feature-enabled Rust tests are passing. The gate has reported no release-version mismatch after the four replacements.
