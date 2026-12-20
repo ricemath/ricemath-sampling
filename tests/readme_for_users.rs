@@ -131,6 +131,8 @@ fn each_function_has_a_full_section() {
 // Given the README, when it is searched, then it has release notes, the footer and no status table.
 #[test]
 fn release_notes_and_footer() {
+    assert!(README.contains("### Rust 0.1.2 (2026-12-14)"));
+    assert!(README.find("### Rust 0.1.2") < README.find("### Rust 0.1.1"));
     assert!(README.contains("### Rust 0.1.1 (2026-12-09)"));
     assert!(README.contains("### Rust 0.1.0 (2026-12-08)"));
     let newest = README.find("### Rust 0.1.1").expect("0.1.1");
