@@ -8,3 +8,4 @@ Locked Python build now passes; all 7 README tests pass; metadata assertions con
 All 20 Ada AUnit tests pass, including Version equals Cargo.toml and Alire fields. No more source changes are needed; waiting for the full gate, which is compiling the Rust suites.
 Gate prerequisites, metadata, fixture integrity, lint and formatting checks have passed; Rust suites are now executing. Diff from the starting head remains four version replacements and required worker notes, with no whitespace errors.
 - 2026-12-20T18:32:46Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: ada/alire.toml, ada/src/ricemath_sampling.ads, docs/worker-notes/demand-503989d574db47fea5017a4f3abffdb4.md, python/pyo3/Cargo.lock.
+The main Rust test suite and all 51 doctests passed. Gate continues with SIMD and no_std checks before the language binding stages.
