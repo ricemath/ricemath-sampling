@@ -24,3 +24,4 @@ Python binding suite passed: 272 passed, 3 skipped. Gate is building and validat
 The 0.1.2 Python wheel built and passed all 6 installation tests. Perl syntax, POD, lint, formatting and checkout tests passed; standalone distribution testing is in progress.
 Standalone Perl archive passed 153 tests. MATLAB generation, style, lint, metrics and C gateway lint passed; Octave documentation, error, example and package tests are passing.
 MATLAB replay passed 7,293 rows with zero differences. All 40 Excel Node tests, strict TypeScript, lint, formatting, manifest and add-in build passed. Gate has reached the final XLL, R and COBOL stages.
+XLL static library and warnings-as-errors cross-build passed. Static analysis is still running; no further source edits are needed.
