@@ -12,3 +12,5 @@ Host no_std, docs, microcontroller builds, C smoke tests (1088 checks), and C ex
 Go formatting, staticcheck, and golangci-lint passed with zero issues. Race-detector tests and benchmark smoke checks are running.
 Go race-detector, cgo, and benchmark checks passed. Gate continues with Go cross builds for all declared targets.
 Go cross builds and the standalone module copy passed. Ada build and static checks are now running; no gate failure reported.
+Gate stopped at Ada Test_Version: ada/src/ricemath_sampling.ads:13 remains 0.1.1 while Cargo.toml is now 0.1.2; 19/20 Ada tests and all 33 proof checks passed. Ada source and alire metadata are outside the packet's explicit file list.
+Stopping with every requested release edit written and focused README tests passing. NEEDS_OWNER.json requests a separate Ada alignment task or replacement packet; no out-of-scope Ada edits made. The gate has not reached GATE GREEN, and later gate stages remain unrun.
