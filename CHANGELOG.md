@@ -2,7 +2,7 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
-## Unreleased
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
 - Optional `simd` feature: AVX2 batch kernels use runtime detection with `std`. ARM64 builds use NEON, also without `std`. Other builds use scalar kernels. Each lane keeps the scalar bits.
 - New in the Rust library: the batch functions `uniform_open_batch` and `stratified_batch`, and `batch_kernel`. Each lane has the same bits as the single function.

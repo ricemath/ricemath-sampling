@@ -3291,7 +3291,7 @@ int main(void) {
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Reads the stored version.
@@ -3474,7 +3474,7 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 ## Release notes
 
 The C library is in the repository. It has no package registry release.
-The current library version is 0.1.1. Build it from a checkout.
+The current library version is 0.1.2. Build it from a checkout.
 See the [full release notes](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 
 ## Help
@@ -3515,7 +3515,7 @@ gamma 1.0804774217617457
 alias total 10 3 3 2 1 2
 choose_sorted 0 1 4
 stratified_f32 0.0233568996 0.422236621 0.739331305 0.768263459
-pareto 2 no_value 0.1.1 inversion result is not finite
+pareto 2 no_value 0.1.2 inversion result is not finite
 ```
 
 

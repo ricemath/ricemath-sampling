@@ -1759,6 +1759,11 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 Newest first. The [full change list](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md) covers all languages.
 
+### Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### Python 0.1.1 (2026-12-10)
 
 - First release of the PyPI package `pyrmathsampling`.
