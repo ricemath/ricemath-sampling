@@ -7,3 +7,4 @@ All seven README tests passed. Release assertions confirm version 0.1.2, removal
 The gate is progressing through Rust tests with no failures, including fixture replay, batch behavior, and the release-note regression. No further edits are needed while validation continues.
 Rust, C binding, WebAssembly, and doctest suites passed. The full gate is now checking SIMD and remaining package integrations; git diff --check against the original base is clean.
 SIMD suites passed, including scalar fallback and dispatch equality. The gate has moved to ARM64/NEON cross-target checks; no code changes since the requested release edits.
+ARM64/NEON tests passed both configurations; host no_std tests are progressing without failures, including release notes. Continue waiting for the complete declared gate.
