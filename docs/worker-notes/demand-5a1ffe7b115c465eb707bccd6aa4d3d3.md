@@ -6,3 +6,4 @@ The new README release assertion failed on 0.1.1 as expected; all requested repl
 All seven README tests passed. Release assertions confirm version 0.1.2, removal of only the root publish guard, and preservation of other manifest guards; full gate has reached Rust tests after passing initial consistency and lint checks.
 The gate is progressing through Rust tests with no failures, including fixture replay, batch behavior, and the release-note regression. No further edits are needed while validation continues.
 Rust, C binding, WebAssembly, and doctest suites passed. The full gate is now checking SIMD and remaining package integrations; git diff --check against the original base is clean.
+SIMD suites passed, including scalar fallback and dispatch equality. The gate has moved to ARM64/NEON cross-target checks; no code changes since the requested release edits.
