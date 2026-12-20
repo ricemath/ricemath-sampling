@@ -25,3 +25,4 @@ The 0.1.2 Python wheel built and passed all 6 installation tests. Perl syntax, P
 Standalone Perl archive passed 153 tests. MATLAB generation, style, lint, metrics and C gateway lint passed; Octave documentation, error, example and package tests are passing.
 MATLAB replay passed 7,293 rows with zero differences. All 40 Excel Node tests, strict TypeScript, lint, formatting, manifest and add-in build passed. Gate has reached the final XLL, R and COBOL stages.
 XLL static library and warnings-as-errors cross-build passed. Static analysis is still running; no further source edits are needed.
+Final: tools/gate.sh exited 0 with GATE GREEN. Focused Python locked build, 7 README tests and 20 Ada tests passed. Final scope assertions passed: only ada/alire.toml:4, ada/src/ricemath_sampling.ads:13 and python/pyo3/Cargo.lock:103,120 changed beyond required notes; root 0.1.2/no guard and sub-crate guards verified. No merge, publish or git writes performed.
