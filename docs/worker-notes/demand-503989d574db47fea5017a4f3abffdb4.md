@@ -19,3 +19,4 @@ Host no_std tests, documentation warnings checks, microcontroller builds and all
 Go lint reported 0 issues; Go and cgo race tests and benchmark smoke runs passed. Gate is checking Go cross-builds before Ada and the remaining bindings.
 Go cross-builds passed. Gate is testing a standalone copy of the Go module; source changes remain limited to the authorized release-version lines.
 Standalone Go module passed. Ada warning-free build, formatting, lint and all 33 GNATprove checks passed; gate is running AUnit tests.
+Gate Ada AUnit passed all 20 tests, including both version checks; WebAssembly replay matched 7,293 fixture rows and documentation checks passed. Python binding tests are running.
