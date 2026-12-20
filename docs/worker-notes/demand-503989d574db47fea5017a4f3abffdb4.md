@@ -13,3 +13,4 @@ SIMD clippy passed; the feature-specific test build is still compiling. No new f
 SIMD batch equality, scalar fallback, and feature-enabled Rust tests are passing. The gate has reported no release-version mismatch after the four replacements.
 Feature-enabled tests, 52 SIMD doctests and the no_std scalar batch checks passed. Gate is now checking ARM64 NEON under emulation.
 ARM64 lint and all 13 NEON batch tests passed across std and no_std. Gate is compiling the full host no_std test suite; release changes remain complete.
+The full host no_std suite compiled and is passing its tests. Waiting for the remaining gate stages without changing source files.
