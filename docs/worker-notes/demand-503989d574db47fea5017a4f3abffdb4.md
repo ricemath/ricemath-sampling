@@ -21,3 +21,4 @@ Go cross-builds passed. Gate is testing a standalone copy of the Go module; sour
 Standalone Go module passed. Ada warning-free build, formatting, lint and all 33 GNATprove checks passed; gate is running AUnit tests.
 Gate Ada AUnit passed all 20 tests, including both version checks; WebAssembly replay matched 7,293 fixture rows and documentation checks passed. Python binding tests are running.
 Python binding suite passed: 272 passed, 3 skipped. Gate is building and validating the 0.1.2 wheel with the corrected locked package versions.
+The 0.1.2 Python wheel built and passed all 6 installation tests. Perl syntax, POD, lint, formatting and checkout tests passed; standalone distribution testing is in progress.
