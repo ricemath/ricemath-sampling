@@ -14,3 +14,4 @@ SIMD batch equality, scalar fallback, and feature-enabled Rust tests are passing
 Feature-enabled tests, 52 SIMD doctests and the no_std scalar batch checks passed. Gate is now checking ARM64 NEON under emulation.
 ARM64 lint and all 13 NEON batch tests passed across std and no_std. Gate is compiling the full host no_std test suite; release changes remain complete.
 The full host no_std suite compiled and is passing its tests. Waiting for the remaining gate stages without changing source files.
+Host no_std fixture replay and cross-module verification tests are passing. Full gate remains running; no additional edits or failures.
