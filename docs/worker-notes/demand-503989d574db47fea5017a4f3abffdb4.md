@@ -11,3 +11,4 @@ Gate prerequisites, metadata, fixture integrity, lint and formatting checks have
 The main Rust test suite and all 51 doctests passed. Gate continues with SIMD and no_std checks before the language binding stages.
 SIMD clippy passed; the feature-specific test build is still compiling. No new failure or source change.
 SIMD batch equality, scalar fallback, and feature-enabled Rust tests are passing. The gate has reported no release-version mismatch after the four replacements.
+Feature-enabled tests, 52 SIMD doctests and the no_std scalar batch checks passed. Gate is now checking ARM64 NEON under emulation.
