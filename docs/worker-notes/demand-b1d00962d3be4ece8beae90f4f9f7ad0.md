@@ -18,3 +18,4 @@ Full gate passed no_std tests, rustdoc, microcontroller builds, and the C librar
 Go lint and race-detector tests passed; gate is cross-building the existing Go package before the Java jar step. The offline Maven-plugin limitation affects only direct Maven packaging, which the new CI workflow performs on hosted runners.
 The full gate passed the new Java jar step: five offline packaging tests, all binding tests, four platform-error cases, extraction cleanup, and javadoc. Ada proof/AUnit checks also passed; remaining bindings continue.
 Gate passed WebAssembly equal-bit replay of 7293 fixture rows, its examples, npm documentation checks, and Python lint. Python binding tests are running; no changes were needed in any binding outside Java.
+Python binding suite passed (272 tests), and wheel install/replay passed (6 tests). Perl syntax and lint passed; the full gate continues through the remaining language packages.
