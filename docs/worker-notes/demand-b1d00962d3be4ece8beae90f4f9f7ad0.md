@@ -10,3 +10,5 @@ Waiting for the full repository gate to finish; no changes to fixtures, workflow
 Full-gate verification is still in progress; the focused checker regression and all reported lint checks have passed.
 The full gate passed its Java jar, replay, loader and documentation checks and moved on to the remaining language bindings.
 - 2026-12-22T20:14:34Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/maven.yml, docs/worker-notes/demand-b1d00962d3be4ece8beae90f4f9f7ad0.md, java/README.md, java/check_pom.py, java/pom.xml, java/src/main/java/com/ricemath/sampling/Native.java, java/src/test/java/LoaderTest.java, java/test-jar.sh, java/tests/packaging.mjs, tools/gate.sh.
+The gate has passed Python checks and reached Perl distribution validation; waiting for the final gate result.
+Python, Perl and MATLAB validation completed; the full gate is now checking Excel packages.
