@@ -19,3 +19,4 @@ Go lint and race-detector tests passed; gate is cross-building the existing Go p
 The full gate passed the new Java jar step: five offline packaging tests, all binding tests, four platform-error cases, extraction cleanup, and javadoc. Ada proof/AUnit checks also passed; remaining bindings continue.
 Gate passed WebAssembly equal-bit replay of 7293 fixture rows, its examples, npm documentation checks, and Python lint. Python binding tests are running; no changes were needed in any binding outside Java.
 Python binding suite passed (272 tests), and wheel install/replay passed (6 tests). Perl syntax and lint passed; the full gate continues through the remaining language packages.
+Perl repository/distribution tests passed, followed by MATLAB generator, lint and initial Octave tests. Still waiting for the full gate's required final GATE GREEN line; no additional code changes were made.
