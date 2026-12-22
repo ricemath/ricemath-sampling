@@ -82,12 +82,8 @@ print(f'Python centered aliases: {checked} fixture rows')
   encoding: 'utf8', timeout: 50000,
   env: { ...process.env, PYTHONPATH: 'python', PYTHONDONTWRITEBYTECODE: '1' },
 });
-if (python.error && !python.pid) {
-  console.log('SKIP: python3 cannot start; Python centered aliases were not checked');
-} else {
-  assert.equal(python.status, 0, python.stderr || python.error?.message);
-  console.log(python.stdout.trim());
-}
+assert.equal(python.status, 0, python.stderr || python.error?.message);
+console.log(python.stdout.trim());
 console.log(`WASM centered aliases: ${checked} fixture rows`);
 
 // Given the public guides, when API references are checked, then canonical names and deprecated aliases appear.

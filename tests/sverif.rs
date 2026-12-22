@@ -1344,7 +1344,6 @@ fn law_tests_ks_and_chi_squared_with_scipy() {
         .output()
         .is_ok_and(|o| o.status.success())
     {
-        eprintln!("SKIP: python3 with scipy, numpy and mpmath is unavailable");
         return;
     }
     let dir = std::env::temp_dir().join(format!("sverif-law-{}", std::process::id()));
