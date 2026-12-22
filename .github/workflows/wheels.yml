@@ -69,7 +69,6 @@ jobs:
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
-          cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           mkdir -p wheel-run && cd wheel-run
           RICEMATH_SAMPLING_PYO3=1 RICEMATH_SAMPLING_RESULTS=/w/target/python/fixture_results.tsv \

@@ -111,7 +111,18 @@ fn platform_templates_are_local_and_portable() {
         assert!(!workflow.contains("pyrmathroots"));
         let source = read(&format!("docs/sources/ci-template/{name}.yml"));
         assert!(source.contains("ricemath-roots"));
-        if name != "wheels" {
+        if name == "wheels" {
+            let matrix = |text: &str| {
+                text.split("        include:\n")
+                    .nth(1)
+                    .expect("matrix")
+                    .split("    steps:\n")
+                    .next()
+                    .expect("steps")
+                    .to_owned()
+            };
+            assert_eq!(matrix(&workflow), matrix(&source));
+        } else {
             assert_eq!(
                 workflow,
                 source
@@ -123,17 +134,6 @@ fn platform_templates_are_local_and_portable() {
                         "LIB_REPLAY_EXAMPLE: fixture_results"
                     )
             );
-        } else {
-            let matrix = |text: &str| {
-                text.split("        include:\n")
-                    .nth(1)
-                    .expect("matrix")
-                    .split("    steps:\n")
-                    .next()
-                    .expect("steps")
-                    .to_owned()
-            };
-            assert_eq!(matrix(&workflow), matrix(&source));
         }
     }
 }
