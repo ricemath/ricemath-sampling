@@ -5,3 +5,4 @@ Run the focused checks and the declared project gate without network access or p
 Reproduced both Ruff findings and a failing Node regression for a missing Cargo version; extracted license validation and checked the regex match before indexing it.
 Focused checks passed: Ruff C901/FURB167, Pyright, Refurb, metadata validation and all six Node packaging tests. The full offline gate is running; the python-package strict lint profile is not the baseline used for repository validation scripts.
 The gate has reached Rust tests. Extra lint-profile probes found existing annotation and exception-style issues outside the four reported findings; no lint suppression or configuration change was made.
+The full gate continues through Rust validation tests; focused Java packaging and static-analysis checks remain green.
