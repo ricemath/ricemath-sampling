@@ -66,6 +66,29 @@ test("Maven metadata rejects malformed XML, version drift and incomplete Central
   }
 });
 
+test("Maven metadata reports a missing Cargo version without a traceback", async () => {
+  // Given no Cargo version, when validation runs, then it names the missing field.
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "sampling-cargo-version-"));
+  try {
+    writeFileSync(join(dir, "Cargo.toml"), "[package]\n");
+    const checker = fileURLToPath(new URL("../check_pom.py", import.meta.url));
+    const pom = fileURLToPath(new URL("../pom.xml", import.meta.url));
+    const result = spawnSync("python3", ["-I", checker, pom], {
+      cwd: dir, encoding: "utf8", timeout: 1000,
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Cargo.toml.*version/);
+    assert.doesNotMatch(result.stderr, /Traceback/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("Central version probe skips existing releases and fails closed on HTTP errors", async () => {
   // Given Central responses, when the probe runs, then only a missing version permits publishing.
   const { mkdtempSync, readFileSync: readFile, rmSync } = await import("node:fs");
