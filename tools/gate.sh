@@ -334,15 +334,25 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 rm -rf "$go_tmp"
 
 step "Java: javac -Xlint:all -Werror, plain Java tests, javadoc -Xdoclint:all (java/)"
+require_tool jar
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
+python3 -I java/check_pom.py
+node --test java/tests/packaging.mjs
 java_out=target/java
-rm -rf "$java_out"; mkdir -p "$java_out/classes" "$java_out/doc"
+mkdir -p "$java_out/classes" "$java_out/doc"
 javac --release 22 -Xlint:all -Werror -d "$java_out/classes" \
-  java/src/main/java/com/ricemath/sampling/*.java java/src/test/java/*.java java/examples/*.java
-for t in CoverageTest ReplayTest ErrorTest ThreadTest ExampleTest; do
-  java --enable-native-access=ALL-UNNAMED -Dricemath.sampling.lib="$PWD/target/release/libricemath_sampling_capi.so" \
-    -cp "$java_out/classes" "$t"
-done
+  java/src/main/java/com/ricemath/sampling/*.java
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java gate architecture" ;;
+esac
+java_native="$java_out/resources/native/linux-$java_arch"
+mkdir -p "$java_native" "$java_out/resources/META-INF"
+cp target/release/libricemath_sampling_capi.so "$java_native/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE "$java_out/resources/META-INF/"
+jar --create --file "$java_out/ricemath-sampling.jar" -C "$java_out/classes" . -C "$java_out/resources" .
+bash java/test-jar.sh "$java_out/ricemath-sampling.jar"
 java_doc=$(javadoc -Xdoclint:all -quiet -d "$java_out/doc" java/src/main/java/com/ricemath/sampling/*.java 2>&1) \
   || { printf '%s\n' "$java_doc"; fail "javadoc failed"; }
 if printf '%s' "$java_doc" | grep -qi 'warning'; then printf '%s\n' "$java_doc"; fail "javadoc warnings"; fi

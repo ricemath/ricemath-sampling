@@ -12,7 +12,7 @@ import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
+import java.util.Locale;
 
 /** The link to the C library: the loader, the buffers and the error detail. */
 @SuppressWarnings("restricted")
@@ -40,36 +40,61 @@ final class Native {
         if (named != null && !named.isEmpty()) {
             return SymbolLookup.libraryLookup(Path.of(named), Arena.global());
         }
-        Optional<Path> packed = unpack();
-        if (packed.isPresent()) {
-            return SymbolLookup.libraryLookup(packed.get(), Arena.global());
-        }
-        try {
-            return SymbolLookup.libraryLookup(fileName(), Arena.global());
-        } catch (IllegalArgumentException e) {
-            throw new UnsatisfiedLinkError("The library " + fileName() + " was not found. Set the system property "
-                    + PROPERTY + " or the environment variable " + VARIABLE + " to the path of the file "
-                    + fileName() + ", or put it on the system library path.");
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + fileName();
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
+            if (in == null) {
+                try {
+                    return SymbolLookup.libraryLookup(fileName(), Arena.global());
+                } catch (IllegalArgumentException e) {
+                    throw missing(platform, "jar resource " + resource + " is absent", e);
+                }
+            }
+            Path dir = Files.createTempDirectory("ricemath-sampling-");
+            Path file = dir.resolve(fileName());
+            Arena arena = Arena.ofShared();
+            // Close the lookup before deleting the DLL: Windows locks loaded libraries.
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close();
+                try {
+                    Files.deleteIfExists(file);
+                    Files.deleteIfExists(dir);
+                } catch (IOException e) {
+                    dir.toFile().deleteOnExit();
+                    file.toFile().deleteOnExit();
+                }
+            }, "ricemath-sampling-cleanup"));
+            Files.copy(in, file);
+            return SymbolLookup.libraryLookup(file, arena);
+        } catch (IOException | IllegalArgumentException e) {
+            throw missing(platform, "cannot extract or load " + resource, e);
         }
     }
 
-    private static Optional<Path> unpack() {
-        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
-        String arch = System.getProperty("os.arch", "");
-        String resource = "/native/" + os + "-" + arch + "/" + fileName();
-        try (InputStream in = Native.class.getResourceAsStream(resource)) {
-            if (in == null) {
-                return Optional.empty();
-            }
-            Path dir = Files.createTempDirectory("ricemath-sampling");
-            Path file = dir.resolve(fileName());
-            Files.copy(in, file);
-            file.toFile().deleteOnExit();
-            dir.toFile().deleteOnExit();
-            return Optional.of(file);
-        } catch (IOException e) {
-            return Optional.empty();
+    private static String platform() {
+        String os = System.getProperty("os.name", "unknown").toLowerCase(Locale.ROOT);
+        if (os.startsWith("linux")) {
+            os = "linux";
+        } else if (os.startsWith("mac") || os.startsWith("darwin")) {
+            os = "macos";
+        } else if (os.startsWith("windows")) {
+            os = "windows";
         }
+        String arch = System.getProperty("os.arch", "unknown").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64", "x64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static UnsatisfiedLinkError missing(String platform, String reason, Exception cause) {
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Native library for " + platform + ": " + reason
+                + ". Set the system property " + PROPERTY + " or the environment variable " + VARIABLE
+                + " to the path of " + fileName() + ".");
+        error.initCause(cause);
+        return error;
     }
 
     static MethodHandle handle(String name, FunctionDescriptor descriptor) {

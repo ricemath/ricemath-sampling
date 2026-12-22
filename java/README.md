@@ -8,6 +8,32 @@ This page is for people who write Java. You need no knowledge of Rust or C. The 
 
 ## Install
 
+Add the dependency (Java 22 or later):
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sampling</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+For Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-sampling:0.1.2'
+```
+
+The jar includes the C library for Linux x86_64 and aarch64 (glibc), macOS x86_64
+and aarch64, and Windows x86_64. No separate C library installation is needed on
+these platforms. Windows aarch64 is not bundled. The loader recognizes `amd64`
+and `arm64` as aliases for `x86_64` and `aarch64`.
+
+It extracts the library from `native/<os>-<arch>/<file>` into a private temporary
+folder, loads it, and closes and removes it at JVM shutdown. The operating system
+may retain temporary files after a forced process termination. If extraction is
+blocked, set `ricemath.sampling.lib` to an installed library file.
+
 The Java package calls the C library `ricemath_sampling_capi` with the Foreign Function and Memory API of Java. It uses no JNI. Build the package with Java 22 or later:
 
 ```sh
@@ -27,7 +53,7 @@ The package looks for the file of the C library (`libricemath_sampling_capi.so` 
 3. A library packed in the jar.
 4. The system library path.
 
-When no step works, the error message names the property and the file name that it expects.
+When no step works, the error message names the platform, the property and the file name that it expects.
 
 ## Quick start
 
