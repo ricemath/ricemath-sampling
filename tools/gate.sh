@@ -32,7 +32,7 @@ require_target() {
 
 # Check all executable and target prerequisites before invoking cargo.
 for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style javac javadoc java mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -332,6 +332,20 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
   && test "$(go list -m)" = ricemath.com/sampling \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$go_tmp"
+
+step "Java: javac -Xlint:all -Werror, plain Java tests, javadoc -Xdoclint:all (java/)"
+cargo build --offline --locked $J --release -p ricemath-sampling-capi
+java_out=target/java
+rm -rf "$java_out"; mkdir -p "$java_out/classes" "$java_out/doc"
+javac --release 22 -Xlint:all -Werror -d "$java_out/classes" \
+  java/src/main/java/com/ricemath/sampling/*.java java/src/test/java/*.java java/examples/*.java
+for t in CoverageTest ReplayTest ErrorTest ThreadTest ExampleTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.sampling.lib="$PWD/target/release/libricemath_sampling_capi.so" \
+    -cp "$java_out/classes" "$t"
+done
+java_doc=$(javadoc -Xdoclint:all -quiet -d "$java_out/doc" java/src/main/java/com/ricemath/sampling/*.java 2>&1) \
+  || { printf '%s\n' "$java_doc"; fail "javadoc failed"; }
+if printf '%s' "$java_doc" | grep -qi 'warning'; then printf '%s\n' "$java_doc"; fail "javadoc warnings"; fi
 
 ADA_BUILD="$PWD/target/ada"
 ada_before=$(git status --porcelain -- ada)

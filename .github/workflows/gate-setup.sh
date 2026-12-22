@@ -10,7 +10,7 @@ printf 'RUSTUP_TOOLCHAIN=%s\n' "$RUSTUP_TOOLCHAIN" >> "$GITHUB_ENV"
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cmake gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy r-base r-cran-testthat wine wine64 gnat gprbuild libaunit22-dev alire gnucobol
+  octave perltidy r-base r-cran-testthat wine wine64 gnat gprbuild libaunit22-dev alire gnucobol openjdk-25-jdk
 alr -n install --prefix="$HOME/.local" gnatformat_bin gnatcheck gnatprove
 # The gate needs cppcheck 2.19.0: the older apt package reports constVariablePointer in smoke.c.
 CPPCHECK_VERSION=2.19.0

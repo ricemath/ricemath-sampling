@@ -17,7 +17,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild gprls go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild gprls go java javac javadoc gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -539,6 +539,9 @@ test("the setup script provides every tool that the gate needs", () => {
     mh_lint: "miss_hit==",
     mh_metric: "miss_hit==",
     mh_style: "miss_hit==",
+    java: "openjdk-25-jdk",
+    javac: "openjdk-25-jdk",
+    javadoc: "openjdk-25-jdk",
     mkoctfile: "octave-dev",
     octave: "octave",
     perlcritic: "libperl-critic-perl",

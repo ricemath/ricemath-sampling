@@ -17,7 +17,7 @@ LINKS = (
     ("C", "docs/c-api.md"),
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
-    ("Java (under construction)", UC + "java"),
+    ("Java", "java/README.md"),
     ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
@@ -45,7 +45,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
-    "r/README.md",
+    "r/README.md", "java/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
