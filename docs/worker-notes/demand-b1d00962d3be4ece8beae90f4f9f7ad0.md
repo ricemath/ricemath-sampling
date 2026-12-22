@@ -13,3 +13,4 @@ Fixed the jar provider assertion in prerequisite tests and added the examples di
 The restarted gate passed all 94 prerequisite/ARM64 regression checks, action pins, metadata checks, fixture integrity and repository lint. Independently checked all Maven workflow shell blocks with bash -n; waiting for the full gate to finish.
 No implementation changes remain. The full offline gate is still progressing through Rust/SIMD and language validation; focused jar tests and all five Maven workflow/metadata tests have passed.
 Full gate continues without implementation changes; Rust workspace tests and lint passed, followed by SIMD validation. The workflow uses only existing full-SHA action pins and keeps all publication behind the v-tag/environment boundary.
+Gate passed SIMD on the host and ARM64 NEON replay under QEMU, and is now running no_std checks. No publishing, git writes, external service access, fixture edits or plan changes were performed.
