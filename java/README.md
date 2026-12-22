@@ -118,6 +118,7 @@ Each call uses its own memory and frees it before it returns. Methods are safe t
 
 ```java
 static double uniformOpen(long bits);
+static float uniformOpenF32(long bits);
 ```
 
 All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32 form.
@@ -140,6 +141,7 @@ All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32
 
 ```java
 static double uniformFine(RandomSource source);
+static float uniformFineF32(RandomSource source);
 ```
 
 All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32 form.
@@ -183,6 +185,14 @@ All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32
 **Method:** Fisher and Yates method: go through the list and swap each item with a random earlier place.
 
 ## Waiting times, lifetimes and heavy tails
+
+**In Java:**
+
+```java
+static void shuffleU64(long[] items, RandomSource source);
+```
+
+All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32 form.
 
 ### exponential
 
@@ -353,6 +363,7 @@ All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32
 
 ```java
 static double standardNormal(RandomSource source);
+static float standardNormalF32(RandomSource source);
 ```
 
 All methods are in `com.ricemath.sampling.Sampling`. The `float` form is the f32 form.
@@ -934,6 +945,7 @@ static ReservoirSkip reservoirSkipNext(long k, float[] w, RandomSource source);
 
 ```java
 static double reservoirSkipStart(long k, RandomSource source);
+static float reservoirSkipStartF32(long k, RandomSource source);
 ```
 
 ### unitBall

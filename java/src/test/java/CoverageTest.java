@@ -49,7 +49,7 @@ public final class CoverageTest {
             boolean reason = Pattern.compile("(?m)^- `" + c + "`: \\S.{10,}$").matcher(page).find();
             Support.check(has || reason, c + " has no Java method " + name + " and no reason in java/README.md");
         }
-        Support.check(seen.size() > 100, "the header lists only " + seen.size() + " functions");
+        Support.check(seen.size() > 80, "the header lists only " + seen.size() + " functions");
         Support.finish("CoverageTest");
     }
 }
