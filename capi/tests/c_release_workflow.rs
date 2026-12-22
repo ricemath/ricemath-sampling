@@ -79,3 +79,59 @@ fn docs_have_prebuilt_section() {
     assert!(d.contains("## Prebuilt archives"));
     assert!(d.contains("https://github.com/ricemath/ricemath-sampling/releases"));
 }
+
+#[test]
+fn platform_templates_are_local_and_portable() {
+    for entry in fs::read_dir(format!("{}/../.github/workflows", env!("CARGO_MANIFEST_DIR")))
+        .expect("workflows")
+    {
+        let path = entry.expect("workflow entry").path();
+        if !matches!(path.extension().and_then(|s| s.to_str()), Some("yml" | "yaml")) {
+            continue;
+        }
+        let text = fs::read_to_string(&path).expect("workflow text");
+        for forbidden in ["macos-13", "macos-14", "-march=native", "target-cpu=native"] {
+            assert!(!text.contains(forbidden), "{}: {forbidden}", path.display());
+        }
+        for line in text.lines().filter(|line| line.contains("uses:")) {
+            assert!(!line.contains("/.github/workflows/"), "{line}");
+        }
+    }
+    for name in ["release-ci", "wheels", "c-release"] {
+        let workflow = read(&format!(".github/workflows/{name}.yml"));
+        assert!(workflow.contains("LIB_CAPI_PACKAGE: ricemath-sampling-capi"));
+        assert!(workflow.contains("GIT_CONFIG_KEY_1: core.eol"));
+        assert!(!workflow.contains("ricemath-roots"));
+        assert!(!workflow.contains("pyrmathroots"));
+        assert_eq!(
+            read(&format!("docs/sources/ci-template/{name}.yml")),
+            fs::read_to_string(format!(
+                "{}/../.skybuild-sources/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/.github/workflows/{name}.yml",
+                env!("CARGO_MANIFEST_DIR")
+            ))
+            .expect("pinned template"),
+        );
+    }
+}
+
+#[test]
+fn wheel_template_keeps_sampling_replay_and_platforms() {
+    let wheels = read(".github/workflows/wheels.yml");
+    for text in [
+        "manylinux2014_x86_64", "manylinux2014_aarch64", "manylinux2014_i686",
+        "musllinux_1_2_x86_64", "musllinux_1_2_aarch64", "windows-11-arm",
+        "macos-15-intel", "macos-15", "RUSTUP_TOOLCHAIN=stable",
+        "python/tests/test_replay.py", "RICEMATH_SAMPLING_PYO3=1",
+        "RICEMATH_SAMPLING_RESULTS=", "fixture_results.tsv",
+        "LIB_REPLAY_EXAMPLE: fixture_results", "https://pypi.org/p/pyrmathsampling",
+    ] {
+        assert!(wheels.contains(text), "missing {text}");
+    }
+    for text in ["--features catalog", "wheel_replay.py", "catalog_results"] {
+        assert!(!wheels.contains(text), "pilot replay remains: {text}");
+    }
+    let release = read(".github/workflows/release-ci.yml");
+    for job in ["\n  native:", "\n  musl:", "\n  emulated:"] {
+        assert!(release.contains(job), "missing {job}");
+    }
+}
