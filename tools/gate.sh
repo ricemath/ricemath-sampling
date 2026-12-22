@@ -32,7 +32,7 @@ require_target() {
 
 # Check all executable and target prerequisites before invoking cargo.
 for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style jar javac javadoc java mkoctfile node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style javac javadoc java mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -334,6 +334,7 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 rm -rf "$go_tmp"
 
 step "Java: javac -Xlint:all -Werror, plain Java tests, javadoc -Xdoclint:all (java/)"
+require_tool jar
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 python3 -I java/check_pom.py
 node --test java/tests/packaging.mjs

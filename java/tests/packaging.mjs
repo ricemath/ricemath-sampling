@@ -150,3 +150,18 @@ test("publication names each missing secret before invoking GPG or Maven", async
     assert.doesNotMatch(result.stdout + result.stderr, /test-placeholder/);
   }
 });
+
+
+test("Java packaging checks for the jar tool before building", async () => {
+  // Given no jar executable, when the Java stage starts, then it names the missing tool.
+  const { spawnSync } = await import("node:child_process");
+  const gate = read("../../tools/gate.sh");
+  const stage = gate.slice(gate.indexOf('step "Java:'));
+  assert.match(stage, /^step [^\n]+\nrequire_tool jar\n/);
+  const helpers = gate.slice(gate.indexOf("fail()"), gate.indexOf("require_target()"));
+  const result = spawnSync("/bin/bash", ["-ec", helpers + "\nrequire_tool jar"], {
+    env: { PATH: "/nonexistent" }, encoding: "utf8", timeout: 1000,
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /required tool jar is not installed/);
+});
