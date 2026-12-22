@@ -20,3 +20,5 @@ The full gate passed the new Java jar step: five offline packaging tests, all bi
 Gate passed WebAssembly equal-bit replay of 7293 fixture rows, its examples, npm documentation checks, and Python lint. Python binding tests are running; no changes were needed in any binding outside Java.
 Python binding suite passed (272 tests), and wheel install/replay passed (6 tests). Perl syntax and lint passed; the full gate continues through the remaining language packages.
 Perl repository/distribution tests passed, followed by MATLAB generator, lint and initial Octave tests. Still waiting for the full gate's required final GATE GREEN line; no additional code changes were made.
+MATLAB replay passed all 7293 rows with zero differences, and all 40 Excel tests passed. XLL cross-build passed and analyzers are running; R and COBOL are the final existing gate stages.
+Final validation: the full declared offline gate exited 0 with last line GATE GREEN. Java replay/cleanup/platform errors and offline Maven metadata/workflow tests passed. Hosted multi-platform Maven packaging/publication remains for CI; nothing was published. Final diff whitespace check passed.
