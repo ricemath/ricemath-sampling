@@ -12,3 +12,4 @@ Workspace tests passed, including sampler validation and the workflow regression
 The gate continues through its feature variants with no failures. Native workflow execution on hosted runners remains outside this offline run; the local checks verify structure, source adaptation, replay commands and publish preservation.
 Rust feature variants, documentation builds, no_std microcontroller builds and C smoke checks passed. The gate has reached Go and the remaining language bindings.
 Go lint, race tests and benchmarks passed. Cross builds are running. All changes remain within workflow, documentation and portable-test paths, plus this required work record.
+Go cross builds and standalone-module tests passed. Ada proved all 33 checks and passed 20 AUnit tests. WebAssembly compilation and replay checks are next.
