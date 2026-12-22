@@ -15,3 +15,4 @@ Go lint, race tests and benchmarks passed. Cross builds are running. All changes
 Go cross builds and standalone-module tests passed. Ada proved all 33 checks and passed 20 AUnit tests. WebAssembly compilation and replay checks are next.
 WebAssembly replay passed 7293 rows; the updated centered test passed 82 Python and 82 WASM rows. Python ctypes tests passed (272 passed, 3 existing skips). The gate is building and replaying an installed wheel.
 The installed wheel passed all six replay tests. Perl lint, fixture tests and distribution checks passed. MATLAB/Octave checks are running; source files need no changes.
+MATLAB/Octave passed, with all 7293 replay rows equal. Excel lint, type checks and all 40 Node tests passed. The gate continues with packaging and native bindings.
