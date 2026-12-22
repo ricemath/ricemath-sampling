@@ -5,3 +5,4 @@ No remote sources or git writes are needed for the supplied template copies.
 The offline templates are present. I added workflow regression checks and started their failing run; next I will adapt both replay routes and retain publish verbatim.
 The seven focused workflow tests pass. Templates and documentation are copied, and both wheel paths stage the ctypes library before maturin and run sampling replay. The full gate is running.
 The first gate reached Clippy and found an inverted conditional in the new workflow test. I reordered it and will rerun the gate. The Python startup skip now leaves the WASM checks active.
+The gate now passes Clippy and the workflow checks. All three saved source files match the supplied pinned copies byte for byte. Existing wheels_manylinux.rs is absent; workflow coverage is in capi/tests/c_release_workflow.rs.
