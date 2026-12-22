@@ -65,3 +65,65 @@ test("Maven metadata rejects malformed XML, version drift and incomplete Central
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Central version probe skips existing releases and fails closed on HTTP errors", async () => {
+  // Given Central responses, when the probe runs, then only a missing version permits publishing.
+  const { mkdtempSync, readFileSync: readFile, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  const workflow = read("../../.github/workflows/maven.yml");
+  const script = workflow.match(/python3 - <<'PY'\n([\s\S]*?)\n          PY/)[1]
+    .replace(/^ {10}/gm, "");
+  const version = read("../pom.xml").match(/<version>([^<]+)<\/version>/)[1];
+  const dir = mkdtempSync(join(tmpdir(), "sampling-central-"));
+  try {
+    for (const [status, tag, outcome] of [
+      [200, `v${version}`, "false"], [404, `v${version}`, "true"],
+      [503, `v${version}`, null], [200, "v0.0.0", null],
+    ]) {
+      const output = join(dir, `output-${status}-${tag}`);
+      const stub = `import contextlib, urllib.request, urllib.error
+
+def response(*args, **kwargs):
+    if ${status} != 200:
+        raise urllib.error.HTTPError('mock', ${status}, 'mock response', None, None)
+    return contextlib.nullcontext()
+urllib.request.urlopen = response
+`;
+      const result = spawnSync("python3", ["-I", "-c", stub + script], {
+        encoding: "utf8", timeout: 1000,
+        env: { ...process.env, GITHUB_REF_NAME: tag, GITHUB_OUTPUT: output },
+      });
+      if (outcome === null) assert.notEqual(result.status, 0);
+      else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(readFile(output, "utf8"), `publish=${outcome}\n`);
+        if (status === 200) assert.match(result.stdout, /already on Maven Central/);
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("publication names each missing secret before invoking GPG or Maven", async () => {
+  // Given an absent credential, when publication starts, then it stops with its name.
+  const { spawnSync } = await import("node:child_process");
+  const workflow = read("../../.github/workflows/maven.yml");
+  const start = workflow.indexOf("          for name in MAVEN_CENTRAL_USERNAME");
+  const end = workflow.indexOf("          export GNUPGHOME", start);
+  assert.ok(start > 0 && end > start);
+  const script = workflow.slice(start, end);
+  const names = ["MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD", "GPG_PRIVATE_KEY", "MAVEN_GPG_PASSPHRASE"];
+  for (const name of names) {
+    const env = Object.fromEntries(names.map((key) => [key, "test-placeholder"]));
+    env[name] = "";
+    const result = spawnSync("bash", ["-euc", script], {
+      env, encoding: "utf8", timeout: 1000,
+    });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes(`secret ${name} is not set`), result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /test-placeholder/);
+  }
+});
