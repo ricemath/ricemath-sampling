@@ -15,3 +15,4 @@ No implementation changes remain. The full offline gate is still progressing thr
 Full gate continues without implementation changes; Rust workspace tests and lint passed, followed by SIMD validation. The workflow uses only existing full-SHA action pins and keeps all publication behind the v-tag/environment boundary.
 Gate passed SIMD on the host and ARM64 NEON replay under QEMU, and is now running no_std checks. No publishing, git writes, external service access, fixture edits or plan changes were performed.
 Full gate passed no_std tests, rustdoc, microcontroller builds, and the C library's 1088 smoke checks. It has reached language-package checks; implementation remains frozen while validation runs.
+Go lint and race-detector tests passed; gate is cross-building the existing Go package before the Java jar step. The offline Maven-plugin limitation affects only direct Maven packaging, which the new CI workflow performs on hosted runners.
