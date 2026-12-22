@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 /** The link to the C library: the loader, the buffers and the error detail. */
+@SuppressWarnings("restricted")
 final class Native {
     static final String PROPERTY = "ricemath.sampling.lib";
     static final String VARIABLE = "RICEMATH_SAMPLING_LIB";
