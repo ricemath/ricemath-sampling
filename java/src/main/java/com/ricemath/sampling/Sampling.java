@@ -199,7 +199,7 @@ public final class Sampling {
 
     private static MethodHandle nextHandle() {
         try {
-            return MethodHandles.lookup().findVirtual(Upcall.class, "next", MethodType.methodType(long.class));
+            return MethodHandles.lookup().findVirtual(Upcall.class, "next", MethodType.methodType(long.class, MemorySegment.class));
         } catch (ReflectiveOperationException e) {
             throw new ExceptionInInitializerError(e);
         }
@@ -215,7 +215,7 @@ public final class Sampling {
             this.source = java.util.Objects.requireNonNull(source, "source");
         }
 
-        long next() {
+        long next(MemorySegment ctx) {
             if (failure != null || fatal != null) {
                 return 0L;
             }
