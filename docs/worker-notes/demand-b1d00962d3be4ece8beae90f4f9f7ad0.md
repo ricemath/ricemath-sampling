@@ -7,3 +7,5 @@ Focused checks passed: Ruff C901/FURB167, Pyright, Refurb, metadata validation a
 The gate has reached Rust tests. Extra lint-profile probes found existing annotation and exception-style issues outside the four reported findings; no lint suppression or configuration change was made.
 The full gate continues through Rust validation tests; focused Java packaging and static-analysis checks remain green.
 Waiting for the full repository gate to finish; no changes to fixtures, workflows, dependencies or publication behavior were needed for the reported findings.
+Full-gate verification is still in progress; the focused checker regression and all reported lint checks have passed.
+The full gate passed its Java jar, replay, loader and documentation checks and moved on to the remaining language bindings.
