@@ -4,3 +4,4 @@ Start with focused regression coverage for jar loading, metadata, and workflow c
 Run the offline project gate and record its result; do not publish or change git metadata.
 - 2026-12-22T19:54:17Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-b1d00962d3be4ece8beae90f4f9f7ad0.md, java/src/test/java/LoaderTest.java, java/tests/packaging.mjs.
 Regression tests failed as expected before implementation: the Maven workflow and gate packaging checks were absent. Added metadata, jar replay harness, and canonical loader paths with close-before-delete cleanup.
+Implemented the five-platform native build/assembly/replay workflow with tag-only Maven Central publication, credential checks, signing, and an existing-version skip. Focused compilation and packaging checks are running offline.
