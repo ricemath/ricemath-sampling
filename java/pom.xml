@@ -31,6 +31,11 @@
       <resource><directory>..</directory><targetPath>META-INF</targetPath><includes><include>LICENSE-MIT</include><include>LICENSE-APACHE</include><include>NOTICE</include></includes></resource>
     </resources>
     <plugins>
+      <plugin><groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.1</version>
+        <executions><execution><id>example-test-source</id><phase>generate-test-sources</phase><goals><goal>add-test-source</goal></goals>
+          <configuration><sources><source>examples</source></sources></configuration>
+        </execution></executions>
+      </plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version>
         <configuration><compilerArgs><arg>-Xlint:all</arg><arg>-Werror</arg></compilerArgs></configuration>
       </plugin>

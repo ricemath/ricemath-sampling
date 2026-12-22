@@ -539,6 +539,7 @@ test("the setup script provides every tool that the gate needs", () => {
     mh_lint: "miss_hit==",
     mh_metric: "miss_hit==",
     mh_style: "miss_hit==",
+    jar: "openjdk-25-jdk",
     java: "openjdk-25-jdk",
     javac: "openjdk-25-jdk",
     javadoc: "openjdk-25-jdk",
