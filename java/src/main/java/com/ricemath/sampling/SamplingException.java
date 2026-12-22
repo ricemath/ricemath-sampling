@@ -3,15 +3,25 @@ package com.ricemath.sampling;
 /** The error of a call of the library. It holds the error kind and the detail of the C library. */
 public final class SamplingException extends RuntimeException {
     private static final long serialVersionUID = 1L;
+    /** The value of {@link #kind()}. */
     private final ErrorKind kind;
+    /** The value of {@link #argumentIndex()}. */
     private final int argumentIndex;
+    /** The value of the set mask of the detail. */
     private final int set;
+    /** The value of {@link #expected()}. */
     private final long expected;
+    /** The value of {@link #found()}. */
     private final long found;
+    /** The value of {@link #index()}. */
     private final long index;
+    /** The value of {@link #expectedValue()}. */
     private final double expectedValue;
+    /** The value of {@link #foundValue()}. */
     private final double foundValue;
+    /** The value of {@link #field()}. */
     private final String field;
+    /** The value of {@link #reason()}. */
     private final String reason;
 
     SamplingException(ErrorKind kind, int argumentIndex, int set, long expected, long found, long index,
