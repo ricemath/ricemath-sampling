@@ -34,3 +34,34 @@ test("gate validates Maven metadata and runs the jar without a library override"
   assert.match(gate, /python3 -I java\/check_pom.py/);
   assert.match(gate, /bash java\/test-jar.sh/);
 });
+
+test("Maven metadata rejects malformed XML, version drift and incomplete Central fields", async () => {
+  // Given damaged metadata, when the offline validator reads it, then it reports the field.
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  const dir = mkdtempSync(join(tmpdir(), "sampling-pom-"));
+  const source = read("../pom.xml");
+  try {
+    for (const [old, replacement, error] of [
+      ["<version>0.1.2</version>", "<version>0.0.0</version>", /version/],
+      ["<name>RiceMath Sampling</name>", "", /name/],
+      ["<name>MIT</name>", "<name>Other</name>", /licenses/],
+      ["<developer><name>Kevin J. Rice</name>", "<developer><name></name>", /developers/],
+      ["<scm>", "<invalid>", /mismatched tag/],
+      ["<build>", "<dependencies><dependency/></dependencies><build>", /dependency/],
+    ]) {
+      const pom = join(dir, "pom.xml");
+      assert.ok(source.includes(old));
+      writeFileSync(pom, source.replace(old, replacement));
+      const result = spawnSync("python3", ["-I", "java/check_pom.py", pom], {
+        encoding: "utf8", timeout: 1000,
+      });
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, error);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

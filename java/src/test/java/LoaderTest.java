@@ -8,18 +8,24 @@ public final class LoaderTest {
     /**
      * Runs the unsupported-platform check.
      *
-     * @param args not used
+     * @param args the platform case
      */
     public static void main(String[] args) {
         java.lang.foreign.Linker.nativeLinker();
-        System.setProperty("os.name", "Linux");
+        String os = switch (args[0]) {
+            case "linux" -> "Linux";
+            case "macos" -> "Mac OS X";
+            case "windows" -> "Windows 11";
+            default -> "Unknown";
+        };
+        System.setProperty("os.name", os);
         System.setProperty("os.arch", "unsupported");
         try {
             Sampling.uniformOpen(0L);
             throw new AssertionError("unsupported platform loaded a library");
         } catch (UnsatisfiedLinkError e) {
             String message = e.getMessage();
-            Support.check(message.contains("linux-unsupported"), "missing platform: " + message);
+            Support.check(message.contains(args[0] + "-unsupported"), "missing platform: " + message);
             Support.check(message.contains("ricemath.sampling.lib"), "missing property: " + message);
         }
         Support.finish("LoaderTest");
