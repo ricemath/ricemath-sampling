@@ -1863,7 +1863,7 @@ status=0
 out: 0.20601132958329826 0.5824802602573661 0.86043440760695133
 ```
 
-**Method:** Draws one random point in each part, then mixes the order.
+**Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `latin_hypercube`
 

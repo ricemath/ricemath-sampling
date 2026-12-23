@@ -1175,7 +1175,7 @@ procedure Stratified (Out_Values : in out Real_Array; R : in out U.Random_Source
 
 **Units:** Dimensionless, in [0, 1).
 
-**Result:** The list `out` holds one point in each part, in random order.
+**Result:** The list `out` holds one point in each part, in order: part 0 first.
 
 **It fails when:** The length of `out` is 0 or 2^32 or more.
 
