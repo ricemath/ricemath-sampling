@@ -9,7 +9,7 @@ from pathlib import Path
 class _MetadataTreeBuilder(ET.TreeBuilder):
     """Build metadata elements without processing a document type or its entities."""
 
-    def doctype(self, name: str, pubid: str | None, system: str | None) -> None:
+    def doctype(self, _name: str, _pubid: str | None, _system: str | None) -> None:
         """Reject DTDs before the parser can expand their entity declarations."""
         message = "document type declarations are not allowed in Maven metadata"
         raise ET.ParseError(message)
