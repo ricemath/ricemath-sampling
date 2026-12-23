@@ -365,6 +365,37 @@ dotnet format csharp/src/RiceMath.Sampling.csproj --verify-no-changes --no-resto
 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" \
   dotnet target/csharp/bin/RiceMath.Sampling.Tests/Release/net10.0/RiceMath.Sampling.Tests.dll
 
+step "C#: dotnet pack for this platform, replay against the package from target/nuget (no other source, no library variable)"
+cs_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+cs_project_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' csharp/src/RiceMath.Sampling.csproj)
+[ -n "$cs_version" ] && [ "$cs_version" = "$cs_project_version" ] || fail "C# package version '$cs_project_version' differs from Cargo.toml '$cs_version'"
+case "$(uname -m)" in aarch64 | arm64) cs_arch=arm64 ;; *) cs_arch=x64 ;; esac
+cs_rid="linux-$cs_arch"
+cs_stage="$PWD/target/nuget-stage"
+cs_pack="$PWD/target/nuget"
+rm -rf "$cs_stage" "$cs_pack" "$PWD/target/nuget-cache"
+mkdir -p "$cs_stage/runtimes/$cs_rid/native" "$cs_pack"
+cp target/release/libricemath_sampling_capi.so "$cs_stage/runtimes/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.Sampling.csproj --configuration Release --nologo -v quiet \
+  -p:NativeStage="$cs_stage" -o "$cs_pack"
+[ -f "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" ] || fail "the package RiceMath.Sampling.$cs_version.nupkg is missing"
+cs_nuspec=$(python3 -I -c 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("RiceMath.Sampling.nuspec").decode())' \
+  "$cs_pack/RiceMath.Sampling.$cs_version.nupkg")
+for field in "<id>RiceMath.Sampling</id>" "<version>$cs_version</version>" \
+  '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" \
+  'url="https://github.com/ricemath/ricemath-sampling"' "<projectUrl>https://ricemath.com/</projectUrl>"; do
+  printf '%s' "$cs_nuspec" | grep -qF "$field" || fail "package metadata lacks $field"
+done
+if printf '%s' "$cs_nuspec" | grep -q '<dependency '; then fail "the package has a dependency"; fi
+python3 -I -c 'import sys, zipfile; sys.exit(0 if sys.argv[2] in zipfile.ZipFile(sys.argv[1]).namelist() else 1)' \
+  "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" "runtimes/$cs_rid/native/libricemath_sampling_capi.so" \
+  || fail "the package lacks the C library for $cs_rid"
+env -u RICEMATH_SAMPLING_LIB NUGET_PACKAGES="$PWD/target/nuget-cache" \
+  dotnet build csharp/tests/RiceMath.Sampling.Tests.csproj --configuration Release --nologo -v quiet \
+  -p:ReplayPackageVersion="$cs_version" -p:ReplaySuffix=-pkg -p:RestoreSources="$cs_pack"
+env -u RICEMATH_SAMPLING_LIB \
+  dotnet target/csharp/bin/RiceMath.Sampling.Tests-pkg/Release/net10.0/RiceMath.Sampling.Tests.dll
+
 ADA_BUILD="$PWD/target/ada"
 ada_before=$(git status --porcelain -- ada)
 step "Ada: build with warnings as errors (ada/)"

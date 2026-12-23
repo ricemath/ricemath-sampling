@@ -3,11 +3,24 @@
     <AssemblyName>RiceMath.Sampling</AssemblyName>
     <RootNamespace>RiceMath.Sampling</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.Sampling</PackageId>
     <Version>0.1.2</Version>
+    <Authors>RiceMath</Authors>
     <Description>Random samplers (normal, gamma, weighted choice and more) over the ricemath sampling C library.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-sampling</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>random;sampling;normal;gamma;alias;reservoir</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <!-- NativeStage: a folder that holds runtimes/<rid>/native/<library file>. The gate and nuget.yml set it. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/" />
   </ItemGroup>
 </Project>

@@ -14,6 +14,18 @@ Add the package:
 dotnet add package RiceMath.Sampling
 ```
 
+The package has the C library inside it. You install no other file. It has these platforms:
+
+| Platform | Folder in the package |
+| --- | --- |
+| Linux, x64 | `runtimes/linux-x64/native/` |
+| Linux, arm64 | `runtimes/linux-arm64/native/` |
+| macOS, x64 | `runtimes/osx-x64/native/` |
+| macOS, arm64 | `runtimes/osx-arm64/native/` |
+| Windows, x64 | `runtimes/win-x64/native/` |
+
+Windows on arm64 (`win-arm64`) is not in the package, because the release workflows do not build the C library for it. On that platform, build the C library yourself and set `RICEMATH_SAMPLING_LIB`.
+
 The package looks for the file of the C library (`libricemath_sampling_capi.so` on Linux, `libricemath_sampling_capi.dylib` on macOS, `ricemath_sampling_capi.dll` on Windows) in this order:
 
 1. The file that the environment variable `RICEMATH_SAMPLING_LIB` names, for example `export RICEMATH_SAMPLING_LIB=/opt/lib/libricemath_sampling_capi.so`.

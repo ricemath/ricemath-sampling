@@ -5,6 +5,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## C# 0.1.2 (2026-12-23)
 
 - First release of the C# and .NET package `RiceMath.Sampling`, with a page for C#, F# and Visual Basic users.
+- The NuGet package has the C library for Linux, macOS and Windows (x64), and Linux and macOS (arm64). It needs no other install.
 
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
