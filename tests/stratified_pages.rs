@@ -85,5 +85,8 @@ fn stratified_text_on_every_language_page_says_points_are_in_order() {
         pages_with_section >= 5,
         "expected stratified sections on the language pages, found {pages_with_section}"
     );
-    assert!(problems.is_empty(), "stratified text says the order is random: {problems:?}");
+    assert!(
+        problems.is_empty(),
+        "stratified text says the order is random: {problems:?}"
+    );
 }
