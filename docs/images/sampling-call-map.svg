@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="sans-serif" font-size="13" fill="currentColor">
+<title>How the functions of ricemath-sampling build on each other</title>
+<desc>A map of calls. Your random source gives 64-bit words. The uniform functions turn the words into fractions and whole numbers. Six groups of samplers build on them: inversion, normal, gamma family, yes or no trials, weighted choice and subsets, and space-filling points. Illustration, not to scale.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="190" y="12" width="400" height="56" rx="8" fill="#4a90d9" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="390" y="35" text-anchor="middle" font-weight="bold">Your random source</text>
+<text x="390" y="55" text-anchor="middle">gives 64 random bits for each call</text>
+<line x1="390" y1="68" x2="390" y2="102" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="110" y="104" width="560" height="74" rx="8" fill="#6aa84f" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="390" y="127" text-anchor="middle" font-weight="bold">Uniform values</text>
+<text x="390" y="147" text-anchor="middle">uniform_open, uniform_fine: fractions between 0 and 1</text>
+<text x="390" y="167" text-anchor="middle">uniform_below, shuffle: whole numbers and orders</text>
+<g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ah)">
+<line x1="250" y1="178" x2="130" y2="226"/>
+<line x1="390" y1="178" x2="390" y2="226"/>
+<line x1="530" y1="178" x2="650" y2="226"/>
+</g>
+<rect x="20" y="228" width="240" height="120" rx="8" fill="#e69138" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="140" y="250" text-anchor="middle" font-weight="bold">Inversion</text>
+<text x="140" y="270" text-anchor="middle">exponential, weibull, gumbel,</text>
+<text x="140" y="288" text-anchor="middle">logistic, cauchy, pareto</text>
+<text x="140" y="312" text-anchor="middle">One uniform value in,</text>
+<text x="140" y="330" text-anchor="middle">one sample out</text>
+<rect x="270" y="228" width="240" height="120" rx="8" fill="#e69138" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="390" y="250" text-anchor="middle" font-weight="bold">Normal (bell curve)</text>
+<text x="390" y="270" text-anchor="middle">standard_normal, normal,</text>
+<text x="390" y="288" text-anchor="middle">normal_tail</text>
+<text x="390" y="312" text-anchor="middle">standard_normal calls</text>
+<text x="390" y="330" text-anchor="middle">normal_tail for the far end</text>
+<rect x="520" y="228" width="240" height="120" rx="8" fill="#e69138" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="640" y="250" text-anchor="middle" font-weight="bold">Gamma family</text>
+<text x="640" y="270" text-anchor="middle">gamma, beta, chi_squared,</text>
+<text x="640" y="288" text-anchor="middle">student_t</text>
+<text x="640" y="312" text-anchor="middle">All four start from a gamma draw</text>
+<text x="640" y="330" text-anchor="middle">(student_t also uses a normal)</text>
+<rect x="20" y="398" width="240" height="120" rx="8" fill="#a64d79" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="140" y="420" text-anchor="middle" font-weight="bold">Yes or no trials, counts</text>
+<text x="140" y="440" text-anchor="middle">bernoulli, bernoulli_ratio,</text>
+<text x="140" y="458" text-anchor="middle">geometric</text>
+<text x="140" y="482" text-anchor="middle">bernoulli_ratio uses</text>
+<text x="140" y="500" text-anchor="middle">uniform_below</text>
+<rect x="270" y="398" width="240" height="120" rx="8" fill="#a64d79" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="390" y="420" text-anchor="middle" font-weight="bold">Weighted choice, subsets</text>
+<text x="390" y="440" text-anchor="middle">alias_build then alias_sample,</text>
+<text x="390" y="458" text-anchor="middle">choose_sorted, reservoir_offer,</text>
+<text x="390" y="476" text-anchor="middle">weighted_reservoir_offer</text>
+<text x="390" y="496" text-anchor="middle">They draw with uniform_below</text>
+<text x="390" y="512" text-anchor="middle">or uniform_fine</text>
+<rect x="520" y="398" width="240" height="120" rx="8" fill="#a64d79" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+<text x="640" y="420" text-anchor="middle" font-weight="bold">Space-filling points</text>
+<text x="640" y="440" text-anchor="middle">stratified, latin_hypercube</text>
+<text x="640" y="464" text-anchor="middle">Both use uniform_open;</text>
+<text x="640" y="482" text-anchor="middle">latin_hypercube also calls</text>
+<text x="640" y="500" text-anchor="middle">shuffle</text>
+<text x="390" y="544" text-anchor="middle">Illustration, not to scale. The three lower groups also draw from the uniform values.</text>
+</svg>

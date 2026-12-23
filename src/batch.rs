@@ -41,6 +41,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Tells you which code the batch functions use. Today the answer is the text "scalar".
+///
 /// The name of the selected kernel: `"scalar"`, `"avx2"`, or `"neon"`.
 /// The return range contains only these three kernel names.
 ///
@@ -53,6 +55,10 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_sampling::batch::batch_kernel()));
 /// ```
+///
+/// # How it fits
+///
+/// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
 ///
 /// # See also
 ///
@@ -81,6 +87,9 @@ fn check_len<W, T>(words: &[W], out: &[T]) -> Result<(), BatchError> {
     }
 }
 
+/// Turns a list of random 64-bit words into a list of random numbers between 0 and 1, never 0 and
+/// never 1. Use it when you need many plain random fractions at once.
+///
 /// [`uniform_open`](crate::uniform_open) for each word of `words`.
 ///
 /// Lane `i` of `out` has the bits of `uniform_open::<T>(words[i])`. Zero lanes are valid.
@@ -108,6 +117,10 @@ fn check_len<W, T>(words: &[W], out: &[T]) -> Result<(), BatchError> {
 /// assert!(uniform_open_batch(&words, &mut [0.0_f64; 3]).is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// You get the words from your own random source. [`stratified_batch`] uses the same chunks.
+///
 /// # See also
 ///
 /// [`stratified_batch`] uses the same lanes.
@@ -122,6 +135,9 @@ pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), 
     Ok(())
 }
 
+/// Fills a list with stratified numbers from a list of random 64-bit words. Use it when you have
+/// the words and want one number in each of n equal parts of 0 to 1.
+///
 /// [`stratified`](fn@crate::stratified) with the words given: lane `i` is
 /// `(i + uniform_open(words[i])) / n` with `n = out.len()`.
 ///
@@ -148,6 +164,11 @@ pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), 
 /// stratified_batch(&[0, 0], &mut out).unwrap();
 /// assert!(out[0] < 0.5 && out[1] >= 0.5);
 /// ```
+///
+/// # How it fits
+///
+/// [`uniform_open_batch`] gives plain fractions from the same kind of words.
+/// [`stratified`](fn@crate::stratified) draws the words itself.
 ///
 /// # See also
 ///

@@ -86,6 +86,9 @@ fn finite<T: Float>(value: T) -> Result<T, Error> {
     }
 }
 
+/// Gives you a random waiting time between events that arrive at a steady average rate. Use it for
+/// the time until the next phone call or the next failure.
+///
 /// Exponential sample: `e / rate`, with `e = -ln_1p(-p)` or `-ln(p)`.
 ///
 /// `rate` must be finite and positive. The unit-rate tail reaches about 709.1
@@ -115,6 +118,15 @@ fn finite<T: Float>(value: T) -> Result<T, Error> {
 /// assert!((x - -(0.375_f64.ln()) / 2.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`weibull`] with shape 1 is the same pattern. [`gamma`](fn@crate::gamma) with shape 1 is the
+/// same pattern too. [`geometric`](crate::geometric) counts whole tries and not continuous time. It
+/// draws from [`uniform_fine`].
+///
+/// Read more about the method: [Poisson
+/// process](https://en.wikipedia.org/wiki/Poisson_point_process).
+///
 /// # See also
 ///
 /// - [`weibull`]: a power of this energy; shape 1 gives the exponential.
@@ -126,6 +138,9 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
     finite(energy(upper, p) / rate)
 }
 
+/// Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a
+/// machine part lasts.
+///
 /// Weibull sample: `scale * e.powf(1 / shape)` for exponential energy `e`.
 ///
 /// `shape` and `scale` must be finite and positive. Both tails use `p` down
@@ -156,6 +171,14 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
 /// assert!((x - 3.0 * (-(0.375_f64.ln())).sqrt()).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`exponential`] is the case of shape 1. [`gumbel`] is the mirrored pattern of the logarithm.
+/// [`pareto`] is a positive pattern with a heavier tail.
+///
+/// Read more about the method: [inverse transform
+/// sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling).
+///
 /// # See also
 ///
 /// - [`exponential`]: the case `shape = 1`, given by a rate.
@@ -167,6 +190,9 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
     finite(scale * energy(upper, p).powf(T::ONE / shape))
 }
 
+/// Gives you a random value for the largest of many things, such as the highest flood in a year.
+/// Use it to model extremes.
+///
 /// Gumbel sample: `location - scale * ln(g)`, using the opposite-tail energy.
 ///
 /// `location` must be finite; `scale` finite and positive. Both tails use `p`
@@ -197,6 +223,13 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
 /// assert!((x - (10.0 - 2.0 * (-(0.625_f64.ln())).ln())).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`weibull`] is the lifetime form. [`logistic`] has the same two inputs but symmetric tails.
+///
+/// Read more about the method: [extreme value
+/// theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
+///
 /// # See also
 ///
 /// - [`weibull`]: the lifetime form; its logarithm is a mirrored Gumbel.
@@ -208,6 +241,9 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
     finite(location - scale * g.ln())
 }
 
+/// Gives you a random value with a bell shape that has longer tails than the normal bell. Use it
+/// for noise with some far values.
+///
 /// Logistic sample: `location +/- scale * (ln(p) - ln_1p(-p))`.
 ///
 /// `location` must be finite; `scale` finite and positive. Each unit-scale
@@ -238,6 +274,14 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 /// assert!((x - (10.0 - 2.0 * 0.6_f64.ln())).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`normal`](fn@crate::normal) has lighter tails. [`cauchy`] has much heavier tails. [`gumbel`]
+/// leans to one side.
+///
+/// Read more about the method: [inverse transform
+/// sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling).
+///
 /// # See also
 ///
 /// - [`crate::normal()`]: lighter tails, set by mean and standard deviation.
@@ -254,6 +298,9 @@ pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -
     })
 }
 
+/// Gives you random values that are often near the centre but sometimes very far from it. Use it to
+/// test code against wild outliers.
+///
 /// Cauchy sample: `location +/- scale / tan(PI * p)`.
 ///
 /// `location` must be finite; `scale` finite and positive. Both tails use `p`
@@ -284,6 +331,14 @@ pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -
 /// assert!((x - (2.0_f64.sqrt() - 1.0)).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`student_t`](crate::student_t) with 1 degree of freedom has the same shape. [`logistic`] has
+/// much lighter tails with the same two inputs.
+///
+/// Read more about the method: [inverse transform
+/// sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling).
+///
 /// # See also
 ///
 /// - [`crate::student_t`]: heavy tails with a chosen number of degrees of freedom.
@@ -295,6 +350,9 @@ pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
     finite(if upper { location + c } else { location - c })
 }
 
+/// Gives you a random size where small sizes are common and huge sizes are rare. Use it for income,
+/// city size or file size.
+///
 /// Pareto sample: `scale * exp(e / shape)` for exponential energy `e`.
 ///
 /// `shape` and `scale` must be finite and positive. The upper-tail exponent
@@ -324,6 +382,14 @@ pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 /// let x: f64 = pareto(2.0, 3.0, &mut Bits).unwrap();
 /// assert!((x - 3.0 / 0.375_f64.sqrt()).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// The logarithm of a Pareto value over `scale` is an [`exponential`] value divided by shape.
+/// [`weibull`] is another positive pattern, with a lighter tail.
+///
+/// Read more about the method: [inverse transform
+/// sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling).
 ///
 /// # See also
 ///

@@ -55,6 +55,9 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as
+/// a building block.
+///
 /// A standard normal sample (mean 0, variance 1) by the 256-layer ziggurat.
 ///
 /// One word `w` sets the layer `i = w & 0xFF`, the sign (bit 8), and the uniform
@@ -96,6 +99,14 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
 /// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`normal`] shifts and scales this value. [`normal_tail`] gives only the far end.
+/// [`gamma`](fn@crate::gamma) and [`student_t`](crate::student_t) call it.
+///
+/// Read more about the method: [standard normal
+/// distribution](https://en.wikipedia.org/wiki/Normal_distribution#Standard_normal_distribution).
+///
 /// # See also
 ///
 /// - [`normal`]: the same sample with a mean and a standard deviation.
@@ -127,6 +138,9 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
     })
 }
 
+/// Gives you a random number from a bell curve with the centre and spread that you choose. Use it
+/// for heights, measurement errors or noise.
+///
 /// A normal sample with the given mean and standard deviation.
 ///
 /// The sample is `mean + standard_deviation * z` with `z` from [`standard_normal`].
@@ -162,6 +176,14 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
 /// assert_eq!(y.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`standard_normal`]. For the far end use [`normal_tail`]. [`logistic`](crate::logistic)
+/// is a similar shape with heavier tails.
+///
+/// Read more about the method: [normal
+/// distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 ///
 /// - [`standard_normal`]: the value `z` that this function shifts and scales.
@@ -184,6 +206,9 @@ pub fn normal<T: Float, R: RandomSource>(
     }
 }
 
+/// Gives you a random number from the bell curve that is known to be above a limit. Use it to study
+/// rare, large values.
+///
 /// A standard normal sample conditioned on `x > a`, by exponential rejection.
 ///
 /// `lam = (a + sqrt(a * a + 4)) * (1/2)`. Each round draws two [`uniform_fine`] values
@@ -219,6 +244,14 @@ pub fn normal<T: Float, R: RandomSource>(
 /// let y = normal_tail::<f64, _>(0.0, &mut Half).unwrap();
 /// assert!(y > 0.2 && y < 0.4);
 /// ```
+///
+/// # How it fits
+///
+/// [`standard_normal`] calls it for its own tail. [`normal`] gives the whole pattern with a mean
+/// and a spread.
+///
+/// Read more about the method: [rejection
+/// sampling](https://en.wikipedia.org/wiki/Rejection_sampling).
 ///
 /// # See also
 ///

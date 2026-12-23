@@ -65,6 +65,9 @@ fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Err
     })
 }
 
+/// Gives you a random waiting time until several events have happened. Use it for the total time of
+/// a few steps.
+///
 /// Gamma sample of `shape` and `scale`: `scale * G(shape)`.
 ///
 /// `G` is Marsaglia and Tsang. For `shape >= 1`, `d = shape - 1/3` (`1/3` is
@@ -109,6 +112,14 @@ fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Err
 /// assert_eq!(y.to_bits(), (1.0_f64 - 1.0 / 3.0).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`exponential`](crate::exponential) is the case of shape 1. [`beta`], [`chi_squared`] and
+/// [`student_t`] are built on it. It calls [`standard_normal`].
+///
+/// Read more about the method: [rejection
+/// sampling](https://en.wikipedia.org/wiki/Rejection_sampling).
+///
 /// # See also
 ///
 /// - [`chi_squared`]: the gamma with shape `k / 2` and scale 2.
@@ -121,6 +132,9 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
     finite_value(scale * g, "gamma result is not finite")
 }
 
+/// Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click
+/// rate, with a prior belief.
+///
 /// Beta sample: `X / (X + Y)` with independent standard gammas `X = G(a)` and `Y = G(b)`.
 ///
 /// `X` is drawn first, then `Y`. `a` and `b` must be finite and `> 0`, checked in that
@@ -158,6 +172,14 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 /// assert_eq!(y.to_bits(), (x / (x + z)).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`gamma`] twice. [`bernoulli`](fn@crate::bernoulli) can use the result as the chance of
+/// a yes.
+///
+/// Read more about the method: [beta
+/// distribution](https://en.wikipedia.org/wiki/Beta_distribution).
+///
 /// # See also
 ///
 /// - [`gamma`]: the two samples that make the ratio.
@@ -176,6 +198,9 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
     finite_value(x / sum, "beta result is not finite")
 }
 
+/// Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test
+/// how large a spread is.
+///
 /// Chi-squared sample with `k` degrees of freedom: `2 G(k / 2)`.
 ///
 /// `k` must be finite and `> 0`, checked before any draw. A finite sample is `>= 0`.
@@ -211,6 +236,14 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 /// assert_eq!(y.to_bits(), (2.0_f64 * (1.0 - 1.0 / 3.0)).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It is a special case of [`gamma`]. [`student_t`] uses it. The values to square come from
+/// [`standard_normal`].
+///
+/// Read more about the method: [chi-squared
+/// distribution](https://en.wikipedia.org/wiki/Chi-squared_distribution).
+///
 /// # See also
 ///
 /// - [`gamma`]: the general form with any scale.
@@ -225,6 +258,9 @@ pub fn chi_squared<T: Float, R: RandomSource>(
     finite_value(T::TWO * g, "chi_squared result is not finite")
 }
 
+/// Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small
+/// samples or for noise with outliers.
+///
 /// Student t sample with `nu` degrees of freedom: `Z / sqrt(V / nu)`, `V = 2 G(nu / 2)`.
 ///
 /// `Z` is drawn from [`standard_normal`] first, then `V`. `nu` must be finite and
@@ -259,6 +295,14 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 /// let y = student_t::<f64, _>(5.0, &mut Zero).unwrap();
 /// assert_eq!(y.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`standard_normal`] and the same gamma draw as [`chi_squared`].
+/// [`cauchy`](crate::cauchy) gives the 1-degree case by inversion.
+///
+/// Read more about the method: [Student's
+/// t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
 ///
 /// # See also
 ///
