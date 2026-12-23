@@ -217,3 +217,67 @@ fn wheel_publish_job_is_preserved() {
 "#
     );
 }
+
+#[test]
+fn nuget_workflow_publishes_only_on_v_tags_with_pinned_actions() {
+    let w = read(".github/workflows/nuget.yml");
+    assert!(w.contains("tags: ['v*']"));
+    assert!(!w.contains("c-v*") && !w.contains("py-v"));
+    let publish = w.split_once("  publish:\n").expect("publish job").1;
+    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
+    assert!(publish.contains("environment: nuget"));
+    assert!(publish.contains("NUGET_API_KEY is not set"));
+    assert!(publish.contains("already on NuGet"));
+    assert_eq!(w.matches("environment:").count(), 1);
+    for rid in [
+        "linux-x64",
+        "linux-arm64",
+        "osx-x64",
+        "osx-arm64",
+        "win-x64",
+    ] {
+        assert!(w.contains(rid), "missing {rid}");
+    }
+    let mut uses = 0;
+    for line in w.lines().filter(|l| l.trim_start().contains("uses:")) {
+        uses += 1;
+        assert!(!line.contains("ricemath/") && !line.contains("/.github/workflows/"));
+        let sha = line
+            .split('@')
+            .nth(1)
+            .expect("pin")
+            .split_whitespace()
+            .next()
+            .expect("sha");
+        assert!(
+            sha.len() == 40 && sha.chars().all(|c| c.is_ascii_hexdigit()),
+            "{line}"
+        );
+    }
+    assert!(uses >= 4);
+}
+
+#[test]
+fn nuget_package_metadata_matches_cargo_version() {
+    let cargo = read("Cargo.toml");
+    let version = cargo
+        .lines()
+        .find_map(|l| {
+            l.strip_prefix("version = \"")
+                .and_then(|v| v.strip_suffix('"'))
+        })
+        .expect("version");
+    let proj = read("csharp/src/RiceMath.Sampling.csproj");
+    assert!(proj.contains(&format!("<Version>{version}</Version>")));
+    for t in [
+        "<PackageId>RiceMath.Sampling</PackageId>",
+        "<PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>",
+        "<PackageReadmeFile>README.md</PackageReadmeFile>",
+        "<RepositoryUrl>https://github.com/ricemath/ricemath-sampling</RepositoryUrl>",
+        "<PackageProjectUrl>https://ricemath.com</PackageProjectUrl>",
+        "<GenerateDocumentationFile>true</GenerateDocumentationFile>",
+    ] {
+        assert!(proj.contains(t), "missing {t}");
+    }
+    assert!(!proj.contains("PackageReference"));
+}

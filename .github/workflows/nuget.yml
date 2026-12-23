@@ -1,0 +1,180 @@
+name: NuGet package
+
+# A tag `v*` builds, tests and publishes. A manual start builds and tests only.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    name: C library ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            file: libricemath_sampling_capi.so
+          - rid: linux-arm64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            file: libricemath_sampling_capi.so
+          - rid: osx-x64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            file: libricemath_sampling_capi.dylib
+          - rid: osx-arm64
+            target: aarch64-apple-darwin
+            os: macos-15
+            file: libricemath_sampling_capi.dylib
+          - rid: win-x64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            file: ricemath_sampling_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p ricemath-sampling-capi
+      - name: Stage the library under runtimes/<rid>/native
+        run: |
+          mkdir -p "stage/runtimes/${{ matrix.rid }}/native"
+          cp "target/$TARGET/release/${{ matrix.file }}" "stage/runtimes/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: stage/runtimes
+          if-no-files-found: error
+
+  pack:
+    name: One package
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: stage/runtimes
+      - name: Check the version and the tag
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          project_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' csharp/src/RiceMath.Sampling.csproj)
+          test -n "$version"
+          test "$version" = "$project_version"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Check the five libraries
+        run: |
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            ls stage/runtimes/$rid/native/* >/dev/null
+          done
+      - name: Pack
+        run: dotnet pack csharp/src/RiceMath.Sampling.csproj --configuration Release -p:NativeStage="$PWD/stage" -o pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: pack/*.nupkg
+          if-no-files-found: error
+
+  replay:
+    name: Replay from the package on ${{ matrix.rid }}
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-24.04
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-x64
+            os: macos-15-intel
+          - rid: osx-arm64
+            os: macos-15
+          - rid: win-x64
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: pack
+      - name: Build the replay against the package only
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test -f "pack/RiceMath.Sampling.$version.nupkg"
+          dotnet build csharp/tests/RiceMath.Sampling.Tests.csproj --configuration Release \
+            -p:ReplayPackageVersion="$version" -p:ReplaySuffix=-pkg -p:RestoreSources="$PWD/pack"
+      - name: Run the replay with no library variable
+        run: |
+          unset RICEMATH_SAMPLING_LIB
+          dotnet target/csharp/bin/RiceMath.Sampling.Tests-pkg/Release/net10.0/RiceMath.Sampling.Tests.dll
+
+  publish:
+    name: Publish to NuGet
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: pack
+      - name: Stop when the secret is not set
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::The secret NUGET_API_KEY is not set in the environment nuget. Nothing is published."
+            exit 1
+          fi
+      - name: Push, unless the version is already on NuGet
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          index=$(curl -fsS "https://api.nuget.org/v3-flatcontainer/ricemath.sampling/index.json" || echo '{"versions":[]}')
+          if printf '%s' "$index" | grep -q "\"$version\""; then
+            echo "RiceMath.Sampling $version is already on NuGet. Nothing to do."
+            exit 0
+          fi
+          dotnet nuget push "pack/RiceMath.Sampling.$version.nupkg" \
+            --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
