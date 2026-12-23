@@ -8,6 +8,13 @@ internal static class Program
 {
     private static int Main()
     {
+#if PACKAGE_REPLAY
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_SAMPLING_LIB")))
+        {
+            Console.WriteLine("The package replay needs RICEMATH_SAMPLING_LIB to be unset.");
+            return 1;
+        }
+#else
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_SAMPLING_LIB")))
         {
             string so = Support.RepoFile("target/release/libricemath_sampling_capi.so");
@@ -16,6 +23,7 @@ internal static class Program
                 Environment.SetEnvironmentVariable("RICEMATH_SAMPLING_LIB", so);
             }
         }
+#endif
 
         (string Name, Action Run)[] tests =
         {

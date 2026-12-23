@@ -6,6 +6,15 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+  </ItemGroup>
+  <!-- Default: replay against the source project. With ReplayPackageVersion set, replay against the package in the folder RestoreSources. -->
+  <ItemGroup Condition="'$(ReplayPackageVersion)' == ''">
     <ProjectReference Include="../src/RiceMath.Sampling.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(ReplayPackageVersion)' != ''">
+    <PackageReference Include="RiceMath.Sampling" Version="$(ReplayPackageVersion)" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(ReplayPackageVersion)' != ''">
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+  </PropertyGroup>
 </Project>
