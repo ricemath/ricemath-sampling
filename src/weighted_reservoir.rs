@@ -11,6 +11,9 @@ use crate::error::{Error, invalid};
 use crate::float::Float;
 use crate::uniform::{RandomSource, uniform_fine};
 
+/// Keeps a random sample of a stream where some items count more than others. Call it once for each
+/// item with its weight.
+///
 /// Offers one item to a weighted reservoir held in caller-provided slices.
 ///
 /// The key is `ln(U) / weight`, where `U` comes from [`crate::uniform::uniform_fine`].
@@ -53,6 +56,14 @@ use crate::uniform::{RandomSource, uniform_fine};
 /// assert_eq!(len, 1);
 /// assert_eq!(items[0], 7);
 /// ```
+///
+/// # How it fits
+///
+/// [`reservoir_offer`](crate::reservoir_offer) is the version with equal weights.
+/// [`alias_sample`](crate::alias_sample) picks from a known list with weights.
+///
+/// Read more about the method: [weighted reservoir
+/// sampling](https://en.wikipedia.org/wiki/Reservoir_sampling#Weighted_random_sampling).
 ///
 /// # See also
 ///

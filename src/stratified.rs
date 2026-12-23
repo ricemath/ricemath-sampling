@@ -9,6 +9,9 @@ use crate::error::{Error, invalid};
 use crate::float::Float;
 use crate::uniform::{RandomSource, shuffle, uniform_open};
 
+/// Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover
+/// a range evenly.
+///
 /// Fills `out` with one sample in each of `out.len()` equal strata of `[0, 1)`.
 ///
 /// For index `i`, the method is `(i + U) / n`, with `U = uniform_open` and `n = out.len()`.
@@ -41,6 +44,14 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// assert!(values[0] < 0.5 && values[1] >= 0.5);
 /// ```
 ///
+/// # How it fits
+///
+/// [`latin_hypercube`] does this in several dimensions. [`uniform_open`] gives a single point. It
+/// calls [`uniform_open`] once for each part.
+///
+/// Read more about the method: [stratified
+/// sampling](https://en.wikipedia.org/wiki/Stratified_sampling).
+///
 /// # See also
 ///
 /// [`latin_hypercube`] stratifies every coordinate of multidimensional points.
@@ -60,6 +71,9 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
     Ok(())
 }
 
+/// Makes random points in several dimensions so that each dimension is covered evenly. Use it to
+/// plan computer experiments.
+///
 /// Fills a point-major output slice with a Latin hypercube sample of `[0, 1)^d`.
 ///
 /// For each coordinate, `perm` is reset to `0..n`, shuffled, then row `i` receives
@@ -96,6 +110,14 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// latin_hypercube(2, &mut points, &mut perm, &mut Fixed).unwrap();
 /// assert!((points[0] < 0.5 && points[2] >= 0.5) || (points[0] >= 0.5 && points[2] < 0.5));
 /// ```
+///
+/// # How it fits
+///
+/// [`stratified`] is the one-dimension case. It calls [`shuffle`] for each dimension and
+/// [`uniform_open`] for each point.
+///
+/// Read more about the method: [Latin
+/// hypercube](https://en.wikipedia.org/wiki/Latin_hypercube_sampling).
 ///
 /// # See also
 ///

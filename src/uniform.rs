@@ -55,6 +55,9 @@ fn digits<T: Float>() -> i32 {
     i32::try_from(T::MANTISSA_DIGITS).unwrap_or(53)
 }
 
+/// Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain
+/// random fraction.
+///
 /// The value `(2 j + 1) / 2^M` with `j = bits >> (65 - M)` (the top `M - 1` bits), `M` the
 /// significand bits of `T` (53 or 24). Exact: no rounding.
 ///
@@ -77,6 +80,15 @@ fn digits<T: Float>() -> i32 {
 /// assert_eq!(uniform_open::<f32>(u64::MAX).to_bits(), (1.0 - 2f32.powi(-24)).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`uniform_fine`] reaches much smaller values. [`uniform_below`] gives whole numbers.
+/// [`stratified`](fn@crate::stratified) and [`latin_hypercube`](crate::latin_hypercube) call this
+/// function.
+///
+/// Read more about the method: [continuous uniform
+/// distribution](https://en.wikipedia.org/wiki/Continuous_uniform_distribution).
+///
 /// # See also
 ///
 /// [`uniform_fine`] reaches smaller positive probabilities.
@@ -88,6 +100,9 @@ pub fn uniform_open<T: Float>(bits: u64) -> T {
     exact_from_u64::<T>(2 * j + 1).scale_pow2(-digits::<T>())
 }
 
+/// Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small
+/// values must also occur.
+///
 /// A uniform value of `(0, 1)` with the full precision of the type near 0: a uniform real
 /// number truncated to `T`.
 ///
@@ -126,6 +141,15 @@ pub fn uniform_open<T: Float>(bits: u64) -> T {
 /// assert_eq!(v.to_bits(), 0.0625_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// The inversion functions such as [`exponential`](crate::exponential) and the tail sampler
+/// [`normal_tail`](crate::normal_tail) call it, so they reach far tails. For one word and a fixed
+/// grid use [`uniform_open`].
+///
+/// Read more about the method:
+/// [uniform](https://en.wikipedia.org/wiki/Continuous_uniform_distribution).
+///
 /// # See also
 ///
 /// [`uniform_open`] uses a single word on a bounded grid.
@@ -158,6 +182,9 @@ fn halves(m: u128) -> (u64, u64) {
     (hi, lo)
 }
 
+/// Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to
+/// pick a random position in a list.
+///
 /// An unbiased random integer in `[0, n)`.
 ///
 /// Method (multiply and reject): `x = rng.next_u64()`, `m = x n` (128 bits); while the low
@@ -192,6 +219,15 @@ fn halves(m: u128) -> (u64, u64) {
 /// assert_eq!(uniform_below(10, &mut ThreeQuarters), Ok(7));
 /// ```
 ///
+/// # How it fits
+///
+/// [`shuffle`], [`bernoulli_ratio`](crate::bernoulli_ratio), [`alias_sample`](crate::alias_sample),
+/// [`choose_sorted`](crate::choose_sorted) and [`reservoir_offer`](crate::reservoir_offer) call it.
+/// For a fraction use [`uniform_open`].
+///
+/// Read more about the method: [rejection
+/// sampling](https://en.wikipedia.org/wiki/Rejection_sampling).
+///
 /// # See also
 ///
 /// [`uniform_open`] returns a floating point value in the open unit interval.
@@ -217,6 +253,8 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
     Ok(hi)
 }
 
+/// Puts the items of a list in a random order. Use it to deal cards or to mix test data.
+///
 /// A uniform random permutation of `items` in place (Fisher and Yates).
 ///
 /// Method: for `i` from `len - 1` down to 1: `j = uniform_below(i + 1)`, swap items `i` and
@@ -252,6 +290,14 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
 /// shuffle(&mut v, &mut Half).unwrap();
 /// assert_eq!(v, [1, 3, 2]);
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`uniform_below`]. To pick a few items and not mix the whole list use
+/// [`choose_sorted`](crate::choose_sorted). [`latin_hypercube`](crate::latin_hypercube) calls it
+/// for each dimension.
+///
+/// Read more about the method: [permutation](https://en.wikipedia.org/wiki/Permutation).
 ///
 /// # See also
 ///

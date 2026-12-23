@@ -171,6 +171,9 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
     u64::try_from(moved & u128::from(u64::MAX)).unwrap_or(0)
 }
 
+/// Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a
+/// yes or no event.
+///
 /// An exact Bernoulli trial: `true` with probability `p`.
 ///
 /// `P(true) = p` exactly. The words of `rng` are the binary digits of a uniform
@@ -208,6 +211,13 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// assert_eq!(bernoulli(0.3_f64, &mut Word(u64::MAX)), Ok(false));
 /// ```
 ///
+/// # How it fits
+///
+/// [`bernoulli_ratio`] does the same for a chance that is a fraction of whole numbers.
+/// [`geometric`] counts the failures before a success.
+///
+/// Read more about the method: [Bernoulli trial](https://en.wikipedia.org/wiki/Bernoulli_trial).
+///
 /// # See also
 ///
 /// - [`bernoulli_ratio`]: the same trial for a ratio of integers.
@@ -240,6 +250,9 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
     }
 }
 
+/// Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the
+/// chance is exact, such as 3 in 7.
+///
 /// An exact Bernoulli trial of the ratio `numerator / denominator`.
 ///
 /// The result is `uniform_below(denominator) < numerator`. Every integer from `0`
@@ -272,6 +285,13 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// assert_eq!(bernoulli_ratio(0, 4, &mut Zero), Ok(false));
 /// ```
 ///
+/// # How it fits
+///
+/// [`bernoulli`] takes a float chance. It calls [`uniform_below`]. For many items with unequal
+/// weights use [`alias_build`](crate::alias_build).
+///
+/// Read more about the method: [Bernoulli trial](https://en.wikipedia.org/wiki/Bernoulli_trial).
+///
 /// # See also
 ///
 /// - [`bernoulli`]: the trial for a float probability.
@@ -291,6 +311,9 @@ pub fn bernoulli_ratio<R: RandomSource>(
     Ok(uniform_below(denominator, rng)? < numerator)
 }
 
+/// Gives you the number of failures before the first success. Use it to count how many tries you
+/// need.
+///
 /// Failures before the first success of trials with success probability `p`.
 ///
 /// The mean is `(1 - p) / p`. `p >= 1` is `0` and draws no word. Otherwise `U` is
@@ -324,6 +347,14 @@ pub fn bernoulli_ratio<R: RandomSource>(
 /// impl RandomSource for Top { fn next_u64(&mut self) -> u64 { 1 << 63 } }
 /// assert_eq!(geometric(0.1_f64, &mut Top), Ok(2));
 /// ```
+///
+/// # How it fits
+///
+/// [`bernoulli`] is one of the trials that it counts. [`exponential`](crate::exponential) is the
+/// waiting time in continuous time. It calls [`uniform_fine`].
+///
+/// Read more about the method: [inverse transform
+/// sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling).
 ///
 /// # See also
 ///

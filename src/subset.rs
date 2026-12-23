@@ -36,6 +36,9 @@ use crate::error::{Error, invalid};
 use crate::float::Float;
 use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 
+/// Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random
+/// sample without repeats.
+///
 /// Floyd method returns exact, sorted uniform subset; `k = out.len() <= n`, `O(k^2)`,
 /// no allocation or tail truncation. Draws exactly `k` values through [`uniform_below`].
 ///
@@ -63,6 +66,13 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 /// choose_sorted(5, &mut out, &mut Max).unwrap();
 /// assert_eq!(out, [3, 4]);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`reservoir_offer`] when the population is a stream of unknown size.
+/// [`shuffle`](crate::shuffle) mixes the whole list.
+///
+/// Read more about the method: [combination](https://en.wikipedia.org/wiki/Combination).
 ///
 /// # See also
 ///
@@ -95,6 +105,9 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
     Ok(())
 }
 
+/// Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once
+/// for each item.
+///
 /// Exact plain reservoir sampling (Algorithm R) offer; `items` nonempty, `seen` prior offers.
 /// Initial slots fill without draws; later offers draw below `seen + 1`. Every item has equal
 /// retention probability, with no tail truncation.
@@ -125,6 +138,14 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 /// assert_eq!(items, [8]);
 /// assert_eq!(seen, 1);
 /// ```
+///
+/// # How it fits
+///
+/// [`choose_sorted`] is for a known population size.
+/// [`weighted_reservoir_offer`](crate::weighted_reservoir_offer) is the version for items with
+/// weights. It calls [`uniform_below`].
+///
+/// Read more about the method: [reservoir](https://en.wikipedia.org/wiki/Reservoir_sampling).
 ///
 /// # See also
 ///

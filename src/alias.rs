@@ -154,6 +154,9 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
     }
 }
 
+/// Prepares a table so that you can pick items with unequal chances very fast. Use it once, then
+/// pick many times.
+///
 /// Builds an exact alias table for integer `weights` into caller slices.
 ///
 /// With `n` weights and `W` their sum, `s_i = w_i n` (a `u128` product). Indices with
@@ -194,6 +197,13 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
 /// assert_eq!((threshold, alias), ([2, 4], [1, 1]));
 /// ```
 ///
+/// # How it fits
+///
+/// Call it once, then call [`alias_sample`] as often as you want. For a single trial of one fixed
+/// ratio use [`bernoulli_ratio`](crate::bernoulli_ratio).
+///
+/// Read more about the method: [alias table](https://en.wikipedia.org/wiki/Alias_method).
+///
 /// # See also
 ///
 /// - [`alias_sample`]: draws an index from the table built here.
@@ -226,6 +236,9 @@ pub fn alias_build(
     Ok(total)
 }
 
+/// Picks one item from a prepared table. An item with a higher weight comes more often. Use it for
+/// a loaded die or a lottery.
+///
 /// Draws one index from an alias table.
 ///
 /// The draw is two calls of [`uniform_below`], in this order: `i` uniform in `0..n`
@@ -262,6 +275,12 @@ pub fn alias_build(
 /// // The table of the weights [1, 3]: i = 0 and r = 0 < 2, so the index is 0.
 /// assert_eq!(alias_sample(&[2_u64, 4], &[1_u32, 1], 4, &mut Zero).unwrap(), 0);
 /// ```
+///
+/// # How it fits
+///
+/// Call [`alias_build`] first. For equal chances [`uniform_below`] is enough.
+///
+/// Read more about the method: [alias method](https://en.wikipedia.org/wiki/Alias_method).
 ///
 /// # See also
 ///
