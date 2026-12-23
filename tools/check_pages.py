@@ -22,7 +22,7 @@ LINKS = (
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"),
+    ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
     ("PHP (under construction)", UC + "php"),
     ("Swift (under construction)", UC + "swift"),
@@ -45,7 +45,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
-    "r/README.md", "java/README.md",
+    "r/README.md", "java/README.md", "csharp/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
