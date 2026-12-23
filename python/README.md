@@ -1558,7 +1558,7 @@ print(items, length)
 | `out` | `MutableSequence[float]` | a list that you own | Its length is the number of parts. | from 1 to below 2^32 |
 | `rng` | `Callable[[], int] \| Iterator[int]` | random source | Gives 64 random bits each time you ask. You choose it. The library does not check its quality. A callable returns the next word. An iterator yields the words. | words are whole numbers from 0 to 2^64 - 1 |
 
-- **Result:** `None`. The list `out` holds one point in each part, in random order.
+- **Result:** `None`. The list `out` holds one point in each part, in order: part 0 first.
 - **Errors:** `InvalidInputError` (a `ValueError`): The length of `out` is 0 or 2^32 or more. Read `error.name` to see which input is wrong. Correct that input.
   - An exception from your random source passes through unchanged. A word outside 0 to 2^64 - 1 gives `OverflowError`.
 - **Example:**
@@ -1579,7 +1579,7 @@ print(points)
 [0.23696634012296755, 0.3487058737170212, 0.512071606740992, 0.955318572236716]
 ```
 
-- **Method:** Draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 - **Single precision:** `stratified_f32` does the same in single precision. It rounds float inputs to 32 bits. It returns the 32-bit result as a Python `float`.
 
 ### `latin_hypercube`

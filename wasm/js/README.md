@@ -1017,7 +1017,7 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 [0.20601132958329826,0.5824802602573661,0.8604344076069513]
 ```
 
-**Method:** Draws one random point in each part, then mixes the order.
+**Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `latinHypercube`
 
