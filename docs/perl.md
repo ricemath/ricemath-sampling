@@ -867,7 +867,7 @@ say "[@items] $len";
   | `out` | array ref | a list that you own | its length is the number of parts. | from 1 to below 2^32 |
   | `rng` | code ref or array ref of 64-bit words | random source | gives 64 random bits each time you ask. You choose it. The library does not check its quality. | none |
 
-- **Result:** `undef`. The list `out` holds one point in each part, in random order. Single precision: `stratified_f32` takes the same arguments and rounds to `f32`.
+- **Result:** `undef`. The list `out` holds one point in each part, in order: part 0 first. Single precision: `stratified_f32` takes the same arguments and rounds to `f32`.
 - **Errors:** Cause: The length of `out` is 0 or 2^32 or more. The call throws `Math::RiceMath::Sampling::Error::InvalidInput`. To correct it: for an invalid input, read `field` and `reason` of the error and correct that input.
 - **Example:**
 
@@ -884,7 +884,7 @@ say '[', join( q{ }, map { sprintf '%.6g', $_ } @out ), ']';
 [0.154508 0.43686 0.645326 0.7864]
 ```
 
-- **Method:** Draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `latin_hypercube`
 

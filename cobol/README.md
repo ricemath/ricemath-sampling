@@ -425,11 +425,11 @@ These functions work on whole lists. Each result has the same bits as the single
 - `out` (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32.
 - `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
 
-**Result:** The list `out` holds one point in each part, in random order.
+**Result:** The list `out` holds one point in each part, in order: part 0 first.
 
 **It fails when:** The length of `out` is 0 or 2^32 or more.
 
-**Method:** Draws one random point in each part, then mixes the order.
+**Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `choose_sorted`
 

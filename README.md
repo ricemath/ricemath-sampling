@@ -1125,7 +1125,7 @@ pub fn stratified<T: Float, R: RandomSource>(
 - `out` (`&mut [T]`, none): the place for the points; its length is the number of parts. Limits: length from 1 to below 2^32.
 - `rng` (`&mut R` (`R: RandomSource`), none): your source of random bits. Limits: any source.
 
-- **Result:** `()`. The list `out` holds one point in each part of [0, 1), in random order.
+- **Result:** `()`. The list `out` holds one point in each part of [0, 1), in order: part 0 first.
 - **Errors:** `InvalidInput` with `name: "out"` when its length is 0 or 2^32 or more: give a length from 1 to below 2^32.
 - **Example:**
 
@@ -1141,7 +1141,7 @@ println!("{points:.2?}");
 [0.15, 0.31, 0.71, 0.87]
 ```
 
-- **Method:** Stratified sampling: draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `latin_hypercube`
 

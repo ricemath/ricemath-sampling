@@ -928,7 +928,7 @@ fmt.Println(items, length)
   | `out` | `[]T` | a list that you own | its length is the number of parts. | from 1 to below 2^32 |
   | `rng` | `RandomSource` | random source | gives 64 random bits each time you ask. You choose it. The library does not check its quality. | none |
 
-- **Result:** `error`. The list `out` holds one point in each part, in random order. Single precision: call `Stratified[float32]`.
+- **Result:** `error`. The list `out` holds one point in each part, in order: part 0 first. Single precision: call `Stratified[float32]`.
 - **Errors:** Cause: The length of `out` is 0 or 2^32 or more. The call returns `*InvalidInputError` (`errors.Is(err, sampling.ErrInvalidInput)`). To correct it: for an invalid input, read `Name` and `Reason` of the error and correct that input.
 - **Example:**
 
@@ -945,7 +945,7 @@ fmt.Printf("%.6g\n", out)
 [0.14164 0.436445 0.742751 0.86109]
 ```
 
-- **Method:** Draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `LatinHypercube`
 

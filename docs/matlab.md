@@ -841,7 +841,7 @@ disp(strtrim(sprintf('%.12g ', out(:))));
 0.125 0.3125 0.53125 0.765625
 ```
 
-- **Method:** Draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `student_t`
 
