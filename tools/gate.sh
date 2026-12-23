@@ -379,14 +379,16 @@ cp target/release/libricemath_sampling_capi.so "$cs_stage/runtimes/$cs_rid/nativ
 dotnet pack csharp/src/RiceMath.Sampling.csproj --configuration Release --nologo -v quiet \
   -p:NativeStage="$cs_stage" -o "$cs_pack"
 [ -f "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" ] || fail "the package RiceMath.Sampling.$cs_version.nupkg is missing"
-cs_nuspec=$(unzip -p "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" RiceMath.Sampling.nuspec)
+cs_nuspec=$(python3 -I -c 'import sys, zipfile; print(zipfile.ZipFile(sys.argv[1]).read("RiceMath.Sampling.nuspec").decode())' \
+  "$cs_pack/RiceMath.Sampling.$cs_version.nupkg")
 for field in "<id>RiceMath.Sampling</id>" "<version>$cs_version</version>" \
   '<license type="expression">MIT OR Apache-2.0</license>' "<readme>README.md</readme>" \
-  'url="https://github.com/ricemath/ricemath-sampling"' "<projectUrl>https://ricemath.com</projectUrl>"; do
+  'url="https://github.com/ricemath/ricemath-sampling"' "<projectUrl>https://ricemath.com/</projectUrl>"; do
   printf '%s' "$cs_nuspec" | grep -qF "$field" || fail "package metadata lacks $field"
 done
 if printf '%s' "$cs_nuspec" | grep -q '<dependency '; then fail "the package has a dependency"; fi
-unzip -l "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" | grep -q "runtimes/$cs_rid/native/libricemath_sampling_capi.so" \
+python3 -I -c 'import sys, zipfile; sys.exit(0 if sys.argv[2] in zipfile.ZipFile(sys.argv[1]).namelist() else 1)' \
+  "$cs_pack/RiceMath.Sampling.$cs_version.nupkg" "runtimes/$cs_rid/native/libricemath_sampling_capi.so" \
   || fail "the package lacks the C library for $cs_rid"
 env -u RICEMATH_SAMPLING_LIB NUGET_PACKAGES="$PWD/target/nuget-cache" \
   dotnet build csharp/tests/RiceMath.Sampling.Tests.csproj --configuration Release --nologo -v quiet \
