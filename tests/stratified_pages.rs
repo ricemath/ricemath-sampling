@@ -40,18 +40,37 @@ fn markdown_files(dir: &Path, found: &mut Vec<PathBuf>) {
     }
 }
 
+/// Language READMEs outside `docs/` that also describe `stratified`. Each must have a section.
+const README_PAGES: [&str; 6] = [
+    "README.md",
+    "cobol/README.md",
+    "go/README.md",
+    "java/README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+];
+
 #[test]
 fn stratified_text_on_every_language_page_says_points_are_in_order() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs");
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = manifest.join("docs");
     let mut files = Vec::new();
     markdown_files(&root, &mut files);
     files.sort();
+    for readme in README_PAGES {
+        files.push(manifest.join(readme));
+    }
 
     let mut pages_with_section = 0;
     let mut problems = Vec::new();
     for path in &files {
         let text = fs::read_to_string(path).expect("read page");
         let Some(section) = stratified_section(&text) else {
+            assert!(
+                !README_PAGES.iter().any(|r| path.ends_with(r)),
+                "{} has no stratified section",
+                path.display()
+            );
             continue;
         };
         pages_with_section += 1;
