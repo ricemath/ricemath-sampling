@@ -884,7 +884,7 @@ say '[', join( q{ }, map { sprintf '%.6g', $_ } @out ), ']';
 [0.154508 0.43686 0.645326 0.7864]
 ```
 
-- **Method:** Draws one random point in each part, then mixes the order.
+- **Method:** Draws one random point in each part: point i is (i + U) / n for a random fraction U.
 
 ### `latin_hypercube`
 
