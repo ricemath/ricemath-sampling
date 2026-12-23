@@ -4,22 +4,24 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import SimpleNamespace
 
 
-class _MetadataTreeBuilder(ET.TreeBuilder):
-    """Build metadata elements without processing a document type or its entities."""
-
-    def doctype(self, _name: str, _pubid: str | None, _system: str | None) -> None:
-        """Reject DTDs before the parser can expand their entity declarations."""
-        message = "document type declarations are not allowed in Maven metadata"
-        raise ET.ParseError(message)
+def _reject_doctype(_name: str, _pubid: str | None, _system: str | None) -> None:
+    """Reject DTDs before the parser can expand their entity declarations."""
+    message = "document type declarations are not allowed in Maven metadata"
+    raise ET.ParseError(message)
 
 
 class _MetadataParser(ET.XMLParser):
     """Parse metadata with a target that rejects DTDs and entity declarations."""
 
     def __init__(self) -> None:
-        super().__init__(target=_MetadataTreeBuilder())
+        tree = ET.TreeBuilder()
+        super().__init__(target=SimpleNamespace(
+            start=tree.start, end=tree.end, data=tree.data, close=tree.close,
+            doctype=_reject_doctype,
+        ))
 
 
 def _metadata_root(path: str | Path) -> ET.Element:
