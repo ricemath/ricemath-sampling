@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
+## C# 0.1.2 (2026-12-23)
+
+- First release of the C# and .NET package `RiceMath.Sampling`, with a page for C#, F# and Visual Basic users.
+
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 
 - Optional `simd` feature: AVX2 batch kernels use runtime detection with `std`. ARM64 builds use NEON, also without `std`. Other builds use scalar kernels. Each lane keeps the scalar bits.

@@ -32,7 +32,7 @@ require_target() {
 
 # Check all executable and target prerequisites before invoking cargo.
 for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style javac javadoc java mkoctfile node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style javac javadoc java dotnet mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -356,6 +356,14 @@ bash java/test-jar.sh "$java_out/ricemath-sampling.jar"
 java_doc=$(javadoc -Xdoclint:all -quiet -d "$java_out/doc" java/src/main/java/com/ricemath/sampling/*.java 2>&1) \
   || { printf '%s\n' "$java_doc"; fail "javadoc failed"; }
 if printf '%s' "$java_doc" | grep -qi 'warning'; then printf '%s\n' "$java_doc"; fail "javadoc warnings"; fi
+
+step "C#: dotnet build (no package source), dotnet format, console tests (csharp/)"
+cargo build --offline --locked $J --release -p ricemath-sampling-capi
+dotnet build csharp/tests/RiceMath.Sampling.Tests.csproj --configuration Release --nologo -v quiet
+dotnet format csharp/tests/RiceMath.Sampling.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Sampling.csproj --verify-no-changes --no-restore
+RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Sampling.Tests/Release/net10.0/RiceMath.Sampling.Tests.dll
 
 ADA_BUILD="$PWD/target/ada"
 ada_before=$(git status --porcelain -- ada)
