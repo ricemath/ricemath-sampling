@@ -198,8 +198,20 @@ def self_test_cases() -> list[tuple[str, str, str | None]]:
     ungated = GOOD.replace(GATED_JOB, "    if: always()", 1).replace(
         "    environment: npm\n", "", 1
     )
-    build_step = "      - name: Build the C API library\n        run: cargo build --locked --release -p ricemath-sampling-capi\n"  # noqa: E501
-    replay_step = "      - name: Replay the recorded results\n        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv\n"  # noqa: E501
+    build_step = "\n".join(
+        [
+            "      - name: Build the C API library",
+            "        run: cargo build --locked --release -p ricemath-sampling-capi",
+            "",
+        ]
+    )
+    replay_step = "\n".join(
+        [
+            "      - name: Replay the recorded results",
+            "        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv",
+            "",
+        ]
+    )
     replay_first = GOOD.replace(
         "      - name: Dry run\n", replay_step + build_step + "      - name: Dry run\n", 1
     )
