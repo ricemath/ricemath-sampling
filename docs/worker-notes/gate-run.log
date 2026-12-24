@@ -2514,3 +2514,9 @@ LoaderTest: ok
 
 == C#: dotnet build (no package source), dotnet format, console tests (csharp/)
     Finished `release` profile [optimized] target(s) in 0.02s
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.59
