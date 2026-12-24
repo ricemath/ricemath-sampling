@@ -142,10 +142,9 @@ def check_build_order(lines: list[str], path: str) -> list[str]:
     if build is not None and build < replay:
         return []
     name = step_name(lines, replay)
-    return [
-        f"{path}:{replay + 1}: the build of ricemath-sampling-capi must come before the "
-        f"step '{name}' that runs a wasm/tests file"
-    ]
+    what = f"the build of ricemath-sampling-capi must come before the step '{name}'"
+    tail = "that runs a wasm/tests file"
+    return [f"{path}:{replay + 1}: {what} {tail}"]
 
 
 def check(text: str, path: str = "npm.yml") -> list[str]:
@@ -198,20 +197,12 @@ def self_test_cases() -> list[tuple[str, str, str | None]]:
     ungated = GOOD.replace(GATED_JOB, "    if: always()", 1).replace(
         "    environment: npm\n", "", 1
     )
-    build_step = "\n".join(
-        [
-            "      - name: Build the C API library",
-            "        run: cargo build --locked --release -p ricemath-sampling-capi",
-            "",
-        ]
-    )
-    replay_step = "\n".join(
-        [
-            "      - name: Replay the recorded results",
-            "        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv",
-            "",
-        ]
-    )
+    build_head = "      - name: Build the C API library\n"
+    build_run = "        run: cargo build --locked --release -p ricemath-sampling-capi\n"
+    build_step = f"{build_head}{build_run}"
+    replay_head = "      - name: Replay the recorded results\n"
+    replay_run = "        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv\n"
+    replay_step = f"{replay_head}{replay_run}"
     replay_first = GOOD.replace(
         "      - name: Dry run\n", replay_step + build_step + "      - name: Dry run\n", 1
     )
