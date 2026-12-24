@@ -2520,3 +2520,30 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:09.59
+CoverageTest: ok
+ErrorTest: ok
+ReplayTest: ok
+ThreadTest: ok
+ExampleTest: ok
+
+== C#: dotnet pack for this platform, replay against the package from target/nuget (no other source, no library variable)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.31
+CoverageTest: ok
+ErrorTest: ok
+ReplayTest: ok
+ThreadTest: ok
+ExampleTest: ok
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+
+== Ada: gnatprove, level 2, silver
+Phase 1 of 3: generation of data representation information ...
