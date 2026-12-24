@@ -35,3 +35,4 @@ Gate failed only at java/tests/packaging.mjs: maven.yml lacked aarch64-pc-window
 - 2026-12-24T22:54:52Z launcher: no commit for 60 s; 2223 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-79854de9cda64fd6b60c384b6fda1c66.md.
 - 2026-12-24T22:55:54Z launcher: no commit for 61 s; 2286 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-79854de9cda64fd6b60c384b6fda1c66.md.
 - 2026-12-24T22:56:56Z launcher: no commit for 61 s; 2347 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-79854de9cda64fd6b60c384b6fda1c66.md.
+- 2026-12-24T22:56:56Z launcher: about 60 s to the time limit of 40 minutes; 2348 s elapsed. Files changed so far: .github/workflows/maven.yml, docs/worker-notes/demand-79854de9cda64fd6b60c384b6fda1c66.md.
