@@ -31,7 +31,7 @@ require_target() {
 }
 
 # Check all executable and target prerequisites before invoking cargo.
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style javac javadoc java dotnet mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -652,5 +652,18 @@ step "COBOL: cobc (GnuCOBOL 3 or later) build and replay of the reference rows (
 SECONDS=0
 bash tools/cobol/run_tests.sh
 printf 'COBOL build and tests: %s seconds\n' "$SECONDS"
+
+step "Fortran: fpm build and tests of fortran/ against the shared C library (a missing tool is an error)"
+SECONDS=0
+require_tool fpm
+require_tool gfortran
+cargo build --offline --locked $J --release -p ricemath-sampling-capi
+(
+  cd fortran
+  LIBRARY_PATH="$REPO_ROOT/target/release" LD_LIBRARY_PATH="$REPO_ROOT/target/release" \
+    RICEMATH_FIXTURES="$REPO_ROOT/tests/fixtures" \
+    fpm test --profile release --flag "-ffree-line-length-none"
+)
+printf 'Fortran build and tests: %s seconds\n' "$SECONDS"
 
 printf '\nGATE GREEN\n'
