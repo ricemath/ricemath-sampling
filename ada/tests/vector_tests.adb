@@ -47,8 +47,7 @@ is
          Start : Natural := 0;
       begin
          for I in V'Range loop
-            if V (I) = Key and then (I = V'First or else V (I - 1) = '/')
-            then
+            if V (I) = Key and then (I = V'First or else V (I - 1) = '/') then
                Start := I + 1;
             elsif Start > 0 and then V (I) = '/' then
                return Natural'Value (V (Start .. I - 1));
@@ -116,9 +115,10 @@ is
       function Vector_Row
         (Function_Name, V, Arg : String) return Fixture_Replay.Outcome
       is
-         R   : Source := (State => Unsigned_64 (Number_After (V, 's')),
-                          Fixed => Case_Of (V) = "zero",
-                          others => <>);
+         R   : Source :=
+           (State  => Unsigned_64 (Number_After (V, 's')),
+            Fixed  => Case_Of (V) = "zero",
+            others => <>);
          J   : constant Natural := Number_After (V, 'j');
          Err : Error;
       begin
@@ -133,13 +133,15 @@ is
                else
                   N.Unit_Sphere (Out_Values, R, Err);
                end if;
-               return (Err, (if Err.Kind = Ok then Pick (Out_Values, J + 1) else 0.0));
+               return
+                 (Err,
+                  (if Err.Kind = Ok then Pick (Out_Values, J + 1) else 0.0));
             end;
          end if;
          declare
-            Cut  : constant Natural := Split (Arg);
-            Head : constant String := Arg (Arg'First .. Cut - 1);
-            Tail : constant String := Arg (Cut + 1 .. Arg'Last);
+            Cut       : constant Natural := Split (Arg);
+            Head      : constant String := Arg (Arg'First .. Cut - 1);
+            Tail      : constant String := Arg (Cut + 1 .. Arg'Last);
             Case_Name : constant String := Case_Of (V);
          begin
             if Function_Name = "cholesky_lower" then
@@ -150,7 +152,8 @@ is
                   Lower : Real_Array (0 .. Size * Size + Extra - 1);
                begin
                   N.Cholesky_Lower (List (Tail), Size, Lower, Err);
-                  return (Err, (if Err.Kind = Ok then Pick (Lower, J) else 0.0));
+                  return
+                    (Err, (if Err.Kind = Ok then Pick (Lower, J) else 0.0));
                end;
             end if;
             declare
@@ -174,45 +177,55 @@ is
       begin
          for Row in 1 .. Row_Count (Tbl) loop
             declare
-               Fn  : constant String := Field (Tbl, Row, Col (Tbl, "function"));
+               Fn  : constant String :=
+                 Field (Tbl, Row, Col (Tbl, "function"));
                Var : constant String := Field (Tbl, Row, Col (Tbl, "variant"));
                Arg : constant String := Field (Tbl, Row, Col (Tbl, "args"));
                Why : constant String :=
                  Check_Row (Tbl, Row, Vector_Row (Fn, Var, Arg), Eps);
             begin
                Assert (Why = "", Path & " " & Fn & " " & Var & ": " & Why);
-               Name := (if Fn = "unit_ball" or else Fn = "multivariate_normal"
-                        then 2 else 1);
+               Name :=
+                 (if Fn = "unit_ball" or else Fn = "multivariate_normal"
+                  then 2
+                  else 1);
                Seen (Name) := Seen (Name) + 1;
                if Field (Tbl, Row, Col (Tbl, "error")) /= "-" then
                   Errs := Errs + 1;
                end if;
             end;
          end loop;
-         Assert (Seen (1) > 0 and then Seen (2) > 0 and then Errs > 0,
-                 Path & " " & Names & ": rows or error rows missing");
+         Assert
+           (Seen (1) > 0 and then Seen (2) > 0 and then Errs > 0,
+            Path & " " & Names & ": rows or error rows missing");
       end Replay_File;
 
       procedure Edges is
-         R      : Source;
-         One    : Real_Array (0 .. 0);
-         Two    : Real_Array (0 .. 1);
-         Lower  : Real_Array (0 .. 3);
-         Err    : Error;
+         R     : Source;
+         One   : Real_Array (0 .. 0);
+         Two   : Real_Array (0 .. 1);
+         Lower : Real_Array (0 .. 3);
+         Err   : Error;
       begin
          N.Unit_Sphere (One, R, Err);
          Assert (Err.Kind = Ok and then abs One (0) = 1.0, "d = 1 sphere");
-         N.Unit_Ball (Two (0 .. -1 + 0), R, Err);
+         N.Unit_Ball (Two (1 .. 0), R, Err);
          Assert (Image (Err.Name) = "out", "empty ball");
          R.Calls := 0;
          N.Cholesky_Lower ([4.0, 2.0, 2.0, 5.0], 2, Lower, Err);
-         Assert (Err.Kind = Ok and then Lower = [2.0, 0.0, 1.0, 2.0],
-                 "cholesky 2 x 2");
+         Assert
+           (Err.Kind = Ok
+            and then Lower (0) = 2.0
+            and then Lower (1) = 0.0
+            and then Lower (2) = 1.0
+            and then Lower (3) = 2.0,
+            "cholesky 2 x 2");
          N.Cholesky_Lower ([1.0, 2.0, 2.0, 1.0], 2, Lower, Err);
          Assert (Image (Err.Name) = "covariance", "not positive definite");
          N.Multivariate_Normal ([1.0, 2.0], [1.0, 0.0, 0.5], Two, R, Err);
-         Assert (Image (Err.Name) = "lower" and then R.Calls = 0,
-                 "mvn invalid input draws nothing");
+         Assert
+           (Image (Err.Name) = "lower" and then R.Calls = 0,
+            "mvn invalid input draws nothing");
       end Edges;
 
       procedure Run (Sphere_Path, Mvn_Path : String) is
@@ -231,7 +244,8 @@ is
       pragma Unreferenced (T);
    begin
       F32.Run
-        ("tests/data/sphere_f32.tsv", "tests/data/multivariate_normal_f32.tsv");
+        ("tests/data/sphere_f32.tsv",
+         "tests/data/multivariate_normal_f32.tsv");
       F64.Run ("tests/data/sphere.tsv", "tests/data/multivariate_normal.tsv");
    end Test_Replay;
 end Vector_Tests;
