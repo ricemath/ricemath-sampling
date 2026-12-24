@@ -9,6 +9,7 @@ with Uniform_Tests;
 with Inversion_Alias_Tests;
 with Normal_Gamma_Tests;
 with Bernoulli_Tests;
+with Vector_Tests;
 with Stratified_Subset_Tests;
 with Docs_Tests;
 with Ricemath_Sampling; use Ricemath_Sampling;
@@ -123,6 +124,8 @@ procedure Test_Main is
         (T, Inversion_Alias_Tests.Test_All'Access, "Inversion and alias");
       Register_Routine
         (T, Normal_Gamma_Tests.Test_All'Access, "Normal and gamma");
+      Register_Routine
+        (T, Vector_Tests.Test_Replay'Access, "Sphere and multivariate normal");
       Register_Routine
         (T, Bernoulli_Tests.Test_Replay'Access, "Bernoulli replay");
       Register_Routine
