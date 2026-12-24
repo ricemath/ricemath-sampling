@@ -6,6 +6,10 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 - Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`.
 
+## Ada (unreleased)
+
+- New in the Ada package `Ricemath_Sampling.Normal`: `Cholesky_Lower`, `Multivariate_Normal`, `Unit_Sphere` and `Unit_Ball`, with the same results as the Rust crate.
+
 ## C# 0.1.2 (2026-12-23)
 
 - First release of the C# and .NET package `RiceMath.Sampling`, with a page for C#, F# and Visual Basic users.

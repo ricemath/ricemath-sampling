@@ -359,6 +359,85 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **How it fits:** [standard_normal](#standard_normal) calls it for its own tail. [normal](#normal) gives the whole pattern with a mean and a spread.
 
+### `cholesky_lower`
+
+**In plain words:** Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You pass the factor to [multivariate_normal](#multivariate_normal). It draws no random number.
+
+**Inputs:**
+
+- `covariance` (unit squared): an `n` by `n` matrix, row by row. Allowed: finite, exactly symmetric, positive definite.
+- `n` (no unit): the number of rows. Allowed: 1 or more.
+- `lower`: your space for the result, with `n * n` entries.
+
+**Result:** The factor `L` with `L L^T = covariance`, in the unit of the deviation. The part above the diagonal is 0.
+
+**It fails when:** `n` is 0, a list has the wrong length, or `covariance` is not finite, not symmetric or not positive definite.
+
+**Method:** Cholesky factorisation, row by row.
+
+**Example:** `cholesky_lower([4, 2, 2, 5], 2)` gives `[2, 0, 1, 2]`. `[1, 2, 2, 1]` gives the error `invalid input covariance: must be positive definite`.
+
+**How it fits:** [multivariate_normal](#multivariate_normal) uses the factor.
+
+### `multivariate_normal`
+
+**In plain words:** Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements.
+
+**Inputs:**
+
+- `mean` (any unit): the centres. Allowed: not empty, finite.
+- `lower` (unit of the deviation): the factor from [cholesky_lower](#cholesky_lower). Allowed: `n * n` finite entries, diagonal above 0.
+- `out`: your space for the result, with the length of `mean`.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** `mean + L z`, in the unit of `mean`.
+
+**It fails when:** an input is outside its range (no number is drawn), or a result is not finite.
+
+**Method:** Draws one standard normal number for each entry in index order, then applies the factor.
+
+**Example (Ada, source SplitMix64 from state 1):** mean `[1, 2]` and the factor of `[4, 2, 2, 5]` give `[2.23355343094182, 5.16718574182281]`.
+
+**How it fits:** It calls [standard_normal](#standard_normal). [normal](#normal) is the case of one variable.
+
+### `unit_sphere`
+
+**In plain words:** Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
+
+**Inputs:**
+
+- `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** Numbers without a unit; their squares add up to 1.
+
+**It fails when:** `out` is empty (no number is drawn), or every try gives a zero norm.
+
+**Method:** Draws a standard normal number for each entry and divides by the norm.
+
+**Example (Ada, source SplitMix64 from state 1):** 3 dimensions give `[-0.783488765930240, -0.576661956962975, -0.231530432238920]`.
+
+**How it fits:** [unit_ball](#unit_ball) scales this result. It calls [standard_normal](#standard_normal).
+
+### `unit_ball`
+
+**In plain words:** Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list, spread evenly through the volume.
+
+**Inputs:**
+
+- `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** Numbers without a unit; their squares add up to 1 or less.
+
+**It fails when:** the same as [unit_sphere](#unit_sphere).
+
+**Method:** Draws a point of [unit_sphere](#unit_sphere), then one more word to scale it by `exp(ln(u) / d)`.
+
+**Example (Ada, source SplitMix64 from state 1):** 2 dimensions give `[0.520726989795497, 0.501906945508330]`.
+
+**How it fits:** It calls [unit_sphere](#unit_sphere).
+
 ## Gamma family
 
 ### `gamma`
