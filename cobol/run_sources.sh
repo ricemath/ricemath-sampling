@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and run cobol/tests/sources.cob against the reference rows of tests/data/ (the C library must be built).
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/.."
 command -v cobc >/dev/null 2>&1 || { echo "gate: ERROR: required tool cobc is not installed" >&2; exit 1; }
 mkdir -p target/cobol
 cobc -x -free -Wall -I cobol/copy -I capi/include -o target/cobol/sources cobol/tests/sources.cob \

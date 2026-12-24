@@ -654,7 +654,7 @@ bash tools/cobol/run_tests.sh
 cobc -x -free -Wall -I cobol/copy -I capi/include -o target/cobol/arrays cobol/tests/arrays.cob \
   cobol/shim/rm_cobol_shim.c -Q -Wl,--no-as-needed -L target/release -lricemath_sampling_capi -lm
 LD_LIBRARY_PATH="$PWD/target/release" target/cobol/arrays tests/data
-bash tools/cobol/run_sources.sh
+bash cobol/run_sources.sh
 printf 'COBOL build and tests: %s seconds\n' "$SECONDS"
 
 step "Fortran: fpm build and tests of fortran/ against the shared C library (a missing tool is an error)"
