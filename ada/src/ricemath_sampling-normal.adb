@@ -305,13 +305,14 @@ is
       R          : in out U.Random_Source'Class;
       Err        : out Error)
    is
-      N  : constant Natural := Mean'Length;
-      M0 : constant Integer := Mean'First;
-      L0 : constant Integer := Lower'First;
-      O0 : constant Integer := Out_Values'First;
-      Z  : Result;
-      Y  : Real;
-      Ok_Lower : Boolean := Long_Long_Integer (Lower'Length)
+      N        : constant Natural := Mean'Length;
+      M0       : constant Integer := Mean'First;
+      L0       : constant Integer := Lower'First;
+      O0       : constant Integer := Out_Values'First;
+      Z        : Result;
+      Y        : Real;
+      Ok_Lower : Boolean :=
+        Long_Long_Integer (Lower'Length)
         = Long_Long_Integer (N) * Long_Long_Integer (N);
    begin
       Out_Values := [others => 0.0];
@@ -341,8 +342,7 @@ is
          end loop;
       end if;
       if not Ok_Lower then
-         Err :=
-           Invalid ("lower", "must be n * n finite, diagonal above 0");
+         Err := Invalid ("lower", "must be n * n finite, diagonal above 0");
          return;
       end if;
       if Out_Values'Length /= N then
@@ -381,9 +381,7 @@ is
    begin
       Out_Values := [others => 0.0];
       Err := (Kind => Ok);
-      if Out_Values'Length = 0
-        or else Long_Long_Integer (Out_Values'Length) > 2**32 - 1
-      then
+      if Out_Values'Length = 0 then
          Err := Invalid ("out", "length must be from 1 through u32::MAX");
          return;
       end if;

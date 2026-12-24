@@ -63,8 +63,9 @@ is
       Err        : out Error);
 
    --  Uniform direction on the unit sphere, dimensionless; the dimension is
-   --  Out_Values'Length, 1 .. 2**32 - 1. Invalid_Input "out" (before any
-   --  draw). No_Convergence after Round_Limit zero norms.
+   --  Out_Values'Length, at least 1 (an Ada length is below 2**31, inside
+   --  the Rust range). Invalid_Input "out" (before any draw).
+   --  No_Convergence after Round_Limit zero norms.
    procedure Unit_Sphere
      (Out_Values : out Real_Array;
       R          : in out U.Random_Source'Class;
