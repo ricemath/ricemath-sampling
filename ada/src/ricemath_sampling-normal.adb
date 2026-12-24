@@ -238,4 +238,198 @@ is
           (Ops.Min (Ops.Max (Mean + Std_Dev * Z.Value, Lower), Upper),
            "normal_between result is not finite");
    end Normal_Between;
+
+   procedure Cholesky_Lower
+     (Covariance : Real_Array;
+      N          : Natural;
+      Lower      : out Real_Array;
+      Err        : out Error)
+   is
+      NN : constant Long_Long_Integer :=
+        Long_Long_Integer (N) * Long_Long_Integer (N);
+      C0 : constant Integer := Covariance'First;
+      L0 : constant Integer := Lower'First;
+      S  : Real;
+   begin
+      Lower := [others => 0.0];
+      Err := (Kind => Ok);
+      if N = 0 then
+         Err := Invalid ("n", "must be at least 1");
+         return;
+      end if;
+      if Long_Long_Integer (Covariance'Length) /= NN then
+         Err := Invalid ("covariance", "must have n * n entries");
+         return;
+      end if;
+      if Long_Long_Integer (Lower'Length) /= NN then
+         Err := Invalid ("lower", "must have n * n entries");
+         return;
+      end if;
+      for V of Covariance loop
+         if not Ops.Is_Finite (V) then
+            Err := Invalid ("covariance", "must be finite");
+            return;
+         end if;
+      end loop;
+      for I in 0 .. N - 1 loop
+         for J in 0 .. I - 1 loop
+            if Covariance (C0 + I * N + J) /= Covariance (C0 + J * N + I) then
+               Err := Invalid ("covariance", "must be exactly symmetric");
+               return;
+            end if;
+         end loop;
+      end loop;
+      for I in 0 .. N - 1 loop
+         for J in 0 .. I loop
+            S := Covariance (C0 + I * N + J);
+            for K in 0 .. J - 1 loop
+               S := S - Lower (L0 + I * N + K) * Lower (L0 + J * N + K);
+            end loop;
+            if I = J then
+               if not (S > 0.0 and then Ops.Is_Finite (S)) then
+                  Err := Invalid ("covariance", "must be positive definite");
+                  return;
+               end if;
+               Lower (L0 + I * N + I) := Ops.Sqrt (S);
+            else
+               Lower (L0 + I * N + J) := S / Lower (L0 + J * N + J);
+            end if;
+         end loop;
+      end loop;
+   end Cholesky_Lower;
+
+   procedure Multivariate_Normal
+     (Mean       : Real_Array;
+      Lower      : Real_Array;
+      Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error)
+   is
+      N  : constant Natural := Mean'Length;
+      M0 : constant Integer := Mean'First;
+      L0 : constant Integer := Lower'First;
+      O0 : constant Integer := Out_Values'First;
+      Z  : Result;
+      Y  : Real;
+      Ok_Lower : Boolean := Long_Long_Integer (Lower'Length)
+        = Long_Long_Integer (N) * Long_Long_Integer (N);
+   begin
+      Out_Values := [others => 0.0];
+      Err := (Kind => Ok);
+      if N = 0 then
+         Err := Invalid ("mean", "must be not empty and finite");
+         return;
+      end if;
+      for V of Mean loop
+         if not Ops.Is_Finite (V) then
+            Err := Invalid ("mean", "must be not empty and finite");
+            return;
+         end if;
+      end loop;
+      if Ok_Lower then
+         for V of Lower loop
+            if not Ops.Is_Finite (V) then
+               Ok_Lower := False;
+            end if;
+         end loop;
+      end if;
+      if Ok_Lower then
+         for I in 0 .. N - 1 loop
+            if not (Lower (L0 + I * N + I) > 0.0) then
+               Ok_Lower := False;
+            end if;
+         end loop;
+      end if;
+      if not Ok_Lower then
+         Err :=
+           Invalid ("lower", "must be n * n finite, diagonal above 0");
+         return;
+      end if;
+      if Out_Values'Length /= N then
+         Err := Invalid ("out", "must have the length of mean");
+         return;
+      end if;
+      for I in 0 .. N - 1 loop
+         Z := Standard_Normal (R);
+         if Z.Err.Kind /= Ok then
+            Err := Z.Err;
+            return;
+         end if;
+         Out_Values (O0 + I) := Z.Value;
+      end loop;
+      for I in reverse 0 .. N - 1 loop
+         Y := 0.0;
+         for J in 0 .. I loop
+            Y := Y + Lower (L0 + I * N + J) * Out_Values (O0 + J);
+         end loop;
+         Y := Mean (M0 + I) + Y;
+         if not Ops.Is_Finite (Y) then
+            Err := No_Value_Error ("multivariate_normal result not finite");
+            return;
+         end if;
+         Out_Values (O0 + I) := Y;
+      end loop;
+   end Multivariate_Normal;
+
+   procedure Unit_Sphere
+     (Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error)
+   is
+      Sum, Correction, T, Y, Radius : Real;
+      Z                             : Result;
+   begin
+      Out_Values := [others => 0.0];
+      Err := (Kind => Ok);
+      if Out_Values'Length = 0
+        or else Long_Long_Integer (Out_Values'Length) > 2**32 - 1
+      then
+         Err := Invalid ("out", "length must be from 1 through u32::MAX");
+         return;
+      end if;
+      for Round in 1 .. Round_Limit loop
+         Sum := 0.0;
+         Correction := 0.0;
+         for I in Out_Values'Range loop
+            Z := Standard_Normal (R);
+            if Z.Err.Kind /= Ok then
+               Err := Z.Err;
+               return;
+            end if;
+            Out_Values (I) := Z.Value;
+            Y := Z.Value * Z.Value - Correction;
+            T := Sum + Y;
+            Correction := (T - Sum) - Y;
+            Sum := T;
+         end loop;
+         Radius := Ops.Sqrt (Sum);
+         if Radius > 0.0 then
+            for V of Out_Values loop
+               V := V / Radius;
+            end loop;
+            return;
+         end if;
+      end loop;
+      Err := No_Convergence_Error ("unit_sphere drew only zero norms");
+   end Unit_Sphere;
+
+   procedure Unit_Ball
+     (Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error)
+   is
+      Radius : Real;
+   begin
+      Unit_Sphere (Out_Values, R, Err);
+      if Err.Kind /= Ok then
+         return;
+      end if;
+      Radius :=
+        Ops.Exp
+          (Ops.Ln (U.Uniform_Open (U.Next_U64 (R)))
+           / Real (Out_Values'Length));
+      for V of Out_Values loop
+         V := V * Radius;
+      end loop;
+   end Unit_Ball;
 end Ricemath_Sampling.Normal;
