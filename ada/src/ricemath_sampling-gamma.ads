@@ -13,7 +13,7 @@ package Ricemath_Sampling.Gamma with
 is
    subtype Result is N.Result;
 
-   type Real_Array is array (Natural range <>) of Real;
+   subtype Real_Array is N.Real_Array;
 
    --  Marsaglia-Tsang; scale * g. shape unitless, scale in the unit of the
    --  result; both finite and > 0. Invalid_Input "shape", "scale".

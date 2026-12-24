@@ -1,7 +1,8 @@
 with Ricemath_Sampling.Uniform;
 
 --  Normal samplers of src/normal.rs (ziggurat, tail, truncated). Checks run
---  before any draw. The vector samplers are in a continuation row.
+--  before any draw. The vector samplers (Multivariate_Normal, Unit_Sphere,
+--  Unit_Ball) and Cholesky_Lower are procedures with an Err out value.
 
 generic
    type Real is digits <>;
@@ -9,6 +10,8 @@ generic
 package Ricemath_Sampling.Normal with
     SPARK_Mode => Off  --  Samplers use float arithmetic.
 is
+   type Real_Array is array (Natural range <>) of Real;
+
    type Result is record
       Err   : Error;
       Value : Real := 0.0;
@@ -38,4 +41,40 @@ is
    function Normal_Between
      (Mean, Std_Dev, Lower, Upper : Real; R : in out U.Random_Source'Class)
       return Result;
+
+   --  Lower Cholesky factor of a symmetric positive definite matrix; both
+   --  matrices are row-major N by N. Unit of Lower: the root of the unit of
+   --  Covariance. Invalid_Input "n" (0), "covariance" (length, not finite,
+   --  not exactly symmetric, pivot not above 0), "lower" (length). No draw.
+   procedure Cholesky_Lower
+     (Covariance : Real_Array;
+      N          : Natural;
+      Lower      : out Real_Array;
+      Err        : out Error);
+
+   --  mean + L z for a lower factor L (row-major, n = Mean'Length). Out_Values
+   --  has the length of Mean. Invalid_Input "mean", "lower", "out" (before
+   --  any draw). No_Value if a result is not finite; No_Convergence.
+   procedure Multivariate_Normal
+     (Mean       : Real_Array;
+      Lower      : Real_Array;
+      Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error);
+
+   --  Uniform direction on the unit sphere, dimensionless; the dimension is
+   --  Out_Values'Length, at least 1 (an Ada length is below 2**31, inside
+   --  the Rust range). Invalid_Input "out" (before any draw).
+   --  No_Convergence after Round_Limit zero norms.
+   procedure Unit_Sphere
+     (Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error);
+
+   --  Uniform point in the unit ball, dimensionless: Unit_Sphere, then one
+   --  word for the radius. Errors as Unit_Sphere.
+   procedure Unit_Ball
+     (Out_Values : out Real_Array;
+      R          : in out U.Random_Source'Class;
+      Err        : out Error);
 end Ricemath_Sampling.Normal;
