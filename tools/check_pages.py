@@ -20,7 +20,7 @@ LINKS = (
     ("Java", "java/README.md"),
     ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
+    ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
@@ -45,6 +45,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
+    "fortran/README.md",
     "r/README.md", "java/README.md", "csharp/README.md",
 )
 SPECIAL = ("functions.md", "under-construction.md")
