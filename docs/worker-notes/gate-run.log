@@ -662,3 +662,120 @@ All checks passed!
    Compiling ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
    Compiling ricemath-sampling-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work/capi)
    Compiling ricemath-sampling-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.69s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sampling/c416d2ba7506bb4b/out/ricemath_sampling-c416d2ba7506bb4b)
+
+running 12 tests
+test bernoulli::tests::multinomial_sum_keeps_the_lost_low_bits ... ok
+test error::tests::errors_display ... ok
+test error::tests::invalid_names_the_argument ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::decompose_and_floor ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::floor_conversion_preserves_range_and_exact_integers ... ok
+test tests::version_is_set ... ok
+test uniform::tests::exact_conversion ... ok
+test uniform::tests::a_zero_source_ends ... ok
+test tests::the_table_has_its_ends ... ok
+test float::tests::conversion_rounds_at_normal_subnormal_and_overflow_boundaries ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/alias.rs (target/debug/build/ricemath-sampling/e0fdb43705bad17a/out/alias-e0fdb43705bad17a)
+
+running 5 tests
+test table_probabilities_match_weights ... ok
+test zero_weights_are_never_drawn ... ok
+test input_errors_name_the_argument ... ok
+test replay_fixtures ... ok
+test frequencies_of_one_two_three_four ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/alias_float.rs (target/debug/build/ricemath-sampling/f58a373e12f46d7b/out/alias_float-f58a373e12f46d7b)
+
+running 4 tests
+test invalid_float_weights_name_weights ... ok
+test alias_float_functions_are_available ... ok
+test frequencies_and_power_of_two_scaling ... ok
+test fixture_file_has_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/batch.rs (target/debug/build/ricemath-sampling/5cb65082138d2700/out/batch-5cb65082138d2700)
+
+running 6 tests
+test empty_stratified_has_the_scalar_error ... ok
+test the_kernel_is_scalar ... ok
+test wrong_lengths_give_the_error_and_write_nothing ... ok
+test open_matches_scalar ... ok
+test stratified_matches_scalar ... ok
+test batch_matches_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-sampling/2d1617580931abb2/out/benchmarks_doc-2d1617580931abb2)
+
+running 2 tests
+test table_has_three_measurements_per_function ... ok
+test readme_shows_the_feature_and_same_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bernoulli.rs (target/debug/build/ricemath-sampling/abf44ffab1b16892/out/bernoulli-abf44ffab1b16892)
+
+running 6 tests
+test a_tiny_probability_is_false ... ok
+test bad_inputs_name_the_argument ... ok
+test ends_draw_no_word ... ok
+test replay_integers ... ok
+test geometric_mean_is_near_three_and_one_is_zero ... ok
+test frequencies_stay_within_five_deviations ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/dirichlet.rs (target/debug/build/ricemath-sampling/83c1764a28bf4913/out/dirichlet-83c1764a28bf4913)
+
+running 2 tests
+test replay_data_files ... ok
+test route_p_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sampling/ce1493aa80f04d6e/out/doc_examples-ce1493aa80f04d6e)
+
+running 16 tests
+test bernoulli_binomial_poisson_geometric_samples_block_1 ... ok
+test latin_hypercube_and_stratified_sampling_block_1 ... ok
+test gamma_beta_chi_squared_student_t_samples_block_1 ... ok
+test print_readme_example_outputs ... ignored, prints the output of each README example
+test random_subsets_and_reservoir_sampling_block_1 ... ok
+test guide_index_lists_every_page ... ok
+test guide_and_readme_links_resolve ... ok
+test readme_quick_start ... ok
+test normal_random_numbers_with_ziggurat_block_1 ... ok
+test inversion_sampling_exponential_weibull_gumbel_logistic_cauchy_pareto_block_1 ... ok
+test uniform_random_numbers_integers_and_shuffle_block_1 ... ok
+test weighted_random_choice_with_alias_table_block_1 ... ok
+test readme_errors ... ok
+test guide_rust_blocks_match_runnable_tests ... ok
+test readme_examples_run_and_print ... ok
+test guide_uniform_exactness ... ok
+
+test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gamma.rs (target/debug/build/ricemath-sampling/1a2e0929e0713bc2/out/gamma-1a2e0929e0713bc2)
+
+running 4 tests
+test replay_f64 ... ok
+test replay_f32 ... ok
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/hypergeometric.rs (target/debug/build/ricemath-sampling/6b39536a39c93de8/out/hypergeometric-6b39536a39c93de8)
+
+running 3 tests
+test endpoints_validation_and_rejection_limit ... ok
+test replay_every_row ... ok
