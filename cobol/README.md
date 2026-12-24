@@ -557,6 +557,42 @@ These functions work on whole lists. Each result has the same bits as the single
 
 **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
 
+## Functions with lists (added)
+
+These functions take lists. A list is `BY REFERENCE`, and its length is a `BINARY-DOUBLE UNSIGNED` `BY VALUE` that follows it. The tests in `cobol/tests/arrays.cob` call them for the reference rows and for the rows with a bad input.
+
+### `cholesky_lower`
+
+**C function:** `rm_sampling_cholesky_lower`.
+
+**Inputs:** `covariance` (list of `COMP-2`, `n * n` values, row by row; a symmetric positive definite matrix), its length, `n` (whole number), `lower` (list of `n * n` places that you own) and its length.
+
+**Result:** The lower triangle matrix `L` with `L * transpose(L) = covariance`, in `lower`.
+
+**It fails when:** The matrix is not symmetric, not positive definite or not finite, or `lower` has the wrong length. The status has the kind 1.
+
+### `alias_weights_from_float`
+
+**C function:** `rm_sampling_alias_weights_from_float`. The name has more than 31 characters, so COBOL calls it through the short name `rm_cobol_alias_weights_ff` of `cobol/shim/rm_cobol_shim.c`.
+
+**Inputs:** `weights` (list of `COMP-2`, no unit; finite, 0 or more, not all 0) and its length, `scaled` (list of `BINARY-DOUBLE UNSIGNED`, one place for each weight) and its length, `out` (`BINARY-LONG UNSIGNED`).
+
+**Result:** The weights as whole numbers in `scaled`, and the shift that was used in `out`. Example: the weights 0.5, 0.25, 0.25 give the shift 0 and the numbers 4611686018427387904, 2305843009213693952, 2305843009213693952.
+
+**It fails when:** A weight is negative or not finite, the list is empty or all 0. The status has the kind 1.
+
+### `alias_build_float`
+
+**C function:** `rm_sampling_alias_build_float`.
+
+**Inputs:** `weights` as above and its length; then `scaled`, `threshold` (`BINARY-DOUBLE UNSIGNED`), `alias` and `work` (`BINARY-LONG UNSIGNED`), each with one place for each weight and each followed by its length; and `out` (`BINARY-DOUBLE UNSIGNED`).
+
+**Result:** The table for `alias_sample` in `threshold` and `alias`. `out` holds the total of the whole-number weights.
+
+**It fails when:** The weights are not allowed, as above. The status has the kind 1.
+
+Not yet in COBOL: `dirichlet`, `jittered_grid`, `latin_hypercube_centered`, `latin_hypercube_centred`, `multinomial`, `multivariate_normal`, `reservoir_skip_next`, `unit_ball`, `unit_sphere`. They need a random source or a callback, which the tests do not yet drive from COBOL.
+
 ## Space-filling sample points
 
 ## Errors

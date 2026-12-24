@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
+## Unreleased
+
+- Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`.
+
 ## C# 0.1.2 (2026-12-23)
 
 - First release of the C# and .NET package `RiceMath.Sampling`, with a page for C#, F# and Visual Basic users.
