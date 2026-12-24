@@ -29,6 +29,9 @@ NPM_TAG_IF = re.compile(r"startsWith\(github\.ref_name, 'npm-v'\)")
 ENVIRONMENT = re.compile(r"^    environment: npm\s*$", re.MULTILINE)
 JOB_IF = re.compile(r"^    if:(.*)$", re.MULTILINE)
 VERSION_CHECK = "npm-v$version"
+STEP_NAME = re.compile(r"^\s*(?:-\s+)?name:\s*(.+?)\s*$")
+CAPI_BUILD = re.compile(r"cargo build\b.*ricemath-sampling-capi")
+WASM_TEST = re.compile(r"wasm/tests/\S+\.mjs")
 
 Job = tuple[str, int, list[str]]
 
@@ -120,10 +123,39 @@ def check_pins(lines: list[str], path: str) -> list[str]:
     ]
 
 
+def step_name(lines: list[str], index: int) -> str:
+    """Return the name of the nearest step (a '- name:' line) at or above index."""
+    for i in range(index, -1, -1):
+        match = STEP_NAME.match(lines[i])
+        if match:
+            return match.group(1)
+    return "(unnamed step)"
+
+
+def check_build_order(lines: list[str], path: str) -> list[str]:
+    """Check that the C library build comes before the first step that runs a wasm/tests file."""
+    replay = next((i for i, line in enumerate(lines) if WASM_TEST.search(line)), None)
+    if replay is None:
+        return []
+    build = next((i for i, line in enumerate(lines) if CAPI_BUILD.search(line)), None)
+    if build is not None and build < replay:
+        return []
+    name = step_name(lines, replay)
+    return [
+        f"{path}:{replay + 1}: the build of ricemath-sampling-capi must come before the "
+        f"step '{name}' that runs a wasm/tests file"
+    ]
+
+
 def check(text: str, path: str = "npm.yml") -> list[str]:
     """Return a list of 'path:line: message' errors for the workflow text."""
     lines = text.split("\n")
-    return check_tags(lines, path) + check_jobs(lines, path) + check_pins(lines, path)
+    return (
+        check_tags(lines, path)
+        + check_jobs(lines, path)
+        + check_pins(lines, path)
+        + check_build_order(lines, path)
+    )
 
 
 GOOD = """name: npm
@@ -165,7 +197,23 @@ def self_test_cases() -> list[tuple[str, str, str | None]]:
     ungated = GOOD.replace(GATED_JOB, "    if: always()", 1).replace(
         "    environment: npm\n", "", 1
     )
+    build_step = (
+        "      - name: Build the C API library\n"
+        "        run: cargo build --locked --release -p ricemath-sampling-capi\n"
+    )
+    replay_step = (
+        "      - name: Replay the recorded results\n"
+        "        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv\n"
+    )
+    replay_first = GOOD.replace(
+        "      - name: Dry run\n", replay_step + build_step + "      - name: Dry run\n", 1
+    )
+    build_first = GOOD.replace(
+        "      - name: Dry run\n", build_step + replay_step + "      - name: Dry run\n", 1
+    )
     return [
+        ("build after replay", replay_first, "before the step 'Replay the recorded results'"),
+        ("build before replay", build_first, None),
         ("good file passes", GOOD, None),
         ("publish on dispatch", ungated, "npm publish without --dry-run"),
         (

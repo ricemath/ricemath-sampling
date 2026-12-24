@@ -28,13 +28,13 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@11.5.1
       - run: bash wasm/build-npm.sh --locked
+      - name: Build the C API library for the package tests
+        run: cargo build --locked --release -p ricemath-sampling-capi
       - name: Replay the recorded results
         run: |
           mkdir -p target/wasm
           cargo run --locked --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/sampling.wasm target/wasm/fixture_results.tsv
-      - name: Build the C API library for the package tests
-        run: cargo build --locked --release -p ricemath-sampling-capi
       - name: Test the package
         run: node --test wasm/tests/package.mjs
       - name: Check the tag against the package version
