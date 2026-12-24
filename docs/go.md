@@ -20,7 +20,7 @@
 
 Use Go 1.24 or newer. Module `ricemath.com/sampling`, package `sampling`, has no third-party modules, `require` directives or `go.sum`.
 
-The module is not released yet, so `go get` does not work yet. Build it from a checkout of the repository: `cd go && go build ./...`.
+Install the module with `go get ricemath.com/sampling@v0.1.2`. To build it from a checkout of the repository instead, run `cd go && go build ./...`.
 
 See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 

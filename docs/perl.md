@@ -1017,7 +1017,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- The Perl module is not on CPAN. Build it from a checkout, as the Install section shows.
+- The Perl module is on CPAN: `cpanm Math::RiceMath::Sampling`. Build it from a checkout, as the Install section shows.
 
 ### Rust 0.1.1 (2026-12-09)
 
