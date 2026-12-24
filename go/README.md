@@ -29,7 +29,7 @@ Package `sampling` is the Go version of the library. It uses only the Go standar
 
 ## Install
 
-The Go module is not released yet, so `go get` does not work yet. Build it from a checkout of the repository.
+Install the Go module with `go get ricemath.com/sampling@v0.1.2`. To build it from a checkout of the repository instead, follow the Install section.
 
 Use Go 1.24 or later. The module is `ricemath.com/sampling` and the package is `sampling`. It needs no cgo and no other module. The tests run on Linux (amd64). The code also builds for `linux/arm64`, `darwin/arm64`, `windows/amd64`, `js/wasm` and `linux/s390x`.
 
@@ -1017,7 +1017,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- The Go module is not released. `go get` does not work yet. Build it from a checkout, as the Install section shows.
+- The Go module is released: `go get ricemath.com/sampling@v0.1.2`. Build it from a checkout, as the Install section shows.
 
 ### Rust 0.1.1 (2026-12-09)
 
