@@ -4,7 +4,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
-- Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`.
+- Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`, `unit_sphere`, `unit_ball`, `dirichlet` and `multinomial`.
 
 ## Ada (unreleased)
 

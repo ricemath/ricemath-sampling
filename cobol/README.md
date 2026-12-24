@@ -591,7 +591,15 @@ These functions take lists. A list is `BY REFERENCE`, and its length is a `BINAR
 
 **It fails when:** The weights are not allowed, as above. The status has the kind 1.
 
-Not yet in COBOL: `dirichlet`, `jittered_grid`, `latin_hypercube_centered`, `latin_hypercube_centred`, `multinomial`, `multivariate_normal`, `reservoir_skip_next`, `unit_ball`, `unit_sphere`. They need a random source or a callback, which the tests do not yet drive from COBOL.
+## Functions with a random source (added)
+
+`unit_sphere`, `unit_ball`, `dirichlet` and `multinomial` take a random source: the address of a `next_u64` function (`PROGRAM-POINTER`) and a context (`BY REFERENCE`). `cobol/shim/rm_cobol_shim.c` has the source `rm_cobol_splitmix_address` that the tests use. The tests in `cobol/tests/sources.cob` call them for the reference rows and for the rows with a bad input.
+
+- `unit_sphere`, `unit_ball` (`rm_sampling_unit_sphere`, `rm_sampling_unit_ball`): inputs are `out` (list of `COMP-2`, one place for each dimension) and its length. Result: a point on the sphere or in the ball of radius 1. Fails with kind 1 when the length is 0.
+- `dirichlet` (`rm_sampling_dirichlet`): inputs are `alpha` (list of `COMP-2`, each above 0) and its length, `out` (list of the same length). Result: positive numbers that add up to 1. Fails with kind 1 when `alpha` is empty or has a value that is not allowed.
+- `multinomial` (`rm_sampling_multinomial`): inputs are `n` (`BINARY-DOUBLE UNSIGNED`), `weights` (list of `COMP-2`) and its length, `out` (list of `BINARY-DOUBLE UNSIGNED`) and its length. Result: the counts per item, which add up to `n`. Fails with kind 1 when `n` is too large or the weights are not allowed.
+
+Open in COBOL: `jittered_grid`, `latin_hypercube_centered`, `latin_hypercube_centred`, `multivariate_normal` and `reservoir_skip_next`. Their reference rows need a table of the stream position or a state value that the COBOL tests do not drive yet. The tests of this section were written but not run in the session that wrote them (the session could not start programs).
 
 ## Space-filling sample points
 
