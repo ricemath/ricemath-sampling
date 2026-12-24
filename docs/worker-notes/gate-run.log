@@ -1711,3 +1711,150 @@ test d3_19_switches_chi_squared ... ok
 test d7_6_scratch_copy_mutants_fail_their_tests ... ok
 test d1_4_fresh_points_are_not_in_fixtures_or_data ... ok
 test method_switches_keep_the_mean ... ok
+test law_tests_ks_and_chi_squared_with_scipy ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.47s
+
+     Running tests/uniform.rs (target/debug/build/ricemath-sampling/45e3619ca4c45b75/out/uniform-45e3619ca4c45b75)
+
+running 8 tests
+test the_test_generator_matches_the_oracle ... ok
+test uniform_open_ends_and_symmetry ... ok
+test replay_integers ... ok
+test uniform_below_range_bias_and_errors ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test uniform_fine_range_and_binades ... ok
+test shuffle_is_a_uniform_permutation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-sampling/206d5516cf3f4112/out/validation_report-206d5516cf3f4112)
+
+running 1 test
+test report_matches_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/weighted_reservoir.rs (target/debug/build/ricemath-sampling/71c96ea76971b422/out/weighted_reservoir-71c96ea76971b422)
+
+running 5 tests
+test invalid_inputs_name_argument ... ok
+test zero_weight_draws_nothing ... ok
+test reservoir_unique_and_bounded ... ok
+test fixture_replay ... ok
+test weighted_frequency ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+   Doc-tests ricemath_sampling
+
+running 52 tests
+test src/alias.rs - alias::alias_weights_from_float (line 345) ... ok
+test src/batch.rs - batch::stratified_batch (line 161) ... ok
+test src/alias.rs - alias::alias_build_float (line 440) ... ok
+test src/alias.rs - alias::alias_build (line 190) ... ok
+test src/batch.rs - batch::uniform_open_batch (line 110) ... ok
+test src/batch.rs - batch::batch_kernel (line 55) ... ok
+test src/batch.rs - batch::with_scalar_kernel (line 207) ... ok
+test src/alias.rs - alias::alias_sample (line 267) ... ok
+test src/bernoulli.rs - bernoulli::binomial (line 108) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli (line 202) ... ok
+test src/bernoulli.rs - bernoulli::bernoulli_ratio (line 280) ... ok
+test src/bernoulli.rs - bernoulli::multinomial (line 451) ... ok
+test src/bernoulli.rs - bernoulli::geometric (line 340) ... ok
+test src/bernoulli.rs - bernoulli::hypergeometric (line 392) ... ok
+test src/bernoulli.rs - bernoulli::poisson (line 41) ... ok
+test src/gamma.rs - gamma::beta (line 161) ... ok
+test src/gamma.rs - gamma::chi_squared (line 227) ... ok
+test src/gamma.rs - gamma::fisher_f (line 394) ... ok
+test src/gamma.rs - gamma::dirichlet (line 340) ... ok
+test src/gamma.rs - gamma::gamma (line 103) ... ok
+test src/inversion.rs - inversion::exponential (line 112) ... ok
+test src/inversion.rs - inversion::gumbel (line 217) ... ok
+test src/gamma.rs - gamma::student_t (line 287) ... ok
+test src/inversion.rs - inversion::cauchy (line 325) ... ok
+test src/inversion.rs - inversion::logistic (line 268) ... ok
+test src/inversion.rs - inversion::weibull (line 165) ... ok
+test src/lib.rs - (line 17) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/inversion.rs - inversion::pareto (line 377) ... ok
+test src/normal.rs - normal::normal (line 167) ... ok
+test src/normal.rs - normal::multivariate_normal (line 582) ... ok
+test src/normal.rs - normal::normal_tail (line 236) ... ok
+test src/normal.rs - normal::cholesky_lower (line 504) ... ok
+test src/normal.rs - normal::normal_truncated (line 368) ... ok
+test src/normal.rs - normal::unit_ball (line 696) ... ok
+test src/normal.rs - normal::standard_normal (line 90) ... ok
+test src/stratified.rs - stratified::jittered_grid (line 306) ... ok
+test src/normal.rs - normal::normal_between (line 420) ... ok
+test src/stratified.rs - stratified::latin_hypercube (line 103) ... ok
+test src/normal.rs - normal::unit_sphere (line 652) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered (line 177) ... ok
+test src/stratified.rs - stratified::latin_hypercube_centered_f32 (line 229) ... ok
+test src/subset.rs - subset::reservoir_skip_next (line 229) ... ok
+test src/stratified.rs - stratified::stratified (line 37) ... ok
+test src/subset.rs - subset::reservoir_offer (line 132) ... ok
+test src/uniform.rs - uniform::shuffle (line 280) ... ok
+test src/uniform.rs - uniform::uniform_below (line 210) ... ok
+test src/subset.rs - subset::choose_sorted (line 61) ... ok
+test src/subset.rs - subset::reservoir_skip_start (line 198) ... ok
+test src/uniform.rs - uniform::uniform_fine (line 130) ... ok
+test src/weighted_reservoir.rs - weighted_reservoir::weighted_reservoir_offer (line 47) ... ok
+test src/uniform.rs - uniform::uniform_open (line 77) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.84s; merged doctests compilation took 0.82s
+   Compiling ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running tests/batch.rs (target/debug/build/ricemath-sampling/e49e5eb721e1ef85/out/batch-e49e5eb721e1ef85)
+
+running 6 tests
+test empty_stratified_has_the_scalar_error ... ok
+test the_kernel_is_scalar ... ok
+test wrong_lengths_give_the_error_and_write_nothing ... ok
+test stratified_matches_scalar ... ok
+test open_matches_scalar ... ok
+test batch_matches_oracle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+== ARM64 SIMD: required tools and target
+
+== ARM64 SIMD: clippy and batch equality under NEON
+   Compiling libm v0.2.16
+    Checking ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.47s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.93s
+   Compiling libm v0.2.16
+   Compiling ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.88s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sampling/71145310b120bdbc/out/batch-71145310b120bdbc)
+
+running 7 tests
+test empty_stratified_has_the_scalar_error ... ok
+test wrong_lengths_give_the_error_and_write_nothing ... ok
+test scalar_hook_restores_after_nesting_and_panic ... ok
+test open_matches_scalar ... ok
+test stratified_matches_scalar ... ok
+test neon_dispatch_matches_scalar ... ok
+test batch_matches_oracle ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+   Compiling ricemath-sampling v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.99s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-sampling/47bdd378c1f659d3/out/batch-47bdd378c1f659d3)
+
+running 6 tests
+test empty_stratified_has_the_scalar_error ... ok
+test wrong_lengths_give_the_error_and_write_nothing ... ok
+test open_matches_scalar ... ok
+test stratified_matches_scalar ... ok
+test neon_dispatch_matches_scalar ... ok
