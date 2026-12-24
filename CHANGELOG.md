@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
+## Unreleased
+
+- C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
+
 ## C# 0.1.2 (2026-12-23)
 
 - First release of the C# and .NET package `RiceMath.Sampling`, with a page for C#, F# and Visual Basic users.
