@@ -512,6 +512,134 @@ function Normal_Between (Mean, Std_Dev, Lower, Upper : Real; R : in out U.Random
 X : constant N.Result := N.Normal_Between (170.0, 8.0, 150.0, 190.0, R);
 ```
 
+## Vectors of normal numbers
+
+### `Cholesky_Lower`
+
+**In plain words:** Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You use the factor for each sample of `Multivariate_Normal`. It draws no random number.
+
+**Ada call** (package `Ricemath_Sampling.Normal`):
+
+```ada
+procedure Cholesky_Lower (Covariance : Real_Array; N : Natural; Lower : out Real_Array; Err : out Error);
+```
+
+**Inputs:**
+
+- `Covariance` (unit squared): an `N` by `N` matrix, row by row, in one list. Allowed: finite, exactly symmetric, positive definite.
+- `N` (no unit): the number of rows. Allowed: 1 or more.
+- `Lower`: your list for the result, with `N * N` entries.
+
+**Units:** The unit of `Lower` is the root of the unit of `Covariance`, that is the unit of the deviation. The part above the diagonal is 0.
+
+**Result:** Nothing. `Lower` is set, and `Err` tells if it worked.
+
+**It fails when:** `N` is 0, a list has the wrong length, `Covariance` is not finite, not exactly symmetric or not positive definite (`invalid input`).
+
+**Example:**
+
+```ada
+Lower : N.Real_Array (0 .. 3);
+Err   : Error;
+...
+N.Cholesky_Lower ([4.0, 2.0, 2.0, 5.0], 2, Lower, Err);
+--  Lower = [2.0, 0.0, 1.0, 2.0]; for [1.0, 2.0, 2.0, 1.0] Err is
+--  "invalid input covariance: must be positive definite"
+```
+
+### `Multivariate_Normal`
+
+**In plain words:** Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements, such as height and weight.
+
+**Ada call** (package `Ricemath_Sampling.Normal`):
+
+```ada
+procedure Multivariate_Normal (Mean : Real_Array; Lower : Real_Array; Out_Values : out Real_Array; R : in out U.Random_Source'Class; Err : out Error);
+```
+
+**Inputs:**
+
+- `Mean` (any unit): the centres, one for each number. Allowed: not empty, finite.
+- `Lower` (the unit of the deviation): the factor from `Cholesky_Lower`, row by row, with `Mean'Length` squared entries. Allowed: finite, each diagonal entry above 0.
+- `Out_Values`: your list for the result. It has the length of `Mean`.
+- `R`: the random source.
+
+**Units:** `Mean`, `Out_Values` and the unit of the variable are the same.
+
+**Result:** Nothing. `Out_Values` is set, and `Err` tells if it worked. The method draws one normal number for each entry in index order, then computes `Mean + Lower * z`.
+
+**It fails when:** `Mean`, `Lower` or the length of `Out_Values` is not valid (`invalid input`, no number is drawn). A result is not finite (`no value`). Or the loop does not end (`no convergence`).
+
+**Example:**
+
+```ada
+M : N.Real_Array (0 .. 1);
+...
+N.Multivariate_Normal ([1.0, 2.0], Lower, M, R, Err);
+--  with the source of this page, state 1, and Lower from above:
+--  M = [2.23355343094182, 5.16718574182281]
+```
+
+### `Unit_Sphere`
+
+**In plain words:** Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
+
+**Ada call** (package `Ricemath_Sampling.Normal`):
+
+```ada
+procedure Unit_Sphere (Out_Values : out Real_Array; R : in out U.Random_Source'Class; Err : out Error);
+```
+
+**Inputs:**
+
+- `Out_Values`: your list for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `R`: the random source.
+
+**Units:** Dimensionless. The squares of the values add up to 1.
+
+**Result:** Nothing. `Out_Values` is set, and `Err` tells if it worked. The method draws a normal number for each entry and divides by the norm.
+
+**It fails when:** `Out_Values` is empty (`invalid input`, no number is drawn). Or every try gives a zero norm (`no convergence`).
+
+**Example:**
+
+```ada
+S : N.Real_Array (0 .. 2);
+...
+N.Unit_Sphere (S, R, Err);
+--  state 1: S = [-0.783488765930240, -0.576661956962975, -0.231530432238920]
+```
+
+### `Unit_Ball`
+
+**In plain words:** Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list. Points are spread evenly through the volume.
+
+**Ada call** (package `Ricemath_Sampling.Normal`):
+
+```ada
+procedure Unit_Ball (Out_Values : out Real_Array; R : in out U.Random_Source'Class; Err : out Error);
+```
+
+**Inputs:**
+
+- `Out_Values`: your list for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `R`: the random source.
+
+**Units:** Dimensionless. The squares of the values add up to 1 or less.
+
+**Result:** Nothing. `Out_Values` is set, and `Err` tells if it worked. The method draws a point as `Unit_Sphere` does, then one more word to scale it by `exp(ln(u) / d)`.
+
+**It fails when:** the same as `Unit_Sphere`.
+
+**Example:**
+
+```ada
+B : N.Real_Array (0 .. 1);
+...
+N.Unit_Ball (B, R, Err);
+--  state 1: B = [0.520726989795497, 0.501906945508330]
+```
+
 ## Gamma family
 
 ### `Gamma`
@@ -1392,7 +1520,7 @@ invalid input rate: must be finite and positive
 
 ## Not in this release
 
-The vector samplers of the Rust crate are not in the Ada package yet: `cholesky_lower`, `multivariate_normal`, `unit_sphere` and `unit_ball`. Nor are the batch kernels. Use the [Rust page](https://github.com/ricemath/ricemath-sampling/blob/main/README.md) or the [C page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) for them.
+The batch kernels of the Rust crate are not in the Ada package. Use the [Rust page](https://github.com/ricemath/ricemath-sampling/blob/main/README.md) or the [C page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) for them.
 
 ## Release notes
 
