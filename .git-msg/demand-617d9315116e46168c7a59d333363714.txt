@@ -1,8 +1,0 @@
-SAMPLING-RELEASE-WORKFLOW-AND-REGISTRY-TEXT: release.yml uses trusted publishing; docs say the packages are published
-
-- release.yml: OIDC trusted publishing from the crates-io environment, no stored token,
-  check job runs tests and cargo package, not tools/gate.sh; workflow_dispatch runs check only.
-- gate-prerequisites.mjs: release tests follow the new contract; mutation tests added.
-- docs/go.md, go/README.md, docs/perl.md: install command first, checkout build second.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
