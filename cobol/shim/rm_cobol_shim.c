@@ -96,3 +96,19 @@ int32_t rm_cobol_alias_weights_ff(const double *weights, size_t weights_len, uin
 {
     return rm_sampling_alias_weights_from_float(weights, weights_len, scaled, scaled_len, out, detail);
 }
+
+/* Helpers for cobol/tests/sources.cob: the SplitMix64 source of the reference rows (tests/common/rng.rs).
+ * The context is one 64-bit state that holds the seed at the start. */
+static uint64_t rm_cobol_splitmix(void *ctx)
+{
+    uint64_t *s = (uint64_t *)ctx;
+    uint64_t z;
+    *s += 0x9E3779B97F4A7C15ULL;
+    z = *s;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
+rm_sampling_next_u64 rm_cobol_splitmix_address(void);
+rm_sampling_next_u64 rm_cobol_splitmix_address(void) { return rm_cobol_splitmix; }
