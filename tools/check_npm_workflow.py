@@ -4,7 +4,8 @@ The workflow publishes @ricemath/sampling to npm. It must publish only on a tag 
 from the environment npm. A manual run (workflow_dispatch) must only do a dry run. The rules:
 the tag pattern is npm-v*; every npm publish without --dry-run sits in a job that runs only on
 a npm-v tag and uses environment npm; a step checks the tag against the package version; every
-uses: line is pinned by a 40-hex commit sha with a version comment.
+uses: line is pinned by a 40-hex commit sha with a version comment; the build of
+ricemath-sampling-capi comes before the first step that runs a wasm/tests file.
 Run with --self-test to check that each rule rejects a bad file.
 
 Usage: python3 -I tools/check_npm_workflow.py [FILE]
@@ -197,14 +198,8 @@ def self_test_cases() -> list[tuple[str, str, str | None]]:
     ungated = GOOD.replace(GATED_JOB, "    if: always()", 1).replace(
         "    environment: npm\n", "", 1
     )
-    build_step = (
-        "      - name: Build the C API library\n"
-        "        run: cargo build --locked --release -p ricemath-sampling-capi\n"
-    )
-    replay_step = (
-        "      - name: Replay the recorded results\n"
-        "        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv\n"
-    )
+    build_step = "      - name: Build the C API library\n        run: cargo build --locked --release -p ricemath-sampling-capi\n"  # noqa: E501
+    replay_step = "      - name: Replay the recorded results\n        run: node wasm/tests/replay.mjs wasm/js/sampling.wasm out.tsv\n"  # noqa: E501
     replay_first = GOOD.replace(
         "      - name: Dry run\n", replay_step + build_step + "      - name: Dry run\n", 1
     )
