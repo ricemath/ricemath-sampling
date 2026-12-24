@@ -17,7 +17,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cobc cppcheck g++ gcc gnat gnatcheck gnatformat gnatprove gprbuild gprls go dotnet java javac javadoc gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnat gnatcheck gnatformat gnatprove gprbuild gprls go dotnet java javac javadoc gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -555,6 +555,8 @@ test("the setup script provides every tool that the gate needs", () => {
   const provider = {
     "clang-tidy": "clang-tidy",
     cobc: "gnucobol",
+    fpm: "fortran-fpm",
+    gfortran: "gfortran",
     cppcheck: "CPPCHECK_VERSION=",
     gnat: "gnat",
     gnatcheck: "gnatcheck",
