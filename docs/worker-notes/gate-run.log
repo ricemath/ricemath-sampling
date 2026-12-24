@@ -2547,3 +2547,9 @@ ExampleTest: ok
 
 == Ada: gnatprove, level 2, silver
 Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (33 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-157114-b457725ca02847daa9688fec22204826/demand-e7d97b69ac7a4d138f75a56194bfe89e-20261224-015039/work/target/ada/lib/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
