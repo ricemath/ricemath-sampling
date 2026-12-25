@@ -12,6 +12,13 @@ const METHODS: &str =
     "# Methods\n\n## alpha\n\n**Derivation.** Written out here.\n\n## beta\n\nNo proof.\n";
 const SRC: &str = "/// Alpha.\npub fn alpha() {}\n\n/// Beta.\npub fn beta() {}\n";
 
+/// True when the tool is not in the tree (a packaged crate has no `tools/`).
+fn skip() -> bool {
+    !Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tools/bibliography.py")
+        .exists()
+}
+
 fn put(root: &Path, path: &str, text: &str) {
     let target = root.join(path);
     fs::create_dir_all(target.parent().unwrap()).unwrap();
@@ -65,6 +72,9 @@ fn fails_with(root: &Path, word: &str) {
 
 #[test]
 fn good_sample_passes() {
+    if skip() {
+        return;
+    }
     let root = sample("good");
     assert_eq!(
         run(&root, "--check"),
@@ -75,6 +85,9 @@ fn good_sample_passes() {
 
 #[test]
 fn new_function_without_entry_fails_and_is_named() {
+    if skip() {
+        return;
+    }
     let root = sample("noentry");
     append(
         &root,
@@ -86,6 +99,9 @@ fn new_function_without_entry_fails_and_is_named() {
 
 #[test]
 fn incomplete_function_must_be_in_the_gap_list() {
+    if skip() {
+        return;
+    }
     let root = sample("notcomplete");
     append(
         &root,
@@ -98,6 +114,9 @@ fn incomplete_function_must_be_in_the_gap_list() {
 
 #[test]
 fn complete_function_in_the_gap_list_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("complete");
     append(&root, "docs/missing-citations.txt", "alpha\tstill open\n");
     fails_with(&root, "alpha: complete");
@@ -105,6 +124,9 @@ fn complete_function_in_the_gap_list_fails() {
 
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("firstgaps");
     append(
         &root,
@@ -121,6 +143,9 @@ fn gap_name_not_in_first_gaps_fails() {
 
 #[test]
 fn name_not_in_src_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("ghost");
     append(
         &root,
@@ -132,6 +157,9 @@ fn name_not_in_src_fails() {
 
 #[test]
 fn ref_naming_no_work_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("nowork");
     append(
         &root,
@@ -143,6 +171,9 @@ fn ref_naming_no_work_fails() {
 
 #[test]
 fn via_without_a_work_key_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("via");
     append(
         &root,
@@ -154,6 +185,9 @@ fn via_without_a_work_key_fails() {
 
 #[test]
 fn missing_heading_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("heading");
     put(
         &root,
@@ -165,6 +199,9 @@ fn missing_heading_fails() {
 
 #[test]
 fn direct_ref_without_locator_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("locator");
     append(
         &root,
@@ -176,6 +213,9 @@ fn direct_ref_without_locator_fails() {
 
 #[test]
 fn written_file_that_differs_fails() {
+    if skip() {
+        return;
+    }
     let root = sample("written");
     append(&root, "docs/bibliography/works.bib", "% edited by hand\n");
     fails_with(&root, "works.bib: differs");
@@ -183,6 +223,9 @@ fn written_file_that_differs_fails() {
 
 #[test]
 fn spec_citation_may_not_say_more_than_the_register() {
+    if skip() {
+        return;
+    }
     let root = sample("spec");
     put(
         &root,
