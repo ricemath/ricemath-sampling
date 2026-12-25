@@ -1950,6 +1950,7 @@ fn binding_function_names_agree_or_are_documented() {
         .iter()
         .filter(|m| !m.ends_with(char::is_numeric))
         .map(|m| repo_text(&format!("src/{m}.rs")))
+        .chain([repo_text("src/directional.rs")])
         .collect();
     let wasm = repo_text("wasm/js/sampling.d.ts");
     let go: String = MODULES
