@@ -16,7 +16,7 @@
 //! argument name): `location` finite; `concentration` finite, `>= 0` and at most
 //! [`MAX_CONCENTRATION`] (`1e15`; above it `2k` and the proposal lose their meaning).
 //!
-//! Method (the steps were derived for this crate from the equations of the task text; they
+//! Method (the steps were derived for this crate from the equations given for this function; they
 //! are rejection from a wrapped Cauchy curve). Each try draws exactly two words: `a` for the
 //! proposal and `b` for the acceptance, both through `uniform_open` (crate `uniform`), so the
 //! word stream is the same on every platform.
