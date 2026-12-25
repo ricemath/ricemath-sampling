@@ -10,6 +10,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
+- The gate prints the findings of gnatcheck (file, line and rule text) when the Ada rule check fails, and no longer prints findings of an earlier run.
 - The crate package includes the folder `benches/`, so a build from the package finds each `[[bench]]` file.
 - Python: a source package and wheels for free-threaded Python 3.14t are built in the wheels workflow (not on PyPI yet).
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
