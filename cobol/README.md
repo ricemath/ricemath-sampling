@@ -1,6 +1,6 @@
 # sampling, for COBOL
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-sampling/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sampling/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sampling/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sampling/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sampling/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sampling/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sampling/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sampling/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sampling/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sampling/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-sampling/blob/main/cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sampling/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sampling/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sampling/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sampling/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-sampling/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-sampling/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-sampling/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-sampling/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sampling/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-sampling/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-sampling/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-sampling/blob/main/cobol/README.md)
 
 This library makes random numbers for you. A computer cannot roll a die, so it needs a method to make numbers that look random. This page shows how to use the library from a COBOL program. You need GnuCOBOL 3 or later (`cobc`). Your program calls the C library of this project with `CALL`.
 
@@ -556,6 +556,50 @@ These functions work on whole lists. Each result has the same bits as the single
 **It fails when:** `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0.
 
 **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
+
+## Functions with lists (added)
+
+These functions take lists. A list is `BY REFERENCE`, and its length is a `BINARY-DOUBLE UNSIGNED` `BY VALUE` that follows it. The tests in `cobol/tests/arrays.cob` call them for the reference rows and for the rows with a bad input.
+
+### `cholesky_lower`
+
+**C function:** `rm_sampling_cholesky_lower`.
+
+**Inputs:** `covariance` (list of `COMP-2`, `n * n` values, row by row; a symmetric positive definite matrix), its length, `n` (whole number), `lower` (list of `n * n` places that you own) and its length.
+
+**Result:** The lower triangle matrix `L` with `L * transpose(L) = covariance`, in `lower`.
+
+**It fails when:** The matrix is not symmetric, not positive definite or not finite, or `lower` has the wrong length. The status has the kind 1.
+
+### `alias_weights_from_float`
+
+**C function:** `rm_sampling_alias_weights_from_float`. The name has more than 31 characters, so COBOL calls it through the short name `rm_cobol_alias_weights_ff` of `cobol/shim/rm_cobol_shim.c`.
+
+**Inputs:** `weights` (list of `COMP-2`, no unit; finite, 0 or more, not all 0) and its length, `scaled` (list of `BINARY-DOUBLE UNSIGNED`, one place for each weight) and its length, `out` (`BINARY-LONG UNSIGNED`).
+
+**Result:** The weights as whole numbers in `scaled`, and the shift that was used in `out`. Example: the weights 0.5, 0.25, 0.25 give the shift 0 and the numbers 4611686018427387904, 2305843009213693952, 2305843009213693952.
+
+**It fails when:** A weight is negative or not finite, the list is empty or all 0. The status has the kind 1.
+
+### `alias_build_float`
+
+**C function:** `rm_sampling_alias_build_float`.
+
+**Inputs:** `weights` as above and its length; then `scaled`, `threshold` (`BINARY-DOUBLE UNSIGNED`), `alias` and `work` (`BINARY-LONG UNSIGNED`), each with one place for each weight and each followed by its length; and `out` (`BINARY-DOUBLE UNSIGNED`).
+
+**Result:** The table for `alias_sample` in `threshold` and `alias`. `out` holds the total of the whole-number weights.
+
+**It fails when:** The weights are not allowed, as above. The status has the kind 1.
+
+## Functions with a random source (added)
+
+`unit_sphere`, `unit_ball`, `dirichlet` and `multinomial` take a random source: the address of a `next_u64` function (`PROGRAM-POINTER`) and a context (`BY REFERENCE`). `cobol/shim/rm_cobol_shim.c` has the source `rm_cobol_splitmix_address` that the tests use. The tests in `cobol/tests/sources.cob` call them for the reference rows and for the rows with a bad input.
+
+- `unit_sphere`, `unit_ball` (`rm_sampling_unit_sphere`, `rm_sampling_unit_ball`): inputs are `out` (list of `COMP-2`, one place for each dimension) and its length. Result: a point on the sphere or in the ball of radius 1. Fails with kind 1 when the length is 0.
+- `dirichlet` (`rm_sampling_dirichlet`): inputs are `alpha` (list of `COMP-2`, each above 0) and its length, `out` (list of the same length). Result: positive numbers that add up to 1. Fails with kind 1 when `alpha` is empty or has a value that is not allowed.
+- `multinomial` (`rm_sampling_multinomial`): inputs are `n` (`BINARY-DOUBLE UNSIGNED`), `weights` (list of `COMP-2`) and its length, `out` (list of `BINARY-DOUBLE UNSIGNED`) and its length. Result: the counts per item, which add up to `n`. Fails with kind 1 when `n` is too large or the weights are not allowed.
+
+Open in COBOL: `jittered_grid`, `latin_hypercube_centered`, `latin_hypercube_centred`, `multivariate_normal` and `reservoir_skip_next`. Their reference rows need a table of the stream position or a state value that the COBOL tests do not drive yet. The tests of this section were written but not run in the session that wrote them (the session could not start programs).
 
 ## Space-filling sample points
 

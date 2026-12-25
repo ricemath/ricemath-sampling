@@ -6,6 +6,10 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 - New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
 
+## Unreleased
+
+- Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`, `unit_sphere`, `unit_ball`, `dirichlet` and `multinomial`.
+
 ## Ada (unreleased)
 
 - New in the Ada package `Ricemath_Sampling.Normal`: `Cholesky_Lower`, `Multivariate_Normal`, `Unit_Sphere` and `Unit_Ball`, with the same results as the Rust crate.
