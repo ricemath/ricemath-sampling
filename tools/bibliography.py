@@ -49,8 +49,7 @@ def pairs(path: Path) -> dict[str, str]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading."""
-    text = re.sub(r"[^\w\- ]", "", heading.strip().lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def sections(text: str) -> dict[str, str]:
@@ -222,7 +221,7 @@ def check_specs(reg: Register) -> list[str]:
     errs = []
     for p in sorted((reg.root / "spec").glob("*.yaml")):
         block: dict[str, str] = {}
-        for line in [*read(p).splitlines(), "  - end:"]:
+        for line in (*read(p).splitlines(), "  - end:"):
             if re.match(r"\s*- \w+:", line):
                 errs.extend(check_block(reg, f"spec/{p.name}", block))
                 block = {}
@@ -324,8 +323,7 @@ def page(reg: Register) -> str:
             for r in e.get("refs", [])
             if r.get("work") == key
         ]
-        out.append("\n".join(used) if used else "No function uses this work yet.")
-        out.append("")
+        out.extend(("\n".join(used) if used else "No function uses this work yet.", ""))
     return "\n".join(out) + "\n"
 
 
@@ -427,7 +425,7 @@ def render(reg: Register) -> dict[str, str]:
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__).splitlines()[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
