@@ -32,7 +32,7 @@
 //! least `exp(-2 SMALL_CONCENTRATION)`, so the uniform proposal is never the slow case.
 //!
 //! The angle `m + x` is brought back into `(-pi, pi]` with a floor (libm). A try limit of
-//! [`MAX_TRIES`] ends a broken source with `Error::NoConvergence`.
+//! `MAX_TRIES` (10 000) ends a broken source with `Error::NoConvergence`.
 
 use crate::error::invalid;
 use crate::uniform::{RandomSource, uniform_open};
