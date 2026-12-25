@@ -204,7 +204,7 @@ function [kinds, random] = scalar_arguments(name)
     table = {'r', {'bernoulli', 'chi_squared', 'exponential', 'geometric', 'normal_tail', ...
                    'poisson', 'student_t', 'unit_sphere', 'unit_ball', 'stratified'}
              'rr', {'beta', 'cauchy', 'fisher_f', 'gamma', 'gumbel', 'logistic', 'normal', ...
-                    'normal_truncated', 'pareto', 'weibull', 'jittered_grid'}
+                    'normal_truncated', 'pareto', 'von_mises', 'weibull', 'jittered_grid'}
              'u', {'reservoir_skip_start', 'uniform_below', 'uniform_open'}
              'uu', {'bernoulli_ratio'}
              'ur', {'binomial', 'choose_sorted', 'reservoir_skip_next'}
