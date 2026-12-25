@@ -218,6 +218,8 @@ fn required_null_pointers() {
     null_case!(rows, calls, source, rm_sampling_pareto_f32(shape: val(1.0), scale: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_gamma(shape: val(1.0), scale: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_gamma_f32(shape: val(1.0), scale: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_von_mises(location: val(0.0), concentration: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_von_mises_f32(location: val(0.0), concentration: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_beta(a: val(1.0), b: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_beta_f32(a: val(1.0), b: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f32s.as_mut_ptr())));
     null_case!(rows, calls, source, rm_sampling_chi_squared(degrees_of_freedom: val(1.0), next_u64: cb(splitmix), ctx: ctx(ctx), out: ptr(f64s.as_mut_ptr())));
