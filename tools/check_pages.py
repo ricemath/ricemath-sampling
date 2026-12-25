@@ -44,10 +44,13 @@ BANNED = (
     "not yet published", "names no overlap",
 )
 PAGES = (
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
-    "fortran/README.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+    "cobol/README.md", "fortran/README.md",
     "r/README.md", "java/README.md", "csharp/README.md",
 )
+# Pages that must cover every function of docs/pages/functions.md,
+# also the ones that the crate root does not re-export.
+STRICT = ("fortran/README.md",)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
@@ -119,7 +122,11 @@ def layout_errors(name: str, text: str) -> list[str]:
     if Path(name).name not in SPECIAL and "## Release notes" not in text:
         errs.append(f"{name}: the ## Release notes section is missing")
     body = text.partition("\n## Technical notes")[0]
-    errs += [f"{name}: banned text '{w}' outside ## Technical notes" for w in BANNED if w in body]
+    errs += [
+        f"{name}: banned text '{w}' outside ## Technical notes"
+        for w in BANNED
+        if w in body
+    ]
     return errs
 
 
@@ -158,11 +165,17 @@ def run(root: Path) -> list[str]:
     fn_text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     errs = check_functions(fn_text, lib)
     keep = {norm(n) for n in root_functions(lib)}
-    plain = {k: v for k, v in plain_words(fn_text).items() if k in keep}
+    plain: dict[str, str | None] = {
+        k: v for k, v in plain_words(fn_text).items() if k in keep
+    }
     docs = [*root.glob("docs/*.md"), *root.glob("docs/pages/*.md")]
+    every: dict[str, str | None] = {
+        k: v for k, v in plain_words(fn_text).items() if v
+    }
     for p in [*PAGES, *sorted(d.relative_to(root).as_posix() for d in docs)]:
         if (root / p).exists():
-            errs += check_page(p, (root / p).read_text(encoding="utf-8"), plain)
+            want = every if p in STRICT else plain
+            errs += check_page(p, (root / p).read_text(encoding="utf-8"), want)
     return errs
 
 
@@ -191,6 +204,9 @@ def self_test() -> None:
     }
     for case, text in bad.items():
         assert check_page("p.md", text, plain), case
+    full = plain_words(good + f"\n### extra\n\n{pw}w.\n")
+    assert not check_page("p.md", page.replace("qux", "qux, extra"), full)
+    assert check_page("p.md", page, full), "strict set needs every function"
     tn = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert not any("banned" in e for e in check_page("p.md", tn, plain))
     sys.stdout.write("self-test ok\n")
