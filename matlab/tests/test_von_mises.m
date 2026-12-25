@@ -1,5 +1,6 @@
 function test_von_mises()
-    % TEST_VON_MISES  Compare the mean of cos with tests/fixtures/von_mises.tsv, and one invalid input.
+    % TEST_VON_MISES  Compare the mean of cos with tests/fixtures/von_mises.tsv.
+    %   It also tests one invalid input.
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
@@ -9,7 +10,11 @@ end
 %!  rows = zeros(0, 2);
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
-%!    if numel(f) >= 3 && strcmp(f{1}, 'von_mises') && str2double(f{2}) >= 0.3 && str2double(f{2}) <= 20
+%!    if numel(f) >= 3 && strcmp(f{1}, 'von_mises')
+%!      k0 = str2double(f{2});
+%!      if k0 < 0.3 || k0 > 20
+%!        continue
+%!      end
 %!      rows(end + 1, :) = [str2double(f{2}), str2double(f{3})];
 %!    end
 %!  end
