@@ -109,17 +109,15 @@ def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
         artifacts = [n for n in names if n.startswith(("wheels-", "extra-"))]
         if not artifacts or not all(n.startswith("extra-") for n in artifacts):
             errors.append(f"{name} must upload artifacts named extra-...")
-        if "wheels-" in text:
-            errors.append(f"{name} must not name an artifact wheels-...")
+        errors.extend(f"{name} must not name an artifact {n}" for n in artifacts if "wheels-" in n)
     sdist = "\n".join(jobs[0][1])
     if "_lib" in sdist or "libricemath" in sdist or "cargo build" in sdist:
         errors.append("sdist must not build or copy the C library")
     if "tools/python/sdist_install_check.sh" not in sdist:
         errors.append("sdist must run tools/python/sdist_install_check.sh")
     free = "\n".join(jobs[1][1])
-    for needle in ("3.14t", "--features free-threaded", "fail-fast: false", ".0.0"):
-        if needle not in free:
-            errors.append(f"freethreaded must have {needle}")
+    needles = ("3.14t", "--features free-threaded", "fail-fast: false", ".0.0")
+    errors.extend(f"freethreaded must have {n}" for n in needles if n not in free)
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
