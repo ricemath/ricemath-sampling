@@ -83,3 +83,17 @@ func Example_errors() {
 	// argument rate: must be finite and positive
 	// invalid input rate: must be finite and positive
 }
+
+func ExampleVonMises() {
+	rng := &exampleSource{state: 1}
+	angle, err := sampling.VonMises(1.0, 2.0, rng)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("von_mises %.10g\n", angle)
+	_, err = sampling.VonMises(0.0, -1.0, rng)
+	fmt.Println(err)
+	// Output:
+	// von_mises 1.148640532
+	// invalid input concentration: must be finite, at least 0 and at most 1e15
+}

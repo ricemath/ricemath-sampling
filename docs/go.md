@@ -95,6 +95,14 @@ See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 The API is unit-neutral. Locations, scales and samples have quantity units; rates have inverse units; probabilities, shapes and degrees of freedom are dimensionless. Standard normals, uniform coordinates, sphere/ball points, trials, counts and indices are dimensionless. Covariances have squared quantity units; Cholesky factors have quantity units. Alias weights share a unit; weighted-reservoir keys have inverse-weight units.
 
+## Von Mises directions
+
+`VonMises[T](location, concentration T, rng RandomSource) (T, error)` gives a random direction on a circle. It is a native port of the Rust function `von_mises`. `location` is the preferred angle in radians and must be finite. `concentration` has no unit; it must be finite, at least 0 and at most `MaxConcentration` (1e15). Concentration 0 gives any direction with equal chance. The result is an angle in radians above -pi and at most pi. A bad input gives an `InvalidInputError` with the name `location` or `concentration`, before any word is drawn. If no try is accepted in 10000 tries, the error is a `NoConvergenceError`. The test `TestVonMisesMeanCosMatchesReference` compares the mean of cos with `tests/fixtures/von_mises.tsv` within 5 standard errors. The example `ExampleVonMises` shows a call and an error.
+
+```go
+angle, err := sampling.VonMises(1.0, 2.0, rng) // angle in radians
+```
+
 ## Errors
 
 A nil error means success. Inputs are checked in argument order before draws. Check errors: a later sampling failure can leave partial buffer results.
