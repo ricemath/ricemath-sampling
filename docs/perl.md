@@ -111,7 +111,7 @@ Click a name to read its section.
 | Name | Use |
 |---|---|
 | [`uniform_open`](#uniform_open), [`uniform_fine`](#uniform_fine), [`uniform_below`](#uniform_below), [`shuffle`](#shuffle) | Random numbers and shuffling. |
-| [`exponential`](#exponential), [`weibull`](#weibull), [`gumbel`](#gumbel), [`logistic`](#logistic), [`cauchy`](#cauchy), [`pareto`](#pareto) | Waiting times, lifetimes and heavy tails. |
+| [`exponential`](#exponential), [`weibull`](#weibull), [`gumbel`](#gumbel), [`logistic`](#logistic), [`cauchy`](#cauchy), [`pareto`](#pareto), [`von_mises`](#von_mises) | Waiting times, lifetimes and heavy tails. |
 | [`standard_normal`](#standard_normal), [`normal`](#normal), [`normal_tail`](#normal_tail) | Normal (bell curve) numbers. |
 | [`gamma`](#gamma), [`beta`](#beta), [`chi_squared`](#chi_squared), [`student_t`](#student_t) | Gamma family. |
 | [`bernoulli`](#bernoulli), [`bernoulli_ratio`](#bernoulli_ratio), [`geometric`](#geometric) | Yes or no trials and counts. |
@@ -374,6 +374,35 @@ printf "%.6g\n", cauchy( 0, 1, $rng );
 ```
 
 - **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
+
+### `von_mises`
+
+- **In plain words:** Gives you a random direction (an angle) from the von Mises distribution. A larger `concentration` keeps the angle closer to `location`. A concentration of 0 gives all angles the same chance.
+- **Call:** `my $result = von_mises( $location, $concentration, $rng );` (module `Math::RiceMath::Sampling`; load it with `use Math::RiceMath::Sampling qw(von_mises);`)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `location` | number | radians | the centre direction. | any finite number |
+  | `concentration` | number | no unit | how tightly the angles gather around the centre. | finite, from 0 to 1e15 |
+  | `rng` | code ref or array ref of 64-bit words | random source | gives 64 random bits each time you ask. You choose it. The library does not check its quality. | none |
+
+- **Result:** A Perl number. An angle in radians, above -pi and up to pi. Single precision: `von_mises_f32` takes the same arguments and rounds to `f32`.
+- **Errors:** Cause: `location` or `concentration` is outside its range, or the random source is bad. The call throws `Math::RiceMath::Sampling::Error::InvalidInput` or `Math::RiceMath::Sampling::Error::NoConvergence`. To correct it: for an invalid input, read `field` and `reason` of the error and correct that input; for a bad random source, supply a source of independent 64-bit words.
+- **Example:**
+
+```perl
+use Math::RiceMath::Sampling qw(von_mises);
+
+my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
+printf "%.6g\n", von_mises( 0.5, 4, $rng );
+```
+
+```text
+0.693418
+```
+
+- **Method:** Rejection from a wrapped Cauchy proposal. For a concentration below 1e-3 it uses a uniform proposal.
 
 ### `pareto`
 
@@ -939,6 +968,7 @@ Every function has a base name (64-bit floats) and an `_f32` twin. Arguments are
 | `logistic`, `logistic_f32` | `location, scale, rng` | Perl number |
 | `cauchy`, `cauchy_f32` | `location, scale, rng` | Perl number |
 | `pareto`, `pareto_f32` | `shape, scale, rng` | Perl number |
+| `von_mises`, `von_mises_f32` | `location, concentration, rng` | Perl number |
 | `standard_normal`, `standard_normal_f32` | `rng` | Perl number |
 | `normal`, `normal_f32` | `mean, standard_deviation, rng` | Perl number |
 | `normal_tail`, `normal_tail_f32` | `a, rng` | Perl number |
