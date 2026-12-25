@@ -11,6 +11,10 @@ is
    Pi        : constant Real := Real (Ada.Numerics.Pi);
    Max_Tries : constant := 10_000;
 
+   function Wrap (W : Real) return Real;
+   function Small (K : Real; R : in out U.Random_Source'Class) return Result;
+   function Large (K : Real; R : in out U.Random_Source'Class) return Result;
+
    function Wrap (W : Real) return Real is
    begin
       if W > -Pi and then W <= Pi then
