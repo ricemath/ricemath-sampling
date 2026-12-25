@@ -12,6 +12,7 @@ formula: "z_i = standard_normal in index order; r = sqrt(compensated sum z_i^2);
 range_note: "1 <= out.len() <= u32::MAX; zero norms retry ROUND_LIMIT times, then NoConvergence; standard_normal errors pass through"
 citations:
   - source: "Muller (1959), CACM"
+    work: muller1959
     locator: missing
     read: none
 validation:

@@ -13,9 +13,11 @@ formula: "thresholds in units of 1 / total: s_i = w_i n; the small and large sta
 range_note: "weights not empty, length below 2^32, sum in [1, 2^64) (InvalidInput weights); slices of length n; total >= 1"
 citations:
   - source: "Walker, A. J. (1977), An efficient method for generating discrete random variables with general distributions"
+    work: walker1977
     locator: "missing"
     read: none
   - source: "Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution"
+    work: vose1991
     locator: "missing"
     read: none
 validation:

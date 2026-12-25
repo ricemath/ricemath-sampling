@@ -14,6 +14,7 @@ formula: "bernoulli: the first word w_j that differs from the word P_j of p deci
 range_note: "p finite in [0, 1] (bernoulli) or in (0, 1] (geometric) (InvalidInput p); denominator >= 1, numerator <= denominator; NoValue when the geometric value is not below 2^64"
 citations:
   - source: "Devroye, L. (1986), Non-Uniform Random Variate Generation (the geometric distribution by inversion; the comparison of binary expansions)"
+    work: devroye1986
     locator: "missing"
     read: none
 validation:

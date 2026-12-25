@@ -15,6 +15,7 @@ formula: "see src/gamma.rs: d = alpha - 1/3, c = 1 / sqrt(9 d), v = (1 + c z)^3,
 range_note: "every parameter finite > 0 (InvalidInput with the name); NoValue for a result that is not finite; NoConvergence after ROUND_LIMIT rounds; a shape below about 0.01 can underflow to 0"
 citations:
   - source: "Marsaglia, G. and Tsang, W. W. (2000), A simple method for generating gamma variables"
+    work: marsaglia2000
     locator: "missing"
     read: none
 validation:

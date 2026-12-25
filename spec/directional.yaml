@@ -12,9 +12,9 @@ formula: "density exp(k cos(x - location)) / (2 pi I0(k)) on (-pi, pi]; see src/
 range_note: "location finite (InvalidInput); concentration finite, >= 0, at most 1e15 (InvalidInput); a try limit of 10000 gives NoConvergence"
 citations:
   - source: "Best, D. J. and Fisher, N. I. (1979), rejection sampling from a wrapped Cauchy curve (the idea only); the steps used here were derived for this function from the equations given for it"
+    work: best1979
     locator: "missing"
-    read: via
-    via: "the text that asked for this function; the source was not read"
+    read: none
 validation:
   - route: O
     what: "mean of cos I1(k)/I0(k) at 50 digits from tools/oracle/gen_von_mises.py, in tests/fixtures/von_mises.tsv (k = 0, 0.1, 0.3, 1, 5, 10, 20, 100, 1000)"

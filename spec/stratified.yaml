@@ -13,6 +13,7 @@ formula: "stratified: (i + U_i) / n; Latin hypercube: per coordinate a shuffle o
 range_note: "1 <= n < 2^32; out a non-empty multiple of n; perm of length n (InvalidInput with the name)"
 citations:
   - source: "McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code"
+    work: mckay1979
     locator: "missing"
     read: none
 validation:

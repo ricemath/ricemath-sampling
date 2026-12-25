@@ -7,8 +7,9 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, numpy and scipy as value sources for the
    oracle; no text source was read for the methods). To add a source: check its licence, then add a row
    to `PROVENANCE.md` first.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports, standards and books may be read.
+   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read under the owner decision of 2026-12-25 above; paid standards may not.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    Do not write code of another random-number or sampling library (for example the Rust crates `rand` and
    `rand_distr`, or the generators of numpy) from memory, and do not read their source. scipy was called
@@ -77,6 +78,17 @@
 2. Never write an equation number, page, section, table, clause, DOI or locator that you did not read. A
    missing locator is written `missing`. In the seed every citation is `read: none`: no paper was on the
    machine of the seed session, and nothing was downloaded.
+
+## 5a. Source register rule
+
+1. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/<module>.md` (or a same-as entry), or with a line in `docs/missing-citations.txt` that gives the
+   reason. `python3 -I tools/bibliography.py --check` (in the gate) fails with the name and what to write. After
+   an edit of a register, run `python3 -I tools/bibliography.py --write`; do not edit the written files by hand.
+   The form is in `docs/bibliography/README.md`.
+2. A function whose only named source is a paid standard stays in the gap list with the reason "only a paid
+   standard; closed by the owner's decision of 2026-12-25". Do not extend it.
+3. Write "the formula is published in ...". Do not write that a paper makes a work public domain.
 
 ## 6. Quality rules
 

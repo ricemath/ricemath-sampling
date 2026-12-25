@@ -17,6 +17,7 @@ formula: "see src/inversion.rs: e = -ln_1p(-p) or -ln(p); exponential e / rate; 
 range_note: "rate, shape, scale finite > 0, location finite (InvalidInput with the name); a result that is not finite is NoValue; p down to 2^-1023 (f64) or 2^-127 (f32)"
 citations:
   - source: "Devroye, L. (1986), Non-Uniform Random Variate Generation (the inversion method); the quantile functions are the closed forms of the distribution functions"
+    work: devroye1986
     locator: "missing"
     read: none
 validation:
