@@ -25,44 +25,53 @@ fn reference(k: f64) -> f64 {
         .expect("reference row")
 }
 
+fn draw64(k: f64, state: &mut u64) -> f64 {
+    let mut out = 0.0_f64;
+    // SAFETY: output, detail and context are live and disjoint.
+    let code = unsafe {
+        rm_sampling_von_mises(
+            0.7,
+            k,
+            Some(splitmix),
+            ptr::from_mut(state).cast(),
+            &raw mut out,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    out
+}
+
+fn draw32(k: f32, state: &mut u64) -> f64 {
+    let mut out = 0.0_f32;
+    // SAFETY: output, detail and context are live and disjoint.
+    let code = unsafe {
+        rm_sampling_von_mises_f32(
+            0.7,
+            k,
+            Some(splitmix),
+            ptr::from_mut(state).cast(),
+            &raw mut out,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    f64::from(out)
+}
+
 #[test]
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "the f32 call needs a narrowed k; one unsafe block holds both exports"
-)]
 fn mean_cos_matches_reference_f64_and_f32() {
     let n = 40_000_u32;
-    for k in [0.3_f64, 1.0, 5.0, 20.0] {
+    for (k, k32) in [(0.3_f64, 0.3_f32), (1.0, 1.0), (5.0, 5.0), (20.0, 20.0)] {
         for narrow in [false, true] {
             let mut state = 7_u64;
             let mut values = Vec::new();
             for _ in 0..n {
-                let (mut a, mut b) = (0.0_f64, 0.0_f32);
-                // SAFETY: output, detail and context are live and disjoint.
-                let code = unsafe {
-                    if narrow {
-                        rm_sampling_von_mises_f32(
-                            0.7,
-                            k as f32,
-                            Some(splitmix),
-                            ptr::from_mut(&mut state).cast(),
-                            &raw mut b,
-                            ptr::null_mut(),
-                        )
-                    } else {
-                        rm_sampling_von_mises(
-                            0.7,
-                            k,
-                            Some(splitmix),
-                            ptr::from_mut(&mut state).cast(),
-                            &raw mut a,
-                            ptr::null_mut(),
-                        )
-                    }
+                let x = if narrow {
+                    draw32(k32, &mut state)
+                } else {
+                    draw64(k, &mut state)
                 };
-                assert_eq!(code, 0);
-                let x = if narrow { f64::from(b) } else { a };
                 values.push((x - 0.7).cos());
             }
             let m = values.iter().sum::<f64>() / f64::from(n);
