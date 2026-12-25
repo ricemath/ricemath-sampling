@@ -10,7 +10,7 @@ unset RICEMATH_SAMPLING_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS 
 separator=:
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) separator=';' ;; esac
 java_temp=$(mktemp -d "$java_test_out/unpack.XXXXXX")
-for test in CoverageTest ReplayTest ErrorTest ThreadTest ExampleTest; do
+for test in CoverageTest ReplayTest VonMisesTest ErrorTest ThreadTest ExampleTest; do
   java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir="$java_temp" \
     -cp "$packed_jar$separator$java_test_out" "$test"
   if [[ -n "$(find "$java_temp" -mindepth 1 -print -quit)" ]]; then

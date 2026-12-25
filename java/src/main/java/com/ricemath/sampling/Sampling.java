@@ -61,6 +61,10 @@ public final class Sampling {
             FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     private static final MethodHandle H_CAUCHY_F32 = Native.handle("rm_sampling_cauchy_f32",
             FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle H_VON_MISES = Native.handle("rm_sampling_von_mises",
+            FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+    private static final MethodHandle H_VON_MISES_F32 = Native.handle("rm_sampling_von_mises_f32",
+            FunctionDescriptor.of(JAVA_INT, JAVA_FLOAT, JAVA_FLOAT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     private static final MethodHandle H_PARETO = Native.handle("rm_sampling_pareto",
             FunctionDescriptor.of(JAVA_INT, JAVA_DOUBLE, JAVA_DOUBLE, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     private static final MethodHandle H_PARETO_F32 = Native.handle("rm_sampling_pareto_f32",
@@ -673,6 +677,60 @@ public final class Sampling {
             int code;
             try {
                 code = (int) H_CAUCHY_F32.invokeExact(location, scale, stub, MemorySegment.NULL, o_out, det);
+            } catch (Throwable t) {
+                throw Native.unexpected(t);
+            }
+            upcall.rethrow();
+            Native.check(code, det);
+            return o_out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /**
+     * Calls the C function {@code rm_sampling_von_mises}: a direction in radians in (-pi, pi].
+     *
+     * @param location the mean direction in radians, finite
+     * @param concentration the concentration, finite, from 0 to 1e15
+     * @param source the random source
+     * @return the result of the call
+     * @throws SamplingException when the library rejects the input
+     */
+    public static double vonMises(double location, double concentration, RandomSource source) {
+        try (Arena arena = Arena.ofConfined()) {
+            Upcall upcall = new Upcall(source);
+            MemorySegment stub = stub(arena, upcall);
+            MemorySegment det = Native.detail(arena);
+            MemorySegment o_out = arena.allocate(ValueLayout.JAVA_DOUBLE);
+            int code;
+            try {
+                code = (int) H_VON_MISES.invokeExact(location, concentration, stub, MemorySegment.NULL, o_out, det);
+            } catch (Throwable t) {
+                throw Native.unexpected(t);
+            }
+            upcall.rethrow();
+            Native.check(code, det);
+            return o_out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /**
+     * Calls the C function {@code rm_sampling_von_mises_f32}: a direction in radians in (-pi, pi].
+     *
+     * @param location the mean direction in radians, finite
+     * @param concentration the concentration, finite, from 0 to 1e15
+     * @param source the random source
+     * @return the result of the call
+     * @throws SamplingException when the library rejects the input
+     */
+    public static float vonMises(float location, float concentration, RandomSource source) {
+        try (Arena arena = Arena.ofConfined()) {
+            Upcall upcall = new Upcall(source);
+            MemorySegment stub = stub(arena, upcall);
+            MemorySegment det = Native.detail(arena);
+            MemorySegment o_out = arena.allocate(ValueLayout.JAVA_FLOAT);
+            int code;
+            try {
+                code = (int) H_VON_MISES_F32.invokeExact(location, concentration, stub, MemorySegment.NULL, o_out, det);
             } catch (Throwable t) {
                 throw Native.unexpected(t);
             }
