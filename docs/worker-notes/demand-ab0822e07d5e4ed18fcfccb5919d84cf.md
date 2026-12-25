@@ -23,3 +23,4 @@ gate rerun to /tmp/gate2.log; first log had no final line
 - 2026-12-25T05:37:03Z launcher: no commit for 60 s; 1364 s elapsed. Files changed so far: docs/worker-notes/demand-ab0822e07d5e4ed18fcfccb5919d84cf.md.
 - 2026-12-25T05:38:04Z launcher: no commit for 60 s; 1424 s elapsed. Files changed so far: docs/worker-notes/demand-ab0822e07d5e4ed18fcfccb5919d84cf.md.
 - 2026-12-25T05:39:05Z launcher: no commit for 60 s; 1485 s elapsed. Files changed so far: docs/worker-notes/demand-ab0822e07d5e4ed18fcfccb5919d84cf.md.
+fixed matlab style; rerun gate to /tmp/gate3.log
