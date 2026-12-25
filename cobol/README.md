@@ -61,7 +61,7 @@ status +0000000000 value 0.500000
 
 ### The random source
 
-A COBOL program that you start with `SET ... TO ENTRY` gives a `PROCEDURE-POINTER`. A COBOL program returns a 32-bit number, and the library needs 64 random bits from the callback. For this reason a COBOL program cannot be the random source. Every function below that takes a random source cannot be called with a callback in COBOL. This is the same for all of them: `uniform_fine`, `uniform_below`, `shuffle`, `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`, `standard_normal`, `normal`, `normal_tail`, `gamma`, `beta`, `chi_squared`, `student_t`, `bernoulli`, `bernoulli_ratio`, `geometric`, `choose_sorted`, `reservoir_offer`, `weighted_reservoir_offer`, `stratified`, `latin_hypercube` and `alias_sample`.
+A COBOL program that you start with `SET ... TO ENTRY` gives a `PROCEDURE-POINTER`. A COBOL program returns a 32-bit number, and the library needs 64 random bits from the callback. For this reason a COBOL program cannot be the random source. Every function below that takes a random source cannot be called with a callback in COBOL. This is the same for all of them: `uniform_fine`, `uniform_below`, `shuffle`, `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`, `von_mises`, `standard_normal`, `normal`, `normal_tail`, `gamma`, `beta`, `chi_squared`, `student_t`, `bernoulli`, `bernoulli_ratio`, `geometric`, `choose_sorted`, `reservoir_offer`, `weighted_reservoir_offer`, `stratified`, `latin_hypercube` and `alias_sample`.
 
 You have two ways. Call `uniform_open` and `alias_build` and the other functions that take bits directly. Or write the callback in C, and pass its address from a C function `BY VALUE`. The file `cobol/shim/rm_cobol_shim.c` shows a callback that reads 64-bit words from a table that your COBOL program fills. `uniform_open` takes the bits as a plain argument and needs no callback.
 
@@ -229,6 +229,31 @@ Each section shows the C function and the plain words of the function. The input
 **Method:** Divides a normal number by the square root of a scaled chi-squared number.
 
 ## Yes or no trials and counts
+
+### `von_mises`
+
+**C function:** `rm_sampling_von_mises` (single precision: `rm_sampling_von_mises_f32`).
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+
+**Inputs:**
+
+- `location` (radians): the most likely angle. Allowed: any finite number.
+- `concentration` (no unit): how tight the angles are. Allowed: from 0 to 1e15. 0 gives an angle with no preferred side.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality. In COBOL use the source of the C shim `cobol/shim/rm_cobol_shim.c`, because a COBOL program cannot be the source.
+
+**Result:** An angle in radians, above -pi and at most pi.
+
+**It fails when:** `location` is not finite, or `concentration` is below 0, not finite or above 1e15. The call returns a status with the kind `InvalidInput`, and the output keeps its value.
+
+**Example:**
+
+```cobol
+CALL "rm_sampling_von_mises" USING BY VALUE LOC KK NEXT-PTR
+   BY REFERENCE SEED OUTX RM-SAMPLING-ERROR-DETAIL RETURNING ST
+```
+
+Here `LOC` and `KK` are `COMP-2` numbers, `ST` is 0 and `OUTX` is an angle in radians.
 
 ### `cauchy`
 
