@@ -1,2 +1,3 @@
 Plan: fix gate failures in tests/sverif.rs (binding_function_names_agree_or_are_documented, binding_docs_name_every_function_and_error).
 First read the failing test output, then fix docs/exports as needed.
+- 2026-12-25T11:06:53Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md.
