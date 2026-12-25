@@ -30,6 +30,7 @@ internal static class Program
             ("CoverageTest", CoverageTest.Run),
             ("ErrorTest", ErrorTest.Run),
             ("ReplayTest", ReplayTest.Run),
+            ("VonMisesTest", VonMisesTest.Run),
             ("ThreadTest", ThreadTest.RunAll),
             ("ExampleTest", ExampleTest.Run),
         };
