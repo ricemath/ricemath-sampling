@@ -256,7 +256,7 @@ Each section shows the Fortran function and the plain words of the function. The
 
 **Fortran function:** `rm_sampling_von_mises` (single precision: `rm_sampling_von_mises_f32`).
 
-**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
 
 **Inputs:**
 
@@ -403,6 +403,113 @@ in range: T
 **It fails when:** `a` is not finite, is below 0 or is above 2^32. Or the random source is bad.
 
 **Method:** Rejection method: draw candidates from a simple shape and keep one with the right chance.
+
+### `cholesky_lower`
+
+**Fortran function:** `rm_sampling_cholesky_lower` (single precision: `rm_sampling_cholesky_lower_f32`).
+
+**In plain words:** Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You pass the factor to [multivariate_normal](#multivariate_normal). It draws no random number.
+
+**Call:** `code = rm_sampling_cholesky_lower(covariance, covariance_len, n, lower, lower_len [, detail])`. `covariance` and `lower` are `real(c_double)` arrays. `covariance_len`, `n` and `lower_len` are `integer(c_size_t)`.
+
+**Inputs:**
+
+- `covariance` (unit squared): an `n` by `n` matrix, row by row. Allowed: finite, exactly symmetric, positive definite.
+- `n` (no unit): the number of rows. Allowed: 1 or more.
+- `lower`: your space for the result, with `n * n` entries.
+
+**Result:** The factor `L` with `L L^T = covariance`, in the unit of the deviation. The part above the diagonal is 0.
+
+**It fails when:** `n` is 0, a list has the wrong length, or `covariance` is not finite, not symmetric or not positive definite. The function returns the code `invalid_input`.
+
+**Method:** Cholesky factorisation, row by row.
+
+### `multivariate_normal`
+
+**Fortran function:** `rm_sampling_multivariate_normal` (single precision: `rm_sampling_multivariate_normal_f32`).
+
+**In plain words:** Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements.
+
+**Call:** `code = rm_sampling_multivariate_normal(mean, mean_len, lower, lower_len, out, out_len, source, ctx [, detail])`. `mean`, `lower` and `out` are `real(c_double)` arrays. The lengths are `integer(c_size_t)`. `source` is a `type(c_funptr)`. `ctx` is a `type(c_ptr)`.
+
+**Inputs:**
+
+- `mean` (any unit): the centres. Allowed: not empty, finite.
+- `lower` (unit of the deviation): the factor from [cholesky_lower](#cholesky_lower). Allowed: `n * n` finite entries, diagonal above 0.
+- `out`: your space for the result, with the length of `mean`.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** `mean + L z`, in the unit of `mean`.
+
+**It fails when:** an input is outside its range (no number is drawn), or a result is not finite.
+
+**Method:** Draws one standard normal number for each entry in index order, then applies the factor.
+
+### `unit_sphere`
+
+**Fortran function:** `rm_sampling_unit_sphere` (single precision: `rm_sampling_unit_sphere_f32`).
+
+**In plain words:** Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
+
+**Call:** `code = rm_sampling_unit_sphere(out, out_len, source, ctx [, detail])`. `out` is a `real(c_double)` array and `out_len` is `integer(c_size_t)`.
+
+**Inputs:**
+
+- `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** Numbers without a unit; their squares add up to 1.
+
+**It fails when:** `out` is empty (no number is drawn), or every try gives a zero norm.
+
+**Method:** Draws a standard normal number for each entry and divides by the norm.
+
+### `unit_ball`
+
+**Fortran function:** `rm_sampling_unit_ball` (single precision: `rm_sampling_unit_ball_f32`).
+
+**In plain words:** Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list, spread evenly through the volume.
+
+**Call:** `code = rm_sampling_unit_ball(out, out_len, source, ctx [, detail])`. The types are the same as for `unit_sphere`.
+
+**Inputs:**
+
+- `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** Numbers without a unit; their squares add up to 1 or less.
+
+**It fails when:** the same as [unit_sphere](#unit_sphere).
+
+**Method:** Draws a point of [unit_sphere](#unit_sphere), then one more word to scale it by `exp(ln(u) / d)`.
+
+**Example (for the four functions above):**
+
+```fortran
+real(c_double) :: cov(4), lower(4), mean(2), p(2), s(3)
+mean = [1.0_c_double, 2.0_c_double]
+cov = [4.0_c_double, 2.0_c_double, 2.0_c_double, 5.0_c_double]
+code = rm_sampling_cholesky_lower(cov, 4_c_size_t, 2_c_size_t, lower, 4_c_size_t)
+print '(a,l1)', 'factor: ', code == 0 .and. all(abs(lower - [2.0_c_double, 0.0_c_double, 1.0_c_double, 2.0_c_double]) < 1e-12_c_double)
+code = rm_sampling_multivariate_normal(mean, 2_c_size_t, lower, 4_c_size_t, p, 2_c_size_t, source, c_null_ptr)
+print '(a,l1)', 'point: ', code == 0
+code = rm_sampling_unit_sphere(s, 3_c_size_t, source, c_null_ptr)
+print '(a,l1)', 'on sphere: ', code == 0 .and. abs(sum(s * s) - 1.0_c_double) < 1e-12_c_double
+code = rm_sampling_unit_ball(s, 3_c_size_t, source, c_null_ptr)
+print '(a,l1)', 'in ball: ', code == 0 .and. sum(s * s) <= 1.0_c_double + 1e-12_c_double
+code = rm_sampling_cholesky_lower([1.0_c_double, 2.0_c_double, 2.0_c_double, 1.0_c_double], 4_c_size_t, 2_c_size_t, lower, 4_c_size_t)
+print '(a,l1)', 'not positive definite: ', iand(code, 255_c_int32_t) == RM_SAMPLING_INVALID_INPUT
+```
+
+Output:
+
+```text
+factor: T
+point: T
+on sphere: T
+in ball: T
+not positive definite: T
+```
 
 ### `standard_normal`
 
@@ -579,6 +686,8 @@ in range: T
 **It fails when:** `items` is empty, `keys` has a different length, `len` is too large, or `weight` is not finite or is below 0.
 
 **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
+
+Not in this language: `uniform_open_batch`, `stratified_batch`, `batch_kernel`.
 
 ## Errors
 
