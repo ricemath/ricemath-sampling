@@ -44,11 +44,12 @@ BANNED = (
     "not yet published", "names no overlap",
 )
 PAGES = (
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "cobol/README.md",
-    "fortran/README.md",
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+    "cobol/README.md", "fortran/README.md",
     "r/README.md", "java/README.md", "csharp/README.md",
 )
-# Pages that must cover every function of docs/pages/functions.md, also the ones that the crate root does not re-export.
+# Pages that must cover every function of docs/pages/functions.md,
+# also the ones that the crate root does not re-export.
 STRICT = ("fortran/README.md",)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
@@ -121,7 +122,11 @@ def layout_errors(name: str, text: str) -> list[str]:
     if Path(name).name not in SPECIAL and "## Release notes" not in text:
         errs.append(f"{name}: the ## Release notes section is missing")
     body = text.partition("\n## Technical notes")[0]
-    errs += [f"{name}: banned text '{w}' outside ## Technical notes" for w in BANNED if w in body]
+    errs += [
+        f"{name}: banned text '{w}' outside ## Technical notes"
+        for w in BANNED
+        if w in body
+    ]
     return errs
 
 
