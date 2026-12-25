@@ -342,10 +342,9 @@ def doc_block(reg: Register, name: str) -> list[str]:
         lines.append(f"/// - Same method as [`{entry['of']}`].")
     else:
         lines.append(f"/// - Method note: <{URL}{entry['method']}>")
-        lines.extend(
-            f"/// - {quote_camel(full(reg.works.get(r.get('work'), {})))} ({r['role']}; {state(r, reg)})."
-            for r in entry.get("refs", [])
-        )
+        for r in entry.get("refs", []):
+            ref = quote_camel(full(reg.works.get(r.get("work"), {})))
+            lines.append(f"/// - {ref} ({r['role']}; {state(r, reg)}).")
     gap = reg.gaps.get(name, f"see {GAP_FILE}")
     status = "complete" if reg.complete(name) else f"open gap, {gap}"
     lines.append(f"/// - Status: {status}.")
