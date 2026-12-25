@@ -6,7 +6,10 @@
 //! bin edges are from a quadrature of the density, also independent of the crate.
 #![cfg(test)]
 // Counts and sample sizes here are far below 2^52, so the integer to f64 casts are exact.
-#![allow(clippy::cast_precision_loss, reason = "counts and sample sizes are far below 2^52")]
+#![allow(
+    clippy::cast_precision_loss,
+    reason = "counts and sample sizes are far below 2^52"
+)]
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -80,7 +83,11 @@ fn equal_edges(k: f64) -> Vec<f64> {
         let target = total * f64::from(j) / 20.0;
         let i = cum.partition_point(|&c| c < target).max(1);
         let (c0, c1) = (cum[i - 1], cum[i]);
-        let frac = if c1 > c0 { (target - c0) / (c1 - c0) } else { 0.0 };
+        let frac = if c1 > c0 {
+            (target - c0) / (c1 - c0)
+        } else {
+            0.0
+        };
         edges.push(grid[i - 1] + frac * (grid[i] - grid[i - 1]));
     }
     edges.push(PI);
