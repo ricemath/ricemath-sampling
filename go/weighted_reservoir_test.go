@@ -47,11 +47,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"standard_normal": StandardNormal[float64], "normal": Normal[float64], "normal_tail": NormalTail[float64], "normal_truncated": NormalTruncated[float64], "normal_between": NormalBetween[float64], "cholesky_lower": CholeskyLower[float64], "multivariate_normal": MultivariateNormal[float64], "unit_sphere": UnitSphere[float64], "unit_ball": UnitBall[float64],
 		"uniform_open": UniformOpen[float64], "uniform_fine": UniformFine[float64], "uniform_below": UniformBelow, "shuffle": Shuffle[uint64],
 		"stratified": Stratified[float64], "latin_hypercube": LatinHypercube[float64], "latin_hypercube_centered": LatinHypercubeCentred[float64], "jittered_grid": JitteredGrid[float64],
+		"von_mises":     VonMises[float64],
 		"choose_sorted": ChooseSorted, "reservoir_offer": ReservoirOffer, "reservoir_skip_start": ReservoirSkipStart[float64], "reservoir_skip_next": ReservoirSkipNext[float64], "weighted_reservoir_offer": WeightedReservoirOffer[float64],
 	}
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	seen := map[string]bool{}
-	for _, module := range []string{"alias", "bernoulli", "gamma", "inversion", "normal", "stratified", "subset", "uniform", "weighted_reservoir"} {
+	for _, module := range []string{"alias", "bernoulli", "directional", "gamma", "inversion", "normal", "stratified", "subset", "uniform", "weighted_reservoir"} {
 		text := strings.SplitN(string(must(fs.ReadFile(repoDir(t, "src"), module+".rs"))), "#[cfg(test)]", 2)[0]
 		for _, match := range re.FindAllStringSubmatch(text, -1) {
 			name := strings.Replace(match[1], deprecatedCenteredName, "latin_hypercube_centered", 1)

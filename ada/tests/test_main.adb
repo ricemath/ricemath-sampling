@@ -7,6 +7,7 @@ with AUnit.Test_Suites;
 with Part2_Tests;
 with Uniform_Tests;
 with Inversion_Alias_Tests;
+with Directional_Tests;
 with Normal_Gamma_Tests;
 with Bernoulli_Tests;
 with Vector_Tests;
@@ -122,6 +123,8 @@ procedure Test_Main is
       Register_Routine (T, Uniform_Tests.Test_All'Access, "Uniform");
       Register_Routine
         (T, Inversion_Alias_Tests.Test_All'Access, "Inversion and alias");
+      Register_Routine
+        (T, Directional_Tests.Test_All'Access, "Von Mises directions");
       Register_Routine
         (T, Normal_Gamma_Tests.Test_All'Access, "Normal and gamma");
       Register_Routine

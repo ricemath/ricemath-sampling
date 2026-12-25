@@ -68,6 +68,8 @@ export interface Functions {
   jitteredGrid(k: number, d: number, words: Words): readonly number[];
   reservoirSkipStart(k: bigint, words: Words): number;
   reservoirSkipNext(k: bigint, w: number, words: Words): ReservoirSkip;
+  /** Direction in radians in (-pi, pi]; location in radians, concentration in 0..1e15. */
+  vonMises(location: number, concentration: number, words: Words): number;
 }
 export interface Sampling {
   readonly version: string;

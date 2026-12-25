@@ -84,10 +84,19 @@ Numbers 0–26 follow the logical C exports (one number per f64/f32 pair). Numbe
 | 42 | jittered_grid | k, d, R | k^d × d sample vector... |
 | 43 | reservoir_skip_start | k: U, R | w |
 | 44 | reservoir_skip_next | k: U, w, R | w, skip: U, slot: U |
+| 45 | von_mises | location, concentration, R | sample |
 
 Alias output arrays each have the input weight count. Multivariate factors use row-major order. No call in this part returns a Rust result struct.
 
 Native tests in `wasm/src/lib.rs` compare all 23 calls with the direct core for both precisions, check core error details, reject malformed calls and verify C export order.
+
+## Von Mises directions
+
+`vonMises(location, concentration, words)` (function 45) gives one random direction on a circle. `location` is the preferred angle in radians and must be finite. `concentration` has no unit; it must be finite, at least 0 and at most 1e15. Concentration 0 gives any direction with equal chance. The result is an angle in radians above -pi and at most pi. Each try uses two words. An input outside its range throws a `SamplingError` with code `invalid_input` before any word is used. If the words give no accepted try in 10000 tries, or the list of words ends, the call throws. The function has the same bits as the Rust function. The check `wasm/tests/von-mises.mjs` compares the mean of cos with `tests/fixtures/von_mises.tsv` within 5 standard errors and tests invalid input.
+
+```js
+const angle = m.f64.vonMises(0.0, 2.0, words); // a number in radians
+```
 
 ## JavaScript wrapper
 
@@ -120,7 +129,7 @@ Exports:
 | `chooseSorted` | choose_sorted | `jitteredGrid` | jittered_grid |
 | `reservoirOffer` | reservoir_offer | `reservoirSkipStart` | reservoir_skip_start |
 | `weightedReservoirOffer` | weighted_reservoir_offer | `reservoirSkipNext` | reservoir_skip_next |
-| `aliasBuild` | alias_build | | |
+| `aliasBuild` | alias_build | `vonMises` | von_mises |
 
 ```js
 import { readFile } from 'node:fs/promises';

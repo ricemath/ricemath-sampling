@@ -5,10 +5,12 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## Rust (unreleased)
 
 - New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
+- `von_mises` is in Go, Ada, WebAssembly and JavaScript and the Excel add-in (`SAMPLING.VON_MISES`).
 - `von_mises` is in the C library and in the C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL bindings.
 
 ## Unreleased
 
+- The gate prints the findings of gnatcheck (file, line and rule text) when the Ada rule check fails, and no longer prints findings of an earlier run.
 - The crate package includes the folder `benches/`, so a build from the package finds each `[[bench]]` file.
 - Python: a source package and wheels for free-threaded Python 3.14t are built in the wheels workflow (not on PyPI yet).
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
