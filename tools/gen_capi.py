@@ -15,6 +15,7 @@ FIXED = {"rm_sampling_error_kind", "rm_sampling_error_kind_name", "rm_sampling_v
 GROUPS = {"uniform": "uniform_open uniform_fine uniform_below shuffle_u64",
           "normal": ("standard_normal normal normal_tail normal_truncated normal_between "
                      "cholesky_lower multivariate_normal unit_sphere unit_ball"),
+          "directional": "von_mises",
           "inversion": "exponential weibull gumbel logistic cauchy pareto",
           "gamma": "gamma beta chi_squared student_t dirichlet fisher_f",
           "bernoulli": ("bernoulli bernoulli_ratio geometric poisson binomial "

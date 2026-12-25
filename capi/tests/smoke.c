@@ -47,6 +47,7 @@ static uint64_t splitmix64(void *ctx)
       const T weights[2] = {(T)1, (T)2}; \
       CHECK(rm_sampling_alias_weights_from_float##S(weights, 2, scaled, 2, &lost, NULL) == 0); \
       CHECK(rm_sampling_alias_build_float##S(weights, 2, scaled, 2, threshold, 2, alias, 2, work, 2, &g, NULL) == 0); } \
+    SAMPLE(rm_sampling_von_mises##S, (T)0, (T)2); \
     SAMPLE(rm_sampling_exponential##S, (T)1); \
     SAMPLE(rm_sampling_weibull##S, (T)1.5, (T)2); \
     SAMPLE(rm_sampling_gumbel##S, (T)0, (T)1); \

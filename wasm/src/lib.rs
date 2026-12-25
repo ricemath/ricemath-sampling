@@ -2,8 +2,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_sampling::{
-    Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform,
-    weighted_reservoir,
+    Float, RandomSource, alias, bernoulli, directional, gamma, inversion, normal, stratified,
+    subset, uniform, weighted_reservoir,
 };
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
 
@@ -12,14 +12,14 @@ pub const RM_SAMPLING_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 /// Logical C export order, then missing functions in root module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 45] = [
+pub const FUNCTION_NAMES: [&CStr; 46] = [
     c"standard_normal", c"normal", c"normal_tail", c"exponential", c"weibull", c"gumbel", c"logistic", c"cauchy", c"pareto",
     c"gamma", c"beta", c"chi_squared", c"student_t", c"uniform_fine", c"uniform_open", c"bernoulli", c"geometric",
     c"bernoulli_ratio", c"uniform_below", c"shuffle", c"choose_sorted", c"reservoir_offer", c"weighted_reservoir_offer",
     c"alias_build", c"alias_sample", c"stratified", c"latin_hypercube", c"alias_weights_from_float", c"alias_build_float",
     c"poisson", c"binomial", c"hypergeometric", c"multinomial", c"dirichlet", c"fisher_f", c"normal_truncated",
     c"normal_between", c"cholesky_lower", c"multivariate_normal", c"unit_sphere", c"unit_ball",
-    c"latin_hypercube_centered", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next",
+    c"latin_hypercube_centered", c"jittered_grid", c"reservoir_skip_start", c"reservoir_skip_next", c"von_mises",
 ];
 /// A malformed call or the C encoding of a core error.
 #[derive(Debug)]
@@ -244,6 +244,7 @@ fn subsets<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Re
             let (skip, slot) = core(subset::reservoir_skip_next(k, &mut w, &mut r), &["k", "w", tail[0], tail[1]])?; done(&r)?;
             out.push(w.to_f64()); out.push(f64::from_bits(skip)); out.push(f64::from_bits(slot));
         }
+        45 => { scalar!(a, out, directional::von_mises, location, concentration); }
         _ => return Err(Fault::BadCall("unknown or reserved function")),
     }
     Ok(())
@@ -476,12 +477,12 @@ mod tests {
             let name = if line.starts_with("draw!(\"") { line.split(", ").nth(1) }
                 else if line.starts_with("draw!(@open ") { line.strip_prefix("draw!(@open ").and_then(|s| s.split(',').next()) }
                 else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
-            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
+            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") && name != "von_mises" { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
         }
         assert_eq!(names.len(), 45);
-        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        assert_eq!(names.len(), FUNCTION_NAMES.len() - 1);
         for (name, actual) in names.iter().take(27).zip(FUNCTION_NAMES) { assert_eq!(name.as_bytes(), actual.to_bytes()); }
-        assert_eq!(rm_sampling_wasm_function_count(), 45); assert_eq!(rm_sampling_wasm_function_name(45), 0);
+        assert_eq!(rm_sampling_wasm_function_count(), 46); assert_eq!(rm_sampling_wasm_function_name(46), 0);
     }
 }
 

@@ -13,7 +13,7 @@ repository = "https://github.com/ricemath/ricemath-sampling"
 # tests that check the repository (documents, PLAN.md, the capi header, other language
 # folders); they cannot build or pass in the packed copy. See docs/release-checklist-0.1.md.
 include = [
-    "/src/**", "/tests/**", "/benches/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/stratified_grid.rs", "!/tests/sverif.rs",

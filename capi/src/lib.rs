@@ -264,6 +264,8 @@ draw!("Draw a normal sample.", rm_sampling_normal, rm_sampling_normal_f32, ricem
 #[rustfmt::skip]
 draw!("Draw a normal tail sample.", rm_sampling_normal_tail, rm_sampling_normal_tail_f32, ricemath_sampling::normal::normal_tail, a);
 #[rustfmt::skip]
+draw!("Draw a von Mises angle in radians.", rm_sampling_von_mises, rm_sampling_von_mises_f32, ricemath_sampling::directional::von_mises, location, concentration);
+#[rustfmt::skip]
 draw!("Draw an exponential sample.", rm_sampling_exponential, rm_sampling_exponential_f32, ricemath_sampling::inversion::exponential, rate);
 #[rustfmt::skip]
 draw!("Draw a weibull sample.", rm_sampling_weibull, rm_sampling_weibull_f32, ricemath_sampling::inversion::weibull, shape, scale);
