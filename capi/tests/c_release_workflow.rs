@@ -281,3 +281,41 @@ fn nuget_package_metadata_matches_cargo_version() {
     }
     assert!(!proj.contains("PackageReference"));
 }
+
+#[test]
+fn c_release_has_ten_archives_with_levels() {
+    let w = read(".github/workflows/c-release.yml");
+    let matrix = w
+        .split("        include:\n")
+        .nth(1)
+        .and_then(|t| t.split("    runs-on:").next())
+        .expect("matrix");
+    assert_eq!(matrix.matches("- target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(matrix.matches(&format!("level: {level}")).count(), 2);
+    }
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    assert!(w.contains("-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+    assert!(w.contains("RICEMATH_SAMPLING_LIB="));
+    assert!(w.contains("test_replay.py"));
+}
+
+#[test]
+fn docs_list_archives_normal_first() {
+    let d = read("docs/c-api.md");
+    let normal = d
+        .find("-x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | baseline")
+        .expect("normal row");
+    let v3 = d
+        .find("x86-64-v3` | `x86_64-unknown-linux-gnu`")
+        .expect("v3 row");
+    assert!(normal < v3);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(d.contains("aarch64-pc-windows-msvc"));
+}

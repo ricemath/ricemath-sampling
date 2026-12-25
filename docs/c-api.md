@@ -34,13 +34,28 @@ Each archive is named `ricemath-sampling-capi-<version>-<target>.tar.gz`.
 On Windows, the archive is `ricemath-sampling-capi-<version>-<target>.zip`.
 Each archive has the header, the shared library, the static library and the licence files.
 
-These targets are available:
+These archives are available. The normal archive is the first row. Use it unless you know your processor level:
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Archive | Target | Processor level | Use |
+| --- | --- | --- | --- |
+| `ricemath-sampling-capi-<version>-x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-x86_64-apple-darwin` | `x86_64-apple-darwin` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-aarch64-apple-darwin` | `aarch64-apple-darwin` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | baseline | Normal, recommended |
+| `ricemath-sampling-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | x86-64-v3 | Processors with AVX2 |
+| `ricemath-sampling-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | x86-64-v4 | Processors with AVX-512 |
+| `ricemath-sampling-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | x86-64-v3 | Processors with AVX2 |
+| `ricemath-sampling-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | x86-64-v4 | Processors with AVX-512 |
+
+The level builds do not use fused multiply-add, so each result has the same bits as the baseline.
+Each level build is replayed against the baseline results before the archive is packed.
+If the build machine has no AVX-512, the x86-64-v4 archive is built and not run. The release text then says `built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows the levels, for example `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
 
 Each release has a file named `SHA256SUMS.txt`.
 Put the archives and this file in one folder.
