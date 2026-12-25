@@ -400,6 +400,41 @@ print(sampling.cauchy(0.0, 1.0, rng))
 - **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
 - **Single precision:** `cauchy_f32` does the same in single precision. It rounds float inputs to 32 bits. It returns the 32-bit result as a Python `float`.
 
+### `von_mises`
+
+- **In plain words:** Gives you a random direction (an angle) from the von Mises distribution. A larger `concentration` keeps the angle closer to `location`. A concentration of 0 gives all angles the same chance.
+- **Call:** `von_mises(location: float, concentration: float, rng: Callable[[], int] | Iterator[int]) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `location` | `float` | radians | The centre direction. | any finite number |
+| `concentration` | `float` | none | How tightly the angles gather around the centre. | finite, from 0 to 1e15 |
+| `rng` | `Callable[[], int] \| Iterator[int]` | random source | Gives 64 random bits each time you ask. You choose it. The library does not check its quality. A callable returns the next word. An iterator yields the words. | words are whole numbers from 0 to 2^64 - 1 |
+
+- **Result:** `float`. An angle in radians, above -pi and up to pi.
+- **Errors:** `InvalidInputError` (a `ValueError`): `location` or `concentration` is outside its range. Read `error.name` to see which input is wrong. Correct that input.
+  - `NoConvergenceError` (an `ArithmeticError`): the random source keeps giving words that the method rejects. Use a better random source.
+  - An exception from your random source passes through unchanged. A word outside 0 to 2^64 - 1 gives `OverflowError`.
+- **Example:**
+
+```python
+import random
+from functools import partial
+import pyrmathsampling as sampling
+
+rng = partial(random.Random(7).getrandbits, 64)
+
+print(sampling.von_mises(0.5, 4.0, rng))
+```
+
+```text
+-0.017343715709175922
+```
+
+- **Method:** Rejection from a wrapped Cauchy proposal. For a concentration below 1e-3 it uses a uniform proposal.
+- **Single precision:** `von_mises_f32` does the same in single precision. It rounds float inputs to 32 bits. It returns the 32-bit result as a Python `float`.
+
 ### `pareto`
 
 - **In plain words:** Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
