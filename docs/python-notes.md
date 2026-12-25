@@ -120,3 +120,9 @@ print(pyrmathsampling.BACKEND)
   It raises `DeprecationWarning`.
 
 See [the Python guide](python.md) for every function and argument.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library; the pyo3 module keeps every C function (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads them from the module file as its last step.
+The free-threaded wheel for Python 3.14t builds with `--no-default-features --features free-threaded`, because abi3 wheels cannot serve the free-threaded build.
+The workflow names these artifacts `extra-...`, so the `publish` job never uploads them.

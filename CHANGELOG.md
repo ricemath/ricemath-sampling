@@ -8,6 +8,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
+- Python: a source package and wheels for free-threaded Python 3.14t are built in the wheels workflow (not on PyPI yet).
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`, `unit_sphere`, `unit_ball`, `dirichlet` and `multinomial`.
 

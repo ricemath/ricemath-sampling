@@ -450,6 +450,31 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: keep.rs lists every C function; free-threaded feature checks"
+python3 -I tools/gen_keep.py --check
+(cd python/pyo3 && cargo check --offline --locked $J --no-default-features --features free-threaded)
+step "Python: source package holds the Rust sources and no built library; install without _lib/ and replay"
+require_tool maturin
+python3 -I -c 'import shutil, pathlib; shutil.rmtree("target/sdist-out", ignore_errors=True); shutil.rmtree("python/pyrmathsampling/_lib", ignore_errors=True); [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE")]'
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - <<'CHECK' || fail "the source package is wrong (see above)"
+import glob, sys, tarfile
+archives = glob.glob("target/sdist-out/*.tar.gz")
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {archives}")
+names = tarfile.open(archives[0]).getnames()
+root = names[0].split("/")[0] + "/"
+for needed in ("src/lib.rs", "capi/src/lib.rs", "capi/Cargo.toml", "python/pyo3/src/lib.rs",
+               "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock",
+               "Cargo.toml", "LICENSE-MIT", "LICENSE-APACHE"):
+    if root + needed not in names:
+        sys.exit(f"source package lacks {needed}")
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"source package holds built files: {bad}")
+CHECK
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
 require_tool maturin
 python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True); shutil.rmtree("python/pyrmathsampling/_lib", ignore_errors=True)'

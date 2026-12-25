@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-sampling",
+ "ricemath-sampling-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-sampling"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-sampling-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-sampling",
 ]
 
 [[package]]

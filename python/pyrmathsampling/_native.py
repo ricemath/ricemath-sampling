@@ -1,6 +1,7 @@
 """Load and describe the stateless C ABI."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -163,8 +164,17 @@ PROTOTYPES = tuple(
 )
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin).resolve() if spec is not None and spec.origin else None
+
+
 def load() -> c.CDLL:
-    """Load an explicit path, otherwise the wheel library, otherwise the repository build."""
+    """Load an explicit path, the wheel library, the repository build, then the pyo3 module file."""
     filename = (
         "ricemath_sampling_capi.dll"
         if sys.platform == "win32"
@@ -176,19 +186,22 @@ def load() -> c.CDLL:
     )
     bundled = Path(__file__).resolve().parent / "_lib" / filename
     fallback = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    module = module_file()
     explicit = os.environ.get("RICEMATH_SAMPLING_LIB")
     if explicit:
         path = str(Path(explicit).resolve())
     elif bundled.is_file():
         path = str(bundled)
-    else:
+    elif fallback.is_file() or module is None:
         path = str(fallback)
+    else:
+        path = str(module)
     try:
         library = c.CDLL(path)
     except OSError as error:
         message = (
             f"RICEMATH_SAMPLING_LIB={explicit!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}: {error}"
+            f"repository library: {fallback}; pyo3 module file: {module}: {error}"
         )
         raise LibraryNotFoundError(message) from error
     for name, parameters, result in PROTOTYPES:
