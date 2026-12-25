@@ -29,3 +29,4 @@ First read the failing test output, then fix docs/exports as needed.
 - 2026-12-25T11:35:16Z launcher: no commit for 60 s; 1794 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md, matlab/tests/test_replay.m.
 - 2026-12-25T11:36:16Z launcher: no commit for 60 s; 1854 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md, matlab/tests/test_replay.m.
 - 2026-12-25T11:37:17Z launcher: no commit for 60 s; 1915 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md, matlab/tests/test_replay.m.
+- 2026-12-25T11:38:18Z launcher: no commit for 60 s; 1976 s elapsed. Files changed so far: docs/matlab.md, docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md, matlab/tests/test_replay.m.
