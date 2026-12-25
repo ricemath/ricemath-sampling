@@ -330,7 +330,7 @@ static void test_von_mises(HMODULE dll) {
     check_error(von_mises(0, -1, &rng), xlerrNum);
     check_error(von_mises(0, 1e16, &rng), xlerrNum);
     check_error(von_mises(1, 1, &none), xlerrValue);
-    XLOPER12 *good = von_mises(0, 1, &rng);
+    const XLOPER12 *good = von_mises(0, 1, &rng);
     if (good == NULL || good->xltype != xltypeNum || !(good->val.num > -3.1415926535898 && good->val.num <= 3.1415926535898)) { ++failures; }
 }
 #include "docs_part.h"
