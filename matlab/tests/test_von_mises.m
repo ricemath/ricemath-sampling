@@ -26,7 +26,7 @@ end
 %!     location = 0.7 * ones(1, n);
 %!     concentration = rows(r, 1) * ones(1, n);
 %!     if narrow
-%!       x = ricemath.sampling.von_mises_f32(single(location), single(concentration), words);
+%!       x = ricemath.sampling.von_mises(single(location), single(concentration), words);
 %!       tolerance_extra = 1e-4;
 %!     else
 %!       x = ricemath.sampling.von_mises(location, concentration, words);
