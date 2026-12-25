@@ -225,6 +225,29 @@ A wrong R type, such as text where a number is needed, also gives an R error.
 
 **It fails when:** An input is outside its range, or the result is too large for the number type, or the random source is bad.
 
+### von_mises
+
+`rm_von_mises(location, concentration, rng, single = FALSE)`
+
+**In plain words:** Gives you a random direction on a circle. The directions gather around `location`; a larger `concentration` gathers them closer. Use it for wind direction, time of day or any angle.
+
+**Inputs:**
+
+- `location` (radians): the mean direction. Allowed: any finite number.
+- `concentration` (no unit): how tight the directions are. Allowed: finite, from 0 to 1e15. With 0 every direction is equally likely.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** An angle in radians, above -pi and at most pi.
+
+**It fails when:** `location` is not finite, `concentration` is outside its range, or the random source is bad.
+
+Example:
+
+```r
+rng <- rm_rng_splitmix(7)
+angle <- rm_von_mises(0, 2, rng)
+```
+
 ### pareto
 
 `rm_pareto(shape, scale, rng, single = FALSE)`

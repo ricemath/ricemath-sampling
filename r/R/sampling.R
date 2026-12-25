@@ -130,6 +130,9 @@ rm_cauchy <- function(location, scale, rng, single = FALSE) .rm_r("cauchy", list
 rm_pareto <- function(shape, scale, rng, single = FALSE) .rm_r("pareto", list(shape, scale), rng, single)
 #' @rdname distributions
 #' @export
+rm_von_mises <- function(location, concentration, rng, single = FALSE) .rm_r("von_mises", list(location, concentration), rng, single)
+#' @rdname distributions
+#' @export
 rm_gamma <- function(shape, scale, rng, single = FALSE) .rm_r("gamma", list(shape, scale), rng, single)
 #' @rdname distributions
 #' @export

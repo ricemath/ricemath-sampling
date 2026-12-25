@@ -341,7 +341,7 @@ static const struct {
 } TABLE[] = {
     BOTH(standard_normal), BOTH(uniform_fine), BOTH(normal_tail), BOTH(exponential),
     BOTH(chi_squared), BOTH(student_t), BOTH(normal), BOTH(weibull), BOTH(gumbel),
-    BOTH(logistic), BOTH(cauchy), BOTH(pareto), BOTH(gamma), BOTH(beta),
+    BOTH(logistic), BOTH(cauchy), BOTH(pareto),BOTH(von_mises), BOTH(gamma), BOTH(beta),
     BOTH(normal_truncated), BOTH(normal_between), BOTH(fisher_f), BOTH(uniform_open),
     BOTH(bernoulli), BOTH(geometric), BOTH(poisson), BOTH(binomial), BOTH(multinomial),
     BOTH(weighted_reservoir_offer), BOTH(alias_weights_from_float), BOTH(alias_build_float),
