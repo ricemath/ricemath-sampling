@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["uniform", "inversion", "normal", "gamma", "bernoulli", "alias", "subset",
-           "weighted_reservoir", "stratified"]
+           "weighted_reservoir", "stratified", "directional"]
 # Fixture keys of the test helper tests/common/rng.rs, not functions of the crate.
 TEST_KEYS = {"function", "splitmix64"}
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
