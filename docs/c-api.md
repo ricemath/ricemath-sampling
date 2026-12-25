@@ -2798,11 +2798,60 @@ int32_t rm_sampling_von_mises(double location, double concentration, rm_sampling
 int32_t rm_sampling_von_mises_f32(float location, float concentration, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
 ```
 
-**Inputs:** `location` in radians, finite. `concentration` without unit, finite, 0 through 1e15. `next_u64`, `ctx`, `out`, `detail` as for the other samplers.
+**Inputs:**
 
-**Result:** `int32_t` status: 0 for success. `*out` is an angle in radians in (-pi, pi].
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | `double` | radians | Centre of the distribution. | Finite. |
+| `concentration` | `double` | none | How tightly the angles gather around `location`. | Finite, 0 through 1e15. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | Not null. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | Any. |
+| `out` | `double *` | radians | Caller-owned memory for one angle. | Not null. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | May be null. |
+
+Limits: location finite; concentration finite, 0 through 1e15.
+
+**Result:** `int32_t` status: 0 for success. `*out` is an angle in radians in (-pi, pi]. Unit: radians.
 
 **Errors:** `invalid_input` (1): `location` or `concentration` is outside the limits; `out` is not changed. `no_convergence` (3): the try limit was reached. `null_pointer` (4): a required pointer or callback is null. `panic` (5) or `unknown_error` (6): report the failure.
+
+**Example:**
+
+```c
+#include <inttypes.h>
+#include <stdio.h>
+#include "ricemath_sampling.h"
+static uint64_t next_word(void *ctx) {
+    static const uint64_t words[] = {
+        UINT64_C(0x9e3779b97f4a7c15), UINT64_C(0xbf58476d1ce4e5b9),
+        UINT64_C(0x94d049bb133111eb)
+    };
+    size_t *index = ctx;
+    uint64_t word = words[*index % 3];
+    *index += 1;
+    return word;
+}
+int main(void) {
+    size_t index = 0;
+    rm_sampling_error_detail detail;
+    double out = 0;
+    int32_t status = rm_sampling_von_mises(0.5, 4, next_word, &index, &out, &detail);
+    printf("status=%" PRId32 "\n", status);
+    if (status != 0) {
+        printf("%s %s\n", detail.field, detail.reason);
+        return 1;
+    }
+    printf("out=%.17g\n", out);
+    return 0;
+}
+```
+
+```text
+status=0
+out=0.69341799704198892
+```
+
+**Method:** Rejection from a wrapped Cauchy proposal; for a concentration below 1e-3, a uniform proposal.
 
 ### `unit_sphere`
 
