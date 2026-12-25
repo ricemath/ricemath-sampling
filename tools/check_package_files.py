@@ -1,13 +1,13 @@
 """Gate check of the packed files (standard library only).
 
-Usage, fed by the gate with the output of cargo (the tool starts no process itself):
+Fed by the gate with the output of cargo (the tool starts no process itself):
     cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
-    cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py --self-test
+    ... | python3 -I tools/check_package_files.py --self-test
 
-Every [[bench]], [[test]] and [[example]] entry of Cargo.toml that has a name must have its
-file in the list that cargo prints. Without it, a build from the packed source stops with
-"can't find ... bench". The file is either the entry's own `path`, or Cargo's default:
-benches/<name>.rs, tests/<name>.rs, or examples/<name>.rs (examples/<name>/main.rs also counts).
+Every [[bench]], [[test]] and [[example]] entry of Cargo.toml that has a name must have
+its file in the list that cargo prints. Without it, a build from the packed source stops
+with "can't find ... bench". The file is either the entry's own `path`, or Cargo's default:
+benches/<name>.rs, tests/<name>.rs, or examples/<name>.rs (examples/<name>/main.rs too).
 
 Self-test: it takes the folder benches/ out of a copy of the packed list and requires the
 check to fail.
@@ -22,7 +22,7 @@ SECTIONS = {"bench": "benches", "test": "tests", "example": "examples"}
 
 
 def targets(manifest: dict) -> list[tuple[str, list[str]]]:
-    """Return (label, candidate paths) for each named target; one candidate must be packed."""
+    """Return (label, candidate paths) for each named target; one candidate is packed."""
     out = []
     for section, folder in SECTIONS.items():
         for entry in manifest.get(section, []) or []:
@@ -62,7 +62,8 @@ def read_listed() -> list[str]:
 def self_test(manifest: dict, listed: list[str]) -> None:
     """Require the check to pass the real list and to fail a list without benches/."""
     if missing(manifest, listed):
-        message = f"self-test: the real package lacks a target: {missing(manifest, listed)}"
+        lost = missing(manifest, listed)
+        message = f"self-test: the real package lacks a target: {lost}"
         raise SystemExit(message)
     copy = [path for path in listed if not path.startswith("benches/")]
     if len(copy) == len(listed):
@@ -83,7 +84,9 @@ def main() -> None:
         return
     lost = missing(manifest, listed)
     if lost:
-        message = "package: a target of Cargo.toml is not packed: " + "; ".join(lost)
+        message = "package: a target of Cargo.toml is not packed: " + "; ".join(
+            lost
+        )
         raise SystemExit(message)
     print(f"package: {len(targets(manifest))} named targets are packed")
 
