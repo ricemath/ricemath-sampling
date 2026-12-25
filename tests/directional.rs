@@ -70,7 +70,7 @@ fn mean_cos(k: f64) -> f64 {
             cols.next()?;
             let kk: f64 = cols.next()?.parse().ok()?;
             let mean: f64 = cols.next()?.parse().ok()?;
-            (kk == k).then_some(mean)
+            ((kk - k).abs() < 1e-12).then_some(mean)
         })
         .unwrap_or_else(|| panic!("no reference row for k = {k}"))
 }
