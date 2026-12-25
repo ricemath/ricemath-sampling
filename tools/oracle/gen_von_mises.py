@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reference values for the von Mises sampler (route O: mpmath, shares no code with the crate).
 
 Writes tests/data/von_mises.tsv: for each concentration k, the mean of cos x under the von Mises
@@ -16,7 +15,7 @@ import sys
 
 import mpmath
 
-mpmath.mp.dps = 50
+DIGITS = 50
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "data" / "von_mises.tsv"
@@ -38,7 +37,8 @@ def rows():
 
 
 def main():
-    lines = list(rows())
+    with mpmath.workdps(DIGITS):
+        lines = list(rows())
     body = "\n".join(lines) + "\n"
     OUT.write_text(body, encoding="utf-8")
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
