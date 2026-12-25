@@ -44,3 +44,4 @@ UDF(reservoir_skip_start, RESERVOIR_SKIP_START, UR, "k,rng", "Dimensionless inpu
 UDF(reservoir_skip_next, RESERVOIR_SKIP_NEXT, UDR, "k,w,rng", "Dimensionless capacity, weight and words; row: updated weight, skip count, slot.")
 UDF(weighted_reservoir_offer, WEIGHTED_RESERVOIR_OFFER, IFZUDR, "items,keys,len,item,weight,rng", "Items, len and words are dimensionless; key and weight use reciprocal units; row: items, keys, len.")
 UDF(latin_hypercube_centered, LATIN_HYPERCUBE_CENTERED, ZFJR, "n,out,perm,rng", "Dimensionless stratum midpoints; rng contains u64 words in worksheet row order.")
+UDF(von_mises, VON_MISES, DDR, "location,concentration,rng", "Location and sample are angles in radians; concentration is dimensionless; rng holds dimensionless words.")
