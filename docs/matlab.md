@@ -122,6 +122,7 @@ C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments 
 | [`uniform_below`](#uniform_below) | `uniform_below` | `n, words` | out (uint64) |
 | [`uniform_fine`](#uniform_fine) | `uniform_fine / _f32` | `words, [precision]` | out (real) |
 | [`uniform_open`](#uniform_open) | `uniform_open / _f32` | `bits, [precision]` | out (real) |
+| [`von_mises`](#von_mises) | `von_mises / _f32` | `location, concentration, words` | out (real) |
 | [`weibull`](#weibull) | `weibull / _f32` | `shape, scale, words` | out (real) |
 | [`weighted_reservoir_offer`](#weighted_reservoir_offer) | `weighted_reservoir_offer / _f32` | `items, keys, len, item, weight, words` | items (uint64), keys (real), len (uint64) |
 | `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint64), out (uint64 total) |
@@ -968,6 +969,38 @@ disp(strtrim(sprintf('%.12g ', out(:))));
 ```
 
 - **Method:** Turns the bits into a fraction with exact spacing.
+
+### `von_mises`
+
+**In plain words:** Gives you a random direction on a circle, as an angle. Directions fall near the centre angle that you choose. A high concentration keeps them close to it. Use it for wind directions or compass bearings.
+
+- **Call:** `out = ricemath.sampling.von_mises(location, concentration, words)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | double scalar | radians | centre angle | finite |
+| `concentration` | double scalar | none | how close the angles stay to the centre; 0 gives all angles with the same chance | finite, from 0 to 1e15 |
+| `words` | uint64 vector | dimensionless | random words, used from the start in draw order | at least as many as the method needs; else `ricemath:sampling:words` |
+
+- **Result:** out (real), an angle in radians in the range from -pi to pi. Pass a `single` argument to select single precision. The real results are then `single`.
+- **Errors:**
+- `ricemath:sampling:invalid_input`: an argument is outside its limits, or has a wrong shape. Correct the argument.
+- `ricemath:sampling:words`: the `words` vector is empty, invalid or too short. Give more `uint64` words.
+- **Example:**
+
+<!-- page-example -->
+```matlab
+words = repmat(uint64([2^63; 2^62; 2^61; 2^60]), 16, 1);
+out = ricemath.sampling.von_mises(0.5, 2, words);
+disp(strtrim(sprintf('%.12g ', out(:))));
+```
+
+```text
+0.5
+```
+
+- **Method:** Rejection from a wrapped Cauchy proposal. For a very small concentration it uses a uniform proposal.
 
 ### `weibull`
 

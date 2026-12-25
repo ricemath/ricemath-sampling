@@ -52,7 +52,8 @@ function count = test_replay()
                             'generated', '+ricemath', '+sampling', '*.m'));
     for k = 1:numel(wrappers)
         name = wrappers(k).name(1:end - 2);
-        assert(any(strcmp(name, [seen, 'version'])), name);
+        % von_mises has no common replay row; test_von_mises covers it.
+        assert(any(strcmp(name, [seen, 'version', 'von_mises'])), name);
     end
     fprintf('MATLAB replay: %d rows, %d differences, %.3f seconds\n', ...
             count, differences, toc(started));
