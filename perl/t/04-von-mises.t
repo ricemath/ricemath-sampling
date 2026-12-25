@@ -14,13 +14,15 @@ BEGIN {
     }
     Test2::V0->import;
     require Math::RiceMath::Sampling::Library;
-    plan( skip_all => 'no native library installed' ) if !eval { Math::RiceMath::Sampling::Library::find(); 1 };
+    plan( skip_all => 'no native library installed' )
+        if !eval { Math::RiceMath::Sampling::Library::find(); 1 };
     require Math::RiceMath::Sampling;
     Math::RiceMath::Sampling->import(qw(von_mises von_mises_f32));
 }
 
 # The SplitMix64 words of the fixtures of this repository; the products wrap as signed integers.
 sub wrap_mul { use integer; return $_[0] * $_[1] }    ## no critic (Subroutines::RequireArgUnpacking) -- one-line helper on two arguments
+
 sub splitmix {
     my ($seed) = @_;
     my $state = $seed;
@@ -46,7 +48,7 @@ while ( my $line = <$table> ) {
     push @rows, [ $f[1] + 0, $f[2] + 0 ];
 }
 close $table;
-is( scalar @rows, 4, 'four reference rows' );
+is( scalar @rows, 5, 'five reference rows' );
 my $n = 5000;
 for my $row (@rows) {
     my ( $k, $want ) = @{$row};
@@ -68,7 +70,13 @@ my $caught = dies { von_mises( 0, -1, splitmix(1) ) };
 isa_ok( $caught, ['Math::RiceMath::Sampling::Error::InvalidInput'] );
 
 # Given a source that dies, when called, then the error crosses no C frame.
-like( dies { von_mises( 0, 1, sub { die "source failed\n" } ) }, qr/source[ ]failed/msx, 'source error' );
+like(
+    dies {
+        von_mises( 0, 1, sub { die "source failed\n" } )
+    },
+    qr/source[ ]failed/msx,
+    'source error'
+);
 
 done_testing;
 
