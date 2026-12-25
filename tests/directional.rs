@@ -6,7 +6,7 @@
 //! mean of cos is `I1(k)/I0(k)`.
 #![cfg(test)]
 // Counts and sample sizes here are far below 2^52, so the integer to f64 casts are exact.
-#![allow(clippy::cast_precision_loss)]
+#![allow(clippy::cast_precision_loss, reason = "counts and sample sizes are far below 2^52")]
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -45,7 +45,7 @@ fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
     let mut prev = weight(k, -PI);
     grid.push(-PI);
     for i in 1..=steps {
-        let t = -PI + f64::from(i) * h;
+        let t = -PI + i as f64 * h;
         let w = weight(k, t);
         cum.push(cum[i - 1] + h * 0.5 * (prev + w));
         grid.push(t);
@@ -57,8 +57,8 @@ fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
 
 /// The quadrature mean of cos t under the von Mises density (equals `I1(k)/I0(k)`).
 fn mean_cos(k: f64) -> f64 {
-    let steps = 400_000;
-    let h = 2.0 * PI / steps as f64;
+    let steps: u32 = 400_000;
+    let h = 2.0 * PI / f64::from(steps);
     let mut num = 0.0;
     let mut den = 0.0;
     for i in 0..=steps {
@@ -186,7 +186,7 @@ fn chi_square_with_twenty_equal_bins() {
         let chi2: f64 = counts
             .iter()
             .map(|&o| {
-                let d = f64::from(o) - expect;
+                let d = o as f64 - expect;
                 d * d / expect
             })
             .sum();
