@@ -54,7 +54,7 @@ def test_mean_cosine_matches_the_reference_file() -> None:
 def test_f32_form_is_in_range() -> None:
     """Given the f32 form, when it draws, then the angle is in range."""
     x = sampling.von_mises_f32(0.5, 2.0, SplitMix64(3))
-    assert -3.1416 < x <= 3.1416
+    assert -math.pi < x <= math.pi
 
 
 def test_invalid_input_reports_the_field() -> None:
