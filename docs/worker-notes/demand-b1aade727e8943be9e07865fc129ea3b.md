@@ -8,3 +8,4 @@ turn ~22: methods docs written, --write/--check ok; next commit, gate wiring, AG
 turn ~26: committed; fixing ruff lint on tools/bibliography.py, then rust tests
 turn ~29: rewrote bibliography.py for ruff; fixing last 4; then rust tests in tests/bibliography
 turn ~35: tests/bibliography pass (12); running clippy, doc, other checks
+turn ~40: all done and committed; final checks ok
