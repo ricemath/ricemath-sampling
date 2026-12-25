@@ -545,3 +545,12 @@ export function weighted_reservoir_offer(
     return [[...r.items.map(integerResult), ...r.keys, r.len]];
   });
 }
+/** Return a random direction on a circle from the von Mises distribution.
+ * @customfunction VON_MISES
+ * @param location Angle in radians. Finite.
+ * @param concentration Dimensionless spread. Finite, in [0, 1e15]; 0 gives a uniform direction.
+ * @param rng Dimensionless independent u64 words in [0, 2^64), read row by row.
+ * @returns Angle in radians in (-pi, pi]. */
+export function von_mises(location: number, concentration: number, rng: Rows): number {
+  return call(() => engine().f64.vonMises(location, concentration, random(rng)));
+}

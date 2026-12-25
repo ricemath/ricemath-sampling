@@ -429,6 +429,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs target/wasm/sampling.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/sampling.wasm target/wasm/fixture_results.tsv
+node wasm/tests/von-mises.mjs target/wasm/sampling.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 mkdir -p target/wasm
@@ -627,7 +628,7 @@ else echo "SKIPPED: excel/manifest.xml is not present"; fi
 printf 'Excel manifest: %s seconds\n' "$SECONDS"
 step "Excel: custom functions under Node over the wasm module"
 SECONDS=0
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/wasm/fixture_results_excel.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results_excel.tsv
 RICEMATH_SAMPLING_WASM="$PWD/target/wasm/sampling.wasm" RICEMATH_SAMPLING_RESULTS="$PWD/target/wasm/fixture_results_excel.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 printf 'Excel Node tests: %s seconds\n' "$SECONDS"
 step "Excel: add-in build"

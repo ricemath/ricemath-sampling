@@ -128,8 +128,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			return false
 		})
 	}
-	if count != 45 {
-		t.Fatalf("read %d functions from the API coverage map, want 45", count)
+	if count != 46 {
+		t.Fatalf("read %d functions from the API coverage map, want 46", count)
 	}
 }
 

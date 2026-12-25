@@ -76,6 +76,7 @@ const TABLE = [
   ['jitteredGrid', 'jittered_grid', 'k d R', 'x*'],
   ['reservoirSkipStart', 'reservoir_skip_start', 'k:U R', 'x'],
   ['reservoirSkipNext', 'reservoir_skip_next', 'k:U w R', 'w:x skip:u slot:u'],
+  ['vonMises', 'von_mises', 'location concentration R', 'x'],
 ];
 
 /** @param {string} reason */

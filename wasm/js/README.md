@@ -1720,6 +1720,43 @@ console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v)
 
 **Method:** Uses Algorithm L: a geometric skip, a uniform slot and a multiplicative weight update.
 
+### `vonMises`
+
+**In plain words:** Gives you a random direction on a circle from the von Mises distribution. Large concentration keeps the angle close to the location.
+
+**Call:** TypeScript signature: `m.f64.vonMises(location: number, concentration: number, words: Words): number`. Use `m.f32.vonMises` for single precision.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | `number` | radians | Centre of the distribution. | Finite. |
+| `concentration` | `number` | none | Concentration k; 0 gives a uniform angle. | Finite, from 0 through 1e15. |
+| `words` | `Words` | none | Raw random words; each from 0n through 18446744073709551615n. | See the stated range and function limits. |
+
+Limits: location finite; concentration from 0 through 1e15.
+
+**Result:** `number`. Unit: radians. An angle in (-pi, pi].
+
+**Errors:** `bad_call`: the name, type, argument count or list size is wrong, or random words ran out. Correct the call or supply more words. `invalid_input`: location or concentration is outside the stated limits. Correct the named input. `no_convergence`: a retry limit was reached. Check the random source.
+
+**Example:**
+
+```js
+import { load, SamplingError } from '@ricemath/sampling';
+
+const m = await load();
+const words = Array.from({ length: 128 }, (_, i) => [0x9e3779b97f4a7c15n, 0xbf58476d1ce4e5b9n, 0x94d049bb133111ebn][i % 3]);
+const value = m.f64.vonMises(0.5, 2, words);
+console.log(JSON.stringify(value, (_, v) => typeof v === 'bigint' ? `${v}n` : v));
+```
+
+```text
+0.771158683302342
+```
+
+**Method:** Rejection from a wrapped Cauchy proposal; a uniform proposal for k below 0.001.
+
 ### `load`
 
 **In plain words:** Loads the sampling module so that you can call its functions.
