@@ -392,6 +392,9 @@ def put_sources(reg: Register, text: str) -> str:
     return "".join(out)
 
 
+BLOB = "https://github.com/ricemath/ricemath-sampling/blob/main/"
+
+
 def readme(reg: Register, text: str) -> str:
     """Return README.md with the line of true counts."""
     total = len(reg.public)
@@ -399,8 +402,8 @@ def readme(reg: Register, text: str) -> str:
     line = (
         f"Sources and methods: {done} of {total} public functions have a complete source "
         f"or derivation; {total - done} are open gaps, listed in "
-        f"[docs/missing-citations.txt](https://github.com/ricemath/ricemath-sampling/blob/main/docs/missing-citations.txt). Each work and what it "
-        f"supports: [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/bibliography.md)."
+        f"[docs/missing-citations.txt]({BLOB}docs/missing-citations.txt). Each work and what it "
+        f"supports: [docs/pages/bibliography.md]({BLOB}docs/pages/bibliography.md)."
     )
     block = f"{START}\n{line}\n{END}"
     if START in text:
