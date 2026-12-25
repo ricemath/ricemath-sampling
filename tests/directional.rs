@@ -5,6 +5,8 @@
 //! `exp(k (cos t - 1))`, which shares no code with the crate. The quadrature value of the
 //! mean of cos is `I1(k)/I0(k)`.
 #![cfg(test)]
+// Counts and sample sizes here are far below 2^52, so the integer to f64 casts are exact.
+#![allow(clippy::cast_precision_loss)]
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -13,7 +15,7 @@ use ricemath_sampling::{Error, RandomSource};
 use rng::SplitMix64;
 
 const N: usize = 200_000;
-const PI: f64 = std::f64::consts::PI;
+const PI: f64 = core::f64::consts::PI;
 
 /// Counts the words drawn, so that the acceptance rate is the number of samples over the
 /// tries (two words per try).
@@ -43,7 +45,7 @@ fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
     let mut prev = weight(k, -PI);
     grid.push(-PI);
     for i in 1..=steps {
-        let t = -PI + i as f64 * h;
+        let t = -PI + f64::from(i) * h;
         let w = weight(k, t);
         cum.push(cum[i - 1] + h * 0.5 * (prev + w));
         grid.push(t);
@@ -60,7 +62,7 @@ fn mean_cos(k: f64) -> f64 {
     let mut num = 0.0;
     let mut den = 0.0;
     for i in 0..=steps {
-        let t = -PI + i as f64 * h;
+        let t = -PI + f64::from(i) * h;
         let c = if i == 0 || i == steps { 0.5 } else { 1.0 };
         let w = c * weight(k, t);
         num += w * t.cos();
@@ -74,7 +76,7 @@ fn equal_edges(k: f64) -> Vec<f64> {
     let (grid, cum, total) = cumulative(k, 200_000);
     let mut edges = vec![-PI];
     for j in 1..20 {
-        let target = total * j as f64 / 20.0;
+        let target = total * f64::from(j) / 20.0;
         let i = cum.partition_point(|&c| c < target).max(1);
         let (c0, c1) = (cum[i - 1], cum[i]);
         let frac = if c1 > c0 { (target - c0) / (c1 - c0) } else { 0.0 };
@@ -184,7 +186,7 @@ fn chi_square_with_twenty_equal_bins() {
         let chi2: f64 = counts
             .iter()
             .map(|&o| {
-                let d = o as f64 - expect;
+                let d = f64::from(o) - expect;
                 d * d / expect
             })
             .sum();
