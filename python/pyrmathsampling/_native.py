@@ -53,6 +53,8 @@ PROTOTYPES = (
     ("logistic_f32", "location:f scale:f next_u64:r ctx:v out:F detail:e", "i"),
     ("cauchy", "location:d scale:d next_u64:r ctx:v out:D detail:e", "i"),
     ("cauchy_f32", "location:f scale:f next_u64:r ctx:v out:F detail:e", "i"),
+    ("von_mises", "location:d concentration:d next_u64:r ctx:v out:D detail:e", "i"),
+    ("von_mises_f32", "location:f concentration:f next_u64:r ctx:v out:F detail:e", "i"),
     ("pareto", "shape:d scale:d next_u64:r ctx:v out:D detail:e", "i"),
     ("pareto_f32", "shape:f scale:f next_u64:r ctx:v out:F detail:e", "i"),
     ("gamma", "shape:d scale:d next_u64:r ctx:v out:D detail:e", "i"),

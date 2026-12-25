@@ -96,6 +96,7 @@ FUNCTIONS = {
     "logistic": "location scale rng",
     "cauchy": "location scale rng",
     "pareto": "shape scale rng",
+    "von_mises": "location concentration rng",
     "standard_normal": "rng",
     "normal": "mean standard_deviation rng",
     "normal_tail": "a rng",
