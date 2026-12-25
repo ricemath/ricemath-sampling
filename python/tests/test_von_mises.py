@@ -1,4 +1,4 @@
-"""Given tests/fixtures/von_mises.tsv, von_mises matches its mean cosine, rejects bad input and passes errors."""
+"""Given the von_mises reference file, check the mean cosine, bad input and callback errors."""
 
 import math
 from pathlib import Path
@@ -37,7 +37,7 @@ def reference() -> list[tuple[float, float]]:
 
 
 def test_mean_cosine_matches_the_reference_file() -> None:
-    """Given the reference rows, when 200000 angles are drawn, then the mean cosine is within 5 standard errors."""
+    """Given the reference rows, the mean cosine is within 5 standard errors."""
     rows = reference()
     assert len(rows) >= 5
     bound = 5 * 0.71 / math.sqrt(DRAWS)
@@ -58,7 +58,7 @@ def test_f32_form_is_in_range() -> None:
 
 
 def test_invalid_input_reports_the_field() -> None:
-    """Given a bad concentration or location, when called, then InvalidInputError names the field."""
+    """Given a bad input, InvalidInputError names the field."""
     with pytest.raises(sampling.InvalidInputError) as bad:
         sampling.von_mises(0.0, -1.0, SplitMix64(3))
     assert bad.value.name == "concentration"
@@ -68,7 +68,7 @@ def test_invalid_input_reports_the_field() -> None:
 
 
 def test_callback_error_does_not_cross_the_c_call() -> None:
-    """Given a source that raises, when called, then the same exception comes back and the library still works."""
+    """Given a source that raises, the same exception comes back."""
     boom = RuntimeError("boom")
 
     def source() -> int:

@@ -99,13 +99,18 @@ FUNCTIONS = {
     "standard_normal": "rng",
     "normal": "mean standard_deviation rng",
     "normal_tail": "a rng",
-    "von_mises": "location concentration rng",
     "normal_truncated": "lower upper rng",
     "normal_between": "mean std_dev lower upper rng",
     "cholesky_lower": "covariance n lower",
     "multivariate_normal": "mean lower out rng",
     "unit_sphere": "out rng",
     "unit_ball": "out rng",
+}
+
+
+# Functions with no rows in the shared replay files; tests/fixtures/von_mises.tsv covers them.
+DIRECTIONAL_FUNCTIONS = {
+    "von_mises": "location concentration rng",
 }
 
 
@@ -217,6 +222,6 @@ def argument(key: str, kind: type, state: tuple) -> object:
 
 PUBLIC = {
     name + suffix: factory(name, parameters, suffix)
-    for name, parameters in (FUNCTIONS | PART2_FUNCTIONS).items()
+    for name, parameters in (FUNCTIONS | PART2_FUNCTIONS | DIRECTIONAL_FUNCTIONS).items()
     for suffix in ("", "_f32")
 }
