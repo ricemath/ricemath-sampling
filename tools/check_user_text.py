@@ -85,11 +85,11 @@ def line_problems(text: str) -> list[str]:
 def problems(path: Path) -> list[str]:
     """Return one message per problem found in one file, with file and line."""
     rel = path.relative_to(ROOT).as_posix()
-    found: list[str] = []
-    for number, line in checked_lines(path):
-        for kind in line_problems(line):
-            found.append(f"{rel}:{number}: {kind}")
-    return found
+    return [
+        f"{rel}:{number}: {kind}"
+        for number, line in checked_lines(path)
+        for kind in line_problems(line)
+    ]
 
 
 def self_test() -> None:
