@@ -107,17 +107,28 @@ fn large_concentration<T: Float, R: RandomSource>(k: T, rng: &mut R) -> Result<T
 /// The density is `exp(k cos(x - location)) / (2 pi I0(k))`. Concentration 0 gives a uniform
 /// direction; a large concentration gives angles near `location` with variance near `1/k`.
 ///
+/// # Usage
+///
+/// Use it for a direction with a preferred angle `location` (radians) and a spread set by the
+/// concentration `concentration` (no unit). The result is an angle in `(-pi, pi]`; add it to a
+/// reference angle and wrap again if needed. Concentration 0 gives a uniform direction.
+///
 /// # Errors
 ///
 /// `InvalidInput` (names `location` or `concentration`) when `location` is not finite, or when
 /// `concentration` is not finite, is negative, or is above [`MAX_CONCENTRATION`]. `NoConvergence`
 /// if a rejection loop does not accept within its try limit (not expected for a good source).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```text
 /// let angle = von_mises(0.0_f64, 2.0, &mut rng)?; // a direction with mean near 0
 /// ```
+///
+/// # See also
+///
+/// - [`crate::directional`] module doc: the method and the limits.
+/// - `docs/expansion/von-mises.md`: the measured acceptance and accuracy.
 pub fn von_mises<T: Float, R: RandomSource>(
     location: T,
     concentration: T,
