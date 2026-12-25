@@ -160,9 +160,13 @@ def run(root: Path) -> list[str]:
     fn_text = (root / "docs/pages/functions.md").read_text(encoding="utf-8")
     errs = check_functions(fn_text, lib)
     keep = {norm(n) for n in root_functions(lib)}
-    plain = {k: v for k, v in plain_words(fn_text).items() if k in keep}
+    plain: dict[str, str | None] = {
+        k: v for k, v in plain_words(fn_text).items() if k in keep
+    }
     docs = [*root.glob("docs/*.md"), *root.glob("docs/pages/*.md")]
-    every = {k: v for k, v in plain_words(fn_text).items() if v}
+    every: dict[str, str | None] = {
+        k: v for k, v in plain_words(fn_text).items() if v
+    }
     for p in [*PAGES, *sorted(d.relative_to(root).as_posix() for d in docs)]:
         if (root / p).exists():
             want = every if p in STRICT else plain
