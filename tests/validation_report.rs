@@ -11,11 +11,12 @@ use core::fmt::Write;
 use std::fs;
 use std::path::Path;
 
+use ricemath_sampling::normal::{cholesky_lower, multivariate_normal, unit_ball, unit_sphere};
 use ricemath_sampling::{
-    Error, Float, alias_build, alias_sample, bernoulli, bernoulli_ratio, beta, cauchy, chi_squared,
-    choose_sorted, exponential, gamma, geometric, gumbel, latin_hypercube, logistic, normal,
-    normal_tail, pareto, reservoir_offer, shuffle, standard_normal, stratified, student_t,
-    uniform_below, uniform_fine, uniform_open, weibull, weighted_reservoir_offer,
+    Error, Float, RandomSource, alias_build, alias_sample, bernoulli, bernoulli_ratio, beta,
+    cauchy, chi_squared, choose_sorted, exponential, gamma, geometric, gumbel, latin_hypercube,
+    logistic, normal, normal_tail, pareto, reservoir_offer, shuffle, standard_normal, stratified,
+    student_t, uniform_below, uniform_fine, uniform_open, weibull, weighted_reservoir_offer,
 };
 
 fn dimension<T: Float>(value: T) -> usize {
@@ -208,6 +209,127 @@ fn integer_entries(lines: &mut Vec<String>, function: &str) {
     }
 }
 
+/// A source that always gives the same word (the `zero/` rows of the sphere data).
+struct Fixed(u64);
+
+impl RandomSource for Fixed {
+    fn next_u64(&mut self) -> u64 {
+        self.0
+    }
+}
+
+/// A comma list of numbers (an empty text is an empty list).
+fn list<T: Float>(text: &str) -> Vec<T> {
+    text.split(',')
+        .filter(|v| !v.is_empty())
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect()
+}
+
+/// One row of `tests/data/multivariate_normal*.tsv` or `sphere*.tsv`: the value `out[j]`.
+fn vector_call<T: Float>(function: &str, variant: &str, args: &str) -> Result<T, Error> {
+    let (mut g, _) = rng::seeded(variant);
+    let j: usize = variant
+        .rsplit_once("/j")
+        .map_or(0, |p| p.1.parse().unwrap());
+    let case = variant.split('/').next().unwrap();
+    match function {
+        "cholesky_lower" => {
+            let (head, tail) = args.split_once(';').unwrap();
+            let n: usize = head.parse().unwrap();
+            let size = if case == "badlower" { n * n + 1 } else { n * n };
+            let mut lower = vec![T::ZERO; size];
+            cholesky_lower(&list::<T>(tail), n, &mut lower)?;
+            Ok(lower[j])
+        }
+        "multivariate_normal" => {
+            let (head, tail) = args.split_once(';').unwrap();
+            let mean = list::<T>(head);
+            let size = mean.len() + usize::from(case == "badout");
+            let mut out = vec![T::ZERO; size];
+            multivariate_normal(&mean, &list::<T>(tail), &mut out, &mut g)?;
+            Ok(out[j])
+        }
+        _ => {
+            let mut out = vec![T::ZERO; args.parse().unwrap()];
+            let ball = function == "unit_ball";
+            if case == "zero" {
+                let mut f = Fixed(0);
+                if ball {
+                    unit_ball(&mut out, &mut f)
+                } else {
+                    unit_sphere(&mut out, &mut f)
+                }?;
+            } else if ball {
+                unit_ball(&mut out, &mut g)?;
+            } else {
+                unit_sphere(&mut out, &mut g)?;
+            }
+            Ok(out[j])
+        }
+    }
+}
+
+/// Replays the rows of `function` in a data file; the bounds are those of the tests of the
+/// function (`k * eps * scale` for route O, plus `|x - o|` for route X).
+fn vector_report<T: Float>(function: &str, text: &str) -> common::Report {
+    let num = |s: &str| s.parse::<f64>().unwrap();
+    let mut report = common::Report::default();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let r: Vec<&str> = line.split('\t').collect();
+        if r[0] != function {
+            continue;
+        }
+        report.rows += 1;
+        let got = vector_call::<T>(function, r[1], r[2]);
+        if r[3] != "-" {
+            report.error_rows += 1;
+            assert!(got.is_err(), "{line}: expected {}", r[3]);
+            continue;
+        }
+        let y = got.unwrap_or_else(|e| panic!("{line}: {e:?}")).to_f64();
+        let o = num(r[4]);
+        let unit = T::EPSILON.to_f64() * num(r[6]);
+        let bound = num(r[7]) * unit;
+        assert!((y - o).abs() <= bound, "{line}: route O, got {y:e}");
+        if unit > 0.0 {
+            report.worst = report.worst.max((y - o).abs() / unit);
+        }
+        if r[8] != "-" {
+            report.x_rows += 1;
+            let x = num(r[8]);
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "{line}: route X, got {y:e}"
+            );
+        }
+    }
+    assert!(report.rows > 0, "no rows of {function}");
+    report
+}
+
+fn vector_entries(lines: &mut Vec<String>, function: &str, sphere: bool) {
+    let (wide, narrow) = if sphere {
+        (
+            include_str!("data/sphere.tsv"),
+            include_str!("data/sphere_f32.tsv"),
+        )
+    } else {
+        (
+            include_str!("data/multivariate_normal.tsv"),
+            include_str!("data/multivariate_normal_f32.tsv"),
+        )
+    };
+    for (kind, r) in [
+        ("f64", vector_report::<f64>(function, wide)),
+        ("f32", vector_report::<f32>(function, narrow)),
+    ] {
+        lines.push(format!(
+            "  {{\"function\":\"{function}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
+            r.rows, r.error_rows, r.x_rows, r.worst));
+    }
+}
+
 fn report() -> String {
     let mut lines = Vec::new();
     // Module declaration order in lib.rs, then function definition order in each module.
@@ -239,6 +361,12 @@ fn report() -> String {
     ] {
         float_entries(&mut lines, function);
     }
+    for function in ["cholesky_lower", "multivariate_normal"] {
+        vector_entries(&mut lines, function, false);
+    }
+    for function in ["unit_sphere", "unit_ball"] {
+        vector_entries(&mut lines, function, true);
+    }
     for function in ["choose_sorted", "reservoir_offer"] {
         integer_entries(&mut lines, function);
     }
@@ -248,8 +376,8 @@ fn report() -> String {
     for function in ["uniform_below", "shuffle", "weighted_reservoir_offer"] {
         integer_entries(&mut lines, function);
     }
-    assert_eq!(lines.len(), 47);
-    assert_eq!(lines.iter().filter(|l| l.contains("\"worst\"")).count(), 34);
+    assert_eq!(lines.len(), 55);
+    assert_eq!(lines.iter().filter(|l| l.contains("\"worst\"")).count(), 42);
     let mut json = String::new();
     writeln!(json, "[\n{}\n]", lines.join(",\n")).unwrap();
     json

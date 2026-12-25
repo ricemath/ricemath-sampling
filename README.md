@@ -1199,7 +1199,7 @@ Functions return `ricemath_sampling::Error`, a `#[non_exhaustive]` enum. The fie
 
 ## Accuracy
 
-The file [docs/validation-report.json](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) lists the checks of the results. It replays 2685 test rows (100 of them are error rows) for the 27 root functions. The rows are compared in three ways:
+The file [docs/validation-report.json](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) lists the checks of the results. It replays the test rows (error rows too) of each function that has reference rows. A function that is checked only by a property is not in it. The rows are compared in three ways:
 
 - The same method in the mpmath package at 60 digits, or in Python integers.
 - The scipy package or a numpy copy of the method (2095 values).

@@ -1037,7 +1037,7 @@ separate for concurrent calls, and use one random source per thread.
 
 ## Accuracy
 
-The Perl module gives the Rust results for the same random words, because it calls the same C library. The tests replay the same random words and compare each result with a value from an independent high-precision method. Every result stays within the bound of its row. The bound is a small multiple of the machine epsilon (the size of one rounding step) times the size of the value, and whole-number results must be exactly equal. So the largest error that the tests allow is that bound. The file [docs/validation-report.json](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) lists, for each function, the rows that were compared and the worst case.
+The Perl module gives the Rust results for the same random words, because it calls the same C library. The tests replay the same random words and compare each result with a value from an independent high-precision method. Every result stays within the bound of its row. The bound is a small multiple of the machine epsilon (the size of one rounding step) times the size of the value, and whole-number results must be exactly equal. So the largest error that the tests allow is that bound. The file [docs/validation-report.json](https://github.com/ricemath/ricemath-sampling/blob/main/docs/validation-report.json) lists, for each function that has reference rows, the rows that were compared and the worst case.
 
 The batch functions are in the Rust library only.
 Not in this language: uniform_open_batch, stratified_batch, batch_kernel
