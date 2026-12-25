@@ -10,10 +10,11 @@ const DRAWS: usize = 200_000;
 struct Source(u64);
 impl RandomSource for Source {
     fn next_u64(&mut self) -> u64 {
-        splitmix(core::ptr::from_mut(&mut self.0).cast())
+        // SAFETY: the pointer comes from a live exclusive borrow.
+        unsafe { splitmix(core::ptr::from_mut(&mut self.0).cast()) }
     }
 }
-extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
+unsafe extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     // SAFETY: each call supplies a live, exclusively borrowed u64 state.
     let state = unsafe { &mut *ctx.cast::<u64>() };
     *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -22,9 +23,20 @@ extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
     z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
     z ^ (z >> 31)
 }
-extern "C" fn constant(ctx: *mut c_void) -> u64 {
+unsafe extern "C" fn constant(ctx: *mut c_void) -> u64 {
     // SAFETY: each call supplies a live u64 value.
     unsafe { *ctx.cast::<u64>() }
+}
+type Cb = unsafe extern "C" fn(*mut c_void) -> u64;
+fn call64(location: f64, k: f64, cb: Option<Cb>, state: &mut u64, out: Option<&mut f64>, detail: Option<&mut RmSamplingErrorDetail>) -> i32 {
+    let out = out.map_or(core::ptr::null_mut(), core::ptr::from_mut);
+    let detail = detail.map_or(core::ptr::null_mut(), core::ptr::from_mut);
+    // SAFETY: every pointer is null or comes from a live exclusive borrow; the callback reads the u64 state.
+    unsafe { rm_sampling_von_mises(location, k, cb, core::ptr::from_mut(state).cast(), out, detail) }
+}
+fn call32(location: f32, k: f32, state: &mut u64, out: &mut f32, detail: &mut RmSamplingErrorDetail) -> i32 {
+    // SAFETY: every pointer comes from a live exclusive borrow; the callback reads the u64 state.
+    unsafe { rm_sampling_von_mises_f32(location, k, Some(splitmix), core::ptr::from_mut(state).cast(), out, detail) }
 }
 fn blank() -> RmSamplingErrorDetail {
     RmSamplingErrorDetail {

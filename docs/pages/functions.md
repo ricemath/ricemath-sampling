@@ -458,6 +458,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **Example:** `let angle = von_mises(0.0_f64, 2.0, &mut rng)?;` gives an angle whose mean cosine is `I1(2)/I0(2)` (the ratio of modified Bessel functions).
 
+**Example (C, source SplitMix-style words of the C page):** `rm_sampling_von_mises(0, 2, next_word, &index, &out, &detail)` returns status 0 and an angle in radians in `(-pi, pi]`; the `_f32` call does the same for `float`. A `concentration` below 0 returns status 1 with the field name `concentration` and leaves `out` unchanged. The checked program is in the C page, `docs/c-api.md`.
+
 **How it fits:** It uses the uniform helpers of [uniform_open](#uniform_open) and the random source you give.
 
 ## Gamma family
