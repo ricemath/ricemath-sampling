@@ -425,7 +425,7 @@ def render(reg: Register) -> dict[str, str]:
 
 def main(argv: list[str]) -> int:
     """Run --check or --write."""
-    ap = argparse.ArgumentParser(description=(__doc__).splitlines()[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "bibliography").splitlines()[0])
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
