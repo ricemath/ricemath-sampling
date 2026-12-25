@@ -47,9 +47,11 @@ seed for the acceptance rate:
 
 The mean of cos x is checked against `I1(k)/I0(k)` from `tests/fixtures/von_mises.tsv`, written at 50
 digits by the mpmath generator `tools/oracle/gen_von_mises.py` (route O; it shares no code with the
-crate). The table is in `tests/data/`, not `tests/fixtures/`: `tools/check_fixtures.py` requires every
-file there to carry the `gen_fixtures.py` header, so it is not listed in `tests/fixtures/MANIFEST`. The
-chi-square bin edges come from a trapezoid quadrature of `exp(k (cos t - 1))` in the test file.
+crate). The table is `tests/fixtures/von_mises.tsv`, listed in `tests/fixtures/MANIFEST` with its own
+generator header; `tools/check_fixtures.py` accepts that header for this file only. The chi-square bin
+edges come from a trapezoid quadrature of `exp(k (cos t - 1))` in the test file.
+
+Route X (scipy float64) is not done: no scipy reference was written, so `spec/directional.yaml` says so.
 
 ## Left out, with the reason
 
