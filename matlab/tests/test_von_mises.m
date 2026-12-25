@@ -4,8 +4,7 @@ function test_von_mises()
 end
 
 %!function rows = reference_rows()
-%!  here = fileparts(mfilename('fullpath'));
-%!  text = fileread(fullfile(here, '..', '..', 'tests', 'fixtures', 'von_mises.tsv'));
+%!  text = fileread(fullfile('tests', 'fixtures', 'von_mises.tsv'));
 %!  lines = strsplit(text, "\n");
 %!  rows = zeros(0, 2);
 %!  for k = 1:numel(lines)
