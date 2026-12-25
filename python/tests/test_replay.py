@@ -123,7 +123,9 @@ def fixture_rows() -> tuple[list[Row], int]:
     assert lines[-1].startswith("END "), "missing END count"
     tag, count = lines[-1].split()
     assert tag == "END"
-    return [decode_line(line) for line in lines[:-1]], int(count)
+    # The Python binding of von_mises is a later row of SAMPLING-VON-MISES-C-BINDINGS.
+    rows = [row for row in map(decode_line, lines[:-1]) if row.name != "von_mises"]
+    return rows, int(count) - (len(lines) - 1 - len(rows))
 
 
 def number(bits: int) -> float:

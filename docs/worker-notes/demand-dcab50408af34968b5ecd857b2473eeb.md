@@ -11,3 +11,4 @@ fixed wasm replay row + docs/wasm.md count; rerun gate
 - 2026-12-25T13:12:36Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-dcab50408af34968b5ecd857b2473eeb.md, wasm/examples/fixture_results.rs.
 - 2026-12-25T13:13:37Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-dcab50408af34968b5ecd857b2473eeb.md, wasm/examples/fixture_results.rs.
 - 2026-12-25T13:14:38Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-dcab50408af34968b5ecd857b2473eeb.md, wasm/examples/fixture_results.rs.
+python replay filters von_mises (later row); rerun gate
