@@ -1,10 +1,10 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with Interfaces;            use Interfaces;
-with AUnit.Assertions;      use AUnit.Assertions;
+with Interfaces;        use Interfaces;
+with AUnit.Assertions;  use AUnit.Assertions;
 with Fixture_Reader;
-with Ricemath_Sampling;     use Ricemath_Sampling;
+with Ricemath_Sampling; use Ricemath_Sampling;
 with Ricemath_Sampling.Float_Ops;
 with Ricemath_Sampling.Uniform;
 with Ricemath_Sampling.Directional;
@@ -44,9 +44,12 @@ is
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
-            T1   : constant Natural := Ada.Strings.Fixed.Index (Line, "" & Tab);
+            T1   : constant Natural :=
+              Ada.Strings.Fixed.Index (Line, "" & Tab);
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#' and then T1 > 0
+            if Line'Length > 0
+              and then Line (Line'First) /= '#'
+              and then T1 > 0
             then
                declare
                   T2 : constant Natural :=
@@ -112,10 +115,10 @@ is
          declare
             Res : constant D.Result :=
               (case Case_No is
-                 when 1 => D.Von_Mises (Ops.Infinity, 1.0, Bad),
-                 when 2 => D.Von_Mises (0.0, -1.0, Bad),
-                 when 3 => D.Von_Mises (0.0, 2.0E15, Bad),
-                 when 4 => D.Von_Mises (0.0, Ops.Infinity, Bad),
+                 when 1      => D.Von_Mises (Ops.Infinity, 1.0, Bad),
+                 when 2      => D.Von_Mises (0.0, -1.0, Bad),
+                 when 3      => D.Von_Mises (0.0, 2.0E15, Bad),
+                 when 4      => D.Von_Mises (0.0, Ops.Infinity, Bad),
                  when others => D.Von_Mises (Ops.Nan_Value, 1.0, Bad));
          begin
             Assert (Res.Err.Kind = Invalid_Input, "invalid input accepted");
