@@ -57,3 +57,13 @@ end
 %! assert([err.status, err.argument_position], [769, 2]);
 %! assert({err.field, err.set}, {'n', uint32(0)});
 %! check_throw(@ricemath.sampling.cholesky_lower, {[1, 0, 0, 1], 0}, 'invalid_input', err.message);
+
+%!test
+%! % von_mises: a negative concentration returns the C status and detail.
+%! [x, err] = ricemath.sampling.von_mises(0, -1, ones(1, 64, 'uint64'));
+%! assert(isempty(x));
+%! assert({err.kind_name, err.field}, {'invalid_input', 'concentration'});
+%! check_throw(@ricemath.sampling.von_mises, {0, -1, ones(1, 64, 'uint64')}, 'invalid_input', err.message);
+%! [y, err] = ricemath.sampling.von_mises(0, 2, uint64(1:64) * uint64(2654435761));
+%! assert(isempty(err));
+%! assert(y > -pi && y <= pi);
