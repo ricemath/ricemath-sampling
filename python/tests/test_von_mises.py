@@ -1,6 +1,7 @@
-"""Given the reference table of von Mises means, check von_mises and von_mises_f32 and one invalid input."""
+"""Given the von Mises reference means, check both functions and one invalid input."""
 
 import math
+from collections.abc import Iterator
 from pathlib import Path
 
 import pyrmathsampling as sampling
@@ -9,8 +10,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def splitmix(seed: int):
-    """The SplitMix64 words of the fixtures of this repository."""
+def splitmix(seed: int) -> Iterator[int]:
+    """Yield the SplitMix64 words of the fixtures of this repository."""
     state = seed
     mask = (1 << 64) - 1
     while True:
@@ -35,6 +36,7 @@ def reference() -> list[tuple[float, float]]:
 
 @pytest.mark.parametrize("name", ["von_mises", "von_mises_f32"])
 def test_mean_of_cos_matches_the_reference(name: str) -> None:
+    """Given reference rows, when drawing, then the mean of cos is within 5 standard errors."""
     n = 20000
     draw = getattr(sampling, name)
     for k, want in reference():
@@ -47,13 +49,17 @@ def test_mean_of_cos_matches_the_reference(name: str) -> None:
 
 
 def test_invalid_concentration_is_rejected() -> None:
+    """Given a negative concentration, when drawing, then InvalidInputError is raised."""
     with pytest.raises(sampling.InvalidInputError):
         sampling.von_mises(0.0, -1.0, splitmix(1))
 
 
 def test_an_error_in_the_source_does_not_cross_the_c_call() -> None:
+    """Given a failing source, when drawing, then the error reaches the caller intact."""
+    message = "source failed"
+
     def broken() -> int:
-        raise RuntimeError("source failed")
+        raise RuntimeError(message)
 
     with pytest.raises(RuntimeError, match="source failed"):
         sampling.von_mises(0.0, 1.0, broken)
