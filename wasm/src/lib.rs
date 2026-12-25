@@ -2,8 +2,8 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_sampling::{
-    Float, RandomSource, alias, bernoulli, gamma, inversion, normal, stratified, subset, uniform,
-    weighted_reservoir,
+    Float, RandomSource, alias, bernoulli, directional, gamma, inversion, normal, stratified,
+    subset, uniform, weighted_reservoir,
 };
 use ricemath_sampling_capi::{self as capi, RmSamplingErrorDetail};
 
@@ -244,6 +244,7 @@ fn subsets<T: Float>(function: u32, a: &mut Input<'_>, out: &mut Vec<f64>) -> Re
             let (skip, slot) = core(subset::reservoir_skip_next(k, &mut w, &mut r), &["k", "w", tail[0], tail[1]])?; done(&r)?;
             out.push(w.to_f64()); out.push(f64::from_bits(skip)); out.push(f64::from_bits(slot));
         }
+        45 => { scalar!(a, out, directional::von_mises, location, concentration); }
         _ => return Err(Fault::BadCall("unknown or reserved function")),
     }
     Ok(())
