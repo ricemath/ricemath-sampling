@@ -48,7 +48,6 @@ manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
 module-name = "pyrmathsampling._native_pyo3"
 python-source = "."
-features = ["pyo3/abi3-py311"]
 # The C library of the ctypes layer; it is not in git, so it is named here.
 include = [{ path = "pyrmathsampling/_lib/*", format = "wheel" }]
 exclude = ["pyrmathsampling/__pycache__/**"]
