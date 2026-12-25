@@ -59,6 +59,7 @@ pub mod tables;
 pub mod alias;
 pub mod batch;
 pub mod bernoulli;
+pub mod directional;
 pub mod gamma;
 pub mod inversion;
 pub mod normal;
@@ -73,6 +74,7 @@ pub use float::Float;
 // Root-level functions also remain available through their modules.
 pub use alias::{alias_build, alias_sample};
 pub use bernoulli::{bernoulli, bernoulli_ratio, geometric};
+pub use directional::von_mises;
 pub use gamma::{beta, chi_squared, gamma, student_t};
 pub use inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 pub use normal::{normal, normal_tail, standard_normal};
