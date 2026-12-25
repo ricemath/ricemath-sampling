@@ -113,6 +113,7 @@ Click a name to read its section.
 | [`uniform_open`](#uniform_open), [`uniform_fine`](#uniform_fine), [`uniform_below`](#uniform_below), [`shuffle`](#shuffle) | Random numbers and shuffling. |
 | [`exponential`](#exponential), [`weibull`](#weibull), [`gumbel`](#gumbel), [`logistic`](#logistic), [`cauchy`](#cauchy), [`pareto`](#pareto) | Waiting times, lifetimes and heavy tails. |
 | [`standard_normal`](#standard_normal), [`normal`](#normal), [`normal_tail`](#normal_tail) | Normal (bell curve) numbers. |
+| [`von_mises`](#von_mises) | Directions on a circle. |
 | [`gamma`](#gamma), [`beta`](#beta), [`chi_squared`](#chi_squared), [`student_t`](#student_t) | Gamma family. |
 | [`bernoulli`](#bernoulli), [`bernoulli_ratio`](#bernoulli_ratio), [`geometric`](#geometric) | Yes or no trials and counts. |
 | [`alias_build`](#alias_build), [`alias_sample`](#alias_sample), [`choose_sorted`](#choose_sorted), [`reservoir_offer`](#reservoir_offer), [`weighted_reservoir_offer`](#weighted_reservoir_offer) | Weighted choice, subsets and streams. |
@@ -487,6 +488,35 @@ printf "%.6g\n", normal_tail( 3, $rng );
 ```
 
 - **Method:** Rejection method: draw candidates from a simple shape and keep one with the right chance.
+
+### `von_mises`
+
+- **In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+- **Call:** `my $result = von_mises( $location, $concentration, $rng );` (module `Math::RiceMath::Sampling`; load it with `use Math::RiceMath::Sampling qw(von_mises);`)
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `location` | number | radians | the mean direction. | finite |
+  | `concentration` | number | none | how tight the angles are. 0 gives a uniform angle. | finite, from 0 to 1e15 |
+  | `rng` | code ref or array ref of 64-bit words | random source | gives 64 random bits each time you ask. You choose it. The library does not check its quality. | none |
+
+- **Result:** A Perl number. An angle in radians, above -pi and at most pi. Single precision: `von_mises_f32` takes the same arguments and rounds to `f32`.
+- **Errors:** Cause: `location` is not finite, or `concentration` is below 0, not finite or above 1e15. Or the random source is bad. The call throws `Math::RiceMath::Sampling::Error::InvalidInput` or `Math::RiceMath::Sampling::Error::NoConvergence`. To correct it: for an invalid input, read `field` and `reason` of the error and correct that input; for a bad random source, supply a source of independent 64-bit words. An error that your source throws passes through unchanged.
+- **Example:**
+
+```perl
+use Math::RiceMath::Sampling qw(von_mises);
+
+my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
+printf "%.6f\n", von_mises( 0, 2, $rng );
+```
+
+```text
+XXXX
+```
+
+- **Method:** Rejection method with a wrapped Cauchy curve. See `docs/expansion/von-mises.md`.
 
 ### `gamma`
 
@@ -944,6 +974,7 @@ Every function has a base name (64-bit floats) and an `_f32` twin. Arguments are
 | `normal_tail`, `normal_tail_f32` | `a, rng` | Perl number |
 | `normal_truncated`, `normal_truncated_f32` | `lower, upper, rng` | Perl number |
 | `normal_between`, `normal_between_f32` | `mean, std_dev, lower, upper, rng` | Perl number |
+| `von_mises`, `von_mises_f32` | `location, concentration, rng` | Perl number |
 | `cholesky_lower`, `cholesky_lower_f32` | `covariance, n, lower` | `undef`; updates lower |
 | `multivariate_normal`, `multivariate_normal_f32` | `mean, lower, out, rng` | `undef`; updates out |
 | `unit_sphere`, `unit_sphere_f32` | `out, rng` | `undef`; updates out |

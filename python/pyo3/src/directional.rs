@@ -23,7 +23,11 @@ macro_rules! draw {
 }
 
 draw!("Draw a von Mises angle in radians.", von_mises, f64);
-draw!("Draw a von Mises angle in radians, single precision.", von_mises_f32, f32);
+draw!(
+    "Draw a von Mises angle in radians, single precision.",
+    von_mises_f32,
+    f32
+);
 
 /// Add the functions of this source module.
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
