@@ -8,7 +8,7 @@ This page is for people who write Java. You need no knowledge of Rust or C. The 
 
 ## Install
 
-Until the package is on Maven Central, build it from the source (Java 22 or later). In a copy of this repository:
+Until then, build it from the source (Java 22 or later). The package is not on Maven Central yet. In a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-sampling-capi`.
 2. Compile the classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/sampling/*.java`.
