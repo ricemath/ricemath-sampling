@@ -129,7 +129,7 @@ fn concentration_must_be_in_its_range() {
 
 #[test]
 fn the_same_error_for_f32() {
-    let (mut g, _) = rng::seeded("von_mises/f32");
+    let (mut g, _) = rng::seeded("s7/von_mises_f32");
     assert!(matches!(
         von_mises(0.0_f32, -0.5_f32, &mut g),
         Err(Error::InvalidInput {
