@@ -92,7 +92,7 @@ CASES(float, _f32)
     CHECK(file != NULL); if (file == NULL) { return; } \
     while (fgets(line, sizeof(line), file) != NULL) { \
         char function[64]; char variant[64]; char error[16]; char args[64]; char value[64]; \
-        char *end = NULL; char *seed_text; char *index_text; \
+        char *end = NULL; const char *seed_text = NULL; const char *index_text = NULL; \
         size_t n; size_t d; size_t index; uint64_t seed; \
         if (sscanf(line, "%63s %63s %63s %15s %63s", function, variant, args, error, value) != 5 || \
             strcmp(function, "latin_hypercube_centered") != 0 || strcmp(error, "-") != 0) { continue; } \
