@@ -9,4 +9,4 @@ homepage = "https://github.com/ricemath/ricemath-sampling/tree/main/fortran"
 auto-executables = false
 auto-examples = true
 auto-tests = true
-link = ["pthread", "dl", "m"]
+link = ["ricemath_sampling_capi", "pthread", "dl", "m"]
