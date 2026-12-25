@@ -51,6 +51,7 @@ See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 | normal | `multivariate_normal` | `MultivariateNormal` |
 | normal | `unit_sphere` | `UnitSphere` |
 | normal | `unit_ball` | `UnitBall` |
+| directional | `von_mises` | `VonMises` |
 | gamma | `gamma` | `Gamma` |
 | gamma | `beta` | `Beta` |
 | gamma | `chi_squared` | `ChiSquared` |
