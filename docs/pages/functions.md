@@ -438,6 +438,28 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **How it fits:** It calls [unit_sphere](#unit_sphere).
 
+## Directions on a circle
+
+### `von_mises`
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
+
+**Inputs:**
+
+- `location`: the most likely angle, in radians. Allowed: any finite number (the result is brought back into `(-pi, pi]`).
+- `concentration`: how strongly the directions cluster around the location. Allowed: from 0 to `1e15`. 0 gives a direction with no preferred side.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** An angle in radians, in `(-pi, pi]`. For a large concentration `k` the variance of the angle is about `1/k`.
+
+**It fails when:** `location` is not finite (`InvalidInput`, name `location`); `concentration` is not finite, is negative, or is above `1e15` (`InvalidInput`, name `concentration`); or a rejection loop does not accept within its try limit (`NoConvergence`, not expected for a good source).
+
+**Method:** Rejection from a wrapped Cauchy curve for `concentration` 0.001 or more; a uniform angle for smaller values. Each try draws two words. See `docs/expansion/von-mises.md`.
+
+**Example:** `let angle = von_mises(0.0_f64, 2.0, &mut rng)?;` gives an angle with mean cosine near `I1(2)/I0(2)`, about 0.70.
+
+**How it fits:** It uses the uniform helpers of [uniform_open](#uniform_open) and the random source you give.
+
 ## Gamma family
 
 ### `gamma`

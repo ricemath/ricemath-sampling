@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
+## Rust (unreleased)
+
+- New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
+
 ## Ada (unreleased)
 
 - New in the Ada package `Ricemath_Sampling.Normal`: `Cholesky_Lower`, `Multivariate_Normal`, `Unit_Sphere` and `Unit_Ball`, with the same results as the Rust crate.
