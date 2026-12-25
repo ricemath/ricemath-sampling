@@ -67,7 +67,7 @@ fn stratified_text_on_every_language_page_says_points_are_in_order() {
         let text = fs::read_to_string(path).expect("read page");
         let Some(section) = stratified_section(&text) else {
             assert!(
-                !README_PAGES.iter().any(|r| path.ends_with(r)),
+                !README_PAGES.iter().any(|r| *path == manifest.join(r)),
                 "{} has no stratified section",
                 path.display()
             );
