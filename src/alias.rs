@@ -209,6 +209,13 @@ fn seal_rest(threshold: &mut [u64], alias: &mut [u32], work: &[u32], total: u64,
 /// - [`alias_sample`]: draws an index from the table built here.
 /// - [`crate::bernoulli_ratio`]: one exact trial of an integer ratio, with no table.
 /// - [`crate::weighted_reservoir_offer`]: weighted choice from a stream.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_build>
+/// - Walker, A. J. (1977), An Efficient Method for Generating Discrete Random Variables with General Distributions, ACM Transactions on Mathematical Software, 3(3), pages 253-256, doi:10.1145/355744.355749 (algorithm; not read; only the publication data were checked).
+/// - Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution, IEEE Transactions on Software Engineering, 17(9), pages 972-975, doi:10.1109/32.92917 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn alias_build(
     weights: &[u64],
     threshold: &mut [u64],
@@ -286,6 +293,13 @@ pub fn alias_build(
 ///
 /// - [`alias_build`]: makes the table that this function reads.
 /// - [`crate::uniform_below`]: one unweighted index; each sample calls it twice.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_sample>
+/// - Walker, A. J. (1977), An Efficient Method for Generating Discrete Random Variables with General Distributions, ACM Transactions on Mathematical Software, 3(3), pages 253-256, doi:10.1145/355744.355749 (algorithm; not read; only the publication data were checked).
+/// - Vose, M. D. (1991), A linear algorithm for generating random numbers with a given distribution, IEEE Transactions on Software Engineering, 17(9), pages 972-975, doi:10.1109/32.92917 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn alias_sample<R: RandomSource>(
     threshold: &[u64],
     alias: &[u32],
@@ -353,6 +367,11 @@ pub fn alias_sample<R: RandomSource>(
 ///
 /// - [`alias_build_float`]: converts weights and builds the table in one call.
 /// - [`alias_build`]: builds a table from integer weights.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_weights_from_float>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn alias_weights_from_float<T: crate::float::Float>(
     weights: &[T],
     scaled: &mut [u64],
@@ -447,6 +466,11 @@ pub fn alias_weights_from_float<T: crate::float::Float>(
 ///
 /// - [`alias_weights_from_float`]: scales weights without building a table.
 /// - [`alias_sample`]: draws an index from the built table.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_build_float>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn alias_build_float<T: crate::float::Float>(
     weights: &[T],
     scaled: &mut [u64],

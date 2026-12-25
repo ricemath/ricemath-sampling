@@ -49,6 +49,11 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 ///
 /// - [`binomial`]: the count of successes in a fixed number of trials.
 /// - [`geometric`]: the number of failures before the first success.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#poisson>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u64, Error> {
     let limit = exact_from_u64::<T>(1_u64 << T::MANTISSA_DIGITS);
     if !mean.is_finite() || mean < T::ZERO || mean >= limit {
@@ -116,6 +121,11 @@ pub fn poisson<T: Float, R: RandomSource>(mut mean: T, rng: &mut R) -> Result<u6
 ///
 /// - [`bernoulli`]: a single trial.
 /// - [`poisson`]: the count of events for a mean rate.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#binomial>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn binomial<T: Float, R: RandomSource>(n: u64, p: T, rng: &mut R) -> Result<u64, Error> {
     let (mut n, mut p) = (n, p);
     if n >= (1_u64 << T::MANTISSA_DIGITS) {
@@ -223,6 +233,12 @@ fn probability_word(sig: u64, frac_bits: i32, index: i32) -> u64 {
 /// - [`bernoulli_ratio`]: the same trial for a ratio of integers.
 /// - [`geometric`]: the number of failures before the first success.
 /// - [`binomial`]: the number of successes in `n` trials.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#bernoulli>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, Error> {
     if !p.is_finite() || p < T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in [0, 1]"));
@@ -297,6 +313,12 @@ pub fn bernoulli<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<bool, E
 /// - [`bernoulli`]: the trial for a float probability.
 /// - [`crate::uniform_below`]: the integer draw that this trial compares.
 /// - [`crate::alias_sample`]: an exact choice among many integer weights.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#bernoulli_ratio>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn bernoulli_ratio<R: RandomSource>(
     numerator: u64,
     denominator: u64,
@@ -361,6 +383,12 @@ pub fn bernoulli_ratio<R: RandomSource>(
 /// - [`bernoulli`]: one of the trials that this function counts.
 /// - [`crate::exponential`]: the continuous waiting time.
 /// - [`binomial`]: successes in a fixed number of trials.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#geometric>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Error> {
     if !p.is_finite() || p <= T::ZERO || p > T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1]"));
@@ -397,6 +425,11 @@ pub fn geometric<T: Float, R: RandomSource>(p: T, rng: &mut R) -> Result<u64, Er
 /// ```
 /// # See also
 /// [`binomial`] counts independent trials with replacement.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#hypergeometric>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn hypergeometric<R: RandomSource>(
     population: u64,
     successes: u64,
@@ -458,6 +491,11 @@ pub fn hypergeometric<R: RandomSource>(
 /// ```
 /// # See also
 /// [`binomial`] samples each conditional count with `min(weight / suffix_sum, 1)`.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#multinomial>
+/// - Status: open gap, no source named and no derivation written yet.
 pub fn multinomial<T: Float, R: RandomSource>(
     n: u64,
     weights: &[T],

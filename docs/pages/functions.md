@@ -110,6 +110,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
 
+**Sources:** not yet recorded (next part)
+
 **Inputs:**
 
 - `bits` (64 random bits, any value): the random bits to turn into a number.
@@ -127,6 +129,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `uniform_fine`
 
 **In plain words:** Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
+
+**Sources:** not yet recorded (next part)
 
 **Inputs:**
 
@@ -146,6 +150,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
 
+**Sources:** not yet recorded (next part)
+
 **Inputs:**
 
 - `n` (a count, whole number): how many values to pick from. Allowed: 1 or more.
@@ -164,6 +170,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `shuffle`
 
 **In plain words:** Puts the items of a list in a random order. Use it to deal cards or to mix test data.
+
+**Sources:** not yet recorded (next part)
 
 **Inputs:**
 
@@ -186,6 +194,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random waiting time between events that arrive at a steady average rate. Use it for the time until the next phone call or the next failure.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#exponential); Devroye (1986), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `rate` (events per unit of time): how often events come. Allowed: finite and above 0.
@@ -204,6 +214,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `weibull`
 
 **In plain words:** Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a machine part lasts.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#weibull); Devroye (1986), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -225,6 +237,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random value for the largest of many things, such as the highest flood in a year. Use it to model extremes.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#gumbel); Devroye (1986), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `location` (any unit): the most likely value. Allowed: any finite number.
@@ -244,6 +258,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `logistic`
 
 **In plain words:** Gives you a random value with a bell shape that has longer tails than the normal bell. Use it for noise with some far values.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#logistic); Devroye (1986), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -265,6 +281,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you random values that are often near the centre but sometimes very far from it. Use it to test code against wild outliers.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#cauchy); Devroye (1986), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `location` (any unit): the centre. Allowed: any finite number.
@@ -284,6 +302,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `pareto`
 
 **In plain words:** Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#pareto); Devroye (1986), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -307,6 +327,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#standard_normal); Marsaglia and Tsang (2000), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
+
 **Inputs:**
 
 - `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
@@ -324,6 +346,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `normal`
 
 **In plain words:** Gives you a random number from a bell curve with the centre and spread that you choose. Use it for heights, measurement errors or noise.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal); complete
 
 **Inputs:**
 
@@ -345,6 +369,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random number from the bell curve that is known to be above a limit. Use it to study rare, large values.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal_tail); Robert (1995), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
+
 **Inputs:**
 
 - `a` (same unit as the result, in standard deviations): the limit. Allowed: finite, from 0 to 2^32.
@@ -362,6 +388,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `cholesky_lower`
 
 **In plain words:** Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You pass the factor to [multivariate_normal](#multivariate_normal). It draws no random number.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#cholesky_lower); complete
 
 **Inputs:**
 
@@ -382,6 +410,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `multivariate_normal`
 
 **In plain words:** Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#multivariate_normal); complete
 
 **Inputs:**
 
@@ -404,6 +434,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#unit_sphere); Muller (1959), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
@@ -422,6 +454,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `unit_ball`
 
 **In plain words:** Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list, spread evenly through the volume.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#unit_ball); Muller (1959), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -443,6 +477,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `von_mises`
 
 **In plain words:** Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/directional.md#von_mises); Best and Fisher (1979), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -470,6 +506,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random waiting time until several events have happened. Use it for the total time of a few steps.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#gamma); Marsaglia and Tsang (2000), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
+
 **Inputs:**
 
 - `shape` (no unit): how many events, can be a fraction. Allowed: finite and above 0.
@@ -489,6 +527,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `beta`
 
 **In plain words:** Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click rate, with a prior belief.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#beta); complete
 
 **Inputs:**
 
@@ -510,6 +550,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test how large a spread is.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#chi_squared); complete
+
 **Inputs:**
 
 - `degrees_of_freedom` (a count, may be a fraction): how many squares. Allowed: finite and above 0.
@@ -528,6 +570,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `student_t`
 
 **In plain words:** Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small samples or for noise with outliers.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#student_t); complete
 
 **Inputs:**
 
@@ -550,6 +594,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a yes or no event.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#bernoulli); Devroye (1986), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `p` (chance, no unit): the chance of true. Allowed: finite, from 0 to 1.
@@ -568,6 +614,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `bernoulli_ratio`
 
 **In plain words:** Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the chance is exact, such as 3 in 7.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#bernoulli_ratio); Devroye (1986), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -588,6 +636,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `geometric`
 
 **In plain words:** Gives you the number of failures before the first success. Use it to count how many tries you need.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/bernoulli.md#geometric); Devroye (1986), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -610,6 +660,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Prepares a table so that you can pick items with unequal chances very fast. Use it once, then pick many times.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_build); Walker (1977), algorithm, not read; only the publication data were checked; Vose (1991), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
+
 **Inputs:**
 
 - `weights` (whole numbers, no unit): the weight of each item. Allowed: not empty, fewer than 2^32 items, sum from 1 to below 2^64.
@@ -628,6 +680,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `alias_sample`
 
 **In plain words:** Picks one item from a prepared table. An item with a higher weight comes more often. Use it for a loaded die or a lottery.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/alias.md#alias_sample); Walker (1977), algorithm, not read; only the publication data were checked; Vose (1991), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -649,6 +703,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random sample without repeats.
 
+**Sources:** not yet recorded (next part)
+
 **Inputs:**
 
 - `n` (a count): the size of the population. Allowed: at least the length of `out`.
@@ -668,6 +724,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `reservoir_offer`
 
 **In plain words:** Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once for each item.
+
+**Sources:** not yet recorded (next part)
 
 **Inputs:**
 
@@ -689,6 +747,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `weighted_reservoir_offer`
 
 **In plain words:** Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
+
+**Sources:** not yet recorded (next part)
 
 **Inputs:**
 
@@ -715,6 +775,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover a range evenly.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#stratified); McKay et al. (1979), see-also, not read; only the publication data were checked; complete
+
 **Inputs:**
 
 - `out` (a list that you own): its length is the number of parts. Allowed: from 1 to below 2^32.
@@ -733,6 +795,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 ### `latin_hypercube`
 
 **In plain words:** Makes random points in several dimensions so that each dimension is covered evenly. Use it to plan computer experiments.
+
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#latin_hypercube); McKay et al. (1979), see-also, not read; only the publication data were checked; complete
 
 **Inputs:**
 
@@ -759,6 +823,8 @@ These functions work on whole lists. Each result has the same bits as the single
 
 **In plain words:** Turns a list of random 64-bit words into a list of random numbers between 0 and 1, never 0 and never 1. Use it when you need many plain random fractions at once.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#uniform_open_batch); complete
+
 **Inputs:** `words` (list of 64 random bits each): the random bits to turn into numbers. `out` (list of numbers, same length as `words`): receives the results.
 **Result:** Each number is the same as `uniform_open` gives for its word.
 **It fails when:** The two lists have different lengths. Then `out` is not changed.
@@ -772,6 +838,8 @@ These functions work on whole lists. Each result has the same bits as the single
 
 **In plain words:** Fills a list with stratified numbers from a list of random 64-bit words. Use it when you have the words and want one number in each of n equal parts of 0 to 1.
 
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#stratified_batch); complete
+
 **Inputs:** `words` (list of 64 random bits each): one word for each number. `out` (list of numbers, same length as `words`, at least 1): receives the results.
 **Result:** Number i lies in part i of n equal parts. It is the same as `stratified` gives for the same words.
 **It fails when:** The lists have different lengths, or the list is empty. Then `out` is not changed.
@@ -784,6 +852,8 @@ These functions work on whole lists. Each result has the same bits as the single
 ### `batch_kernel`
 
 **In plain words:** Tells you which code the batch functions use. Today the answer is the text "scalar".
+
+**Sources:** not yet recorded (next part)
 
 **Inputs:** None.
 **Result:** The name of the kernel.

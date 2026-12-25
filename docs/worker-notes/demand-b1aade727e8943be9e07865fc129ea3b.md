@@ -4,3 +4,4 @@ turn ~12: all code read; plan: 53 public fns, 26 gaps, writing tools/bibliograph
 - 2026-12-25T22:10:25Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b1aade727e8943be9e07865fc129ea3b.md.
 turn ~15: wrote tools/bibliography.py; next works.toml, functions.toml, methods docs
 turn ~19: works/functions/gaps registers written (gen script in /tmp); writing docs/methods/*.md
+turn ~22: methods docs written, --write/--check ok; next commit, gate wiring, AGENTS, README doc, rust tests, spec work: keys

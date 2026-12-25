@@ -132,6 +132,12 @@ fn large_concentration<T: Float, R: RandomSource>(k: T, rng: &mut R) -> Result<T
 ///
 /// - [`crate::directional`] module doc: the method and the limits.
 /// - `docs/expansion/von-mises.md`: the measured acceptance and accuracy.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/directional.md#von_mises>
+/// - Best, D. J., Fisher, N. I. (1979), Efficient Simulation of the von Mises Distribution, Applied Statistics, 28(2), pages 152, doi:10.2307/2346732 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn von_mises<T: Float, R: RandomSource>(
     location: T,
     concentration: T,

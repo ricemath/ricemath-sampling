@@ -111,6 +111,12 @@ fn check_normal<T: Float>(mean: T, standard_deviation: T) -> Result<(), Error> {
 ///
 /// - [`normal`]: the same sample with a mean and a standard deviation.
 /// - [`normal_tail`]: only the values beyond a point `a >= 0`.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#standard_normal>
+/// - Marsaglia, G., Tsang, W. W. (2000), The Ziggurat Method for Generating Random Variables, Journal of Statistical Software, 5(8), doi:10.18637/jss.v005.i08 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Error> {
     for _ in 0..ROUND_LIMIT {
         let word = rng.next_u64();
@@ -189,6 +195,11 @@ pub fn standard_normal<T: Float, R: RandomSource>(rng: &mut R) -> Result<T, Erro
 /// - [`standard_normal`]: the value `z` that this function shifts and scales.
 /// - [`normal_tail`]: a standard value conditioned to be large.
 /// - [`crate::logistic`]: a similar shape with heavier tails.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal>
+/// - Status: complete.
 pub fn normal<T: Float, R: RandomSource>(
     mean: T,
     standard_deviation: T,
@@ -257,6 +268,12 @@ pub fn normal<T: Float, R: RandomSource>(
 ///
 /// - [`standard_normal`]: the whole distribution; it calls this for its tail.
 /// - [`normal`]: samples with a mean and a standard deviation.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal_tail>
+/// - Robert, C. P. (1995), Simulation of truncated normal variables, Statistics and Computing, 5(2), pages 121-125, doi:10.1007/bf00143942 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn normal_tail<T: Float, R: RandomSource>(a: T, rng: &mut R) -> Result<T, Error> {
     check_a(a)?;
     let lam = (a + (a * a + T::from_u32(4)).sqrt()) * T::HALF;
@@ -383,6 +400,12 @@ fn truncated_core<T: Float, R: RandomSource>(lo: T, hi: T, rng: &mut R) -> Resul
 ///
 /// - [`normal_between`]: the same with a mean and a standard deviation.
 /// - [`normal_tail`]: the one-sided tail.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal_truncated>
+/// - Robert, C. P. (1995), Simulation of truncated normal variables, Statistics and Computing, 5(2), pages 121-125, doi:10.1007/bf00143942 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn normal_truncated<T: Float, R: RandomSource>(
     lower: T,
     upper: T,
@@ -434,6 +457,12 @@ pub fn normal_truncated<T: Float, R: RandomSource>(
 ///
 /// - [`normal_truncated`]: the standardised version.
 /// - [`normal`]: the untruncated draw.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#normal_between>
+/// - Robert, C. P. (1995), Simulation of truncated normal variables, Statistics and Computing, 5(2), pages 121-125, doi:10.1007/bf00143942 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn normal_between<T: Float, R: RandomSource>(
     mean: T,
     std_dev: T,
@@ -512,6 +541,11 @@ fn set_entry<T: Float>(items: &mut [T], index: usize, value: T) -> Result<(), Er
 /// # See also
 ///
 /// - [`multivariate_normal`]: draws a sample with this factor.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#cholesky_lower>
+/// - Status: complete.
 pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> Result<(), Error> {
     let nn = n
         .checked_mul(n)
@@ -596,6 +630,11 @@ pub fn cholesky_lower<T: Float>(covariance: &[T], n: usize, lower: &mut [T]) -> 
 ///
 /// - [`cholesky_lower`]: the factor of a covariance matrix.
 /// - [`normal`]: one variable.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#multivariate_normal>
+/// - Status: complete.
 pub fn multivariate_normal<T: Float, R: RandomSource>(
     mean: &[T],
     lower: &[T],
@@ -657,6 +696,12 @@ pub fn multivariate_normal<T: Float, R: RandomSource>(
 /// ```
 /// # See also
 /// [`unit_ball`] for volume samples; [`standard_normal`] for each unnormalized component.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#unit_sphere>
+/// - Muller, M. E. (1959), A note on a method for generating points uniformly on n -dimensional spheres, Communications of the ACM, 2(4), pages 19-20, doi:10.1145/377939.377946 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     if out.is_empty() || u32::try_from(out.len()).is_err() {
         return Err(invalid("out", "length must be from 1 through u32::MAX"));
@@ -701,6 +746,12 @@ pub fn unit_sphere<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Res
 /// ```
 /// # See also
 /// [`unit_sphere`] for surface samples; [`uniform_open`] for the radial probability.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/normal.md#unit_ball>
+/// - Muller, M. E. (1959), A note on a method for generating points uniformly on n -dimensional spheres, Communications of the ACM, 2(4), pages 19-20, doi:10.1145/377939.377946 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn unit_ball<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let d = u32::try_from(out.len()).map_err(|_| invalid("out", "length exceeds u32::MAX"))?;
     unit_sphere(out, rng)?;

@@ -1209,6 +1209,10 @@ The largest difference of a float sampler from the 60-digit method is 4.847e-1 i
 
 ## Sources
 
+<!-- bibliography:start -->
+Sources and methods: 28 of 53 public functions have a complete source or derivation; 25 are open gaps, listed in [docs/missing-citations.txt](docs/missing-citations.txt). Each work and what it supports: [docs/pages/bibliography.md](docs/pages/bibliography.md).
+<!-- bibliography:end -->
+
 The code is written from the mathematics. The authors did not read the text of the sources below while they wrote it. The methods are:
 
 - **Inversion** (also for geometric counts, Bernoulli trials, and Poisson and binomial counts): turn a uniform number into a value with the inverse of the cumulative chance. See Devroye (1986).
