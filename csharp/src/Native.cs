@@ -34,6 +34,14 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static unsafe partial int NormalF32(float mean, float standardDeviation, delegate* unmanaged[Cdecl]<nint, ulong> nextU64, nint ctx, float* result, NativeDetail* detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_sampling_von_mises")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static unsafe partial int VonMises(double location, double concentration, delegate* unmanaged[Cdecl]<nint, ulong> nextU64, nint ctx, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_sampling_von_mises_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
+    internal static unsafe partial int VonMisesF32(float location, float concentration, delegate* unmanaged[Cdecl]<nint, ulong> nextU64, nint ctx, float* result, NativeDetail* detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_sampling_normal_tail")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
     internal static unsafe partial int NormalTail(double a, delegate* unmanaged[Cdecl]<nint, ulong> nextU64, nint ctx, double* result, NativeDetail* detail);
