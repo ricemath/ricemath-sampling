@@ -39,7 +39,8 @@ def cases() -> list:
             rows.append((precision, name, arguments, expected))
             if name in {"uniform_below", "shuffle", "alias_build", "alias_sample"}:
                 rows.append(("f32", name, arguments, expected))
-    assert len(counts) == len(FUNCTIONS) * 2 - 4
+    # von_mises has no native replay rows: its test is tests/test_von_mises.py.
+    assert len(counts) == (len(FUNCTIONS) - 1) * 2 - 4
     assert all(count == 2 for count in counts.values())
     return rows
 
