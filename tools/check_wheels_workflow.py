@@ -87,17 +87,39 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, publish, found {names}")
         return
+    check_extra_jobs(jobs[1:3], errors)
     if "id-token" in "\n".join(jobs[0][1]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(jobs: Jobs, errors: list[str]) -> None:
+    """Check that the sdist and freethreaded jobs upload only artifacts named extra-."""
+    for name, lines in jobs:
+        text = "\n".join(lines)
+        names = re.findall(r"^\s+name: (\S.*?)\s*$", text, ML)
+        artifacts = [n for n in names if n.startswith(("wheels-", "extra-"))]
+        if not artifacts or not all(n.startswith("extra-") for n in artifacts):
+            errors.append(f"{name} must upload artifacts named extra-...")
+        if "wheels-" in text:
+            errors.append(f"{name} must not name an artifact wheels-...")
+    sdist = "\n".join(jobs[0][1])
+    if "_lib" in sdist or "libricemath" in sdist or "cargo build" in sdist:
+        errors.append("sdist must not build or copy the C library")
+    if "tools/python/sdist_install_check.sh" not in sdist:
+        errors.append("sdist must run tools/python/sdist_install_check.sh")
+    free = "\n".join(jobs[1][1])
+    for needle in ("3.14t", "--features free-threaded", "fail-fast: false", ".0.0"):
+        if needle not in free:
+            errors.append(f"freethreaded must have {needle}")
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -197,6 +219,10 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("name: extra-sdist", "name: wheels-sdist"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
+    ("--features free-threaded", "--features abi3"),
+    ("  sdist:\n", "  source:\n"),
 )
 
 
