@@ -138,7 +138,7 @@ import tempfile
 from pathlib import Path
 
 # Paths of the include list of Cargo.toml outside src/, tests/ and examples/ that a test reads.
-EXTRA = ()
+EXTRA = ("benches/batch.rs",)
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
