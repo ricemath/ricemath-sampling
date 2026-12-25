@@ -28,6 +28,7 @@ Each sampler is a generic package. You make an instance for your float type, the
 with Ricemath_Sampling;               use Ricemath_Sampling;
 with Ricemath_Sampling.Uniform;
 with Ricemath_Sampling.Inversion;
+with Ricemath_Sampling.Directional;
 with Ricemath_Sampling.Normal;
 with Ricemath_Sampling.Gamma;
 with Ricemath_Sampling.Bernoulli;
@@ -38,6 +39,7 @@ with Ricemath_Sampling.Stratified;
 
 package U   is new Ricemath_Sampling.Uniform (Long_Float);
 package I   is new Ricemath_Sampling.Inversion (Long_Float, U);
+package D   is new Ricemath_Sampling.Directional (Long_Float, U);
 package N   is new Ricemath_Sampling.Normal (Long_Float, U);
 package G   is new Ricemath_Sampling.Gamma (Long_Float, U, N);
 package B   is new Ricemath_Sampling.Bernoulli (Long_Float, U, N, G);
@@ -369,6 +371,36 @@ function Pareto (Shape, Scale : Real; R : in out U.Random_Source'Class) return R
 
 ```ada
 X : constant I.Result := I.Pareto (3.0, 1.0, R);
+```
+
+## Random directions on a circle
+
+### `Von_Mises`
+
+**In plain words:** Gives you a random direction as an angle, with a preferred angle and a spread that you set. Concentration 0 gives any direction with equal chance. A large concentration gives angles close to the preferred angle.
+
+**Ada call** (package `Ricemath_Sampling.Directional`):
+
+```ada
+function Von_Mises (Location, Concentration : Real; R : in out U.Random_Source'Class) return Result;
+```
+
+**Inputs:**
+
+- `location` (radians): the preferred angle. Allowed: finite.
+- `concentration` (no unit): the spread. Allowed: finite, 0 or above, and at most 1e15.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Units:** Location and the result are in radians. Concentration has no unit.
+
+**Result:** An angle in radians above -pi and at most pi. The record has the fields `Err` and `Value`.
+
+**It fails when:** `location` or `concentration` is outside its range (`Invalid_Input`, checked before any draw), or the random source never gives an accepted try in 10000 tries (`No_Convergence`).
+
+**Example:**
+
+```ada
+Angle : constant D.Result := D.Von_Mises (0.0, 2.0, R);
 ```
 
 ## Bell curve
