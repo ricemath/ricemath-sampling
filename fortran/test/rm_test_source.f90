@@ -21,4 +21,11 @@ contains
     z = ieor(z, ishft(z, -27)) * int(z'94d049bb133111eb', c_int64_t)
     z = ieor(z, ishft(z, -31))
   end function next_u64
+  !> A source that always gives the same word.
+  function fixed_word(ctx) bind(C) result(z)
+    type(c_ptr), value :: ctx
+    integer(c_int64_t) :: z
+    if (.false.) print *, c_associated(ctx)
+    z = 12345_c_int64_t
+  end function fixed_word
 end module rm_test_source

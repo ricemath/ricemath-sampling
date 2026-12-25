@@ -1,6 +1,6 @@
 !> Given the von Mises reference file, the mean cosine of the draws matches it within 5 standard errors.
 !> Also checks one invalid input and a source that gives a fixed word.
-program von_mises_test
+program von_mises
   use, intrinsic :: iso_c_binding
   use ricemath_sampling
   use rm_test_source
@@ -72,13 +72,6 @@ program von_mises_test
 
 contains
 
-  function fixed_word(ctx) bind(C) result(z)
-    type(c_ptr), value :: ctx
-    integer(c_int64_t) :: z
-    if (.false.) print *, c_associated(ctx)
-    z = 12345_c_int64_t
-  end function fixed_word
-
   subroutine expect(cond, what)
     logical, intent(in) :: cond
     character(len=*), intent(in) :: what
@@ -87,4 +80,4 @@ contains
       print '(2a)', 'FAIL: ', what
     end if
   end subroutine expect
-end program von_mises_test
+end program von_mises
