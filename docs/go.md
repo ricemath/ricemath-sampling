@@ -195,3 +195,7 @@ Agreement tests replay 1,105 `values.tsv` rows and 1,090 `values_f32.tsv` rows. 
 
 `LatinHypercubeCentered[T]` supports `float32` and `float64`.
 `LatinHypercubeCentred[T]` is a deprecated forwarding alias for both precisions.
+
+## Not offered: `VonMises`
+
+The C function `von_mises` has no Go function (`VonMises`) yet. The task that added it covered the C library and the languages over it; Go is outside that list.

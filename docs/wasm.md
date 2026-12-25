@@ -226,3 +226,7 @@ and Latin hypercube validation uses checked `u32` conversion instead of computin
 declarations carry `@deprecated`. The generic `call` also accepts the deprecated
 alias `latin_hypercube_centred` and forwards it to `latin_hypercube_centered`.
 Function number 41 and all result bits are unchanged.
+
+## Not offered: `vonMises`
+
+The C function `von_mises` has no wasm export (`vonMises`) yet. The task that added it covered the C library and the languages over it; wasm is outside that list.

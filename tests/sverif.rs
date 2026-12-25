@@ -1922,6 +1922,10 @@ fn c_function_names() -> Vec<String> {
 }
 
 /// The module files of Go pure; the core crate has the same ones without `normal_2` and `normal_3`.
+/// Functions that the C library has and that wasm and Go do not offer yet (named with the reason in
+/// docs/wasm.md and docs/go.md).
+const NOT_IN_WASM_AND_GO: [&str; 1] = ["von_mises"];
+
 const MODULES: [&str; 11] = [
     "alias",
     "bernoulli",
@@ -1941,7 +1945,7 @@ const MODULES: [&str; 11] = [
 #[test]
 fn binding_function_names_agree_or_are_documented() {
     let names = c_function_names();
-    assert_eq!(names.len(), 46, "{names:?}");
+    assert_eq!(names.len(), 47, "{names:?}");
     let rust: String = MODULES
         .iter()
         .filter(|m| !m.ends_with(char::is_numeric))
@@ -1961,16 +1965,20 @@ fn binding_function_names_agree_or_are_documented() {
     let mut cgo_excluded = Vec::new();
     for n in &names {
         let (lower, upper) = (camel(n, false), camel(n, true));
+        let rust_only = NOT_IN_WASM_AND_GO.contains(&n.as_str());
         if !rust.contains(&format!("pub fn {n}")) {
             missing.push(format!("rust {n}"));
         }
-        if !wasm.contains(&format!("  {lower}(")) {
+        if !rust_only && !wasm.contains(&format!("  {lower}(")) {
             missing.push(format!("wasm {lower}"));
         }
-        if !go.contains(&format!("\nfunc {upper}(")) && !go.contains(&format!("\nfunc {upper}[")) {
+        if !rust_only
+            && !go.contains(&format!("\nfunc {upper}("))
+            && !go.contains(&format!("\nfunc {upper}["))
+        {
             missing.push(format!("go {upper}"));
         }
-        if !cgo.contains(&format!("\nfunc {upper}(")) {
+        if !rust_only && !cgo.contains(&format!("\nfunc {upper}(")) {
             if has_word(&cgo_doc, &upper) {
                 cgo_excluded.push(upper.clone());
             } else {

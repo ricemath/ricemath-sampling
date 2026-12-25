@@ -162,7 +162,7 @@ The fixed-word callback in these examples only makes the printed results repeata
 The library stores no state. Concurrent calls need separate source state, buffers and details.
 A callback must return normally across the C boundary.
 
-[standard_normal](#standard_normal) | [normal](#normal) | [normal_tail](#normal_tail) | [exponential](#exponential) | [weibull](#weibull) | [gumbel](#gumbel) | [logistic](#logistic) | [cauchy](#cauchy) | [pareto](#pareto) | [gamma](#gamma) | [beta](#beta) | [chi_squared](#chi_squared) | [student_t](#student_t) | [uniform_fine](#uniform_fine) | [uniform_open](#uniform_open) | [bernoulli](#bernoulli) | [geometric](#geometric) | [bernoulli_ratio](#bernoulli_ratio) | [uniform_below](#uniform_below) | [shuffle](#shuffle) | [choose_sorted](#choose_sorted) | [reservoir_offer](#reservoir_offer) | [weighted_reservoir_offer](#weighted_reservoir_offer) | [alias_build](#alias_build) | [alias_sample](#alias_sample) | [stratified](#stratified) | [latin_hypercube](#latin_hypercube) | [alias_weights_from_float](#alias_weights_from_float) | [alias_build_float](#alias_build_float) | [poisson](#poisson) | [binomial](#binomial) | [hypergeometric](#hypergeometric) | [multinomial](#multinomial) | [dirichlet](#dirichlet) | [fisher_f](#fisher_f) | [normal_truncated](#normal_truncated) | [normal_between](#normal_between) | [cholesky_lower](#cholesky_lower) | [multivariate_normal](#multivariate_normal) | [unit_sphere](#unit_sphere) | [unit_ball](#unit_ball) | [latin_hypercube_centered](#latin_hypercube_centered) | [jittered_grid](#jittered_grid) | [reservoir_skip_start](#reservoir_skip_start) | [reservoir_skip_next](#reservoir_skip_next)
+[standard_normal](#standard_normal) | [normal](#normal) | [normal_tail](#normal_tail) | [exponential](#exponential) | [weibull](#weibull) | [gumbel](#gumbel) | [logistic](#logistic) | [cauchy](#cauchy) | [pareto](#pareto) | [gamma](#gamma) | [beta](#beta) | [chi_squared](#chi_squared) | [student_t](#student_t) | [uniform_fine](#uniform_fine) | [uniform_open](#uniform_open) | [bernoulli](#bernoulli) | [geometric](#geometric) | [bernoulli_ratio](#bernoulli_ratio) | [uniform_below](#uniform_below) | [shuffle](#shuffle) | [choose_sorted](#choose_sorted) | [reservoir_offer](#reservoir_offer) | [weighted_reservoir_offer](#weighted_reservoir_offer) | [alias_build](#alias_build) | [alias_sample](#alias_sample) | [stratified](#stratified) | [latin_hypercube](#latin_hypercube) | [alias_weights_from_float](#alias_weights_from_float) | [alias_build_float](#alias_build_float) | [poisson](#poisson) | [binomial](#binomial) | [hypergeometric](#hypergeometric) | [multinomial](#multinomial) | [dirichlet](#dirichlet) | [fisher_f](#fisher_f) | [normal_truncated](#normal_truncated) | [normal_between](#normal_between) | [cholesky_lower](#cholesky_lower) | [multivariate_normal](#multivariate_normal) | [unit_sphere](#unit_sphere) | [unit_ball](#unit_ball) | [von_mises](#von_mises) | [latin_hypercube_centered](#latin_hypercube_centered) | [jittered_grid](#jittered_grid) | [reservoir_skip_start](#reservoir_skip_start) | [reservoir_skip_next](#reservoir_skip_next)
 
 [rm_sampling_error_kind](#rm_sampling_error_kind) | [rm_sampling_error_kind_name](#rm_sampling_error_kind_name) | [rm_sampling_version](#rm_sampling_version) | [rm_sampling_latin_hypercube_centred](#rm_sampling_latin_hypercube_centred)
 
@@ -2786,6 +2786,23 @@ out: 13.200891952472533 20.742841015895575
 ```
 
 **Method:** Computes mean + L z from independent standard normal values z.
+
+### `von_mises`
+
+**In plain words:** Gives you a random direction (an angle) from the von Mises distribution. A larger `concentration` keeps the angle closer to `location`; 0 gives all angles the same chance.
+
+**Call:**
+
+```c
+int32_t rm_sampling_von_mises(double location, double concentration, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_von_mises_f32(float location, float concentration, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+```
+
+**Inputs:** `location` in radians, finite. `concentration` without unit, finite, 0 through 1e15. `next_u64`, `ctx`, `out`, `detail` as for the other samplers.
+
+**Result:** `int32_t` status: 0 for success. `*out` is an angle in radians in (-pi, pi].
+
+**Errors:** `invalid_input` (1): `location` or `concentration` is outside the limits; `out` is not changed. `no_convergence` (3): the try limit was reached. `null_pointer` (4): a required pointer or callback is null. `panic` (5) or `unknown_error` (6): report the failure.
 
 ### `unit_sphere`
 

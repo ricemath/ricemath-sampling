@@ -132,6 +132,7 @@ length raises `ValueError`.
 | `cholesky_lower`, `cholesky_lower_f32` | `covariance, n, lower` | `rm_sampling_cholesky_lower`, `rm_sampling_cholesky_lower_f32` | `None`; updates lower |
 | `multivariate_normal`, `multivariate_normal_f32` | `mean, lower, out, rng` | `rm_sampling_multivariate_normal`, `rm_sampling_multivariate_normal_f32` | `None`; updates out |
 | `unit_sphere`, `unit_sphere_f32` | `out, rng` | `rm_sampling_unit_sphere`, `rm_sampling_unit_sphere_f32` | `None`; updates out |
+| `von_mises`, `von_mises_f32` | `location, concentration, rng` | `rm_sampling_von_mises`, `rm_sampling_von_mises_f32` | `float` |
 | `unit_ball`, `unit_ball_f32` | `out, rng` | `rm_sampling_unit_ball`, `rm_sampling_unit_ball_f32` | `None`; updates out |
 | `gamma`, `gamma_f32` | `shape, scale, rng` | `rm_sampling_gamma`, `rm_sampling_gamma_f32` | `float` |
 | `beta`, `beta_f32` | `a, b, rng` | `rm_sampling_beta`, `rm_sampling_beta_f32` | `float` |
