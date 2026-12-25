@@ -16,9 +16,10 @@ package body Docs_Tests is
    subtype Package_Name is String (1 .. 18);
 
    --  Names are padded with spaces to the same length.
-   Packages : constant array (1 .. 9) of Package_Name :=
+   Packages : constant array (1 .. 10) of Package_Name :=
      ["uniform           ",
       "inversion         ",
+      "directional       ",
       "normal            ",
       "gamma             ",
       "bernoulli         ",
