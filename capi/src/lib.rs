@@ -276,6 +276,8 @@ draw!("Draw a cauchy sample.", rm_sampling_cauchy, rm_sampling_cauchy_f32, ricem
 #[rustfmt::skip]
 draw!("Draw a pareto sample.", rm_sampling_pareto, rm_sampling_pareto_f32, ricemath_sampling::inversion::pareto, shape, scale);
 #[rustfmt::skip]
+draw!("Draw a von Mises direction in radians.", rm_sampling_von_mises, rm_sampling_von_mises_f32, ricemath_sampling::directional::von_mises, location, concentration);
+#[rustfmt::skip]
 draw!("Draw a gamma sample.", rm_sampling_gamma, rm_sampling_gamma_f32, ricemath_sampling::gamma::gamma, shape, scale);
 #[rustfmt::skip]
 draw!("Draw a beta sample.", rm_sampling_beta, rm_sampling_beta_f32, ricemath_sampling::gamma::beta, a, b);

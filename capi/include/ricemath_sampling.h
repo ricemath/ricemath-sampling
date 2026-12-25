@@ -68,6 +68,9 @@ int32_t rm_sampling_cauchy(double location, double scale, rm_sampling_next_u64 n
 int32_t rm_sampling_cauchy_f32(float location, float scale, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_pareto(double shape, double scale, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_pareto_f32(float shape, float scale, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+/* directional */
+int32_t rm_sampling_von_mises(double location, double concentration, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_von_mises_f32(float location, float concentration, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
 /* gamma */
 int32_t rm_sampling_gamma(double shape, double scale, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_gamma_f32(float shape, float scale, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);

@@ -16,6 +16,7 @@ GROUPS = {"uniform": "uniform_open uniform_fine uniform_below shuffle_u64",
           "normal": ("standard_normal normal normal_tail normal_truncated normal_between "
                      "cholesky_lower multivariate_normal unit_sphere unit_ball"),
           "inversion": "exponential weibull gumbel logistic cauchy pareto",
+          "directional": "von_mises",
           "gamma": "gamma beta chi_squared student_t dirichlet fisher_f",
           "bernoulli": ("bernoulli bernoulli_ratio geometric poisson binomial "
                         "hypergeometric multinomial"),
