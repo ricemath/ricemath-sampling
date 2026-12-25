@@ -52,6 +52,7 @@ static uint64_t splitmix64(void *ctx)
     SAMPLE(rm_sampling_gumbel##S, (T)0, (T)1); \
     SAMPLE(rm_sampling_logistic##S, (T)0, (T)1); \
     SAMPLE(rm_sampling_cauchy##S, (T)0, (T)1); \
+    SAMPLE(rm_sampling_von_mises##S, (T)0.5, (T)2); \
     SAMPLE(rm_sampling_pareto##S, (T)2, (T)1); \
     SAMPLE(rm_sampling_gamma##S, (T)0.4, (T)1); \
     SAMPLE(rm_sampling_gamma##S, (T)3.5, (T)2); \
