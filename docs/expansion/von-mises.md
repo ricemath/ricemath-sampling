@@ -62,3 +62,7 @@ Route X (scipy float64) is not done: no scipy reference was written, so `spec/di
 - A closed-form inverse for the von Mises distribution: none exists in elementary functions, so the
   rejection method is used.
 - Circular mean and circular variance helpers: not in the work list.
+
+## Languages that have `von_mises` now
+
+The C library has `rm_sampling_von_mises` and `rm_sampling_von_mises_f32`. These languages call them: C#, Java, Python, Perl, MATLAB and Octave (part 2), and R, Fortran, COBOL and the Excel XLL (part 3). The Excel XLL has the `f64` form only, as for every other function. Each language replays the mean of cos from `tests/fixtures/von_mises.tsv` within 5 standard errors and tests one invalid input.
