@@ -414,7 +414,27 @@ step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
 gnatformat --check --no-subprojects -P ada/tests/ricemath_sampling_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD"
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from="$PWD/ada/gnatcheck.rules"
+# gnatcheck writes its findings to gnatcheck.out in the object folder and exits 1 without printing them.
+# Delete an old report first, so that a failed run cannot print the findings of an earlier run.
+gnatcheck_out="$ADA_BUILD/lib/gnatcheck.out"
+rm -f -- "$gnatcheck_out"
+if ! gnatcheck_log=$(gnatcheck -q -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from="$PWD/ada/gnatcheck.rules" 2>&1); then
+  findings=0
+  if [ -f "$gnatcheck_out" ]; then
+    # A finding line starts with file:line:column: and then the rule text.
+    while IFS= read -r finding; do
+      if [[ $finding =~ ^[^[:space:]:]+:[0-9]+:[0-9]+: ]]; then
+        printf '%s\n' "$finding"
+        findings=$((findings + 1))
+      fi
+    done < "$gnatcheck_out"
+  fi
+  if [ "$findings" -eq 0 ]; then
+    printf 'gnatcheck output:\n%s\n' "$gnatcheck_log"
+    printf 'gnatcheck findings file looked for: %s (missing or no finding line in it)\n' "$gnatcheck_out"
+  fi
+  fail "gnatcheck reported rule violations ($findings finding(s) listed above)"
+fi
 step "Ada: gnatprove, level 2, silver"
 gnatprove -P ada/ricemath_sampling.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error --checks-as-errors=on -j2
 step "Ada: AUnit tests (Float and Long_Float)"
