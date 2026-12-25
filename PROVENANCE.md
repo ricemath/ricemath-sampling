@@ -35,6 +35,7 @@ The crate records every source below as `read: none` (no source text was read) w
 | Reservoir sampling | Vitter, J. S. (1985), Random sampling with a reservoir | none |
 | Weighted reservoir | Efraimidis, P. S. and Spirakis, P. G. (2006), Weighted random sampling with a reservoir | none |
 | Latin hypercube | McKay, M. D., Beckman, R. J. and Conover, W. J. (1979), A comparison of three methods for selecting values of input variables in the analysis of output from a computer code | none |
+| Von Mises directions (wrapped Cauchy rejection, idea only) | Best, D. J. and Fisher, N. I. (1979), the rejection idea for the von Mises distribution; the steps of `src/directional.rs` were derived for SAMPLING-VON-MISES-RS from the task text, and no text of the paper was read | none
 
 Licence of the crate: MIT OR Apache-2.0.
 

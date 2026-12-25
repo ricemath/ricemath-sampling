@@ -113,6 +113,9 @@ fn large_concentration<T: Float, R: RandomSource>(k: T, rng: &mut R) -> Result<T
 /// concentration `concentration` (no unit). The result is an angle in `(-pi, pi]`; add it to a
 /// reference angle and wrap again if needed. Concentration 0 gives a uniform direction.
 ///
+/// Generic over `f32` and `f64`: the same steps in the type, with the range of the type (the
+/// `f32` result is not a rounded `f64` result).
+///
 /// # Errors
 ///
 /// `InvalidInput` (names `location` or `concentration`) when `location` is not finite, or when
