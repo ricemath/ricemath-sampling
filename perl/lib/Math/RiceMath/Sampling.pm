@@ -40,6 +40,7 @@ my @TABLE = (
     [ 'multivariate_normal', 'multivariate_normal', 'mean lower out rng',         '<T <T =T r' ],
     [ 'unit_sphere',         'unit_sphere',         'out rng',                    '=T r' ],
     [ 'unit_ball',           'unit_ball',           'out rng',                    '=T r' ],
+    [ 'von_mises',           'von_mises',           'location concentration rng', 'T T r >T' ],
     [ 'gamma',               'gamma',               'shape scale rng',            'T T r >T' ],
     [ 'beta',                'beta',                'a b rng',                    'T T r >T' ],
     [ 'chi_squared',         'chi_squared',         'degrees_of_freedom rng',     'T r >T' ],
@@ -238,7 +239,7 @@ Nothing is exported by default. Import names with C<use Math::RiceMath::Sampling
 
 =over 4
 
-=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32, alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32, exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32, cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32, normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32, multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, gamma, gamma_f32, beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32, fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32, bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32, stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32, choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32, weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
+=item uniform_open, uniform_open_f32, uniform_fine, uniform_fine_f32, uniform_below, uniform_below_f32, shuffle, shuffle_f32, alias_build, alias_build_f32, alias_sample, alias_sample_f32, alias_weights_from_float, alias_weights_from_float_f32, alias_build_float, alias_build_float_f32, exponential, exponential_f32, weibull, weibull_f32, gumbel, gumbel_f32, logistic, logistic_f32, cauchy, cauchy_f32, pareto, pareto_f32, standard_normal, standard_normal_f32, normal, normal_f32, normal_tail, normal_tail_f32, normal_truncated, normal_truncated_f32, normal_between, normal_between_f32, cholesky_lower, cholesky_lower_f32, multivariate_normal, multivariate_normal_f32, unit_sphere, unit_sphere_f32, unit_ball, unit_ball_f32, von_mises, von_mises_f32, gamma, gamma_f32, beta, beta_f32, chi_squared, chi_squared_f32, student_t, student_t_f32, dirichlet, dirichlet_f32, fisher_f, fisher_f_f32, poisson, poisson_f32, binomial, binomial_f32, bernoulli, bernoulli_f32, bernoulli_ratio, bernoulli_ratio_f32, geometric, geometric_f32, hypergeometric, hypergeometric_f32, multinomial, multinomial_f32, stratified, stratified_f32, latin_hypercube, latin_hypercube_f32, latin_hypercube_centered, latin_hypercube_centered_f32, jittered_grid, jittered_grid_f32, choose_sorted, choose_sorted_f32, reservoir_offer, reservoir_offer_f32, reservoir_skip_start, reservoir_skip_start_f32, reservoir_skip_next, reservoir_skip_next_f32, weighted_reservoir_offer, weighted_reservoir_offer_f32, latin_hypercube_centred, latin_hypercube_centred_f32
 
 =back
 
@@ -429,6 +430,14 @@ Draws a uniform point in a ball of radius 1. out has from 1 through 2^32-1 entri
 =head2 unit_ball_f32
 
 Binary32 form of L</unit_ball>; the same contract applies. Example: C<< my @out = (0) x 3; unit_ball_f32(\@out, $rng); >>.
+
+=head2 von_mises
+
+Draws a random direction on a circle, as an angle in radians. location is finite and in radians. concentration is finite, at least 0, and at most 1e15; it has no unit, and a larger value keeps angles closer to location. Returns a Perl number above -pi and at most pi. Errors: InvalidInput, NoConvergence. Example: C<< my $angle = von_mises(0, 2, $rng); >>.
+
+=head2 von_mises_f32
+
+Binary32 form of L</von_mises>; the same contract applies. Example: C<< my $angle = von_mises_f32(0, 2, $rng); >>.
 
 =head2 gamma
 

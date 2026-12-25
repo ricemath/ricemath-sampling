@@ -32,6 +32,7 @@ STUB = ROOT / "python" / "pyrmathsampling" / "_native_pyo3.pyi"
 DONE = {
     "uniform": ["uniform_open", "uniform_fine", "uniform_below", "shuffle"],
     "inversion": ["exponential", "weibull", "gumbel", "logistic", "cauchy", "pareto"],
+    "directional": ["von_mises"],
 }
 DONE_NAMES = sorted(n + s for names in DONE.values() for n in names for s in ("", "_f32"))
 # Two-parameter and one-parameter float draws of the inversion module.
@@ -42,6 +43,7 @@ DRAWS = {
     "logistic": 2,
     "cauchy": 2,
     "pareto": 2,
+    "von_mises": 2,
 }
 
 
