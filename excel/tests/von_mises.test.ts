@@ -46,13 +46,24 @@ await test("Given the reference file, when VON_MISES draws, then the mean of cos
     const variance = cs.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
     const want = reference.get(k);
     assert.ok(want !== undefined);
-    assert.ok(Math.abs(mean - want) <= 5 * Math.sqrt(variance / n) + 1e-3, `k ${k}: ${mean} vs ${want}`);
+    assert.ok(
+      Math.abs(mean - want) <= 5 * Math.sqrt(variance / n) + 1e-3,
+      `k ${k}: ${mean} vs ${want}`,
+    );
   }
 });
 
 await test("Given a bad input, when VON_MISES runs, then Excel gets #NUM!", () => {
   const rng = splitmix(1n, 16);
-  for (const [location, k] of [[Number.NaN, 1], [0, -1], [0, 2e15]] as const) {
-    assert.throws(() => fn.von_mises(location, k, rng), /NUM/, `${location} ${k}`);
+  for (const [location, k] of [
+    [Number.NaN, 1],
+    [0, -1],
+    [0, 2e15],
+  ] as const) {
+    assert.throws(
+      () => fn.von_mises(location, k, rng),
+      (error: unknown) => (error as { code?: string }).code === "#NUM!",
+      `${location} ${k}`,
+    );
   }
 });
