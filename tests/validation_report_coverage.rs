@@ -26,7 +26,7 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
     ),
 ];
 
-/// The names of the `### \`name\`` sections of the functions page.
+/// The names of the third-level headings of the functions page.
 fn documented() -> Vec<&'static str> {
     PAGE.lines()
         .filter_map(|l| l.strip_prefix("### `")?.strip_suffix('`'))
