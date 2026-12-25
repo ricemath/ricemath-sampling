@@ -429,6 +429,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_sampling_wasm.wasm target/wasm
 node wasm/tests/check-types.mjs target/wasm/sampling.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/sampling.wasm target/wasm/fixture_results.tsv
+node wasm/tests/von-mises.mjs target/wasm/sampling.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 mkdir -p target/wasm
