@@ -11,6 +11,7 @@ benches/ out of a copy of the packed list and requires the check to fail.
 """
 
 import pathlib
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -48,15 +49,20 @@ def missing(manifest: dict, listed: list[str]) -> list[str]:
 
 
 def packed_list() -> list[str]:
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        raise SystemExit("cargo is not on PATH")
     try:
         result = subprocess.run(
-            ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+            [cargo, "package", "--list", "--allow-dirty", "--offline"],
             capture_output=True, text=True, check=False, cwd=ROOT,
         )
     except OSError as error:
-        raise SystemExit(f"cargo package --list failed: {error}") from None
+        message = f"cargo package --list failed: {error}"
+        raise SystemExit(message) from None
     if result.returncode != 0:
-        raise SystemExit(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+        message = f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}"
+        raise SystemExit(message)
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
@@ -68,13 +74,16 @@ def self_test() -> None:
     manifest = load_manifest()
     listed = packed_list()
     if missing(manifest, listed):
-        raise SystemExit(f"self-test: the real package lacks a target: {missing(manifest, listed)}")
+        message = f"self-test: the real package lacks a target: {missing(manifest, listed)}"
+        raise SystemExit(message)
     # A copy of the list without the folder benches/ must fail the check.
     copy = [path for path in listed if not path.startswith("benches/")]
     if len(copy) == len(listed):
-        raise SystemExit("self-test: the packed list has no benches/ file to take out")
+        message = "self-test: the packed list has no benches/ file to take out"
+        raise SystemExit(message)
     if not missing(manifest, copy):
-        raise SystemExit("self-test: the check passed a list without benches/")
+        message = "self-test: the check passed a list without benches/"
+        raise SystemExit(message)
     print("check_package_files self-test: ok")
 
 
@@ -85,7 +94,8 @@ def main() -> None:
     manifest = load_manifest()
     lost = missing(manifest, packed_list())
     if lost:
-        raise SystemExit("package: a target of Cargo.toml is not packed: " + "; ".join(lost))
+        message = "package: a target of Cargo.toml is not packed: " + "; ".join(lost)
+        raise SystemExit(message)
     print(f"package: {len(targets(manifest))} named targets are packed")
 
 
