@@ -21,3 +21,4 @@ fixed multinomial f32 rows in cobol/tests/sources.cob (call _f32); running gate
 - 2026-12-25T00:07:27Z launcher: no commit for 60 s; 1209 s elapsed. Files changed so far: cobol/tests/sources.cob, docs/worker-notes/demand-ccd12531f8a64df0baa6b8a45b58b377.md.
 - 2026-12-25T00:08:28Z launcher: no commit for 60 s; 1270 s elapsed. Files changed so far: cobol/tests/sources.cob, docs/worker-notes/demand-ccd12531f8a64df0baa6b8a45b58b377.md.
 - 2026-12-25T00:09:28Z launcher: no commit for 60 s; 1330 s elapsed. Files changed so far: cobol/tests/sources.cob, docs/worker-notes/demand-ccd12531f8a64df0baa6b8a45b58b377.md.
+gate green after fix
