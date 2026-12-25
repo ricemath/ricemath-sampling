@@ -1045,6 +1045,32 @@ static void UnitSphere(Span<float> result, NextU64 source);
 
 All methods are static members of `RiceMath.Sampling.Sampling`. The `float` form is the f32 form.
 
+### VonMises
+
+**In plain words:** Gives a random direction on a circle, as an angle in radians in (-pi, pi]. Most angles fall near `location`; a larger `concentration` keeps them closer. `location` is in radians and must be finite. `concentration` has no unit, must be 0 or more, and must be at most 1e15. A bad input throws `SamplingException` with the field name `location` or `concentration`.
+
+**In C#:**
+
+```csharp
+static double VonMises(double location, double concentration, NextU64 source);
+static float VonMises(float location, float concentration, NextU64 source);
+```
+
+All methods are static members of `RiceMath.Sampling.Sampling`. The `float` form is the f32 form. The call is plain: no setup is needed.
+
+Example, with the SplitMix64 source of the quick start (seed 42):
+
+```csharp
+double angle = Sampling.VonMises(0.0, 2.0, Next);
+Console.WriteLine("VonMises: " + angle.ToString("F6", CultureInfo.InvariantCulture));
+```
+
+Output:
+
+```text
+VonMises: 0.642441
+```
+
 ## Functions that C# cannot call this way
 
 - `rm_sampling_error_kind`: C# gives the error kind as the enum `ErrorKind` and never gives a status code as a number.

@@ -22,10 +22,13 @@ internal static class ExampleTest
             error = $"{e.Kind} in {e.Field}: {e.Reason}";
         }
 
+        var vm = new Support.SplitMix64(42);
+        double angle = Sampling.VonMises(0.0, 2.0, vm.Next);
         string page = File.ReadAllText(Support.RepoFile("csharp/README.md"));
         string[] lines =
         {
             "Normal: " + x.ToString("F6", CultureInfo.InvariantCulture),
+            "VonMises: " + angle.ToString("F6", CultureInfo.InvariantCulture),
             "Die: " + die.ToString(CultureInfo.InvariantCulture),
             "Error: " + error,
         };
