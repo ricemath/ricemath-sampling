@@ -1,18 +1,19 @@
-"""Gate check of the packed files (standard library only): python3 -I tools/check_package_files.py.
+"""Gate check of the packed files (standard library only).
+
+Usage, fed by the gate with the output of cargo (the tool starts no process itself):
+    cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py
+    cargo package --list --allow-dirty --offline | python3 -I tools/check_package_files.py --self-test
 
 Every [[bench]], [[test]] and [[example]] entry of Cargo.toml that has a name must have its
-file in the list that `cargo package --list --allow-dirty --offline` prints. Without it, a
-build from the packed source stops with "can't find ... bench". The file is either the
-entry's own `path`, or Cargo's default: benches/<name>.rs, tests/<name>.rs, or
-examples/<name>.rs (examples/<name>/main.rs also counts).
+file in the list that cargo prints. Without it, a build from the packed source stops with
+"can't find ... bench". The file is either the entry's own `path`, or Cargo's default:
+benches/<name>.rs, tests/<name>.rs, or examples/<name>.rs (examples/<name>/main.rs also counts).
 
-Self-test: python3 -I tools/check_package_files.py --self-test. It takes the folder
-benches/ out of a copy of the packed list and requires the check to fail.
+Self-test: it takes the folder benches/ out of a copy of the packed list and requires the
+check to fail.
 """
 
 import pathlib
-import shutil
-import subprocess
 import sys
 import tomllib
 
@@ -21,7 +22,7 @@ SECTIONS = {"bench": "benches", "test": "tests", "example": "examples"}
 
 
 def targets(manifest: dict) -> list[tuple[str, list[str]]]:
-    """Return (label, candidate paths) for each named target; any one candidate must be packed."""
+    """Return (label, candidate paths) for each named target; one candidate must be packed."""
     out = []
     for section, folder in SECTIONS.items():
         for entry in manifest.get(section, []) or []:
@@ -48,35 +49,21 @@ def missing(manifest: dict, listed: list[str]) -> list[str]:
     ]
 
 
-def packed_list() -> list[str]:
-    cargo = shutil.which("cargo")
-    if cargo is None:
-        raise SystemExit("cargo is not on PATH")
-    try:
-        result = subprocess.run(
-            [cargo, "package", "--list", "--allow-dirty", "--offline"],
-            capture_output=True, text=True, check=False, cwd=ROOT,
-        )
-    except OSError as error:
-        message = f"cargo package --list failed: {error}"
-        raise SystemExit(message) from None
-    if result.returncode != 0:
-        message = f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}"
-        raise SystemExit(message)
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
-
-
 def load_manifest() -> dict:
+    """Read Cargo.toml of the repository."""
     return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
 
 
-def self_test() -> None:
-    manifest = load_manifest()
-    listed = packed_list()
+def read_listed() -> list[str]:
+    """Read the packed file list that cargo printed on standard input."""
+    return [line.strip() for line in sys.stdin if line.strip()]
+
+
+def self_test(manifest: dict, listed: list[str]) -> None:
+    """Require the check to pass the real list and to fail a list without benches/."""
     if missing(manifest, listed):
         message = f"self-test: the real package lacks a target: {missing(manifest, listed)}"
         raise SystemExit(message)
-    # A copy of the list without the folder benches/ must fail the check.
     copy = [path for path in listed if not path.startswith("benches/")]
     if len(copy) == len(listed):
         message = "self-test: the packed list has no benches/ file to take out"
@@ -88,11 +75,13 @@ def self_test() -> None:
 
 
 def main() -> None:
-    if "--self-test" in sys.argv[1:]:
-        self_test()
-        return
+    """Check the packed list on standard input against Cargo.toml."""
     manifest = load_manifest()
-    lost = missing(manifest, packed_list())
+    listed = read_listed()
+    if "--self-test" in sys.argv[1:]:
+        self_test(manifest, listed)
+        return
+    lost = missing(manifest, listed)
     if lost:
         message = "package: a target of Cargo.toml is not packed: " + "; ".join(lost)
         raise SystemExit(message)

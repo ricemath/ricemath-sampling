@@ -187,8 +187,9 @@ print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 CHECK
 
 step "packed files: every named bench, test and example of Cargo.toml is in the package (standard-library check)"
-python3 -I tools/check_package_files.py --self-test
-python3 -I tools/check_package_files.py
+packed_list=$(cargo package --list --allow-dirty --offline) || fail "cargo package --list failed"
+printf '%s\n' "$packed_list" | python3 -I tools/check_package_files.py --self-test
+printf '%s\n' "$packed_list" | python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
