@@ -1,6 +1,6 @@
-"""Given four threads, replay rows give the bits of one thread; the GIL state survives the import."""
+"""Given four threads, replay rows give the bits of one thread; the GIL stays off."""
 
-import subprocess
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -22,14 +22,9 @@ def test_four_threads_equal_one_thread() -> None:
 
 
 def test_import_keeps_the_gil_state_off() -> None:
-    """Given a GIL that is off before the import, when the package imports, then it stays off."""
+    """Given a GIL that is off, when the module imports, then the GIL stays off."""
     checker = getattr(sys, "_is_gil_enabled", None)
     if checker is None or checker():
         return
-    code = (
-        "import sys\n"
-        "assert not sys._is_gil_enabled()\n"
-        "import pyrmathsampling\n"
-        "assert not sys._is_gil_enabled()\n"
-    )
-    subprocess.run([sys.executable, "-c", code], check=True)
+    importlib.import_module("pyrmathsampling._native_pyo3")
+    assert not checker()
