@@ -48,7 +48,7 @@ await test("Given the reference file, when VON_MISES draws, then the mean of cos
     assert.ok(want !== undefined);
     assert.ok(
       Math.abs(mean - want) <= 5 * Math.sqrt(variance / n) + 1e-3,
-      `k ${k}: ${mean} vs ${want}`,
+      `k ${String(k)}: ${String(mean)} vs ${String(want)}`,
     );
   }
 });
@@ -63,7 +63,7 @@ await test("Given a bad input, when VON_MISES runs, then Excel gets #NUM!", () =
     assert.throws(
       () => fn.von_mises(location, k, rng),
       (error: unknown) => (error as { code?: string }).code === "#NUM!",
-      `${location} ${k}`,
+      `${String(location)} ${String(k)}`,
     );
   }
 });
