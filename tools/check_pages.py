@@ -48,6 +48,8 @@ PAGES = (
     "fortran/README.md",
     "r/README.md", "java/README.md", "csharp/README.md",
 )
+# Pages that must cover every function of docs/pages/functions.md, also the ones that the crate root does not re-export.
+STRICT = ("fortran/README.md",)
 SPECIAL = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
@@ -160,9 +162,11 @@ def run(root: Path) -> list[str]:
     keep = {norm(n) for n in root_functions(lib)}
     plain = {k: v for k, v in plain_words(fn_text).items() if k in keep}
     docs = [*root.glob("docs/*.md"), *root.glob("docs/pages/*.md")]
+    every = {k: v for k, v in plain_words(fn_text).items() if v}
     for p in [*PAGES, *sorted(d.relative_to(root).as_posix() for d in docs)]:
         if (root / p).exists():
-            errs += check_page(p, (root / p).read_text(encoding="utf-8"), plain)
+            want = every if p in STRICT else plain
+            errs += check_page(p, (root / p).read_text(encoding="utf-8"), want)
     return errs
 
 
@@ -191,6 +195,9 @@ def self_test() -> None:
     }
     for case, text in bad.items():
         assert check_page("p.md", text, plain), case
+    full = plain_words(good + f"\n### extra\n\n{pw}w.\n")
+    assert not check_page("p.md", page.replace("qux", "qux, extra"), full)
+    assert check_page("p.md", page, full), "strict set needs every function"
     tn = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert not any("banned" in e for e in check_page("p.md", tn, plain))
     sys.stdout.write("self-test ok\n")
