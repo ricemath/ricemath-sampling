@@ -6,10 +6,6 @@
 //! bin edges are from a quadrature of the density, also independent of the crate.
 #![cfg(test)]
 // Counts and sample sizes here are far below 2^52, so the integer to f64 casts are exact.
-#![allow(
-    clippy::cast_precision_loss,
-    reason = "counts and sample sizes are far below 2^52"
-)]
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -25,7 +21,7 @@ const PI: f64 = core::f64::consts::PI;
 /// tries (two words per try).
 struct Counting<R> {
     inner: R,
-    words: u64,
+    words: usize,
 }
 
 impl<R: RandomSource> RandomSource for Counting<R> {
@@ -35,6 +31,11 @@ impl<R: RandomSource> RandomSource for Counting<R> {
     }
 }
 
+/// Converts a count (far below 2^32) to `f64` exactly.
+fn cnt(n: usize) -> f64 {
+    f64::from(u32::try_from(n).expect("count below 2^32"))
+}
+
 /// The unnormalised density `exp(k (cos t - 1))` (scaled to avoid overflow for large k).
 fn weight(k: f64, t: f64) -> f64 {
     (k * (t.cos() - 1.0)).exp()
@@ -42,14 +43,14 @@ fn weight(k: f64, t: f64) -> f64 {
 
 /// The cumulative trapezoid of the weight on `[-pi, pi]` with `steps` steps, and its total.
 fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
-    let h = 2.0 * PI / steps as f64;
+    let h = 2.0 * PI / cnt(steps);
     let mut grid = Vec::with_capacity(steps + 1);
     let mut cum = Vec::with_capacity(steps + 1);
     cum.push(0.0);
     let mut prev = weight(k, -PI);
     grid.push(-PI);
     for i in 1..=steps {
-        let t = -PI + i as f64 * h;
+        let t = -PI + cnt(i) * h;
         let w = weight(k, t);
         cum.push(cum[i - 1] + h * 0.5 * (prev + w));
         grid.push(t);
@@ -94,7 +95,7 @@ fn equal_edges(k: f64) -> Vec<f64> {
     edges
 }
 
-fn draws(k: f64, location: f64, seed: u64, n: usize) -> (Vec<f64>, u64) {
+fn draws(k: f64, location: f64, seed: u64, n: usize) -> (Vec<f64>, usize) {
     let mut g = Counting {
         inner: SplitMix64::new(seed),
         words: 0,
@@ -168,9 +169,9 @@ fn mean_of_cos_matches_bessel_ratio() {
         let loc = 0.7;
         let (out, _) = draws(k, loc, 7, N);
         let c: Vec<f64> = out.iter().map(|x| (x - loc).cos()).collect();
-        let mean = c.iter().sum::<f64>() / N as f64;
-        let var = c.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / (N - 1) as f64;
-        let se = (var / N as f64).sqrt();
+        let mean = c.iter().sum::<f64>() / cnt(N);
+        let var = c.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>() / cnt(N - 1);
+        let se = (var / cnt(N)).sqrt();
         let want = mean_cos(k);
         assert!(
             (mean - want).abs() <= 5.0 * se,
@@ -184,17 +185,17 @@ fn chi_square_with_twenty_equal_bins() {
     // Critical value of chi-square with 19 degrees of freedom at p = 0.001 is 43.82.
     for &k in &[0.1, 1.0, 10.0, 1000.0] {
         let edges = equal_edges(k);
-        let mut counts = [0_u64; 20];
+        let mut counts = [0_usize; 20];
         let (out, _) = draws(k, 0.0, 99, N);
         for x in out {
             let bin = edges[1..20].partition_point(|&e| e < x);
             counts[bin] += 1;
         }
-        let expect = N as f64 / 20.0;
+        let expect = cnt(N) / 20.0;
         let chi2: f64 = counts
             .iter()
             .map(|&o| {
-                let d = o as f64 - expect;
+                let d = cnt(o) - expect;
                 d * d / expect
             })
             .sum();
@@ -206,8 +207,8 @@ fn chi_square_with_twenty_equal_bins() {
 fn variance_is_near_one_over_k_for_large_k() {
     for &k in &[100.0, 1000.0] {
         let (out, _) = draws(k, 0.0, 5, N);
-        let mean = out.iter().sum::<f64>() / N as f64;
-        let var = out.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (N - 1) as f64;
+        let mean = out.iter().sum::<f64>() / cnt(N);
+        let var = out.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / cnt(N - 1);
         let rel = (var * k - 1.0).abs();
         assert!(rel < 0.03, "k {k}: var {var} times k off by {rel}");
     }
@@ -217,8 +218,8 @@ fn variance_is_near_one_over_k_for_large_k() {
 fn acceptance_rate_is_high() {
     for &k in &[0.0, 0.3, 1.0, 20.0, 1000.0] {
         let (_, words) = draws(k, 0.0, 11, N);
-        let tries = words as f64 / 2.0;
-        let rate = N as f64 / tries;
+        let tries = cnt(words) / 2.0;
+        let rate = cnt(N) / tries;
         assert!(rate > 0.5, "k {k}: acceptance {rate}");
     }
 }

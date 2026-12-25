@@ -21,7 +21,8 @@ NEEDED = [
     "tools/oracle/gen_fixtures.py",
 ]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
-# the one fixture made by another generator (tools/oracle/gen_von_mises.py); no other file may use it
+# the one fixture made by another generator (tools/oracle/gen_von_mises.py);
+# no other file may use that header
 OWN_HEADERS = {"tests/fixtures/von_mises.tsv": "# generator: tools/oracle/gen_von_mises.py "}
 
 
