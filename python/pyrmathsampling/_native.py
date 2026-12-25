@@ -44,6 +44,8 @@ PROTOTYPES = (
     ("normal_f32", "mean:f standard_deviation:f next_u64:r ctx:v out:F detail:e", "i"),
     ("normal_tail", "a:d next_u64:r ctx:v out:D detail:e", "i"),
     ("normal_tail_f32", "a:f next_u64:r ctx:v out:F detail:e", "i"),
+    ("von_mises", "location:d concentration:d next_u64:r ctx:v out:D detail:e", "i"),
+    ("von_mises_f32", "location:f concentration:f next_u64:r ctx:v out:F detail:e", "i"),
     ("exponential", "rate:d next_u64:r ctx:v out:D detail:e", "i"),
     ("exponential_f32", "rate:f next_u64:r ctx:v out:F detail:e", "i"),
     ("weibull", "shape:d scale:d next_u64:r ctx:v out:D detail:e", "i"),

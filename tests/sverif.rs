@@ -5,6 +5,9 @@
 #![cfg(test)]
 #[path = "common/rng.rs"]
 mod rng;
+mod tool_present;
+
+use tool_present::tool_present;
 
 use ricemath_sampling::inversion::{cauchy, exponential, gumbel, logistic, pareto, weibull};
 use ricemath_sampling::uniform::uniform_below;
@@ -1337,6 +1340,9 @@ fn flat(n: usize) -> String {
 /// only the Python standard library.
 #[test]
 fn law_tests_ks_and_chi_squared_with_scipy() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let python = || std::process::Command::new("python3");
     let check = ["-c", "import scipy, numpy, mpmath"];
     if !python()
@@ -2562,6 +2568,19 @@ fn d5_16_short_buffer_names_the_argument() {
 
 // ---- Fix row R3-3: scratch-copy mutation (D7.6) and the part checks of finding F1. ----
 
+/// Copies a file or a folder tree (the Rust side of `cp -R`, so no other program is needed).
+fn copy_tree(src: &Path, dst: &Path) {
+    if src.is_dir() {
+        std::fs::create_dir_all(dst).expect("copy folder");
+        for entry in std::fs::read_dir(src).expect("read folder") {
+            let entry = entry.expect("folder entry");
+            copy_tree(&entry.path(), &dst.join(entry.file_name()));
+        }
+    } else {
+        std::fs::copy(src, dst).expect("copy file");
+    }
+}
+
 /// Copies the crate (sources, the named tests, common helpers and fixtures) to a scratch
 /// folder under `target/`, applies `edit` to `file`, runs `test` there and returns the output.
 fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> String {
@@ -2576,13 +2595,7 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
     std::fs::create_dir_all(dir.join("tests")).expect("scratch folder");
     let copy = |rel: &str| {
         let (src, dst) = (root.join(rel), dir.join(rel));
-        let out = Command::new("cp")
-            .args(["-R"])
-            .arg(&src)
-            .arg(&dst)
-            .output()
-            .expect("cp");
-        assert!(out.status.success(), "copy {rel}");
+        copy_tree(&src, &dst);
     };
     for rel in [
         "src",

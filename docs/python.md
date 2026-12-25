@@ -127,6 +127,7 @@ length raises `ValueError`.
 | `standard_normal`, `standard_normal_f32` | `rng` | `rm_sampling_standard_normal`, `rm_sampling_standard_normal_f32` | `float` |
 | `normal`, `normal_f32` | `mean, standard_deviation, rng` | `rm_sampling_normal`, `rm_sampling_normal_f32` | `float` |
 | `normal_tail`, `normal_tail_f32` | `a, rng` | `rm_sampling_normal_tail`, `rm_sampling_normal_tail_f32` | `float` |
+| `von_mises`, `von_mises_f32` | `location, concentration, rng` | `rm_sampling_von_mises`, `rm_sampling_von_mises_f32` | `float` |
 | `normal_truncated`, `normal_truncated_f32` | `lower, upper, rng` | `rm_sampling_normal_truncated`, `rm_sampling_normal_truncated_f32` | `float` |
 | `normal_between`, `normal_between_f32` | `mean, std_dev, lower, upper, rng` | `rm_sampling_normal_between`, `rm_sampling_normal_between_f32` | `float` |
 | `cholesky_lower`, `cholesky_lower_f32` | `covariance, n, lower` | `rm_sampling_cholesky_lower`, `rm_sampling_cholesky_lower_f32` | `None`; updates lower |

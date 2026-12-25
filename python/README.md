@@ -86,7 +86,7 @@ Each name in this table links to its section. Each function also has a twin with
 | Random numbers and shuffling | [`uniform_open`](#uniform_open), [`uniform_fine`](#uniform_fine), [`uniform_below`](#uniform_below), [`shuffle`](#shuffle) |
 | Waiting times, lifetimes and heavy tails | [`exponential`](#exponential), [`weibull`](#weibull), [`gumbel`](#gumbel), [`logistic`](#logistic), [`cauchy`](#cauchy), [`pareto`](#pareto) |
 | Normal (bell curve) numbers | [`standard_normal`](#standard_normal), [`normal`](#normal), [`normal_tail`](#normal_tail), [`normal_truncated`](#normal_truncated), [`normal_between`](#normal_between) |
-| Several linked numbers and directions | [`cholesky_lower`](#cholesky_lower), [`multivariate_normal`](#multivariate_normal), [`dirichlet`](#dirichlet), [`unit_sphere`](#unit_sphere), [`unit_ball`](#unit_ball) |
+| Several linked numbers and directions | [`cholesky_lower`](#cholesky_lower), [`multivariate_normal`](#multivariate_normal), [`dirichlet`](#dirichlet), [`unit_sphere`](#unit_sphere), [`unit_ball`](#unit_ball), [`von_mises`](#von_mises) |
 | Gamma family | [`gamma`](#gamma), [`beta`](#beta), [`chi_squared`](#chi_squared), [`student_t`](#student_t), [`fisher_f`](#fisher_f) |
 | Yes or no trials and counts | [`bernoulli`](#bernoulli), [`bernoulli_ratio`](#bernoulli_ratio), [`geometric`](#geometric), [`poisson`](#poisson), [`binomial`](#binomial), [`hypergeometric`](#hypergeometric), [`multinomial`](#multinomial) |
 | Weighted choice, subsets and streams | [`alias_build`](#alias_build), [`alias_sample`](#alias_sample), [`alias_weights_from_float`](#alias_weights_from_float), [`alias_build_float`](#alias_build_float), [`choose_sorted`](#choose_sorted), [`reservoir_offer`](#reservoir_offer), [`reservoir_skip_start`](#reservoir_skip_start), [`reservoir_skip_next`](#reservoir_skip_next), [`weighted_reservoir_offer`](#weighted_reservoir_offer) |
@@ -544,6 +544,41 @@ print(sampling.normal_tail(3.0, rng))
 
 - **Method:** Rejection method: draw candidates from a simple shape and keep one with the right chance.
 - **Single precision:** `normal_tail_f32` does the same in single precision. It rounds float inputs to 32 bits. It returns the 32-bit result as a Python `float`.
+
+### `von_mises`
+
+- **In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+- **Call:** `von_mises(location: float, concentration: float, rng: Callable[[], int] | Iterator[int]) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `location` | `float` | radians | The mean direction. | finite |
+| `concentration` | `float` | none | How tight the angles are. 0 gives a uniform angle. | finite, from 0 to 1e15 |
+| `rng` | `Callable[[], int] \| Iterator[int]` | random source | Gives 64 random bits each time you ask. You choose it. The library does not check its quality. A callable returns the next word. An iterator yields the words. | words are whole numbers from 0 to 2^64 - 1 |
+
+- **Result:** `float`. An angle in radians, above -pi and at most pi.
+- **Errors:** `InvalidInputError` (a `ValueError`): `location` is not finite, or `concentration` is below 0, not finite or above 1e15. Read `error.name` to see which input is wrong. Correct that input.
+  - `NoConvergenceError` (an `ArithmeticError`): the random source keeps giving words that the method rejects. Use a better random source.
+  - An exception from your random source passes through unchanged. A word outside 0 to 2^64 - 1 gives `OverflowError`.
+- **Example:**
+
+```python
+import random
+from functools import partial
+import pyrmathsampling as sampling
+
+rng = partial(random.Random(7).getrandbits, 64)
+
+print(sampling.von_mises(0.0, 2.0, rng))
+```
+
+```text
+1.7549838436887708
+```
+
+- **Method:** Rejection method with a wrapped Cauchy curve. See `docs/expansion/von-mises.md`.
+- **Single precision:** `von_mises_f32` does the same in single precision. It rounds float inputs to 32 bits. It returns the 32-bit result as a Python `float`.
 
 ### `normal_truncated`
 

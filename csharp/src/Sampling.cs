@@ -52,6 +52,28 @@ public static unsafe partial class Sampling
         return result;
     }
 
+    /// <summary>Calls <c>rm_sampling_von_mises</c> of the C library: an angle in radians in (-pi, pi].</summary>
+    public static unsafe double VonMises(double location, double concentration, NextU64 source)
+    {
+        double result = default;
+        NativeDetail detail = default;
+        using var callback = new Callback(source);
+        int code = Native.VonMises(location, concentration, callback.Function, callback.Context, &result, &detail);
+        Callback.Finish(callback, code, in detail);
+        return result;
+    }
+
+    /// <summary>Calls <c>rm_sampling_von_mises_f32</c> of the C library.</summary>
+    public static unsafe float VonMises(float location, float concentration, NextU64 source)
+    {
+        float result = default;
+        NativeDetail detail = default;
+        using var callback = new Callback(source);
+        int code = Native.VonMisesF32(location, concentration, callback.Function, callback.Context, &result, &detail);
+        Callback.Finish(callback, code, in detail);
+        return result;
+    }
+
     /// <summary>Calls <c>rm_sampling_normal_tail</c> of the C library.</summary>
     public static unsafe double NormalTail(double a, NextU64 source)
     {

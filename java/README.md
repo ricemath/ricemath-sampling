@@ -1003,14 +1003,45 @@ static void unitSphere(double[] out, RandomSource source);
 static void unitSphere(float[] out, RandomSource source);
 ```
 
+### vonMises
+
+**In plain words:** Gives a random direction on a circle, as an angle in radians in (-pi, pi]. Most angles fall near `location`; a larger `concentration` keeps them closer.
+
+**Inputs:**
+
+- `location` (radians): the mean direction. Allowed: finite.
+- `concentration` (no unit): how tight the angles are. Allowed: 0 to 1e15.
+
+**Result:** An angle in radians in (-pi, pi].
+
+**It fails when:** `location` is not finite, or `concentration` is below 0, not finite or above 1e15. `SamplingException` names the field `location` or `concentration`.
+
+**In Java:**
+
+```java
+static double vonMises(double location, double concentration, RandomSource source);
+static float vonMises(float location, float concentration, RandomSource source);
+```
+
+Example, with the SplitMix64 source of the quick start (seed 42):
+
+```java
+double angle = Sampling.vonMises(0.0, 2.0, source);
+System.out.println("VonMises: " + String.format(java.util.Locale.ROOT, "%.6f", angle));
+```
+
+Output:
+
+```text
+VonMises: 0.642441
+```
+
 ## Functions that Java cannot call this way
 
 - `rm_sampling_error_kind`: Java gives the error kind as the enum `ErrorKind` and never gives a status code as a number.
 - `rm_sampling_error_kind_name`: Java gives the name of the error kind with `ErrorKind.name()`; no status code reaches your program.
 - `rm_sampling_latin_hypercube_centred`: this is a deprecated spelling of `latinHypercubeCentered`; use that method.
 - `rm_sampling_latin_hypercube_centred_f32`: this is a deprecated spelling of `latinHypercubeCentered`; use that method with `float` arguments.
-- `rm_sampling_von_mises`: the Java method `vonMises` is not written yet; it is planned in a later row, and the C library has the function now.
-- `rm_sampling_von_mises_f32`: the Java method `vonMises` is not written yet; it is planned in a later row, and the C library has the function now.
 
 The batch functions `uniform_open_batch`, `stratified_batch` and `batch_kernel` are in the Rust library only.
 

@@ -108,6 +108,12 @@ FUNCTIONS = {
 }
 
 
+# Functions with no rows in the shared replay files; tests/fixtures/von_mises.tsv covers them.
+DIRECTIONAL_FUNCTIONS = {
+    "von_mises": "location concentration rng",
+}
+
+
 def factory(name: str, parameters: str, suffix: str) -> Callable[..., object]:
     """Create one call with private buffers, callback and error detail."""
     signature = Signature(
@@ -216,6 +222,6 @@ def argument(key: str, kind: type, state: tuple) -> object:
 
 PUBLIC = {
     name + suffix: factory(name, parameters, suffix)
-    for name, parameters in (FUNCTIONS | PART2_FUNCTIONS).items()
+    for name, parameters in (FUNCTIONS | PART2_FUNCTIONS | DIRECTIONAL_FUNCTIONS).items()
     for suffix in ("", "_f32")
 }
