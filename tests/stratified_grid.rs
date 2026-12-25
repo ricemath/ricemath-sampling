@@ -1,6 +1,9 @@
 //! Replay centered Latin hypercube and jittered grid fixtures and verify their strata.
 #![cfg(test)]
 mod common;
+mod tool_present;
+
+use tool_present::tool_present;
 #[path = "common/rng.rs"]
 mod rng;
 
@@ -321,6 +324,10 @@ fn run_for_target(build: &ConsumerBuild, executable: &std::path::Path) -> std::p
 // Given either legacy Rust name, compiling a consumer reports its canonical replacement.
 #[test]
 fn rust_names_preserve_fixture_bits_and_report_replacements() {
+    // rustc links the consumer with the system C linker (cc), so the test needs cc.
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let build = consumer_build();
     let directory = build.profile.join("latin-hypercube-consumer");
