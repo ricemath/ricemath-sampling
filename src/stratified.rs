@@ -60,7 +60,7 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 /// # References
 ///
 /// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#stratified>
-/// - McKay, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
 /// - Status: complete.
 pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let n = out.len();
@@ -133,7 +133,7 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 /// # References
 ///
 /// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#latin_hypercube>
-/// - McKay, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
 /// - Status: complete.
 pub fn latin_hypercube<T: Float, R: RandomSource>(
     n: usize,
@@ -201,7 +201,7 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 /// # References
 ///
 /// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#latin_hypercube_centered>
-/// - McKay, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
 /// - Status: complete.
 pub fn latin_hypercube_centered<T: Float, R: RandomSource>(
     n: usize,

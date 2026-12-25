@@ -259,7 +259,7 @@ def state(ref: dict, reg: Register) -> str:
     if ref.get("read") == "direct":
         return "read directly"
     if ref.get("read") == "via":
-        return f"read through {short(reg.works.get(ref['via', {})])}"
+        return f"read through {short(reg.works.get(ref.get('via'), {}))}"
     return "not read; only the publication data were checked"
 
 
@@ -273,7 +273,7 @@ def sources_line(reg: Register, name: str) -> str:
         return f"same method as `{entry['of']}`; {status}"
     parts = [f"[method note]({URL}{entry['method']})"]
     parts.extend(
-        f"{short(reg.works.get(r['work', {})])}, {r['role']}, {state(r, reg)}"
+        f"{short(reg.works.get(r.get('work'), {}))}, {r['role']}, {state(r, reg)}"
         for r in entry.get("refs", [])
     )
     gap = reg.gaps.get(name, f"see {GAP_FILE}")
@@ -329,6 +329,11 @@ def page(reg: Register) -> str:
     return "\n".join(out) + "\n"
 
 
+def quote_camel(text: str) -> str:
+    """Put a name such as McKay in backticks, as the doc lint wants for a CamelCase word."""
+    return re.sub(r"\b([A-Z][a-z]+[A-Z]\w*)\b", r"`\1`", text)
+
+
 def doc_block(reg: Register, name: str) -> list[str]:
     """Return the `# References` lines of a function."""
     entry = reg.funcs[name]
@@ -338,7 +343,7 @@ def doc_block(reg: Register, name: str) -> list[str]:
     else:
         lines.append(f"/// - Method note: <{URL}{entry['method']}>")
         lines.extend(
-            f"/// - {full(reg.works.get(r['work', {})])} ({r['role']}; {state(r, reg)})."
+            f"/// - {quote_camel(full(reg.works.get(r.get('work'), {})))} ({r['role']}; {state(r, reg)})."
             for r in entry.get("refs", [])
         )
     gap = reg.gaps.get(name, f"see {GAP_FILE}")

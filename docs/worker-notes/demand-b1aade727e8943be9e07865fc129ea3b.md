@@ -7,3 +7,4 @@ turn ~19: works/functions/gaps registers written (gen script in /tmp); writing d
 turn ~22: methods docs written, --write/--check ok; next commit, gate wiring, AGENTS, README doc, rust tests, spec work: keys
 turn ~26: committed; fixing ruff lint on tools/bibliography.py, then rust tests
 turn ~29: rewrote bibliography.py for ruff; fixing last 4; then rust tests in tests/bibliography
+turn ~35: tests/bibliography pass (12); running clippy, doc, other checks
