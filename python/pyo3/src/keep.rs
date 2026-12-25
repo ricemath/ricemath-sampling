@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions of `capi/`.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 85] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 87] = [
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float_f32 as *mut ()),
@@ -89,6 +89,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 85] = [
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_unit_sphere as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_unit_sphere_f32 as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_version as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_von_mises as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_von_mises_f32 as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_weibull as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_weibull_f32 as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_weighted_reservoir_offer as *mut ()),
