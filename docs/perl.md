@@ -513,7 +513,7 @@ printf "%.6f\n", von_mises( 0, 2, $rng );
 ```
 
 ```text
-XXXX
+0.271159
 ```
 
 - **Method:** Rejection method with a wrapped Cauchy curve. See `docs/expansion/von-mises.md`.

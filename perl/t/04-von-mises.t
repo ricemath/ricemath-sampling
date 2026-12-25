@@ -32,14 +32,15 @@ sub splitmix {
         $state += 0x9e3779b97f4a7c15;
         my $z = $state;
         $z = ( $z ^ ( ( $z >> 30 ) & 0x3ffffffff ) ) * 0xbf58476d1ce4e5b9;
-        $z = ( $z ^ ( ( $z >> 27 ) & 0x1fffffffffff ) ) * 0x94d049bb133111eb;
-        return $z ^ ( ( $z >> 31 ) & 0x1ffffffffff );
+        $z = ( $z ^ ( ( $z >> 27 ) & 0x1fffffffff ) ) * 0x94d049bb133111eb;
+        return $z ^ ( ( $z >> 31 ) & 0x1ffffffff );
     };
 }
 
 # Given the reference file, when 200000 angles are drawn per row, then the mean cosine agrees.
 open my $file, '<', "$Bin/../../tests/fixtures/von_mises.tsv";
-my @rows = grep { length && !/^\#/msx } map { chomp; $_ } <$file>;
+chomp( my @lines = <$file> );
+my @rows = grep { length && !/^\#/msx } @lines;
 close $file;
 ok( @rows >= 5, 'the reference file has rows' );
 my $bound = 5 * 0.71 / sqrt $DRAWS;
@@ -62,14 +63,17 @@ ok( $f > -3.1416 && $f <= 3.1416, 'the f32 angle is in range' );
 
 # Given a bad input, when called, then the C status and the field name come back as an error object.
 my $bad_k = dies { von_mises( 0, -1, splitmix(3) ) };
-isa_ok( $bad_k, ['Math::RiceMath::Sampling::Error::InvalidInput'], 'a negative concentration' );
-is( $bad_k->field, 'concentration', 'the field is concentration' );
-is( $bad_k->position, 1, 'the position is 1' );
+ok( $bad_k->isa('Math::RiceMath::Sampling::Error::InvalidInput'),
+    'a negative concentration gives InvalidInput' );
+is( $bad_k->field,    'concentration', 'the field is concentration' );
+is( $bad_k->position, 1,               'the position is 1' );
 my $bad_loc = dies { von_mises( 9**9**9 / 9**9**9, 1, splitmix(3) ) };
 is( $bad_loc->field, 'location', 'a NaN location names location' );
 
 # Given a source that dies, when called, then its own error comes back and the library still works.
-my $boom = dies { von_mises( 0, 1, sub { die "boom\n" } ) };
+my $boom = dies {
+    von_mises( 0, 1, sub { die "boom\n" } )
+};
 is( $boom, "boom\n", 'the error of the source passes through' );
 ok( uniform_below( 10, splitmix(5) ) < 10, 'the library works after the error' );
 
