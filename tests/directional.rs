@@ -129,7 +129,7 @@ fn concentration_must_be_in_its_range() {
 
 #[test]
 fn the_same_error_for_f32() {
-    let mut g = SplitMix64::new(3);
+    let (mut g, _) = rng::seeded("von_mises/f32");
     assert!(matches!(
         von_mises(0.0_f32, -0.5_f32, &mut g),
         Err(Error::InvalidInput {
@@ -218,4 +218,15 @@ fn the_same_seed_gives_the_same_bits() {
     let (a, _) = draws(3.0, 0.5, 1234, 100);
     let (b, _) = draws(3.0, 0.5, 1234, 100);
     assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+}
+
+#[test]
+fn tmp_measure() {
+    for &k in &[0.0_f64, 0.001, 0.3, 1.0, 5.0, 20.0, 1000.0, 1e15] {
+        let (out, words) = draws(k, 0.0, 11, N);
+        let n = out.len() as f64;
+        let mean = out.iter().sum::<f64>() / n;
+        let var = out.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / n;
+        eprintln!("MEASURE k={k} rate={:.4} var*k={:.5}", n / (words as f64 / 2.0), var * k);
+    }
 }
