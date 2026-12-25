@@ -427,7 +427,7 @@ fn hex(v: &[f64]) -> String {
 
 fn main() -> ExitCode {
     let (mut text, mut count, mut failures) = (String::new(), 0_usize, Vec::new());
-    let mut seen = [false; 45];
+    let mut seen = [false; 46];
     for (file, f32file) in FILES {
         let mut lines = file.lines().filter(|l| !l.starts_with('#'));
         lines.next();
@@ -480,6 +480,7 @@ fn main() -> ExitCode {
             }
         }
     }
+    von_mises_rows(&mut text, &mut count, &mut seen, &mut failures);
     for (n, s) in seen.iter().enumerate() {
         if !s {
             failures.push(format!("function {n} has no row"));
@@ -515,4 +516,35 @@ fn multi(f32m: bool, variant: &str, f: &[&str]) -> Result<Rec, String> {
     }
     let mut c = ch;
     c.next(32, &p)
+}
+
+/// `von_mises` has no sample rows in the fixtures (its reference is the mean of cos). Replay one
+/// seeded call per type, so the native and the wasm build are compared on the same words.
+fn von_mises_rows(
+    text: &mut String,
+    count: &mut usize,
+    seen: &mut [bool],
+    failures: &mut Vec<String>,
+) {
+    for f32m in [false, true] {
+        let mut ch = Chain::new(f32m, 7);
+        match ch.next(45, &[0.5, 2.0]) {
+            Ok(r) if r.status == 0 => {
+                if let Some(s) = seen.get_mut(45) {
+                    *s = true;
+                }
+                *count += 1;
+                let ty = if f32m { "f32" } else { "f64" };
+                let _ = writeln!(
+                    text,
+                    "R {ty} von_mises s7 {} {} {} -",
+                    hex(&r.args),
+                    hex(&r.out),
+                    r.status
+                );
+            }
+            Ok(r) => failures.push(format!("von_mises: status {}", r.status)),
+            Err(e) => failures.push(format!("von_mises: {e}")),
+        }
+    }
 }
