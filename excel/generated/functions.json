@@ -1231,6 +1231,35 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "VON_MISES",
+      "name": "VON_MISES",
+      "description": "Return a random direction on a circle from the von Mises distribution.",
+      "parameters": [
+        {
+          "name": "location",
+          "description": "Angle in radians. Finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "Dimensionless spread. Finite, in [0, 1e15]; 0 gives a uniform direction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Dimensionless independent u64 words in [0, 2^64), read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

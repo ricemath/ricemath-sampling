@@ -114,6 +114,7 @@ Input matrices are flattened row by row. Vector outputs spill as columns; compou
 | `SAMPLING.JITTERED_GRID` | `jittered_grid` | Column of k^d times d dimensionless coordinates in lexicographic cell order. |
 | `SAMPLING.RESERVOIR_SKIP_START` | `reservoir_skip_start` | Dimensionless starting weight exp(ln(U)/k). |
 | `SAMPLING.RESERVOIR_SKIP_NEXT` | `reservoir_skip_next` | One row: w, skip, slot, all dimensionless; large integers are digit text. |
+| `SAMPLING.VON_MISES` | `von_mises` | Angle in radians in (-pi, pi]. |
 | `SAMPLING.LATIN_HYPERCUBE_CENTRED` | `latin_hypercube_centered` | Deprecated forwarding alias of `SAMPLING.LATIN_HYPERCUBE_CENTERED`; same arguments, same column of midpoints. |
 
 `SAMPLING.LATIN_HYPERCUBE_CENTRED` is a deprecated forwarding alias of
@@ -838,6 +839,32 @@ column shape, errors and sample bits.
 
 - **Method:** Gives each item a random key from its weight and keeps the items with the best keys.
 
+### VON_MISES
+
+**In plain words:** Gives you a random direction as an angle in radians. You set the preferred angle and how tightly the directions group around it. Concentration 0 gives any direction with equal chance.
+
+- **Call:** `=SAMPLING.VON_MISES(location, concentration, rng)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | number | radians | the preferred angle | finite |
+| `concentration` | number | dimensionless | the spread; a large value groups the angles near `location` | finite, in [0, 1e15] |
+| `rng` | range | dimensionless | the random words, one in each cell | whole numbers in [0, 2^64), read row by row; two words for each try |
+
+- **Result:** Angle in radians in (-pi, pi].
+- **Errors:**
+- `#NUM!`: an input is not valid. Cause: `location` is not finite, or `concentration` is not finite, is below 0 or is above 1e15. Correct the input.
+- `#VALUE!`: the range has too few words, or a word is not a whole number in [0, 2^64). Give a larger range of whole numbers.
+- **Single precision:** the add-in has no single-precision form. It uses double precision only.
+- **Example:** the cells A1:H8 hold the example words (see Quick start).
+
+<!-- page-example -->
+```text
+=SAMPLING.VON_MISES(1,2,A1:H8) | 1
+```
+
+- **Method:** Rejection method: draw an angle from a simple shape and keep it with the right chance.
 
 ## Errors
 
