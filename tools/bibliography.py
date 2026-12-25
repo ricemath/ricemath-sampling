@@ -259,7 +259,7 @@ def state(ref: dict, reg: Register) -> str:
     if ref.get("read") == "direct":
         return "read directly"
     if ref.get("read") == "via":
-        return f"read through {short(reg.works[ref['via']])}"
+        return f"read through {short(reg.works.get(ref['via', {})])}"
     return "not read; only the publication data were checked"
 
 
@@ -273,7 +273,7 @@ def sources_line(reg: Register, name: str) -> str:
         return f"same method as `{entry['of']}`; {status}"
     parts = [f"[method note]({URL}{entry['method']})"]
     parts.extend(
-        f"{short(reg.works[r['work']])}, {r['role']}, {state(r, reg)}"
+        f"{short(reg.works.get(r['work', {})])}, {r['role']}, {state(r, reg)}"
         for r in entry.get("refs", [])
     )
     gap = reg.gaps.get(name, f"see {GAP_FILE}")
@@ -338,7 +338,7 @@ def doc_block(reg: Register, name: str) -> list[str]:
     else:
         lines.append(f"/// - Method note: <{URL}{entry['method']}>")
         lines.extend(
-            f"/// - {full(reg.works[r['work']])} ({r['role']}; {state(r, reg)})."
+            f"/// - {full(reg.works.get(r['work', {})])} ({r['role']}; {state(r, reg)})."
             for r in entry.get("refs", [])
         )
     gap = reg.gaps.get(name, f"see {GAP_FILE}")
