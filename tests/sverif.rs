@@ -1915,6 +1915,9 @@ fn c_function_names() -> Vec<String> {
             }
         })
         .filter(|n| !matches!(n.as_str(), "version" | "error_kind" | "error_kind_name"))
+        // von_mises is in the C library only for now; the other languages follow in later rows
+        // (docs/expansion/von-mises.md). Its C export is checked in capi/tests/von_mises.rs.
+        .filter(|n| n != "von_mises")
         .collect();
     names.sort();
     names.dedup();
