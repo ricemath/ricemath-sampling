@@ -17,7 +17,7 @@ import tomllib
 from pathlib import Path
 
 URL = "https://github.com/ricemath/ricemath-sampling/blob/main/"
-FN_RE = re.compile(r"^pub (?:const )?fn (\w+)", re.M)
+FN_RE = re.compile(r"^pub (?:const )?fn (\w+)", re.MULTILINE)
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
@@ -51,7 +51,7 @@ def slug(heading: str) -> str:
 def sections(text: str) -> dict[str, str]:
     """Map the slug of each `## heading` to the text of its section."""
     found: dict[str, str] = {}
-    parts = re.split(r"^## (.+)$", text, flags=re.M)
+    parts = re.split(r"^## (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts) - 1, 2):
         found[slug(parts[i])] = parts[i + 1]
     return found
@@ -123,13 +123,17 @@ def check(reg: Register) -> list[str]:
             method = entry.get("method", "")
             path, _, anchor = method.partition("#")
             if not path or reg.section(name) is None:
-                errs.append(f"{name}: method heading missing; write `## {name}` in {path or 'docs/methods/<module>.md'} and set method = \"docs/methods/<module>.md#{slug(name)}\"")
+                errs.append(
+                    f'{name}: method heading missing; write `## {name}` in {path or "docs/methods/<module>.md"} and set method = "docs/methods/<module>.md#{slug(name)}"'
+                )
             if anchor == "" and path:
                 errs.append(f"{name}: method has no #heading")
         for ref in entry.get("refs", []):
             work = ref.get("work")
             if work not in reg.works:
-                errs.append(f"{name}: ref names work {work!r}, which is not in docs/bibliography/works.toml")
+                errs.append(
+                    f"{name}: ref names work {work!r}, which is not in docs/bibliography/works.toml"
+                )
             if ref.get("read") not in RANK:
                 errs.append(f"{name}: ref read must be direct, via or none")
             if ref.get("role") not in ROLES:
@@ -137,17 +141,23 @@ def check(reg: Register) -> list[str]:
             if ref.get("read") == "via" and ref.get("via") not in reg.works:
                 errs.append(f"{name}: read = via needs `via` = the key of the work that was read")
             if ref.get("read") in ("direct", "via") and ref.get("locator") in (None, "", "missing"):
-                errs.append(f"{name}: a direct or via ref needs a locator (page, section or equation that was read)")
+                errs.append(
+                    f"{name}: a direct or via ref needs a locator (page, section or equation that was read)"
+                )
         done = reg.complete(name)
         if done and name in reg.gaps:
             errs.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
         if not done and name not in reg.gaps:
-            errs.append(f"{name}: not complete; add `name<TAB>reason` to docs/missing-citations.txt")
+            errs.append(
+                f"{name}: not complete; add `name<TAB>reason` to docs/missing-citations.txt"
+            )
     for name, reason in sorted(reg.gaps.items()):
         if name not in names and name not in reg.funcs:
             errs.append(f"{name}: gap name does not exist in src/")
         if name not in reg.first:
-            errs.append(f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)")
+            errs.append(
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+            )
         if not reason:
             errs.append(f"{name}: a gap line needs a reason after the tab")
     for name in sorted(reg.first - names):
@@ -155,7 +165,9 @@ def check(reg: Register) -> list[str]:
     errs += check_specs(reg)
     for path, text in sorted(render(reg).items()):
         if read(reg.root / path) != text:
-            errs.append(f"{path}: differs from the output of --write; run `python3 -I tools/bibliography.py --write`")
+            errs.append(
+                f"{path}: differs from the output of --write; run `python3 -I tools/bibliography.py --write`"
+            )
     return errs
 
 
@@ -180,7 +192,11 @@ def check_specs(reg: Register) -> list[str]:
 
 def short(work: dict) -> str:
     authors = [a.split(",")[0] for a in work.get("authors", [])]
-    who = authors[0] if len(authors) == 1 else (" and ".join(authors) if len(authors) == 2 else f"{authors[0]} et al.")
+    who = (
+        authors[0]
+        if len(authors) == 1
+        else (" and ".join(authors) if len(authors) == 2 else f"{authors[0]} et al.")
+    )
     return f"{who} ({work.get('year')})"
 
 
@@ -216,32 +232,55 @@ def sources_line(reg: Register, name: str) -> str:
     parts = [f"[method note]({URL}{entry['method']})"]
     for ref in entry.get("refs", []):
         parts.append(f"{short(reg.works[ref['work']])}, {ref['role']}, {state(ref, reg)}")
-    parts.append("complete" if reg.complete(name) else f"open gap: {reg.gaps.get(name, 'see docs/missing-citations.txt')}")
+    parts.append(
+        "complete"
+        if reg.complete(name)
+        else f"open gap: {reg.gaps.get(name, 'see docs/missing-citations.txt')}"
+    )
     return "; ".join(parts)
 
 
 def bib(reg: Register) -> str:
     out = ["% Written by tools/bibliography.py from works.toml. Do not edit by hand.\n"]
     for key, w in reg.works.items():
-        fields = [("author", " and ".join(w.get("authors", []))), ("title", w.get("title")), ("year", w.get("year")),
-                  ("journal" if w.get("kind") == "paper" else "booktitle" if False else "howpublished", w.get("container")),
-                  ("volume", w.get("volume")), ("number", w.get("issue")), ("pages", w.get("pages", "")),
-                  ("publisher", w.get("publisher")), ("edition", w.get("edition")), ("doi", w.get("doi")),
-                  ("url", w.get("url")), ("note", f"checked: {w.get('checked', 'no')}")]
+        fields = [
+            ("author", " and ".join(w.get("authors", []))),
+            ("title", w.get("title")),
+            ("year", w.get("year")),
+            (
+                "journal" if w.get("kind") == "paper" else "booktitle" if False else "howpublished",
+                w.get("container"),
+            ),
+            ("volume", w.get("volume")),
+            ("number", w.get("issue")),
+            ("pages", w.get("pages", "")),
+            ("publisher", w.get("publisher")),
+            ("edition", w.get("edition")),
+            ("doi", w.get("doi")),
+            ("url", w.get("url")),
+            ("note", f"checked: {w.get('checked', 'no')}"),
+        ]
         body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields if v not in (None, ""))
         out.append(f"@{BIB.get(w.get('kind'), 'misc')}{{{key},\n{body}\n}}\n")
     return "\n".join(out)
 
 
 def page(reg: Register) -> str:
-    out = ["# Sources and methods\n", "Written by `tools/bibliography.py`. Each work, the functions that use it, and whether anybody read it.\n"]
+    out = [
+        "# Sources and methods\n",
+        "Written by `tools/bibliography.py`. Each work, the functions that use it, and whether anybody read it.\n",
+    ]
     for key, w in reg.works.items():
-        out.append(f"## {key}\n\n{full(w)}\n\nPublication data checked: {w.get('checked', 'no')}.\n")
+        out.append(
+            f"## {key}\n\n{full(w)}\n\nPublication data checked: {w.get('checked', 'no')}.\n"
+        )
         used = []
         for name, e in sorted(reg.funcs.items()):
             for r in e.get("refs", []):
                 if r.get("work") == key:
-                    used.append(f"- `{name}`: {r['role']}, locator {r.get('locator')}, {state(r, reg)}")
+                    used.append(
+                        f"- `{name}`: {r['role']}, locator {r.get('locator')}, {state(r, reg)}"
+                    )
         out.append("\n".join(used) if used else "No function uses this work yet.")
         out.append("")
     return "\n".join(out) + "\n"
@@ -255,8 +294,14 @@ def doc_block(reg: Register, name: str) -> list[str]:
     else:
         lines.append(f"/// - Method note: <{URL}{entry['method']}>")
         for ref in entry.get("refs", []):
-            lines.append(f"/// - {full(reg.works[ref['work']])} ({ref['role']}; {state(ref, reg)}).")
-    status = "complete" if reg.complete(name) else f"open gap, {reg.gaps.get(name, 'see docs/missing-citations.txt')}"
+            lines.append(
+                f"/// - {full(reg.works[ref['work']])} ({ref['role']}; {state(ref, reg)})."
+            )
+    status = (
+        "complete"
+        if reg.complete(name)
+        else f"open gap, {reg.gaps.get(name, 'see docs/missing-citations.txt')}"
+    )
     lines.append(f"/// - Status: {status}.")
     return lines
 
@@ -298,7 +343,11 @@ def put_sources(reg: Register, text: str) -> str:
         body = re.sub(r"(?m)^\*\*Sources:\*\*.*\n\n?", "", body)
         if name in reg.public:
             first, _, rest = body.partition("\n\n")
-            body = f"{first}\n\n**Sources:** {sources_line(reg, name)}\n\n{rest}" if first.strip() else body
+            body = (
+                f"{first}\n\n**Sources:** {sources_line(reg, name)}\n\n{rest}"
+                if first.strip()
+                else body
+            )
         out += [head, body]
     return "".join(out)
 
@@ -306,12 +355,14 @@ def put_sources(reg: Register, text: str) -> str:
 def readme(reg: Register, text: str) -> str:
     total = len(reg.public)
     done = sum(1 for n in reg.public if reg.complete(n))
-    line = (f"Sources and methods: {done} of {total} public functions have a complete source or derivation; "
-            f"{total - done} are open gaps, listed in [docs/missing-citations.txt](docs/missing-citations.txt). "
-            f"Each work and what it supports: [docs/pages/bibliography.md](docs/pages/bibliography.md).")
+    line = (
+        f"Sources and methods: {done} of {total} public functions have a complete source or derivation; "
+        f"{total - done} are open gaps, listed in [docs/missing-citations.txt](docs/missing-citations.txt). "
+        f"Each work and what it supports: [docs/pages/bibliography.md](docs/pages/bibliography.md)."
+    )
     block = f"{START}\n{line}\n{END}"
     if START in text:
-        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, text, flags=re.S)
+        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, text, flags=re.DOTALL)
     return re.sub(r"(?m)^(## Sources\n)", lambda m: f"{m.group(1)}\n{block}\n", text, count=1)
 
 
