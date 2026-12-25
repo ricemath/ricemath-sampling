@@ -21,3 +21,4 @@ First read the failing test output, then fix docs/exports as needed.
 - 2026-12-25T11:25:10Z launcher: no commit for 60 s; 1188 s elapsed. Files changed so far: docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md.
 - 2026-12-25T11:26:10Z launcher: no commit for 60 s; 1249 s elapsed. Files changed so far: docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md.
 - 2026-12-25T11:27:11Z launcher: no commit for 60 s; 1309 s elapsed. Files changed so far: docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md.
+- 2026-12-25T11:28:12Z launcher: no commit for 60 s; 1370 s elapsed. Files changed so far: docs/worker-notes/demand-c1bc488ff7f94ba7a9268188e6f0dba2.md.
