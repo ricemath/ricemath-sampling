@@ -3,6 +3,7 @@ with Ricemath_Sampling.Uniform;
 --  Random directions on a circle, from src/directional.rs. Input checks run
 --  in the order of the arguments before any draw; each try draws two
 --  Uniform_Open words.
+
 generic
    type Real is digits <>;
    with package U is new Ricemath_Sampling.Uniform (Real);

@@ -29,8 +29,7 @@ is
       end;
    end Wrap;
 
-   function Small (K : Real; R : in out U.Random_Source'Class) return Result
-   is
+   function Small (K : Real; R : in out U.Random_Source'Class) return Result is
       A, B, X : Real;
    begin
       for Try in 1 .. Max_Tries loop
@@ -46,12 +45,11 @@ is
          0.0);
    end Small;
 
-   function Large (K : Real; R : in out U.Random_Source'Class) return Result
-   is
-      Q       : constant Real := 0.25 / (K * K);
-      R1      : constant Real := Ops.Sqrt (1.0 + Q);
-      S_Minus : constant Real := 0.5 / K + Q / (R1 + 1.0);
-      Ratio   : constant Real := Ops.Sqrt (S_Minus / (S_Minus + 2.0));
+   function Large (K : Real; R : in out U.Random_Source'Class) return Result is
+      Q             : constant Real := 0.25 / (K * K);
+      R1            : constant Real := Ops.Sqrt (1.0 + Q);
+      S_Minus       : constant Real := 0.5 / K + Q / (R1 + 1.0);
+      Ratio         : constant Real := Ops.Sqrt (S_Minus / (S_Minus + 2.0));
       A, B, X, H, Y : Real;
    begin
       for Try in 1 .. Max_Tries loop
