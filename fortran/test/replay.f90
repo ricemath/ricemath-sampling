@@ -6,14 +6,17 @@ program replay
   use ricemath_sampling
   use rm_test_source
   implicit none
-  character(len=*), parameter :: path = '../tests/fixtures/values.tsv'
+  character(len=1024) :: path, dir
   character(len=4096) :: line
   character(len=256) :: f(9)
   integer :: u, ios, rows, bad, errrows
   real(c_double), parameter :: eps = 2.0_c_double**(-52)
 
   rows = 0; bad = 0; errrows = 0
-  open (newunit=u, file=path, status='old', action='read', iostat=ios)
+  path = '../tests/fixtures/values.tsv'
+  call get_environment_variable('RICEMATH_FIXTURES', dir, status=ios)
+  if (ios == 0 .and. len_trim(dir) > 0) path = trim(dir) // '/values.tsv'
+  open (newunit=u, file=trim(path), status='old', action='read', iostat=ios)
   if (ios /= 0) error stop 'cannot open the fixture file (run from fortran/)'
   do
     read (u, '(a)', iostat=ios) line
@@ -57,7 +60,7 @@ contains
   integer(c_int64_t) function field(variant, tag)
     character(len=*), intent(in) :: variant
     character, intent(in) :: tag
-    integer :: a, b, st
+    integer :: a, b
     field = -1
     a = 1
     do while (a <= len_trim(variant))
@@ -65,8 +68,7 @@ contains
       if (b == 0) b = len_trim(variant) - a + 2
       if (b > 1) then
         if (variant(a:a) == tag) then
-          read (variant(a + 1:a + b - 2), *, iostat=st) field
-          if (st /= 0) field = -1
+          field = ubits(variant(a + 1:a + b - 2)) ! seeds up to 2^64 - 1 keep their bits
         end if
       end if
       a = a + b
