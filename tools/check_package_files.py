@@ -19,27 +19,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SECTIONS = {"bench": "benches", "test": "tests", "example": "examples"}
 
 
-def expected_paths(manifest: dict) -> list[str]:
-    """Return the file path that each named target of the manifest must have in the package."""
-    paths = []
-    for section, folder in SECTIONS.items():
-        for entry in manifest.get(section, []) or []:
-            name = entry.get("name")
-            if not name:
-                continue
-            if "path" in entry:
-                paths.append(entry["path"])
-            elif section == "example":
-                paths.append(f"examples/{name}.rs")
-                paths.append(f"examples/{name}/main.rs")
-            else:
-                paths.append(f"{folder}/{name}.rs")
-    return paths
-
-
-def missing(manifest: dict, listed: list[str]) -> list[str]:
-    """Return the targets whose file is not in the listed package files."""
-    packed = set(listed)
+def targets(manifest: dict) -> list[tuple[str, list[str]]]:
+    """Return (label, candidate paths) for each named target; any one candidate must be packed."""
     out = []
     for section, folder in SECTIONS.items():
         for entry in manifest.get(section, []) or []:
@@ -49,12 +30,21 @@ def missing(manifest: dict, listed: list[str]) -> list[str]:
             if "path" in entry:
                 candidates = [entry["path"]]
             elif section == "example":
-                candidates = [f"examples/{name}.rs", f"examples/{name}/main.rs"]
+                candidates = [f"{folder}/{name}.rs", f"{folder}/{name}/main.rs"]
             else:
                 candidates = [f"{folder}/{name}.rs"]
-            if not any(candidate in packed for candidate in candidates):
-                out.append(f"{section} {name}: {candidates[0]}")
+            out.append((f"{section} {name}", candidates))
     return out
+
+
+def missing(manifest: dict, listed: list[str]) -> list[str]:
+    """Return the targets whose file is not in the listed package files."""
+    packed = set(listed)
+    return [
+        f"{label}: {candidates[0]}"
+        for label, candidates in targets(manifest)
+        if not any(candidate in packed for candidate in candidates)
+    ]
 
 
 def packed_list() -> list[str]:
@@ -71,8 +61,7 @@ def packed_list() -> list[str]:
 
 
 def load_manifest() -> dict:
-    with open(ROOT / "Cargo.toml", "rb") as handle:
-        return tomllib.load(handle)
+    return tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
 
 
 def self_test() -> None:
@@ -94,11 +83,10 @@ def main() -> None:
         self_test()
         return
     manifest = load_manifest()
-    listed = packed_list()
-    lost = missing(manifest, listed)
+    lost = missing(manifest, packed_list())
     if lost:
         raise SystemExit("package: a target of Cargo.toml is not packed: " + "; ".join(lost))
-    print(f"package: {len(expected_paths(manifest))} named targets are packed")
+    print(f"package: {len(targets(manifest))} named targets are packed")
 
 
 if __name__ == "__main__":
