@@ -1,7 +1,7 @@
 //! Von Mises directions: input errors, range, mean of cos (route P, quadrature), chi-square
 //! with 20 equal-probability bins, variance for large k, and the acceptance rate.
 //!
-//! The reference mean of cos is `I1(k)/I0(k)` from `tests/data/von_mises.tsv` (mpmath, written
+//! The reference mean of cos is `I1(k)/I0(k)` from `tests/fixtures/von_mises.tsv` (mpmath, written
 //! by `tools/oracle/gen_von_mises.py`, which shares no code with the crate). The chi-square
 //! bin edges are from a quadrature of the density, also independent of the crate.
 #![cfg(test)]
@@ -15,7 +15,7 @@ use ricemath_sampling::{Error, RandomSource};
 use rng::SplitMix64;
 
 const N: usize = 200_000;
-const VON_MISES_REFERENCE: &str = include_str!("data/von_mises.tsv");
+const VON_MISES_REFERENCE: &str = include_str!("fixtures/von_mises.tsv");
 const PI: f64 = core::f64::consts::PI;
 
 /// Counts the words drawn, so that the acceptance rate is the number of samples over the
@@ -56,15 +56,15 @@ fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
     (grid, cum, total)
 }
 
-/// The reference mean of cos x (equals `I1(k)/I0(k)`) from `tests/data/von_mises.tsv`, which
+/// The reference mean of cos x (equals `I1(k)/I0(k)`) from `tests/fixtures/von_mises.tsv`, which
 /// the mpmath generator `tools/oracle/gen_von_mises.py` wrote at 50 digits.
 fn mean_cos(k: f64) -> f64 {
     VON_MISES_REFERENCE
         .lines()
         .filter(|l| !l.starts_with('#'))
-        .skip(1)
         .find_map(|l| {
             let mut cols = l.split('\t');
+            cols.next()?;
             let kk: f64 = cols.next()?.parse().ok()?;
             let mean: f64 = cols.next()?.parse().ok()?;
             (kk == k).then_some(mean)

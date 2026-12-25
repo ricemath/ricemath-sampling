@@ -45,7 +45,7 @@ seed for the acceptance rate:
 
 ## Reference values
 
-The mean of cos x is checked against `I1(k)/I0(k)` from `tests/data/von_mises.tsv`, written at 50
+The mean of cos x is checked against `I1(k)/I0(k)` from `tests/fixtures/von_mises.tsv`, written at 50
 digits by the mpmath generator `tools/oracle/gen_von_mises.py` (route O; it shares no code with the
 crate). The table is in `tests/data/`, not `tests/fixtures/`: `tools/check_fixtures.py` requires every
 file there to carry the `gen_fixtures.py` header, so it is not listed in `tests/fixtures/MANIFEST`. The
