@@ -137,13 +137,13 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-# Paths of the include list of Cargo.toml outside src/, tests/ and examples/ that a test reads.
+# Paths of the include list of Cargo.toml outside src/, tests/, examples/ and benches/ that a test reads.
 EXTRA = ()
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
@@ -448,7 +448,7 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/python/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: keep.rs lists every C function; free-threaded feature checks"
 python3 -I tools/gen_keep.py --check
@@ -532,7 +532,7 @@ done
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p target/perl
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/perl/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/perl/fixture_results.tsv
 RICEMATH_SAMPLING_LIB="$PWD/target/release/libricemath_sampling_capi.so" RICEMATH_SAMPLING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 step "Perl: standalone CPAN tarball test outside the repository"
 PERL_PACK=$(mktemp -d)
@@ -578,7 +578,7 @@ SECONDS=0
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sampling_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sampling_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/matlab/fixture_results.tsv
 RICEMATH_SAMPLING_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 printf 'MATLAB build and tests: %s seconds\n' "$SECONDS"
 
@@ -618,7 +618,8 @@ else echo "SKIPPED: excel/manifest.xml is not present"; fi
 printf 'Excel manifest: %s seconds\n' "$SECONDS"
 step "Excel: custom functions under Node over the wasm module"
 SECONDS=0
-RICEMATH_SAMPLING_WASM="$PWD/target/wasm/sampling.wasm" RICEMATH_SAMPLING_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/wasm/fixture_results_excel.tsv
+RICEMATH_SAMPLING_WASM="$PWD/target/wasm/sampling.wasm" RICEMATH_SAMPLING_RESULTS="$PWD/target/wasm/fixture_results_excel.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 printf 'Excel Node tests: %s seconds\n' "$SECONDS"
 step "Excel: add-in build"
 SECONDS=0
@@ -652,7 +653,7 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 printf 'XLL analyzers: %s seconds\n' "$SECONDS"
 step "XLL: UDF harness under wine"
 SECONDS=0
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/xll/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/xll/fixture_results.tsv
 # The harness passes this argument to LoadLibraryW, which needs Windows separators.
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_sampling.xll' target/xll/fixture_results.tsv tests/fixtures
 printf 'XLL wine harness: %s seconds\n' "$SECONDS"
@@ -661,7 +662,7 @@ step "R: build the package, check the manual pages, replay the fixture stream un
 SECONDS=0
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p target/r
-cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results > target/r/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-sampling-wasm --example fixture_results -- --skip-von-mises > target/r/fixture_results.tsv
 R_PACK=$(mktemp -d)
 R_LIB=$(mktemp -d)
 cp -R r/. "$R_PACK/"

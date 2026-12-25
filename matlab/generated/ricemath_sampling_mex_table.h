@@ -375,6 +375,22 @@ static int32_t rmx_uniform_open(const rmx_arg *a, rm_sampling_next_u64 nx, void 
     (void)ctx;
     return rm_sampling_uniform_open((uint64_t)a[0].u, (double *)out, dt);
 }
+static int32_t rmx_von_mises_f32(const rmx_arg *a, rm_sampling_next_u64 nx, void *ctx,
+    void *out, rm_sampling_error_detail *dt)
+{
+    (void)a;
+    (void)nx;
+    (void)ctx;
+    return rm_sampling_von_mises_f32((float)a[0].r, (float)a[1].r, nx, ctx, (float *)out, dt);
+}
+static int32_t rmx_von_mises(const rmx_arg *a, rm_sampling_next_u64 nx, void *ctx,
+    void *out, rm_sampling_error_detail *dt)
+{
+    (void)a;
+    (void)nx;
+    (void)ctx;
+    return rm_sampling_von_mises(a[0].r, a[1].r, nx, ctx, (double *)out, dt);
+}
 static int32_t rmx_weibull_f32(const rmx_arg *a, rm_sampling_next_u64 nx, void *ctx,
     void *out, rm_sampling_error_detail *dt)
 {
@@ -417,6 +433,7 @@ static const rmx_entry rmx_table[] = {
     {"uniform_below", "u", rmx_uniform_below, NULL, 1, 'u'},
     {"uniform_fine", "", rmx_uniform_fine, rmx_uniform_fine_f32, 0, 'r'},
     {"uniform_open", "u", rmx_uniform_open, rmx_uniform_open_f32, 1, 'r'},
+    {"von_mises", "rr", rmx_von_mises, rmx_von_mises_f32, 2, 'r'},
     {"weibull", "rr", rmx_weibull, rmx_weibull_f32, 2, 'r'}
 };
-#define RMX_COUNT 26
+#define RMX_COUNT 27

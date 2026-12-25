@@ -162,7 +162,7 @@ The fixed-word callback in these examples only makes the printed results repeata
 The library stores no state. Concurrent calls need separate source state, buffers and details.
 A callback must return normally across the C boundary.
 
-[standard_normal](#standard_normal) | [normal](#normal) | [normal_tail](#normal_tail) | [exponential](#exponential) | [weibull](#weibull) | [gumbel](#gumbel) | [logistic](#logistic) | [cauchy](#cauchy) | [pareto](#pareto) | [gamma](#gamma) | [beta](#beta) | [chi_squared](#chi_squared) | [student_t](#student_t) | [uniform_fine](#uniform_fine) | [uniform_open](#uniform_open) | [bernoulli](#bernoulli) | [geometric](#geometric) | [bernoulli_ratio](#bernoulli_ratio) | [uniform_below](#uniform_below) | [shuffle](#shuffle) | [choose_sorted](#choose_sorted) | [reservoir_offer](#reservoir_offer) | [weighted_reservoir_offer](#weighted_reservoir_offer) | [alias_build](#alias_build) | [alias_sample](#alias_sample) | [stratified](#stratified) | [latin_hypercube](#latin_hypercube) | [alias_weights_from_float](#alias_weights_from_float) | [alias_build_float](#alias_build_float) | [poisson](#poisson) | [binomial](#binomial) | [hypergeometric](#hypergeometric) | [multinomial](#multinomial) | [dirichlet](#dirichlet) | [fisher_f](#fisher_f) | [normal_truncated](#normal_truncated) | [normal_between](#normal_between) | [cholesky_lower](#cholesky_lower) | [multivariate_normal](#multivariate_normal) | [unit_sphere](#unit_sphere) | [unit_ball](#unit_ball) | [latin_hypercube_centered](#latin_hypercube_centered) | [jittered_grid](#jittered_grid) | [reservoir_skip_start](#reservoir_skip_start) | [reservoir_skip_next](#reservoir_skip_next)
+[standard_normal](#standard_normal) | [normal](#normal) | [normal_tail](#normal_tail) | [exponential](#exponential) | [weibull](#weibull) | [gumbel](#gumbel) | [logistic](#logistic) | [cauchy](#cauchy) | [pareto](#pareto) | [gamma](#gamma) | [beta](#beta) | [chi_squared](#chi_squared) | [student_t](#student_t) | [uniform_fine](#uniform_fine) | [uniform_open](#uniform_open) | [bernoulli](#bernoulli) | [geometric](#geometric) | [bernoulli_ratio](#bernoulli_ratio) | [uniform_below](#uniform_below) | [shuffle](#shuffle) | [choose_sorted](#choose_sorted) | [reservoir_offer](#reservoir_offer) | [weighted_reservoir_offer](#weighted_reservoir_offer) | [alias_build](#alias_build) | [alias_sample](#alias_sample) | [stratified](#stratified) | [latin_hypercube](#latin_hypercube) | [alias_weights_from_float](#alias_weights_from_float) | [alias_build_float](#alias_build_float) | [poisson](#poisson) | [binomial](#binomial) | [hypergeometric](#hypergeometric) | [multinomial](#multinomial) | [dirichlet](#dirichlet) | [fisher_f](#fisher_f) | [normal_truncated](#normal_truncated) | [normal_between](#normal_between) | [cholesky_lower](#cholesky_lower) | [multivariate_normal](#multivariate_normal) | [unit_sphere](#unit_sphere) | [unit_ball](#unit_ball) | [latin_hypercube_centered](#latin_hypercube_centered) | [jittered_grid](#jittered_grid) | [reservoir_skip_start](#reservoir_skip_start) | [reservoir_skip_next](#reservoir_skip_next) | [von_mises](#von_mises)
 
 [rm_sampling_error_kind](#rm_sampling_error_kind) | [rm_sampling_error_kind_name](#rm_sampling_error_kind_name) | [rm_sampling_version](#rm_sampling_version) | [rm_sampling_latin_hypercube_centred](#rm_sampling_latin_hypercube_centred)
 
@@ -3208,6 +3208,70 @@ slot=1
 ```
 
 **Method:** Uses Algorithm L: a geometric skip, a uniform slot and a multiplicative weight update.
+
+### `von_mises`
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose.
+
+**Call:**
+
+```c
+int32_t rm_sampling_von_mises(double location, double concentration, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_von_mises_f32(float location, float concentration, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | `double` | radians | The most likely angle. | finite. |
+| `concentration` | `double` | none | How strongly the angles cluster around the location. 0 gives no preferred side. | finite, from 0 to 1e15. |
+| `next_u64` | `rm_sampling_next_u64` | none | Required callback; returns 64 uniform random bits. | See the stated range and function limits. |
+| `ctx` | `void *` | none | Your source state; may be null if the callback accepts it. | See the stated range and function limits. |
+| `out` | `double *` | none | Caller-owned output; required. | See the stated range and function limits. |
+| `detail` | `rm_sampling_error_detail *` | none | Optional output; caller-owned error record, or null. | See the stated range and function limits. |
+
+**Result:** `int32_t` status: 0 for success; otherwise an error code. An angle in `(-pi, pi]`. Unit: radians.
+
+**Errors:** `null_pointer` (4): supply each required pointer and callback. `panic` (5) or `unknown_error` (6): report the failure. `invalid_input` (1): `location` is not finite, or `concentration` is not finite, is negative or is above 1e15; `out` is not changed. `no_convergence` (3): the try limit was reached. Check the random source.
+
+**Example:**
+
+```c
+#include <inttypes.h>
+#include <stdio.h>
+#include "ricemath_sampling.h"
+static uint64_t next_word(void *ctx) {
+    static const uint64_t words[] = {
+        UINT64_C(0x9e3779b97f4a7c15), UINT64_C(0xbf58476d1ce4e5b9),
+        UINT64_C(0x94d049bb133111eb)
+    };
+    size_t *index = ctx;
+    uint64_t word = words[*index % 3];
+    *index += 1;
+    return word;
+}
+int main(void) {
+    size_t index = 0;
+    rm_sampling_error_detail detail;
+    double out = 0;
+    int32_t status = rm_sampling_von_mises(0, 2, next_word, &index, &out, &detail);
+    printf("status=%" PRId32 "\n", status);
+    if (status != 0) {
+        printf("%s %s\n", detail.field, detail.reason);
+        return 1;
+    }
+    printf("out=%.17g\n", out);
+    return 0;
+}
+```
+
+```text
+status=0
+out=0.27115868330234211
+```
+
+**Method:** Rejection from a wrapped Cauchy curve for a concentration of 0.001 or more, and a uniform proposal below. Each try draws two words.
 
 ### `rm_sampling_error_kind`
 

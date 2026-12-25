@@ -1049,6 +1049,8 @@ All methods are static members of `RiceMath.Sampling.Sampling`. The `float` form
 
 - `rm_sampling_error_kind`: C# gives the error kind as the enum `ErrorKind` and never gives a status code as a number.
 - `rm_sampling_error_kind_name`: C# gives the error kind with the enum `ErrorKind`; no status code reaches your program.
+- `rm_sampling_von_mises`: the C# method `VonMises` is not written yet; it is planned in a later row, and the C library has the function now.
+- `rm_sampling_von_mises_f32`: the C# method `VonMises` is not written yet; it is planned in a later row, and the C library has the function now.
 - `rm_sampling_version`: C# gives the version as the property `Sampling.Version`, not as a method.
 
 The batch functions `uniform_open_batch`, `stratified_batch` and `batch_kernel` are in the Rust library only.

@@ -122,6 +122,7 @@ C names omit `rm_sampling_`; `/ _f32` denotes both precisions. MATLAB arguments 
 | [`uniform_below`](#uniform_below) | `uniform_below` | `n, words` | out (uint64) |
 | [`uniform_fine`](#uniform_fine) | `uniform_fine / _f32` | `words, [precision]` | out (real) |
 | [`uniform_open`](#uniform_open) | `uniform_open / _f32` | `bits, [precision]` | out (real) |
+| [`von_mises`](#von_mises) | `von_mises / _f32` | `location, concentration, words` | out (real) |
 | [`weibull`](#weibull) | `weibull / _f32` | `shape, scale, words` | out (real) |
 | [`weighted_reservoir_offer`](#weighted_reservoir_offer) | `weighted_reservoir_offer / _f32` | `items, keys, len, item, weight, words` | items (uint64), keys (real), len (uint64) |
 | `alias_build_float` | `alias_build_float / _f32` | `weights` | scaled (uint64), threshold (uint64), alias (uint64), out (uint64 total) |
@@ -968,6 +969,25 @@ disp(strtrim(sprintf('%.12g ', out(:))));
 ```
 
 - **Method:** Turns the bits into a fraction with exact spacing.
+
+### `von_mises`
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
+
+- **Call:** `out = ricemath.sampling.von_mises(location, concentration, words)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `location` | double scalar | radians | most likely angle | finite |
+| `concentration` | double scalar | dimensionless | how strongly angles cluster | from 0 to `1e15` |
+| `words` | uint64 vector | dimensionless | random words, used from the start in draw order | at least as many as the method needs; else `ricemath:sampling:words` |
+
+- **Result:** out (real), an angle in radians in `(-pi, pi]`. Pass a `single` argument to select single precision.
+- **Errors:**
+- `ricemath:sampling:invalid_input`: `location` is not finite, or `concentration` is not finite, is negative or is above `1e15`. Correct the argument.
+- `ricemath:sampling:words`: the `words` vector is empty, invalid or too short. Give more `uint64` words.
+- **Method:** Rejection from a wrapped Cauchy curve; a uniform angle for a very small concentration.
 
 ### `weibull`
 

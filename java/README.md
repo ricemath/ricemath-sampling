@@ -1002,6 +1002,8 @@ static void unitSphere(float[] out, RandomSource source);
 - `rm_sampling_error_kind_name`: Java gives the name of the error kind with `ErrorKind.name()`; no status code reaches your program.
 - `rm_sampling_latin_hypercube_centred`: this is a deprecated spelling of `latinHypercubeCentered`; use that method.
 - `rm_sampling_latin_hypercube_centred_f32`: this is a deprecated spelling of `latinHypercubeCentered`; use that method with `float` arguments.
+- `rm_sampling_von_mises`: the Java method `vonMises` is not written yet; it is planned in a later row, and the C library has the function now.
+- `rm_sampling_von_mises_f32`: the Java method `vonMises` is not written yet; it is planned in a later row, and the C library has the function now.
 
 The batch functions `uniform_open_batch`, `stratified_batch` and `batch_kernel` are in the Rust library only.
 
