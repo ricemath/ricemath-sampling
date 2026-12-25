@@ -137,13 +137,13 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-# Paths of the include list of Cargo.toml outside src/, tests/ and examples/ that a test reads.
+# Paths of the include list of Cargo.toml outside src/, tests/, examples/ and benches/ that a test reads.
 EXTRA = ()
 FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
