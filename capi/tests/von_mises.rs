@@ -19,12 +19,18 @@ fn reference(k: f64) -> f64 {
         .filter(|l| !l.starts_with('#'))
         .find_map(|l| {
             let c: Vec<&str> = l.split('\t').collect();
-            (c[0] == "von_mises" && c[1].parse::<f64>().ok()? == k).then(|| c[2].parse().unwrap())
+            (c[0] == "von_mises" && (c[1].parse::<f64>().ok()? - k).abs() < 1e-12)
+                .then(|| c[2].parse().unwrap())
         })
         .expect("reference row")
 }
 
 #[test]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "the f32 call needs a narrowed k; one unsafe block holds both exports"
+)]
 fn mean_cos_matches_reference_f64_and_f32() {
     let n = 40_000_u32;
     for k in [0.3_f64, 1.0, 5.0, 20.0] {
@@ -41,7 +47,7 @@ fn mean_cos_matches_reference_f64_and_f32() {
                             k as f32,
                             Some(splitmix),
                             ptr::from_mut(&mut state).cast(),
-                            &mut b,
+                            &raw mut b,
                             ptr::null_mut(),
                         )
                     } else {
@@ -50,7 +56,7 @@ fn mean_cos_matches_reference_f64_and_f32() {
                             k,
                             Some(splitmix),
                             ptr::from_mut(&mut state).cast(),
-                            &mut a,
+                            &raw mut a,
                             ptr::null_mut(),
                         )
                     }
@@ -82,7 +88,7 @@ fn invalid_input_gives_code_and_leaves_output() {
             -1.0,
             Some(splitmix),
             ptr::from_mut(&mut state).cast(),
-            &mut out,
+            &raw mut out,
             ptr::null_mut(),
         )
     };
@@ -96,7 +102,7 @@ fn invalid_input_gives_code_and_leaves_output() {
             1.0,
             Some(splitmix),
             ptr::from_mut(&mut state).cast(),
-            &mut out32,
+            &raw mut out32,
             ptr::null_mut(),
         )
     };
