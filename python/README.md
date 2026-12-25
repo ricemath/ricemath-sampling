@@ -14,6 +14,12 @@ pip install pyrmathsampling
 
 The package needs Python 3.11 or later. Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x86_64). A wheel has no runtime dependency.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 and later) | wheel | on PyPI |
+| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python (3.14t) | wheel without abi3 | built in the workflow, not on PyPI yet |
+
 Import the package in your program:
 
 ```python

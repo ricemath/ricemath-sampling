@@ -7,6 +7,7 @@
 
 mod buffer;
 mod inversion;
+mod keep;
 mod source;
 mod uniform;
 
@@ -175,8 +176,8 @@ fn raise_core(py: Python<'_>, kind: u8, named: bool) -> PyResult<()> {
 
 /// The module: `SamplingError`, the six kind classes, `ERRORS` (kinds 1 to 6, as `_errors.py`)
 /// and the two test helpers.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let all = classes(module.py())?;
     module.add("SamplingError", all.get_item(0)?)?;

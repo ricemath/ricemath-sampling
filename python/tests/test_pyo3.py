@@ -94,7 +94,11 @@ def test_pyo3_package_manifest() -> None:
     assert (PACKAGE / dependencies["ricemath-sampling"]["path"]).resolve() == ROOT
     pyo3 = dependencies["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    features = manifest["features"]
+    assert features["default"] == ["abi3"]
+    assert features["abi3"] == ["pyo3/abi3-py311"]
+    assert features["free-threaded"] == []
     assert manifest["lints"] == {"workspace": True}
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert (PACKAGE / "Cargo.lock").is_file()
