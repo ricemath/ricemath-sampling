@@ -6,6 +6,7 @@
 //! module, one Rust module each, with the names and parameter names of the ctypes package.
 
 mod buffer;
+mod directional;
 mod inversion;
 mod keep;
 mod source;
@@ -189,5 +190,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(raise_core, module)?)?;
     uniform::register(module)?;
     inversion::register(module)?;
+    directional::register(module)?;
     Ok(())
 }
