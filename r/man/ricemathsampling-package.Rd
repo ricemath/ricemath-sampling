@@ -17,6 +17,7 @@
 \alias{rm_logistic}
 \alias{rm_cauchy}
 \alias{rm_pareto}
+\alias{rm_von_mises}
 \alias{rm_gamma}
 \alias{rm_beta}
 \alias{rm_chi_squared}

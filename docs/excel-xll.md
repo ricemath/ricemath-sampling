@@ -56,6 +56,7 @@ parameters must meet the [C API domains](c-api.md#names-and-arguments).
 | `SAMPLING.LOGISTIC` | location, scale: Q; rng: R; result: Q | `rm_sampling_logistic` |
 | `SAMPLING.CAUCHY` | location, scale: Q; rng: R; result: Q | `rm_sampling_cauchy` |
 | `SAMPLING.PARETO` | shape: dimensionless; scale: Q; rng: R; result: Q | `rm_sampling_pareto` |
+| `SAMPLING.VON_MISES` | location: angle in radians; concentration: dimensionless, 0 to 1e15; rng: R; result: angle in radians in (-pi, pi] | `rm_sampling_von_mises` |
 | `SAMPLING.STANDARD_NORMAL` | rng; all dimensionless; rng: R | `rm_sampling_standard_normal` |
 | `SAMPLING.NORMAL` | mean, standard_deviation: Q; rng: R; result: Q | `rm_sampling_normal` |
 | `SAMPLING.NORMAL_TAIL` | a, rng; all dimensionless; rng: R | `rm_sampling_normal_tail` |
@@ -170,7 +171,7 @@ with `--platform=win64 --enable=warning,style,performance,portability`,
 Exceptions use `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
 
-The Wine harness checks all 44 registrations, valid and invalid UDF calls, and
+The Wine harness checks all 45 registrations, valid and invalid UDF calls, and
 fixture replay against C API results. The replay reports integer rows that
 cannot be represented exactly within the adapter's input limits. The document
 check in `excel-xll/tests/docs.c` checks that the table names every registered
@@ -203,3 +204,15 @@ The harness prints three modules and one error; numeric formatting uses
 =SAMPLING.BERNOULLI(0.75,A1:D1) | 1
 =SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
 ```
+
+## SAMPLING.VON_MISES
+
+`=SAMPLING.VON_MISES(location, concentration, rng)` gives a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+
+- `location`: any finite number, in radians.
+- `concentration`: from 0 to 1e15, no unit.
+- `rng`: a range of random words, as for the other functions.
+- Result: an angle above -pi and at most pi.
+- Errors: a bad `location` or `concentration` gives `#NUM!`. A range with too few words gives `#VALUE!`. The single-precision form of the C library is not offered in Excel, as for the other functions.
+
+Example: `=SAMPLING.VON_MISES(0, -1, A1:D1)` gives `#NUM!`.

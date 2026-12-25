@@ -252,6 +252,35 @@ Each section shows the Fortran function and the plain words of the function. The
 
 **Method:** Turns a uniform number into a value with the inverse of the cumulative chance.
 
+### `von_mises`
+
+**Fortran function:** `rm_sampling_von_mises` (single precision: `rm_sampling_von_mises_f32`).
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+
+**Inputs:**
+
+- `location` (radians): the most likely angle. Allowed: any finite number.
+- `concentration` (no unit): how tight the angles are. Allowed: from 0 to 1e15. 0 gives an angle with no preferred side.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** An angle in radians, above -pi and at most pi.
+
+**It fails when:** `location` is not finite, or `concentration` is below 0, not finite or above 1e15. The function returns the code `invalid_input`, and `out` keeps its value. The `detail` argument names the input.
+
+**Example:**
+
+```fortran
+code = rm_sampling_von_mises(0.0_c_double, 2.0_c_double, source, c_null_ptr, x)
+print '(a,l1)', 'in range: ', code == 0 .and. x > -3.2_c_double .and. x <= 3.2_c_double
+```
+
+Output:
+
+```text
+in range: T
+```
+
 ### `exponential`
 
 **Fortran function:** `rm_sampling_exponential` (single precision: `rm_sampling_exponential_f32` where the module has it).

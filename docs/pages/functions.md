@@ -462,6 +462,8 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **How it fits:** It uses the uniform helpers of [uniform_open](#uniform_open) and the random source you give.
 
+**Other languages (R, Fortran, COBOL, Excel):** R has `rm_von_mises(location, concentration, rng, single = FALSE)`; the plain call gives an angle in radians and a bad input raises an error of class `ricemath_error`. Fortran has `rm_sampling_von_mises` and `rm_sampling_von_mises_f32`; a bad input returns the code `invalid_input`. COBOL calls `rm_sampling_von_mises` and `rm_sampling_von_mises_f32` through the C library; a bad input returns a status of the kind `InvalidInput`. The Excel add-in has `=SAMPLING.VON_MISES(location, concentration, rng)`; a bad input gives `#NUM!`. The Excel add-in has no single-precision form, as for every other function. See `r/README.md`, `fortran/README.md`, `cobol/README.md` and `docs/excel-xll.md`.
+
 ## Gamma family
 
 ### `gamma`

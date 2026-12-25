@@ -241,6 +241,36 @@ A wrong R type, such as text where a number is needed, also gives an R error.
 
 **It fails when:** An input is outside its range, or the result is too large for the number type, or the random source is bad.
 
+### von_mises
+
+`rm_von_mises(location, concentration, rng, single = FALSE)`
+
+**In plain words:** Gives you a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+
+**Inputs:**
+
+- `location` (radians): the most likely angle. Allowed: any finite number.
+- `concentration` (no unit): how tight the angles are. Allowed: from 0 to 1e15. 0 gives an angle with no preferred side.
+- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+**Result:** An angle in radians, above -pi and at most pi.
+
+**It fails when:** `location` is not finite, or `concentration` is below 0, not finite or above 1e15. R raises an error of class `ricemath_error`. Its `field` says which input is wrong. A random source with no word left gives a plain R error.
+
+**Example:**
+
+```r
+rng <- rm_rng_splitmix(7)
+x <- rm_von_mises(0, 2, rng)
+print(x > -pi && x <= pi)
+```
+
+Output:
+
+```text
+[1] TRUE
+```
+
 ## Normal and related numbers
 
 ### standard_normal

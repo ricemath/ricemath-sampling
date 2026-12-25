@@ -26,6 +26,8 @@ module ricemath_sampling
   public :: rm_sampling_logistic_f32
   public :: rm_sampling_cauchy
   public :: rm_sampling_cauchy_f32
+  public :: rm_sampling_von_mises
+  public :: rm_sampling_von_mises_f32
   public :: rm_sampling_pareto
   public :: rm_sampling_pareto_f32
   public :: rm_sampling_gamma
@@ -281,6 +283,28 @@ module ricemath_sampling
       type(rm_sampling_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: rm_sampling_cauchy_f32
     end function rm_sampling_cauchy_f32
+
+    function rm_sampling_von_mises(location, concentration, next_u64, ctx, out, detail) bind(C, name="rm_sampling_von_mises")
+      import
+      real(c_double), value :: location
+      real(c_double), value :: concentration
+      type(c_funptr), value :: next_u64
+      type(c_ptr), value :: ctx
+      real(c_double), intent(inout) :: out
+      type(rm_sampling_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: rm_sampling_von_mises
+    end function rm_sampling_von_mises
+
+    function rm_sampling_von_mises_f32(location, concentration, next_u64, ctx, out, detail) bind(C, name="rm_sampling_von_mises_f32")
+      import
+      real(c_float), value :: location
+      real(c_float), value :: concentration
+      type(c_funptr), value :: next_u64
+      type(c_ptr), value :: ctx
+      real(c_float), intent(inout) :: out
+      type(rm_sampling_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: rm_sampling_von_mises_f32
+    end function rm_sampling_von_mises_f32
 
     function rm_sampling_pareto(shape, scale, next_u64, ctx, out, detail) bind(C, name="rm_sampling_pareto")
       import

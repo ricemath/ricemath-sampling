@@ -302,6 +302,7 @@ static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
         case 38: code = rm_sampling_jittered_grid((uint32_t)u[0],u[1],p[2],n[2],next_word,NULL,NULL); value = out; layout = "2"; break; case 39: code = rm_sampling_choose_sorted(u[0],p[1],n[1],next_word,NULL,NULL); value = out; layout = "1"; break;
         case 40: code = rm_sampling_reservoir_offer(p[0],n[0],&u[1],u[2],next_word,NULL,NULL); value = out; layout = "01"; break; case 41: code = rm_sampling_reservoir_skip_start(u[0],&out,next_word,NULL,NULL); value = out; layout = "v"; break;
         case 42: d[1] = 0.5; u[1] = 0; a[1].number = 0.5; code = rm_sampling_reservoir_skip_next(u[0],&d[1],&ui,&slot,next_word,NULL,NULL); value = (double)ui; layout = "w1vt"; break; case 43: d[2] = 0; u[2] = 0; a[2].number = 0; code = rm_sampling_weighted_reservoir_offer(p[0],n[0],p[1],n[1],&u[2],u[3],d[4],next_word,NULL,NULL); value = out; layout = "012"; break;
+        case 45: code = rm_sampling_von_mises(d[0],d[1],next_word,NULL,&out,NULL); value = out; layout = "v"; break;
         default: ++failures; break;
         }
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", (procedures[fn] + 4)); FARPROC proc = GetProcAddress(dll, symbol);
@@ -310,13 +311,27 @@ static void test_new_udfs(HMODULE dll) { struct replay_arg a[7] = {0};
         compare_valid(replay_call(fn, proc, a), layout, shape, d, u, fd, fi, fj, value, slot);
     }
 }
-static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","latin_hypercube_centered","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer"};
+static int check_scope(HMODULE dll) { static const char *const required[] = {"uniform_open","uniform_fine","uniform_below","alias_build","alias_sample","alias_weights_from_float","alias_build_float","exponential","weibull","gumbel","logistic","cauchy","pareto","standard_normal","normal","normal_tail","normal_truncated","normal_between","cholesky_lower","multivariate_normal","unit_sphere","unit_ball","gamma","beta","chi_squared","student_t","dirichlet","fisher_f","poisson","binomial","bernoulli","bernoulli_ratio","geometric","hypergeometric","multinomial","stratified","latin_hypercube","latin_hypercube_centred","latin_hypercube_centered","jittered_grid","choose_sorted","reservoir_offer","reservoir_skip_start","reservoir_skip_next","weighted_reservoir_offer","von_mises"};
     int missing = 0;
     for (size_t i = 0; i < sizeof required / sizeof required[0]; ++i) {
         size_t row = 0; while (row < sizeof procedures / sizeof procedures[0] && strcmp(required[i], (procedures[row] + 4)) != 0) { ++row; }
         char symbol[128]; (void)snprintf(symbol, sizeof symbol, "xll_%s", required[i]);
         if (row == sizeof procedures / sizeof procedures[0] || GetProcAddress(dll, symbol) == NULL) { (void)fprintf(stderr, "missing rm_sampling_%s UDF row/export\n", required[i]); ++missing; }
     } return missing;
+}
+/* Given the von Mises UDF, when its inputs are bad or its words are used up, then Excel gets an error value. */
+typedef XLOPER12 * (WINAPI *angle)(double, double, XLOPER12 *);
+static void test_von_mises(HMODULE dll) {
+    angle von_mises; load((void *)&von_mises, sizeof von_mises, dll, "xll_von_mises");
+    uint64_t word = UINT64_C(1) << 52;
+    XLOPER12 cells[4096]; for (size_t i = 0; i < 4096; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; memcpy(&cells[i].val.num, &word, sizeof word); }
+    XLOPER12 rng = {.val.array = {cells, 1, 4096}, .xltype = xltypeMulti};
+    XLOPER12 none = {.val.array = {cells, 0, 0}, .xltype = xltypeMulti};
+    check_error(von_mises(0, -1, &rng), xlerrNum);
+    check_error(von_mises(0, 1e16, &rng), xlerrNum);
+    check_error(von_mises(1, 1, &none), xlerrValue);
+    const XLOPER12 *good = von_mises(0, 1, &rng);
+    if (good == NULL || good->xltype != xltypeNum || !(good->val.num > -3.1415926535898 && good->val.num <= 3.1415926535898)) { ++failures; }
 }
 #include "docs_part.h"
 int main(int argc, char **argv) {
@@ -331,9 +346,10 @@ int main(int argc, char **argv) {
     if (check_scope(dll) != 0) { (void)FreeLibrary(dll); return 1; }
     test_udfs(dll);
     test_new_udfs(dll);
+    test_von_mises(dll);
     failures += test_docs(dll);
     failures += replay(dll, argc > 2 ? argv[2] : NULL);
     if (FreeLibrary(dll) == 0) { ++failures; }
-    (void)printf("XLL: 44 registrations and UDF valid/invalid checks: %d failures\n", failures);
+    (void)printf("XLL: 45 registrations and UDF valid/invalid checks: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
