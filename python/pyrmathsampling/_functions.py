@@ -99,6 +99,7 @@ FUNCTIONS = {
     "standard_normal": "rng",
     "normal": "mean standard_deviation rng",
     "normal_tail": "a rng",
+    "von_mises": "location concentration rng",
     "normal_truncated": "lower upper rng",
     "normal_between": "mean std_dev lower upper rng",
     "cholesky_lower": "covariance n lower",
