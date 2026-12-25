@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: directional
+module: directional
+status: implemented
+row: SAMPLING-VON-MISES-RS
+functions: [von_mises]
+signatures: |
+  pub fn von_mises<T: Float, R: RandomSource>(location: T, concentration: T, rng: &mut R) -> Result<T, Error>
+summary: "von Mises directions on a circle: wrapped Cauchy rejection for concentration >= 1e-3, uniform proposal below; two words per try"
+fixture: none
+formula: "density exp(k cos(x - location)) / (2 pi I0(k)) on (-pi, pi]; see src/directional.rs for the proposal, the acceptance y exp(1 - y) and the uniform proposal for small k"
+range_note: "location finite (InvalidInput); concentration finite, >= 0, at most 1e15 (InvalidInput); a try limit of 10000 gives NoConvergence"
+citations:
+  - source: "Best, D. J. and Fisher, N. I. (1979), rejection sampling from a wrapped Cauchy curve (the idea only); the steps used here were derived for this task from the equations of the task text"
+    locator: "missing"
+    read: via
+    via: "task text SAMPLING-VON-MISES-RS (the equations are in the task text; no other source was read)"
+validation:
+  - route: O
+    what: "not done in this task: an mpmath generator was not written (see docs/expansion/von-mises.md)"
+    test: none
+  - route: X
+    what: "not done in this task (no scipy reference was written)"
+    test: none
+  - route: P
+    what: "mean of cos against the quadrature value of I1(k)/I0(k) within 5 standard errors (k = 0, 0.3, 1, 5, 20); chi-square with 20 equal bins for k = 0.1, 1, 10, 1000; variance times k near 1 for k = 100, 1000; range and wrapping; the same seed gives the same bits"
+    test: tests/directional.rs
+types: [f32, f64]

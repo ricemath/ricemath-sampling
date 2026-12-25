@@ -456,7 +456,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **Method:** Rejection from a wrapped Cauchy curve for `concentration` 0.001 or more; a uniform angle for smaller values. Each try draws two words. See `docs/expansion/von-mises.md`.
 
-**Example:** `let angle = von_mises(0.0_f64, 2.0, &mut rng)?;` gives an angle with mean cosine near `I1(2)/I0(2)`, about 0.70.
+**Example:** `let angle = von_mises(0.0_f64, 2.0, &mut rng)?;` gives an angle whose mean cosine is `I1(2)/I0(2)` (the ratio of modified Bessel functions).
 
 **How it fits:** It uses the uniform helpers of [uniform_open](#uniform_open) and the random source you give.
 
