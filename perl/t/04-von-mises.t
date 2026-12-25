@@ -20,6 +20,8 @@ BEGIN {
     Math::RiceMath::Sampling->import(qw(von_mises von_mises_f32));
 }
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../tests/fixtures/von_mises.tsv";
+
 # The SplitMix64 words of the fixtures of this repository; the products wrap as signed integers.
 sub wrap_mul { use integer; return $_[0] * $_[1] }    ## no critic (Subroutines::RequireArgUnpacking) -- one-line helper on two arguments
 
