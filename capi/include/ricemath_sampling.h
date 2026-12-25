@@ -55,6 +55,9 @@ int32_t rm_sampling_normal(double mean, double standard_deviation, rm_sampling_n
 int32_t rm_sampling_normal_f32(float mean, float standard_deviation, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_normal_tail(double a, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_normal_tail_f32(float a, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
+/* directional */
+int32_t rm_sampling_von_mises(double location, double concentration, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_von_mises_f32(float location, float concentration, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
 /* inversion */
 int32_t rm_sampling_exponential(double rate, rm_sampling_next_u64 next_u64, void *ctx, double *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_exponential_f32(float rate, rm_sampling_next_u64 next_u64, void *ctx, float *out, rm_sampling_error_detail *detail);
