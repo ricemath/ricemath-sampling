@@ -143,7 +143,7 @@ seven rows without a dependency run in parallel without conflicts.
 Implemented in 0.1 beyond the first rows: Poisson, binomial and hypergeometric samples; the normal
 truncated to `[a, b]`; multivariate normal and Dirichlet samples; the alias table from float weights;
 Latin hypercube variants.
-Later, not in 0.1: von Mises; a built-in generator; maximin Latin hypercube and
+Later, not in 0.1: a built-in generator; maximin Latin hypercube and
 orthogonal arrays; a speed comparison with other crates; the Python package, calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 

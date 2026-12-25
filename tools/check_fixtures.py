@@ -21,6 +21,9 @@ NEEDED = [
     "tools/oracle/gen_fixtures.py",
 ]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
+# the one fixture made by another generator (tools/oracle/gen_von_mises.py);
+# no other file may use that header
+OWN_HEADERS = {"tests/fixtures/von_mises.tsv": "# generator: tools/oracle/gen_von_mises.py "}
 
 
 def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
@@ -34,11 +37,13 @@ def check_file(rel: str, digest: str, rows: str, errors: list[str]) -> None:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
-        if not text or not text[0].startswith(HEADER):
+        want = OWN_HEADERS.get(rel, HEADER)
+        if not text or not text[0].startswith(want):
             errors.append(f"{rel}: first line is not the generator header")
         body = [t for t in text if not t.startswith("#")]
-        if len(body) - 1 != int(rows):
-            errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
+        header = 0 if rel in OWN_HEADERS else 1  # the own-header file has no header line
+        if len(body) - header != int(rows):
+            errors.append(f"{rel}: {len(body) - header} data rows, MANIFEST says {rows}")
 
 
 def main() -> int:

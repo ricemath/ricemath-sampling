@@ -6,3 +6,5 @@
 3fb04f8ec948a71bd391cbe3c6b60bd17b50d03c5f39d4f401b78b66292548e7  0  tools/oracle/methods.py
 d290811481faee058e0f452f721df63b2ccdcae4a832ac3cefc429f74e04b175  0  tools/oracle/tables.py
 d8aba73510332525b87091ab11af79933cb2d102f9b9d038f051dc175a8aef45  0  tools/oracle/gen_fixtures.py
+ef9e6e6e0417a42e14a29a5f0f262c62455575b296ce5c1bd293a5285362569a  9  tests/fixtures/von_mises.tsv
+2d37e169ff46c9ac370272b76f4c4ce6a627b3aa17e1b7675f39d1fe96b5031f  0  tools/oracle/gen_von_mises.py

@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-sampling`, one release at a time.
 
+## Rust (unreleased)
+
+- New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
+
 ## Unreleased
 
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.

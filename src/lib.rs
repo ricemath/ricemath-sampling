@@ -59,6 +59,7 @@ pub mod tables;
 pub mod alias;
 pub mod batch;
 pub mod bernoulli;
+pub mod directional;
 pub mod gamma;
 pub mod inversion;
 pub mod normal;
