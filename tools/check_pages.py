@@ -18,7 +18,7 @@ LINKS = (
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
-    ("Ada (under construction)", UC + "ada"),
+    ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
