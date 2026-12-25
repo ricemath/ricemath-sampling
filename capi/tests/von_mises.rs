@@ -36,9 +36,23 @@ fn mean_cos_matches_reference_f64_and_f32() {
                 // SAFETY: output, detail and context are live and disjoint.
                 let code = unsafe {
                     if narrow {
-                        rm_sampling_von_mises_f32(0.7, k as f32, Some(splitmix), ptr::from_mut(&mut state).cast(), &mut b, ptr::null_mut())
+                        rm_sampling_von_mises_f32(
+                            0.7,
+                            k as f32,
+                            Some(splitmix),
+                            ptr::from_mut(&mut state).cast(),
+                            &mut b,
+                            ptr::null_mut(),
+                        )
                     } else {
-                        rm_sampling_von_mises(0.7, k, Some(splitmix), ptr::from_mut(&mut state).cast(), &mut a, ptr::null_mut())
+                        rm_sampling_von_mises(
+                            0.7,
+                            k,
+                            Some(splitmix),
+                            ptr::from_mut(&mut state).cast(),
+                            &mut a,
+                            ptr::null_mut(),
+                        )
                     }
                 };
                 assert_eq!(code, 0);
@@ -49,7 +63,10 @@ fn mean_cos_matches_reference_f64_and_f32() {
             let v = values.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / f64::from(n - 1);
             let se = (v / f64::from(n)).sqrt();
             let tol = if narrow { 5.0 * se + 1e-4 } else { 5.0 * se };
-            assert!((m - reference(k)).abs() <= tol, "k {k} narrow {narrow}: {m}");
+            assert!(
+                (m - reference(k)).abs() <= tol,
+                "k {k} narrow {narrow}: {m}"
+            );
         }
     }
 }
@@ -59,11 +76,29 @@ fn invalid_input_gives_code_and_leaves_output() {
     let mut state = 1_u64;
     let mut out = -123.0_f64;
     // SAFETY: output, detail and context are live and disjoint.
-    let code = unsafe { rm_sampling_von_mises(0.0, -1.0, Some(splitmix), ptr::from_mut(&mut state).cast(), &mut out, ptr::null_mut()) };
+    let code = unsafe {
+        rm_sampling_von_mises(
+            0.0,
+            -1.0,
+            Some(splitmix),
+            ptr::from_mut(&mut state).cast(),
+            &mut out,
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 1 + 256 * 2);
     assert_eq!(out, -123.0);
     let mut out32 = -123.0_f32;
     // SAFETY: as above.
-    let code = unsafe { rm_sampling_von_mises_f32(f32::NAN, 1.0, Some(splitmix), ptr::from_mut(&mut state).cast(), &mut out32, ptr::null_mut()) };
+    let code = unsafe {
+        rm_sampling_von_mises_f32(
+            f32::NAN,
+            1.0,
+            Some(splitmix),
+            ptr::from_mut(&mut state).cast(),
+            &mut out32,
+            ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 1 + 256);
 }
