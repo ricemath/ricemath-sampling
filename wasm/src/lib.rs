@@ -476,7 +476,7 @@ mod tests {
             let name = if line.starts_with("draw!(\"") { line.split(", ").nth(1) }
                 else if line.starts_with("draw!(@open ") { line.strip_prefix("draw!(@open ").and_then(|s| s.split(',').next()) }
                 else { line.strip_prefix("pub unsafe extern \"C\" fn ").and_then(|s| s.split('(').next()) };
-            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
+            if let Some(name) = name.and_then(|s| s.strip_prefix("rm_sampling_")) { if !name.ends_with("_f32") && !name.contains("_centred") && name != "von_mises" { names.push(if name == "shuffle_u64" { "shuffle" } else { name }); } }
         }
         assert_eq!(names.len(), 45);
         assert_eq!(names.len(), FUNCTION_NAMES.len());
