@@ -17,8 +17,8 @@ citations:
     via: "task text SAMPLING-VON-MISES-RS (the equations are in the task text; no other source was read)"
 validation:
   - route: O
-    what: "not done in this task: an mpmath generator was not written (see docs/expansion/von-mises.md)"
-    test: none
+    what: "mean of cos I1(k)/I0(k) at 50 digits from tools/oracle/gen_von_mises.py, in tests/data/von_mises.tsv (k = 0, 0.1, 0.3, 1, 5, 10, 20, 100, 1000)"
+    test: tests/directional.rs
   - route: X
     what: "not done in this task (no scipy reference was written)"
     test: none

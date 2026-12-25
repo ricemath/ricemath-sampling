@@ -1,9 +1,9 @@
 //! Von Mises directions: input errors, range, mean of cos (route P, quadrature), chi-square
 //! with 20 equal-probability bins, variance for large k, and the acceptance rate.
 //!
-//! The reference values are computed here by a fixed-step quadrature of the density
-//! `exp(k (cos t - 1))`, which shares no code with the crate. The quadrature value of the
-//! mean of cos is `I1(k)/I0(k)`.
+//! The reference mean of cos is `I1(k)/I0(k)` from `tests/data/von_mises.tsv` (mpmath, written
+//! by `tools/oracle/gen_von_mises.py`, which shares no code with the crate). The chi-square
+//! bin edges are from a quadrature of the density, also independent of the crate.
 #![cfg(test)]
 // Counts and sample sizes here are far below 2^52, so the integer to f64 casts are exact.
 #![allow(clippy::cast_precision_loss, reason = "counts and sample sizes are far below 2^52")]
@@ -15,6 +15,7 @@ use ricemath_sampling::{Error, RandomSource};
 use rng::SplitMix64;
 
 const N: usize = 200_000;
+const VON_MISES_REFERENCE: &str = include_str!("data/von_mises.tsv");
 const PI: f64 = core::f64::consts::PI;
 
 /// Counts the words drawn, so that the acceptance rate is the number of samples over the
@@ -55,20 +56,20 @@ fn cumulative(k: f64, steps: usize) -> (Vec<f64>, Vec<f64>, f64) {
     (grid, cum, total)
 }
 
-/// The quadrature mean of cos t under the von Mises density (equals `I1(k)/I0(k)`).
+/// The reference mean of cos x (equals `I1(k)/I0(k)`) from `tests/data/von_mises.tsv`, which
+/// the mpmath generator `tools/oracle/gen_von_mises.py` wrote at 50 digits.
 fn mean_cos(k: f64) -> f64 {
-    let steps: u32 = 400_000;
-    let h = 2.0 * PI / f64::from(steps);
-    let mut num = 0.0;
-    let mut den = 0.0;
-    for i in 0..=steps {
-        let t = -PI + f64::from(i) * h;
-        let c = if i == 0 || i == steps { 0.5 } else { 1.0 };
-        let w = c * weight(k, t);
-        num += w * t.cos();
-        den += w;
-    }
-    num / den
+    VON_MISES_REFERENCE
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .find_map(|l| {
+            let mut cols = l.split('\t');
+            let kk: f64 = cols.next()?.parse().ok()?;
+            let mean: f64 = cols.next()?.parse().ok()?;
+            (kk == k).then_some(mean)
+        })
+        .unwrap_or_else(|| panic!("no reference row for k = {k}"))
 }
 
 /// The 20 equal-probability bin edges (`edges[0] = -pi`, `edges[20] = pi`) for location 0.

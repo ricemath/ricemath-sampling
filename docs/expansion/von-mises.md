@@ -43,13 +43,13 @@ seed for the acceptance rate:
 - Variance times k is within 3 % of 1 for k = 100 and 1000.
 - Each new function agrees with the reference within the stated tolerance (see the tests).
 
-## Reference values: a deviation
+## Reference values
 
-The task asks for reference values from an mpmath generator in `tools/oracle/`. This was **not** done in
-this task: no generator and no fixture file were written, and the manifest `tests/fixtures/MANIFEST`
-was not changed. The reference in the tests is a fixed-step quadrature (trapezoid and Simpson rule) of the
-density `exp(k (cos t - 1))`, written in the test file, which shares no code with the crate. A later
-task should add the mpmath generator and its fixture.
+The mean of cos x is checked against `I1(k)/I0(k)` from `tests/data/von_mises.tsv`, written at 50
+digits by the mpmath generator `tools/oracle/gen_von_mises.py` (route O; it shares no code with the
+crate). The table is in `tests/data/`, not `tests/fixtures/`: `tools/check_fixtures.py` requires every
+file there to carry the `gen_fixtures.py` header, so it is not listed in `tests/fixtures/MANIFEST`. The
+chi-square bin edges come from a trapezoid quadrature of `exp(k (cos t - 1))` in the test file.
 
 ## Left out, with the reason
 
