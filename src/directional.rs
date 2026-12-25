@@ -118,7 +118,6 @@ fn large_concentration<T: Float, R: RandomSource>(k: T, rng: &mut R) -> Result<T
 /// ```text
 /// let angle = von_mises(0.0_f64, 2.0, &mut rng)?; // a direction with mean near 0
 /// ```
-#[must_use]
 pub fn von_mises<T: Float, R: RandomSource>(
     location: T,
     concentration: T,
