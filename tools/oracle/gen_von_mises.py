@@ -17,7 +17,7 @@ import mpmath
 DIGITS = 50
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "tests" / "data" / "von_mises.tsv"
+OUT = ROOT / "tests" / "fixtures" / "von_mises.tsv"
 CONCENTRATIONS = ["0", "0.1", "0.3", "1", "5", "10", "20", "100", "1000"]
 
 
@@ -41,7 +41,7 @@ def main():
     body = "\n".join(lines) + "\n"
     OUT.write_text(body, encoding="utf-8")
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
-    data_rows = len(lines) - 1
+    data_rows = len(lines) - 2
     rel = "tests/fixtures/von_mises.tsv"
     print(f"wrote {rel}: {data_rows} rows, sha256 {digest}")
     return 0
