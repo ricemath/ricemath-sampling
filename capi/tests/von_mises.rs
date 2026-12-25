@@ -1,0 +1,152 @@
+//! C exports of `von_mises`: replay of the reference file, bad inputs, failing callbacks.
+#![cfg(test)]
+use core::ffi::c_void;
+use ricemath_sampling::{RandomSource, directional};
+use ricemath_sampling_capi::*;
+
+const REFERENCE: &str = include_str!("../../tests/fixtures/von_mises.tsv");
+const DRAWS: usize = 200_000;
+
+struct Source(u64);
+impl RandomSource for Source {
+    fn next_u64(&mut self) -> u64 {
+        splitmix(core::ptr::from_mut(&mut self.0).cast())
+    }
+}
+extern "C" fn splitmix(ctx: *mut c_void) -> u64 {
+    // SAFETY: each call supplies a live, exclusively borrowed u64 state.
+    let state = unsafe { &mut *ctx.cast::<u64>() };
+    *state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+extern "C" fn constant(ctx: *mut c_void) -> u64 {
+    // SAFETY: each call supplies a live u64 value.
+    unsafe { *ctx.cast::<u64>() }
+}
+fn blank() -> RmSamplingErrorDetail {
+    RmSamplingErrorDetail {
+        code: -1,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+fn reference() -> Vec<(f64, f64)> {
+    REFERENCE
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| {
+            let mut c = l.split('\t');
+            c.next()?;
+            Some((c.next()?.parse().ok()?, c.next()?.parse().ok()?))
+        })
+        .collect()
+}
+
+#[test]
+fn matches_the_rust_core_word_for_word() {
+    for (location, k) in [(0.0_f64, 0.0_f64), (1.5, 0.3), (-2.0, 5.0), (3.0, 1000.0)] {
+        let (mut a, mut core_source) = (7_u64, Source(7));
+        for _ in 0..50 {
+            let mut out = 0.0_f64;
+            let code = unsafe { rm_sampling_von_mises(location, k, Some(splitmix), core::ptr::from_mut(&mut a).cast(), &mut out, core::ptr::null_mut()) };
+            assert_eq!(code, 0);
+            let want: f64 = directional::von_mises(location, k, &mut core_source).unwrap();
+            assert_eq!(out.to_bits(), want.to_bits());
+        }
+    }
+    let (mut a, mut core_source) = (9_u64, Source(9));
+    for _ in 0..50 {
+        let mut out = 0.0_f32;
+        let code = unsafe { rm_sampling_von_mises_f32(0.5, 2.0, Some(splitmix), core::ptr::from_mut(&mut a).cast(), &mut out, core::ptr::null_mut()) };
+        assert_eq!(code, 0);
+        let want: f32 = directional::von_mises(0.5_f32, 2.0, &mut core_source).unwrap();
+        assert_eq!(out.to_bits(), want.to_bits());
+    }
+}
+
+#[test]
+fn mean_cosine_matches_the_reference_file() {
+    let rows = reference();
+    assert!(rows.len() >= 5);
+    for (k, mean) in rows {
+        let mut state = 11_u64;
+        let mut sum = 0.0_f64;
+        for _ in 0..DRAWS {
+            let mut out = 0.0_f64;
+            let code = unsafe { rm_sampling_von_mises(0.0, k, Some(splitmix), core::ptr::from_mut(&mut state).cast(), &mut out, core::ptr::null_mut()) };
+            assert_eq!(code, 0);
+            assert!(out > -core::f64::consts::PI - 1e-12 && out <= core::f64::consts::PI);
+            sum += libm_cos(out);
+        }
+        // Five standard errors; the standard deviation of cos is below 0.71.
+        let bound = 5.0 * 0.71 / (DRAWS as f64).sqrt();
+        assert!((sum / DRAWS as f64 - mean).abs() < bound, "k = {k}");
+    }
+}
+fn libm_cos(x: f64) -> f64 {
+    x.cos()
+}
+
+#[test]
+fn invalid_input_gives_status_detail_and_no_result() {
+    let mut state = 1_u64;
+    let ctx: *mut c_void = core::ptr::from_mut(&mut state).cast();
+    let cases = [
+        (f64::NAN, 1.0, "location", 0_i32),
+        (f64::INFINITY, 1.0, "location", 0),
+        (0.0, -1.0, "concentration", 1),
+        (0.0, f64::NAN, "concentration", 1),
+        (0.0, 2e15, "concentration", 1),
+    ];
+    for (location, k, field, index) in cases {
+        let (mut out, mut detail) = (-123.0_f64, blank());
+        let code = unsafe { rm_sampling_von_mises(location, k, Some(splitmix), ctx, &mut out, &mut detail) };
+        assert_eq!(code, RM_SAMPLING_INVALID_INPUT + 256 * (index + 1));
+        assert_eq!(detail.code, code);
+        let name: Vec<u8> = detail.field.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
+        assert_eq!(name, field.as_bytes());
+        assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
+    }
+    let (mut out32, mut detail) = (-123.0_f32, blank());
+    let code = unsafe { rm_sampling_von_mises_f32(0.0, -1.0, Some(splitmix), ctx, &mut out32, &mut detail) };
+    assert_eq!(code, RM_SAMPLING_INVALID_INPUT + 512);
+    assert_eq!(out32.to_bits(), (-123.0_f32).to_bits());
+}
+
+#[test]
+fn null_pointers_give_status_four() {
+    let mut state = 1_u64;
+    let ctx: *mut c_void = core::ptr::from_mut(&mut state).cast();
+    let mut out = 0.0_f64;
+    let code = unsafe { rm_sampling_von_mises(0.0, 1.0, None, ctx, &mut out, core::ptr::null_mut()) };
+    assert_eq!(code & 255, RM_SAMPLING_NULL_POINTER);
+    let code = unsafe { rm_sampling_von_mises(0.0, 1.0, Some(splitmix), ctx, core::ptr::null_mut(), core::ptr::null_mut()) };
+    assert_eq!(code & 255, RM_SAMPLING_NULL_POINTER);
+}
+
+#[test]
+fn a_failing_source_comes_back_as_a_status() {
+    // A source stuck on one word never gives an unbiased stream; the call must end with a
+    // status code and no unwinding, whatever the library decides.
+    for word in [0_u64, u64::MAX] {
+        let mut value = word;
+        let (mut out, mut detail) = (-123.0_f64, blank());
+        let code = unsafe { rm_sampling_von_mises(0.0, 1.0, Some(constant), core::ptr::from_mut(&mut value).cast(), &mut out, &mut detail) };
+        if code == 0 {
+            assert!(out.is_finite());
+        } else {
+            assert!(matches!(code & 255, 1 | 3 | 5));
+            assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
+        }
+        assert_eq!(detail.code, code);
+    }
+}
