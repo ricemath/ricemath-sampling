@@ -70,6 +70,7 @@ parameters must meet the [C API domains](c-api.md#names-and-arguments).
 | `SAMPLING.CHI_SQUARED` | degrees_of_freedom, rng; all dimensionless; rng: R | `rm_sampling_chi_squared` |
 | `SAMPLING.STUDENT_T` | degrees_of_freedom, rng; all dimensionless; rng: R | `rm_sampling_student_t` |
 | `SAMPLING.DIRICHLET` | alpha, out, rng; all dimensionless; rng: R | `rm_sampling_dirichlet` |
+| `SAMPLING.VON_MISES` | location: angle in radians; concentration: dimensionless; rng: R; result: angle in radians | `rm_sampling_von_mises` |
 | `SAMPLING.FISHER_F` | d1, d2, rng; all dimensionless; rng: R | `rm_sampling_fisher_f` |
 | `SAMPLING.POISSON` | mean, rng; all dimensionless; rng: R | `rm_sampling_poisson` |
 | `SAMPLING.BINOMIAL` | n, p, rng; all dimensionless; rng: R | `rm_sampling_binomial` |
@@ -170,7 +171,7 @@ with `--platform=win64 --enable=warning,style,performance,portability`,
 Exceptions use `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
 
-The Wine harness checks all 44 registrations, valid and invalid UDF calls, and
+The Wine harness checks all 46 registrations, valid and invalid UDF calls, and
 fixture replay against C API results. The replay reports integer rows that
 cannot be represented exactly within the adapter's input limits. The document
 check in `excel-xll/tests/docs.c` checks that the table names every registered

@@ -53,6 +53,14 @@ edges come from a trapezoid quadrature of `exp(k (cos t - 1))` in the test file.
 
 Route X (scipy float64) is not done: no scipy reference was written, so `spec/directional.yaml` says so.
 
+## Languages that have `von_mises` now
+
+- C library: `rm_sampling_von_mises` and `rm_sampling_von_mises_f32` (`capi/include/ricemath_sampling.h`).
+- C#, Java, Python (ctypes), Perl, MATLAB and Octave, R, Fortran: the function and a test with the mean of cos from `tests/data/von_mises.tsv` and one invalid input.
+- COBOL: `von_mises` through the SplitMix64 source of `cobol/shim/rm_cobol_shim.c`; test `cobol/tests/von_mises.cob`. The `_f32` export is in the header but is not called from COBOL.
+- Excel XLL: `SAMPLING.VON_MISES` (double only); the Wine harness calls it with a valid and an invalid argument list.
+- Not done: the pyo3 module of `python/` (the pyo3 module covers the uniform and inversion families only; `von_mises` goes through ctypes), Go, Ada, WASM and the Office add-in under `excel/` (outside the work list of this task).
+
 ## Left out, with the reason
 
 - Uncertainty versions (`_u`, `_propagate`): the function is a random sampler; a first-order

@@ -593,11 +593,13 @@ These functions take lists. A list is `BY REFERENCE`, and its length is a `BINAR
 
 ## Functions with a random source (added)
 
-`unit_sphere`, `unit_ball`, `dirichlet` and `multinomial` take a random source: the address of a `next_u64` function (`PROGRAM-POINTER`) and a context (`BY REFERENCE`). `cobol/shim/rm_cobol_shim.c` has the source `rm_cobol_splitmix_address` that the tests use. The tests in `cobol/tests/sources.cob` call them for the reference rows and for the rows with a bad input.
+`unit_sphere`, `unit_ball`, `dirichlet`, `multinomial` and `von_mises` take a random source: the address of a `next_u64` function (`PROGRAM-POINTER`) and a context (`BY REFERENCE`). `cobol/shim/rm_cobol_shim.c` has the source `rm_cobol_splitmix_address` that the tests use. The tests in `cobol/tests/sources.cob` call them for the reference rows and for the rows with a bad input.
 
 - `unit_sphere`, `unit_ball` (`rm_sampling_unit_sphere`, `rm_sampling_unit_ball`): inputs are `out` (list of `COMP-2`, one place for each dimension) and its length. Result: a point on the sphere or in the ball of radius 1. Fails with kind 1 when the length is 0.
 - `dirichlet` (`rm_sampling_dirichlet`): inputs are `alpha` (list of `COMP-2`, each above 0) and its length, `out` (list of the same length). Result: positive numbers that add up to 1. Fails with kind 1 when `alpha` is empty or has a value that is not allowed.
 - `multinomial` (`rm_sampling_multinomial`): inputs are `n` (`BINARY-DOUBLE UNSIGNED`), `weights` (list of `COMP-2`) and its length, `out` (list of `BINARY-DOUBLE UNSIGNED`) and its length. Result: the counts per item, which add up to `n`. Fails with kind 1 when `n` is too large or the weights are not allowed.
+
+- `von_mises` (`rm_sampling_von_mises`; single precision: `rm_sampling_von_mises_f32`): inputs are `location` (`COMP-2`, radians, finite) and `concentration` (`COMP-2`, at least 0 and at most 1e15, no unit), both `BY VALUE`, then the random source and context as above, and `out` (`COMP-2`). Result: an angle in radians in the range from -pi (not included) to pi. Fails with kind 1 when `concentration` is negative, too large or not finite, or when `location` is not finite. `cobol/tests/von_mises.cob` calls it with the SplitMix64 source for the rows of `tests/data/von_mises.tsv` (the mean of the cosine, within 5 standard errors) and for one negative `concentration`. Example: `CALL "rm_sampling_von_mises" USING BY VALUE LOC KCON NEXT-PTR BY REFERENCE N ANGLE RM-SAMPLING-ERROR-DETAIL RETURNING ST` with `LOC` 0.7 and `KCON` 2 gives status 0 and an angle near 0.7.
 
 Open in COBOL: `jittered_grid`, `latin_hypercube_centered`, `latin_hypercube_centred`, `multivariate_normal` and `reservoir_skip_next`. Their reference rows need a table of the stream position or a state value that the COBOL tests do not drive yet. The tests of this section were written but not run in the session that wrote them (the session could not start programs).
 
