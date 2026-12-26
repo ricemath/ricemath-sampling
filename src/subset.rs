@@ -220,7 +220,7 @@ pub fn reservoir_offer<R: RandomSource>(
 /// # References
 ///
 /// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_skip_start>
-/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in `spec/reservoir_skip.yaml`, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
+/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
 /// - Status: open gap, no source text was read; locator missing.
 pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> Result<T, Error> {
     if k == 0 {
@@ -259,7 +259,7 @@ pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> R
 /// # References
 ///
 /// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_skip_next>
-/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in `spec/reservoir_skip.yaml`, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
+/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
 /// - Status: open gap, no source text was read; locator missing.
 pub fn reservoir_skip_next<T: Float, R: RandomSource>(
     k: u64,
