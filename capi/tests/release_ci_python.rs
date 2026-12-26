@@ -104,7 +104,10 @@ fn check_fails_when_python_is_missing_from_the_table() {
 
 /// Returns the body of the `[target.s390x-unknown-linux-gnu]` table of `cross.toml`.
 fn s390x_table(cross: &str) -> &str {
-    let body = cross.split("[target.s390x-unknown-linux-gnu]").nth(1).unwrap_or("");
+    let body = cross
+        .split("[target.s390x-unknown-linux-gnu]")
+        .nth(1)
+        .unwrap_or("");
     body.split("\n[").next().unwrap_or("")
 }
 
@@ -112,7 +115,9 @@ fn s390x_table(cross: &str) -> &str {
 fn s390x_table_runs_native_runner() {
     let cross = read(".github/cross.toml");
     assert!(
-        s390x_table(&cross).lines().any(|l| l.trim() == "runner = \"native\""),
+        s390x_table(&cross)
+            .lines()
+            .any(|l| l.trim() == "runner = \"native\""),
         "s390x table has no runner = \"native\""
     );
 }
