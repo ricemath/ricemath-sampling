@@ -10,6 +10,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
+- The gate workflow runs for pushes to `main`, `dev-*` and `release/**` branches, for tags and for pull requests, not for each `task/...` branch push.
 - The platform workflow installs python3 for the Alpine tests and the emulated tests (`.github/cross.toml`); the test `capi/tests/release_ci_python.rs` checks it.
 - The powerpc64le tests run on the registered emulator (QEMU 8 or later, checked by the workflow step), not the QEMU 5.1.0 of the cross image, as s390x already does.
 
