@@ -1210,7 +1210,7 @@ The largest difference of a float sampler from the 60-digit method is 4.847e-1 i
 ## Sources
 
 <!-- bibliography:start -->
-Sources and methods: 28 of 53 public functions have a complete source or derivation; 25 are open gaps, listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-sampling/blob/main/docs/missing-citations.txt). Each work and what it supports: [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/bibliography.md).
+Sources and methods: 32 of 53 public functions have a complete source or derivation; 21 are open gaps, listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-sampling/blob/main/docs/missing-citations.txt). Each work and what it supports: [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 The code is written from the mathematics. The authors did not read the text of the sources below while they wrote it. The methods are:

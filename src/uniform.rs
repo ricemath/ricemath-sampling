@@ -93,6 +93,11 @@ fn digits<T: Float>() -> i32 {
 ///
 /// [`uniform_fine`] reaches smaller positive probabilities.
 /// [`uniform_below`] returns unbiased integer indices.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_open>
+/// - Status: complete.
 #[must_use]
 pub fn uniform_open<T: Float>(bits: u64) -> T {
     let m = T::MANTISSA_DIGITS;
@@ -154,6 +159,11 @@ pub fn uniform_open<T: Float>(bits: u64) -> T {
 ///
 /// [`uniform_open`] uses a single word on a bounded grid.
 /// [`crate::exponential`] transforms fine probabilities into exponential samples.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_fine>
+/// - Status: complete.
 pub fn uniform_fine<T: Float, R: RandomSource>(rng: &mut R) -> T {
     let m = T::MANTISSA_DIGITS;
     let cap = T::MIN_EXP.unsigned_abs();
@@ -232,6 +242,12 @@ fn halves(m: u128) -> (u64, u64) {
 ///
 /// [`uniform_open`] returns a floating point value in the open unit interval.
 /// [`shuffle`] applies integer draws to permute a slice.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_below>
+/// - Lemire, D. (2019), Fast Random Integer Generation in an Interval, ACM Transactions on Modeling and Computer Simulation, 29(1), pages 1-12, doi:10.1145/3230636 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "must be at least 1"));
@@ -303,6 +319,12 @@ pub fn uniform_below<R: RandomSource>(n: u64, rng: &mut R) -> Result<u64, Error>
 ///
 /// [`uniform_below`] draws one unbiased index.
 /// [`crate::choose_sorted`] selects a sorted subset of population indices.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#shuffle>
+/// - Durstenfeld, R. (1964), Algorithm 235: Random permutation, Communications of the ACM, 7(7), pages 420, doi:10.1145/364520.364540 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), Error> {
     for i in (1..items.len()).rev() {
         let bound = u64::try_from(i + 1).map_err(|_| invalid("items", "too long"))?;

@@ -63,6 +63,11 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// [`uniform_open_batch`] and [`stratified_batch`] run this kernel.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#batch_kernel>
+/// - Status: complete.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -224,6 +229,11 @@ pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), Ba
 /// # See also
 ///
 /// [`batch_kernel`] reports the current selection.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#with_scalar_kernel>
+/// - Status: complete.
 pub fn with_scalar_kernel<R>(f: impl FnOnce() -> R) -> R {
     crate::simd::with_scalar(f)
 }

@@ -262,3 +262,77 @@ of = "latin_hypercube_centered"
 ["latin_hypercube_centred_f32"]
 kind = "same-as"
 of = "latin_hypercube_centered_f32"
+
+["choose_sorted"]
+kind = "algorithm"
+method = "docs/methods/subset.md#choose_sorted"
+refs = [
+  { work = "bentley1987", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The spec names Bentley and Floyd (1987) with the first name of Floyd as R.; the Crossref data give B. Not read."
+
+["reservoir_offer"]
+kind = "algorithm"
+method = "docs/methods/subset.md#reservoir_offer"
+refs = [
+  { work = "vitter1985", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Algorithm R as named in the spec; Vitter (1985) was not read."
+
+["reservoir_skip_start"]
+kind = "algorithm"
+method = "docs/methods/subset.md#reservoir_skip_start"
+refs = [
+  { work = "li1994", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Li (1994) is named in the spec; its publication data were not checked and it was not read."
+
+["reservoir_skip_next"]
+kind = "algorithm"
+method = "docs/methods/subset.md#reservoir_skip_next"
+refs = [
+  { work = "li1994", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Li (1994) is named in the spec; its publication data were not checked and it was not read."
+
+["uniform_open"]
+kind = "definition"
+method = "docs/methods/uniform.md#uniform_open"
+note = "The spec names no source for this function."
+
+["uniform_fine"]
+kind = "definition"
+method = "docs/methods/uniform.md#uniform_fine"
+note = "The spec names Downey (2007) for the idea; no publication data were checked and it was not read, so it has no entry in works.toml. The spec says at most 18 (f64) or 4 (f32) words; the code draws at most 17 (f64) or 3 (f32). The code is kept."
+
+["uniform_below"]
+kind = "algorithm"
+method = "docs/methods/uniform.md#uniform_below"
+refs = [
+  { work = "lemire2019", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Lemire (2019) is named in the spec; it was not read."
+
+["shuffle"]
+kind = "algorithm"
+method = "docs/methods/uniform.md#shuffle"
+refs = [
+  { work = "durstenfeld1964", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The spec names Fisher and Yates (1938) and Durstenfeld (1964); only Durstenfeld has checked publication data. Not read."
+
+["weighted_reservoir_offer"]
+kind = "algorithm"
+method = "docs/methods/weighted_reservoir.md#weighted_reservoir_offer"
+refs = [
+  { work = "efraimidis2006", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Efraimidis and Spirakis (2006) is named in the spec; it was not read."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["with_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#with_scalar_kernel"
