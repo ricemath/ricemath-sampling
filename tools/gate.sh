@@ -186,6 +186,33 @@ if size > LIMIT:
 print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 CHECK
 
+step "crates.io package: unpack in an empty folder and run cargo test there (no python3, node or git)"
+pkg_tmp=$(mktemp -d)
+trap 'rm -rf "$pkg_tmp"' EXIT
+cargo package --no-verify --allow-dirty --offline
+pkg_crate=$(ls -t "$REPO_ROOT"/target/package/ricemath-sampling-*.crate | head -n 1)
+mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
+tar -xzf "$pkg_crate" -C "$pkg_tmp/unpacked"
+pkg_dir=$(find "$pkg_tmp/unpacked" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+[ -n "$pkg_dir" ] || fail "the package has no folder"
+for tool in cargo rustc cc gcc ld as ar; do
+  found=$(command -v "$tool" 2>/dev/null || true)
+  [ -z "$found" ] || ln -s "$found" "$pkg_tmp/bin/$tool"
+done
+for tool in python3 node git; do
+  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
+  chmod +x "$pkg_tmp/bin/$tool"
+done
+pkg_log="$pkg_tmp/test.log"
+(cd "$pkg_dir" && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
+  CARGO_TARGET_DIR="$REPO_ROOT/target/package-test" cargo test --offline $J) 2>&1 | tee "$pkg_log" ||
+  fail "cargo test in the unpacked package failed (a test reads a file outside the package or starts another program)"
+pkg_ran=$(sed -n 's/^test result: [a-z]*\. \([0-9][0-9]*\) passed.*/\1/p' "$pkg_log" | paste -sd+ - | bc)
+[ "${pkg_ran:-0}" -gt 0 ] || fail "the package test ran 0 tests"
+echo "crates.io package: $pkg_ran tests ran in the unpacked package"
+rm -rf "$pkg_tmp"
+trap - EXIT
+
 step "packed files: every named bench, test and example of Cargo.toml is in the package (standard-library check)"
 packed_list=$(cargo package --list --allow-dirty --offline)
 printf '%s\n' "$packed_list" | python3 -I tools/check_package_files.py --self-test
