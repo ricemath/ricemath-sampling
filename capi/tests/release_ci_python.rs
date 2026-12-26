@@ -12,7 +12,10 @@ fn emulated_targets(workflow: &str) -> Vec<String> {
         .split("\n  emulated:")
         .nth(1)
         .expect("emulated job");
-    let matrix = job.split("        target:\n").nth(1).expect("target matrix");
+    let matrix = job
+        .split("        target:\n")
+        .nth(1)
+        .expect("target matrix");
     matrix
         .lines()
         .take_while(|l| l.trim_start().starts_with("- "))
@@ -61,12 +64,16 @@ fn emulated_job_points_cross_at_config() {
 
 #[test]
 fn every_emulated_target_has_python_table() {
-    assert_eq!(check_cross(&workflow(), &read(".github/cross.toml")), Ok(()));
+    assert_eq!(
+        check_cross(&workflow(), &read(".github/cross.toml")),
+        Ok(())
+    );
 }
 
 #[test]
 fn check_fails_when_a_target_has_no_table() {
-    let cross = read(".github/cross.toml").replace("[target.s390x-unknown-linux-gnu]", "[target.other]");
+    let cross =
+        read(".github/cross.toml").replace("[target.s390x-unknown-linux-gnu]", "[target.other]");
     assert!(check_cross(&workflow(), &cross).is_err());
 }
 
