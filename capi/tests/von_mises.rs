@@ -174,7 +174,7 @@ fn invalid_input_gives_status_detail_and_no_result() {
             .field
             .iter()
             .take_while(|&&c| c != 0)
-            .map(|&c| c.cast_unsigned())
+            .map(|&c| c.to_ne_bytes()[0])
             .collect();
         assert_eq!(name, field.as_bytes());
         assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
