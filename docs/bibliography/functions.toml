@@ -1,0 +1,264 @@
+# One table for each public function of the parts done so far. See README.md.
+
+["alias_build"]
+kind = "algorithm"
+method = "docs/methods/alias.md#alias_build"
+refs = [
+  { work = "walker1977", locator = "missing", read = "none", role = "algorithm" },
+  { work = "vose1991", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Walker and Vose are named in the spec; neither was read."
+
+["alias_sample"]
+kind = "algorithm"
+method = "docs/methods/alias.md#alias_sample"
+refs = [
+  { work = "walker1977", locator = "missing", read = "none", role = "algorithm" },
+  { work = "vose1991", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Walker and Vose are named in the spec; neither was read."
+
+["alias_weights_from_float"]
+kind = "algorithm"
+method = "docs/methods/alias.md#alias_weights_from_float"
+note = "The spec says the conversion was derived for this crate; the derivation is not written yet."
+
+["alias_build_float"]
+kind = "algorithm"
+method = "docs/methods/alias.md#alias_build_float"
+note = "Calls alias_weights_from_float, then alias_build; the derivation is not written yet."
+
+["uniform_open_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#uniform_open_batch"
+
+["stratified_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#stratified_batch"
+
+["bernoulli"]
+kind = "derived"
+method = "docs/methods/bernoulli.md#bernoulli"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["bernoulli_ratio"]
+kind = "derived"
+method = "docs/methods/bernoulli.md#bernoulli_ratio"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["geometric"]
+kind = "derived"
+method = "docs/methods/bernoulli.md#geometric"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["poisson"]
+kind = "algorithm"
+method = "docs/methods/bernoulli.md#poisson"
+note = "The spec names no source for this function."
+
+["binomial"]
+kind = "algorithm"
+method = "docs/methods/bernoulli.md#binomial"
+note = "The spec names no source for this function."
+
+["hypergeometric"]
+kind = "algorithm"
+method = "docs/methods/bernoulli.md#hypergeometric"
+note = "The spec names no source for this function."
+
+["multinomial"]
+kind = "algorithm"
+method = "docs/methods/bernoulli.md#multinomial"
+note = "The spec names no source for this function."
+
+["von_mises"]
+kind = "algorithm"
+method = "docs/methods/directional.md#von_mises"
+refs = [
+  { work = "best1979", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The spec says read: via (the text that asked for the function); no work was read, so the register keeps none. Only the idea of a wrapped Cauchy proposal is credited; the steps were derived for this crate and the derivation is not written yet."
+
+["gamma"]
+kind = "algorithm"
+method = "docs/methods/gamma.md#gamma"
+refs = [
+  { work = "marsaglia2000", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Marsaglia and Tsang are named in the spec; the paper was not read."
+
+["exponential"]
+kind = "derived"
+method = "docs/methods/inversion.md#exponential"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["weibull"]
+kind = "derived"
+method = "docs/methods/inversion.md#weibull"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["gumbel"]
+kind = "derived"
+method = "docs/methods/inversion.md#gumbel"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["logistic"]
+kind = "derived"
+method = "docs/methods/inversion.md#logistic"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["cauchy"]
+kind = "derived"
+method = "docs/methods/inversion.md#cauchy"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["pareto"]
+kind = "derived"
+method = "docs/methods/inversion.md#pareto"
+refs = [
+  { work = "devroye1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Devroye is named in the spec; it was not read."
+
+["beta"]
+kind = "derived"
+method = "docs/methods/gamma.md#beta"
+
+["chi_squared"]
+kind = "derived"
+method = "docs/methods/gamma.md#chi_squared"
+
+["student_t"]
+kind = "definition"
+method = "docs/methods/gamma.md#student_t"
+
+["dirichlet"]
+kind = "derived"
+method = "docs/methods/gamma.md#dirichlet"
+
+["fisher_f"]
+kind = "definition"
+method = "docs/methods/gamma.md#fisher_f"
+
+["standard_normal"]
+kind = "algorithm"
+method = "docs/methods/normal.md#standard_normal"
+refs = [
+  { work = "marsaglia2000b", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The ziggurat table is made by tools/oracle; the paper was not read."
+
+["normal"]
+kind = "derived"
+method = "docs/methods/normal.md#normal"
+
+["normal_tail"]
+kind = "algorithm"
+method = "docs/methods/normal.md#normal_tail"
+refs = [
+  { work = "robert1995", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Robert is named in the spec; the paper was not read."
+
+["normal_truncated"]
+kind = "algorithm"
+method = "docs/methods/normal.md#normal_truncated"
+refs = [
+  { work = "robert1995", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Robert is named in the spec; the paper was not read."
+
+["normal_between"]
+kind = "algorithm"
+method = "docs/methods/normal.md#normal_between"
+refs = [
+  { work = "robert1995", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Affine map of normal_truncated; Robert is named in the spec but was not read."
+
+["cholesky_lower"]
+kind = "derived"
+method = "docs/methods/normal.md#cholesky_lower"
+
+["multivariate_normal"]
+kind = "derived"
+method = "docs/methods/normal.md#multivariate_normal"
+
+["unit_sphere"]
+kind = "derived"
+method = "docs/methods/normal.md#unit_sphere"
+refs = [
+  { work = "muller1959", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Muller is named in the spec; it was not read."
+
+["unit_ball"]
+kind = "derived"
+method = "docs/methods/normal.md#unit_ball"
+refs = [
+  { work = "muller1959", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Muller is named in the spec; it was not read."
+
+["stratified"]
+kind = "derived"
+method = "docs/methods/stratified.md#stratified"
+refs = [
+  { work = "mckay1979", locator = "missing", read = "none", role = "see-also" },
+]
+note = "McKay, Beckman and Conover are named in the spec; the paper was not read."
+
+["latin_hypercube"]
+kind = "derived"
+method = "docs/methods/stratified.md#latin_hypercube"
+refs = [
+  { work = "mckay1979", locator = "missing", read = "none", role = "see-also" },
+]
+note = "McKay, Beckman and Conover are named in the spec; the paper was not read."
+
+["latin_hypercube_centered"]
+kind = "derived"
+method = "docs/methods/stratified.md#latin_hypercube_centered"
+refs = [
+  { work = "mckay1979", locator = "missing", read = "none", role = "see-also" },
+]
+
+["jittered_grid"]
+kind = "derived"
+method = "docs/methods/stratified.md#jittered_grid"
+
+["latin_hypercube_centered_f32"]
+kind = "same-as"
+of = "latin_hypercube_centered"
+
+["latin_hypercube_centred"]
+kind = "same-as"
+of = "latin_hypercube_centered"
+
+["latin_hypercube_centred_f32"]
+kind = "same-as"
+of = "latin_hypercube_centered_f32"

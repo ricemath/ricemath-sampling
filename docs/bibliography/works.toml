@@ -1,0 +1,106 @@
+# Works of the source register. Publication data were checked in the Crossref register on 2026-12-25.
+# That proves the publication data, not that anybody read the work (see functions.toml for the read state).
+
+[vose1991]
+kind = "paper"
+authors = ["Vose, M. D."]
+title = "A linear algorithm for generating random numbers with a given distribution"
+year = 1991
+container = "IEEE Transactions on Software Engineering"
+volume = "17"
+issue = "9"
+pages = "972-975"
+doi = "10.1109/32.92917"
+checked = "Crossref register, 2026-12-25"
+
+[walker1977]
+kind = "paper"
+authors = ["Walker, A. J."]
+title = "An Efficient Method for Generating Discrete Random Variables with General Distributions"
+year = 1977
+container = "ACM Transactions on Mathematical Software"
+volume = "3"
+issue = "3"
+pages = "253-256"
+doi = "10.1145/355744.355749"
+checked = "Crossref register, 2026-12-25"
+
+[best1979]
+kind = "paper"
+authors = ["Best, D. J.", "Fisher, N. I."]
+title = "Efficient Simulation of the von Mises Distribution"
+year = 1979
+container = "Applied Statistics"
+volume = "28"
+issue = "2"
+pages = "152"
+doi = "10.2307/2346732"
+checked = "Crossref register, 2026-12-25"
+
+[marsaglia2000]
+kind = "paper"
+authors = ["Marsaglia, G.", "Tsang, W. W."]
+title = "A simple method for generating gamma variables"
+year = 2000
+container = "ACM Transactions on Mathematical Software"
+volume = "26"
+issue = "3"
+pages = "363-372"
+doi = "10.1145/358407.358414"
+checked = "Crossref register, 2026-12-25"
+
+[marsaglia2000b]
+kind = "paper"
+authors = ["Marsaglia, G.", "Tsang, W. W."]
+title = "The Ziggurat Method for Generating Random Variables"
+year = 2000
+container = "Journal of Statistical Software"
+volume = "5"
+issue = "8"
+doi = "10.18637/jss.v005.i08"
+checked = "Crossref register, 2026-12-25"
+
+[devroye1986]
+kind = "book"
+authors = ["Devroye, L."]
+title = "Non-Uniform Random Variate Generation"
+year = 1986
+publisher = "Springer New York"
+doi = "10.1007/978-1-4613-8643-8"
+checked = "Crossref register, 2026-12-25"
+
+[muller1959]
+kind = "paper"
+authors = ["Muller, M. E."]
+title = "A note on a method for generating points uniformly on n -dimensional spheres"
+year = 1959
+container = "Communications of the ACM"
+volume = "2"
+issue = "4"
+pages = "19-20"
+doi = "10.1145/377939.377946"
+checked = "Crossref register, 2026-12-25"
+
+[robert1995]
+kind = "paper"
+authors = ["Robert, C. P."]
+title = "Simulation of truncated normal variables"
+year = 1995
+container = "Statistics and Computing"
+volume = "5"
+issue = "2"
+pages = "121-125"
+doi = "10.1007/bf00143942"
+checked = "Crossref register, 2026-12-25"
+
+[mckay1979]
+kind = "paper"
+authors = ["McKay, M. D.", "Beckman, R. J.", "Conover, W. J."]
+title = "A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code"
+year = 1979
+container = "Technometrics"
+volume = "21"
+issue = "2"
+pages = "239"
+doi = "10.2307/1268522"
+checked = "Crossref register, 2026-12-25"

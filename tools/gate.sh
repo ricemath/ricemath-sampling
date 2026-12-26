@@ -197,6 +197,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "sources and methods: each public function has an entry or a gap line (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "user text: no plan row, no task name in user pages and citations (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

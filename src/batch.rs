@@ -124,6 +124,11 @@ fn check_len<W, T>(words: &[W], out: &[T]) -> Result<(), BatchError> {
 /// # See also
 ///
 /// [`stratified_batch`] uses the same lanes.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#uniform_open_batch>
+/// - Status: complete.
 pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError> {
     check_len(words, out)?;
     for (w, o) in words
@@ -173,6 +178,11 @@ pub fn uniform_open_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), 
 /// # See also
 ///
 /// [`uniform_open_batch`] gives the plain fractions.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#stratified_batch>
+/// - Status: complete.
 pub fn stratified_batch<T: Float>(words: &[u64], out: &mut [T]) -> Result<(), BatchError> {
     check_len(words, out)?;
     let n = out.len();

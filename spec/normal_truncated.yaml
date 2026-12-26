@@ -13,6 +13,7 @@ formula: "see src/normal.rs: upper <= 0 mirrors to [-upper, -lower]; lower >= 0:
 range_note: "no NaN end, lower < upper, mean finite, std_dev finite > 0 (InvalidInput with the name); NoValue for a result that is not finite; NoConvergence after ROUND_LIMIT = 1000 rounds"
 citations:
   - source: "Robert, C. P. (1995), Simulation of truncated normal variables"
+    work: robert1995
     locator: "missing"
     read: none
 validation:

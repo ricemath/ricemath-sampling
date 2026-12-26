@@ -125,6 +125,12 @@ fn unit_gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Err
 /// - [`chi_squared`]: the gamma with shape `k / 2` and scale 2.
 /// - [`beta`]: a ratio built from two gamma samples.
 /// - [`crate::exponential`]: shape 1, given by a rate.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#gamma>
+/// - Marsaglia, G., Tsang, W. W. (2000), A simple method for generating gamma variables, ACM Transactions on Mathematical Software, 26(3), pages 363-372, doi:10.1145/358407.358414 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
     positive(scale, "scale")?;
@@ -184,6 +190,11 @@ pub fn gamma<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Resu
 ///
 /// - [`gamma`]: the two samples that make the ratio.
 /// - [`crate::bernoulli::binomial`]: counts of successes; it uses beta splits.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#beta>
+/// - Status: complete.
 pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Error> {
     positive(a, "a")?;
     positive(b, "b")?;
@@ -249,6 +260,11 @@ pub fn beta<T: Float, R: RandomSource>(a: T, b: T, rng: &mut R) -> Result<T, Err
 /// - [`gamma`]: the general form with any scale.
 /// - [`student_t`]: uses this quantity in its denominator.
 /// - [`crate::standard_normal`]: the values whose squares add up to it.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#chi_squared>
+/// - Status: complete.
 pub fn chi_squared<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
     rng: &mut R,
@@ -309,6 +325,11 @@ pub fn chi_squared<T: Float, R: RandomSource>(
 /// - [`crate::standard_normal`]: the numerator, and the limit for large degrees of freedom.
 /// - [`chi_squared`]: the quantity in the denominator.
 /// - [`crate::cauchy`]: the 1-degree-of-freedom shape, by inversion.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#student_t>
+/// - Status: complete.
 pub fn student_t<T: Float, R: RandomSource>(
     degrees_of_freedom: T,
     rng: &mut R,
@@ -348,6 +369,11 @@ pub fn student_t<T: Float, R: RandomSource>(
 /// # See also
 /// - [`beta`]: the two-part case.
 /// - [`gamma`]: the draw behind each component.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#dirichlet>
+/// - Status: complete.
 pub fn dirichlet<T: Float, R: RandomSource>(
     alpha: &[T],
     out: &mut [T],
@@ -401,6 +427,11 @@ pub fn dirichlet<T: Float, R: RandomSource>(
 /// # See also
 /// - [`chi_squared`]: the draw behind each part.
 /// - [`beta`]: a related ratio of gamma draws.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/gamma.md#fisher_f>
+/// - Status: complete.
 pub fn fisher_f<T: Float, R: RandomSource>(d1: T, d2: T, rng: &mut R) -> Result<T, Error> {
     positive(d1, "d1")?;
     positive(d2, "d2")?;

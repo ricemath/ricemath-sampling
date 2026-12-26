@@ -14,9 +14,11 @@ formula: "see src/normal.rs: layer i = low 8 bits, sign = bit 8, x = u X[i]; acc
 range_note: "mean finite, standard_deviation finite >= 0, 0 <= a <= 2^32 (InvalidInput with the name); NoValue for a result that is not finite; NoConvergence after ROUND_LIMIT = 1000 rounds"
 citations:
   - source: "Marsaglia, G. and Tsang, W. W. (2000), The ziggurat method for generating random variables"
+    work: marsaglia2000b
     locator: "missing"
     read: none
   - source: "Robert, C. P. (1995), Simulation of truncated normal variables"
+    work: robert1995
     locator: "missing"
     read: none
 validation:

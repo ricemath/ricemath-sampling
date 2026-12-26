@@ -132,6 +132,12 @@ fn finite<T: Float>(value: T) -> Result<T, Error> {
 /// - [`weibull`]: a power of this energy; shape 1 gives the exponential.
 /// - [`pareto`]: the exponential of this energy.
 /// - [`crate::gamma::gamma`]: the sum of several waiting times.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#exponential>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T, Error> {
     positive(rate, "rate")?;
     let (upper, p) = tail::<T, _>(rng);
@@ -183,6 +189,12 @@ pub fn exponential<T: Float, R: RandomSource>(rate: T, rng: &mut R) -> Result<T,
 ///
 /// - [`exponential`]: the case `shape = 1`, given by a rate.
 /// - [`gumbel`]: the distribution of the logarithm, mirrored.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#weibull>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
     positive(scale, "scale")?;
@@ -234,6 +246,12 @@ pub fn weibull<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Re
 ///
 /// - [`weibull`]: the lifetime form; its logarithm is a mirrored Gumbel.
 /// - [`logistic`]: symmetric, with the same two parameters.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#gumbel>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
     location_scale(location, scale)?;
     let (upper, p) = tail::<T, _>(rng);
@@ -287,6 +305,12 @@ pub fn gumbel<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 /// - [`crate::normal()`]: lighter tails, set by mean and standard deviation.
 /// - [`cauchy`]: heavier tails, with no mean.
 /// - [`gumbel`]: one-sided skew, for largest values.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#logistic>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
     location_scale(location, scale)?;
     let (upper, p) = tail::<T, _>(rng);
@@ -343,6 +367,12 @@ pub fn logistic<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -
 ///
 /// - [`crate::student_t`]: heavy tails with a chosen number of degrees of freedom.
 /// - [`logistic`]: much lighter tails, with the same two parameters.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#cauchy>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> Result<T, Error> {
     location_scale(location, scale)?;
     let (upper, p) = tail::<T, _>(rng);
@@ -395,6 +425,12 @@ pub fn cauchy<T: Float, R: RandomSource>(location: T, scale: T, rng: &mut R) -> 
 ///
 /// - [`exponential`]: `ln(x / scale)` of a Pareto sample has this form.
 /// - [`weibull`]: another positive family, with a lighter tail.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/inversion.md#pareto>
+/// - Devroye, L. (1986), Non-Uniform Random Variate Generation, Springer New York, doi:10.1007/978-1-4613-8643-8 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Result<T, Error> {
     positive(shape, "shape")?;
     positive(scale, "scale")?;

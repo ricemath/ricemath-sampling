@@ -56,6 +56,12 @@ use crate::uniform::{RandomSource, shuffle, uniform_open};
 ///
 /// [`latin_hypercube`] stratifies every coordinate of multidimensional points.
 /// [`uniform_open`] supplies a single value without stratification.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#stratified>
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Result<(), Error> {
     let n = out.len();
     if n == 0 || u32::try_from(n).is_err() {
@@ -123,6 +129,12 @@ pub fn stratified<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resu
 ///
 /// [`stratified`] fills one ordered coordinate without a permutation scratch slice.
 /// [`shuffle`] permutes an existing slice without adding within-stratum jitter.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#latin_hypercube>
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn latin_hypercube<T: Float, R: RandomSource>(
     n: usize,
     out: &mut [T],
@@ -185,6 +197,12 @@ pub fn latin_hypercube<T: Float, R: RandomSource>(
 /// # See also
 /// - [`latin_hypercube`]: the jittered version.
 /// - [`jittered_grid`]: a grid design.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#latin_hypercube_centered>
+/// - `McKay`, M. D., Beckman, R. J., Conover, W. J. (1979), A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code, Technometrics, 21(2), pages 239, doi:10.2307/1268522 (see-also; not read; only the publication data were checked).
+/// - Status: complete.
 pub fn latin_hypercube_centered<T: Float, R: RandomSource>(
     n: usize,
     out: &mut [T],
@@ -236,6 +254,11 @@ pub fn latin_hypercube_centered<T: Float, R: RandomSource>(
 /// ```
 /// # See also
 /// - [`latin_hypercube_centered`]: the generic form.
+///
+/// # References
+///
+/// - Same method as [`latin_hypercube_centered`].
+/// - Status: complete.
 pub fn latin_hypercube_centered_f32<R: RandomSource>(
     n: usize,
     out: &mut [f32],
@@ -259,6 +282,11 @@ pub fn latin_hypercube_centered_f32<R: RandomSource>(
 /// ```
 /// # See also
 /// - [`latin_hypercube_centered`]: the canonical name.
+///
+/// # References
+///
+/// - Same method as [`latin_hypercube_centered`].
+/// - Status: complete.
 #[deprecated(note = "use `latin_hypercube_centered`")]
 pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
     n: usize,
@@ -280,6 +308,11 @@ pub fn latin_hypercube_centred<T: Float, R: RandomSource>(
 /// ```
 /// # See also
 /// - [`latin_hypercube_centered_f32`]: the canonical name.
+///
+/// # References
+///
+/// - Same method as [`latin_hypercube_centered_f32`].
+/// - Status: complete.
 #[deprecated(note = "use `latin_hypercube_centered_f32`")]
 pub fn latin_hypercube_centred_f32<R: RandomSource>(
     n: usize,
@@ -314,6 +347,11 @@ pub fn latin_hypercube_centred_f32<R: RandomSource>(
 /// # See also
 /// - [`stratified`]: one dimension.
 /// - [`latin_hypercube`]: a design whose size does not grow with `d`.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/stratified.md#jittered_grid>
+/// - Status: complete.
 pub fn jittered_grid<T: Float, R: RandomSource>(
     k: u32,
     d: usize,
