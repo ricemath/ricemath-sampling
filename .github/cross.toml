@@ -1,0 +1,20 @@
+# Pre-build steps for the emulated tests of release-ci.yml, job emulated.
+# Each target below is a native system of its cross image. The Python
+# installed here is the program of the build computer: the tests start
+# python3, and the emulated image has no Python of its own.
+# The tests run under QEMU; the program runs as the target, not as the host.
+
+[target.i686-unknown-linux-gnu]
+pre-build = ["apt-get update && apt-get install --assume-yes python3"]
+
+[target.armv7-unknown-linux-gnueabihf]
+pre-build = ["apt-get update && apt-get install --assume-yes python3"]
+
+[target.s390x-unknown-linux-gnu]
+pre-build = ["apt-get update && apt-get install --assume-yes python3"]
+
+[target.riscv64gc-unknown-linux-gnu]
+pre-build = ["apt-get update && apt-get install --assume-yes python3"]
+
+[target.powerpc64le-unknown-linux-gnu]
+pre-build = ["apt-get update && apt-get install --assume-yes python3"]

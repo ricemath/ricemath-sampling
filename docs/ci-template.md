@@ -50,3 +50,17 @@ Steps the owner does by hand:
 2. On crates.io, open the crate settings, then Trusted Publishing. Add this repository, the workflow file `release.yml` and the environment `crates-io`.
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
+
+## Programs the tests start
+
+Each test below starts a program. The job that runs it must have the program.
+
+| Test | Program | Jobs with the program |
+| --- | --- | --- |
+| `tests/bibliography/main.rs` | `python3` | `musl` (apk line), `emulated` (`.github/cross.toml`), `native` (runner has Python) |
+| `tests/sverif.rs` (skips without python3) | `python3` | `musl`, `emulated`, `native` |
+| `tests/stratified_grid.rs` (skips without cc) | `cc`, `rustc` | `musl` (build-base), `emulated` (cross image), `native` |
+| `tests/sverif.rs` (runs the crate build, line 2622) | `cargo` | `musl`, `emulated`, `native` (Rust toolchain in every job) |
+| `tests/tool_present/mod.rs` (probe only) | the program named by the caller | as above |
+
+`cc` is needed only by `stratified_grid.rs`. Test `every_emulated_target_has_python_table` in `capi/tests/release_ci_python.rs` checks the `cross.toml` tables.
