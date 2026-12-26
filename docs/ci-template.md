@@ -55,16 +55,12 @@ Steps the owner does by hand:
 3. Push one `v*` tag. The publish runs without the token.
 4. After that run works, delete the repository secret `CARGO_REGISTRY_TOKEN`.
 
-## Programs the tests start
+## The package is what the platform run tests
 
-Each test below starts a program. The job that runs it must have the program.
+The gate and the platform run test the crate package that a user downloads. The gate (`tools/gate.sh`) makes the package with `cargo package --no-verify --allow-dirty --offline`, unpacks it in an empty folder outside the repository, and runs `cargo test --offline` there. The `PATH` of that step has `cargo`, `rustc` and the linker, but `python3`, `node` and `git` end with an error. The step prints the number of tests that ran and fails when it is 0.
 
-| Test | Program | Jobs with the program |
-| --- | --- | --- |
-| `tests/bibliography/main.rs` | `python3` | `musl` (apk line), `emulated` (`.github/cross.toml`), `native` (runner has Python) |
-| `tests/sverif.rs` (skips without python3) | `python3` | `musl`, `emulated`, `native` |
-| `tests/stratified_grid.rs` (skips without cc) | `cc`, `rustc` | `musl` (build-base), `emulated` (cross image), `native` |
-| `tests/sverif.rs` (runs the crate build, line 2622) | `cargo` | `musl`, `emulated`, `native` (Rust toolchain in every job) |
-| `tests/tool_present/mod.rs` (probe only) | the program named by the caller | as above |
+In `release-ci.yml`, the jobs `native`, `musl` and `emulated` test the core crate from the unpacked package. For `cross`, the job sets `CROSS_CONFIG` to the full path of `.github/cross.toml`. The other crates of the workspace (C library, WebAssembly) keep their tests on the native systems and in Alpine, without the tests that check files of the repository.
 
-`cc` is needed only by `stratified_grid.rs`. Test `every_emulated_target_has_python_table` in `capi/tests/release_ci_python.rs` checks the `cross.toml` tables.
+A test that reads a file outside the package or starts another program is left out of the `include` list of `Cargo.toml`. These tests run in the gate only: `tests/validation_report_coverage.rs`, `tests/benchmarks_doc.rs`, `tests/stratified_pages.rs`, `tests/bibliography/main.rs`, `tests/doc_examples.rs`, `tests/stratified_grid.rs`, `tests/sverif.rs`, `tests/validation_report.rs`. The Cargo test of the C library `capi/tests/checks.rs`, `capi/tests/c_release_workflow.rs` and `capi/tests/release_ci_python.rs` no longer run on the platforms.
+
+No job installs Python: the images of `cross` and Alpine have none. Test `every_emulated_target_has_table_and_no_python` in `capi/tests/release_ci_python.rs` checks the `cross.toml` tables.

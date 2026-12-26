@@ -1,5 +1,5 @@
-//! The platform workflow installs python3 where the tests start it.
-//! Alpine (job musl) and every emulated target (job emulated) need it.
+//! The platform workflow tests the core crate from the unpacked package.
+//! No test of the package starts python3, so Alpine and the cross images do not install it.
 use std::fs;
 
 fn read(path: &str) -> String {
@@ -33,19 +33,15 @@ fn emulated_targets(workflow: &str) -> Vec<String> {
         .collect()
 }
 
-/// Checks that every target has a table with python3 in `cross.toml`.
+/// Checks that every target has a table in `cross.toml` and that no table installs python3.
 fn check_cross(workflow: &str, cross: &str) -> Result<(), String> {
-    if !cross.contains("python3") {
-        return Err("cross.toml has no python3".into());
+    if cross.contains("python3") {
+        return Err("cross.toml installs python3".into());
     }
     for t in emulated_targets(workflow) {
         let header = format!("[target.{t}]");
-        let Some(body) = cross.split(&header).nth(1) else {
+        if !cross.contains(&header) {
             return Err(format!("no table {header}"));
-        };
-        let body = body.split("\n[").next().unwrap_or("");
-        if !body.contains("pre-build") || !body.contains("python3") {
-            return Err(format!("table {header} has no python3 pre-build"));
         }
     }
     Ok(())
@@ -56,7 +52,7 @@ fn workflow() -> String {
 }
 
 #[test]
-fn alpine_job_installs_python3() {
+fn alpine_job_does_not_install_python3() {
     let Some(line) = workflow()
         .lines()
         .find(|l| l.contains("apk add"))
@@ -64,18 +60,35 @@ fn alpine_job_installs_python3() {
     else {
         panic!("apk line");
     };
-    assert!(line.contains("python3"), "{line}");
+    assert!(!line.contains("python3"), "{line}");
+}
+
+#[test]
+fn every_job_tests_the_unpacked_package() {
+    let w = workflow();
+    assert_eq!(
+        w.matches("cargo package --no-verify --allow-dirty --locked")
+            .count(),
+        3
+    );
+    assert_eq!(
+        w.matches("Test the core crate from the unpacked package")
+            .count(),
+        2
+    );
+    assert!(w.contains("cargo test --release)"));
+    assert!(!w.contains("cargo test --release --locked --workspace\n"));
 }
 
 #[test]
 fn emulated_job_points_cross_at_config() {
     let w = workflow();
-    assert!(w.contains("CROSS_CONFIG: .github/cross.toml"));
+    assert!(w.contains("CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml"));
     assert_eq!(emulated_targets(&w).len(), 5);
 }
 
 #[test]
-fn every_emulated_target_has_python_table() {
+fn every_emulated_target_has_table_and_no_python() {
     assert_eq!(
         check_cross(&workflow(), &read(".github/cross.toml")),
         Ok(())
@@ -90,14 +103,10 @@ fn check_fails_when_a_target_has_no_table() {
 }
 
 #[test]
-fn check_fails_when_python_is_missing_from_the_table() {
-    let cross = read(".github/cross.toml");
-    let (head, tail) = cross
-        .split_once("[target.s390x-unknown-linux-gnu]")
-        .unwrap_or(("", ""));
+fn check_fails_when_a_table_installs_python() {
     let cross = format!(
-        "{head}[target.s390x-unknown-linux-gnu]{}",
-        tail.replacen("apt-get install --assume-yes python3", "true", 1)
+        "{}\n# pre-build = [\"apt-get install python3\"]\n",
+        read(".github/cross.toml")
     );
     assert!(check_cross(&workflow(), &cross).is_err());
 }
