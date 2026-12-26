@@ -91,9 +91,37 @@ fn check_fails_when_a_target_has_no_table() {
 
 #[test]
 fn check_fails_when_python_is_missing_from_the_table() {
-    let cross = read(".github/cross.toml").replace(
-        "[target.s390x-unknown-linux-gnu]\npre-build = [\"apt-get update && apt-get install --assume-yes python3\"]",
-        "[target.s390x-unknown-linux-gnu]",
+    let cross = read(".github/cross.toml");
+    let (head, tail) = cross
+        .split_once("[target.s390x-unknown-linux-gnu]")
+        .unwrap_or(("", ""));
+    let cross = format!(
+        "{head}[target.s390x-unknown-linux-gnu]{}",
+        tail.replacen("apt-get install --assume-yes python3", "true", 1)
     );
     assert!(check_cross(&workflow(), &cross).is_err());
+}
+
+/// Returns the body of the `[target.s390x-unknown-linux-gnu]` table of `cross.toml`.
+fn s390x_table(cross: &str) -> &str {
+    let body = cross.split("[target.s390x-unknown-linux-gnu]").nth(1).unwrap_or("");
+    body.split("\n[").next().unwrap_or("")
+}
+
+#[test]
+fn s390x_table_runs_native_runner() {
+    let cross = read(".github/cross.toml");
+    assert!(
+        s390x_table(&cross).lines().any(|l| l.trim() == "runner = \"native\""),
+        "s390x table has no runner = \"native\""
+    );
+}
+
+#[test]
+fn s390x_check_step_fails_below_emulator_version_8() {
+    let w = workflow();
+    assert!(w.contains("if: matrix.target == 's390x-unknown-linux-gnu'"));
+    assert!(w.contains("tonistiigi/binfmt --version"));
+    assert!(w.contains("-lt 8"));
+    assert!(w.contains("emulator version unknown"));
 }
