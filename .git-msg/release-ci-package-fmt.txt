@@ -1,0 +1,6 @@
+SAMPLING-PLATFORM-RUN-FINDS-ITS-PACKAGE-EVERYWHERE: format the release CI package test
+
+The workflow test had one assert line rustfmt would wrap. Wrap it so
+cargo fmt --check passes. The test file is the only code change.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
