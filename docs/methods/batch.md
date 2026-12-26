@@ -19,3 +19,20 @@ Calculates `out[i] = (i + uniform_open(words[i])) / n` with `n = out.len()`: one
 check `words.len() == out.len()` (`BatchError::LengthMismatch`); check `1 <= n < 2^32` (`BatchError::Scalar` with
 `InvalidInput` named `out`); then each chunk of at most 64 lanes is computed by the kernel with the index of its
 first lane. Nothing is written on an error.
+
+## batch_kernel
+
+Returns the name of the kernel that the batch functions use now: `"avx2"` or `"neon"` or the name of the scalar
+kernel.
+
+**Definition.** The function is defined by its test: with the `simd` feature and `simd::available()` true it returns
+`"neon"` on `aarch64` and `"avx2"` on other targets; in every other case it returns the name of the compiled scalar
+kernel. It draws no word and cannot fail.
+
+## with_scalar_kernel
+
+Runs the closure `f` and returns its result, with the scalar kernel forced for the batch calls that `f` makes.
+
+**Definition.** The function is defined as `simd::with_scalar(f)`; it exists with the features `simd` and `std`. The
+forced kernel gives the same bits as the vector kernels (see `uniform_open_batch`), so the function only changes
+which code runs. It draws no word and cannot fail.

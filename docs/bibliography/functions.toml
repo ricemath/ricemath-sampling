@@ -328,3 +328,11 @@ refs = [
   { work = "efraimidis2006", locator = "missing", read = "none", role = "algorithm" },
 ]
 note = "Efraimidis and Spirakis (2006) is named in the spec; it was not read."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["with_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#with_scalar_kernel"

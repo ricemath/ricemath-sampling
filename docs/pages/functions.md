@@ -110,7 +110,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_open); complete
 
 **Inputs:**
 
@@ -130,7 +130,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_fine); complete
 
 **Inputs:**
 
@@ -150,7 +150,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#uniform_below); Lemire (2019), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -171,7 +171,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Puts the items of a list in a random order. Use it to deal cards or to mix test data.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/uniform.md#shuffle); Durstenfeld (1964), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -705,7 +705,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random sample without repeats.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#choose_sorted); Bentley and Floyd (1987), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -727,7 +727,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once for each item.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_offer); Vitter (1985), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -750,7 +750,7 @@ The idea of the ziggurat method in [standard_normal](#standard_normal):
 
 **In plain words:** Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/weighted_reservoir.md#weighted_reservoir_offer); Efraimidis and Spirakis (2006), algorithm, not read; only the publication data were checked; open gap: no source text was read; locator missing
 
 **Inputs:**
 
@@ -855,7 +855,7 @@ These functions work on whole lists. Each result has the same bits as the single
 
 **In plain words:** Tells you which code the batch functions use. Today the answer is the text "scalar".
 
-**Sources:** not yet recorded (next part)
+**Sources:** [method note](https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/batch.md#batch_kernel); complete
 
 **Inputs:** None.
 **Result:** The name of the kernel.

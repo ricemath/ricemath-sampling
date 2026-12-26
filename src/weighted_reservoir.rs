@@ -69,6 +69,12 @@ use crate::uniform::{RandomSource, uniform_fine};
 ///
 /// [`crate::reservoir_offer`] keeps a uniform sample without key storage.
 /// [`crate::choose_sorted`] selects uniform indices from a known population.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/weighted_reservoir.md#weighted_reservoir_offer>
+/// - Efraimidis, P. S., Spirakis, P. G. (2006), Weighted random sampling with a reservoir, Information Processing Letters, 97(5), pages 181-185, doi:10.1016/j.ipl.2005.11.003 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
     items: &mut [u64],
     keys: &mut [T],

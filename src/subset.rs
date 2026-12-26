@@ -78,6 +78,12 @@ use crate::uniform::{RandomSource, exact_from_u64, uniform_below, uniform_fine};
 ///
 /// [`reservoir_offer`] samples a stream of unknown length.
 /// [`crate::shuffle`] permutes a complete slice in place.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#choose_sorted>
+/// - Bentley, J., Floyd, B. (1987), Programming pearls: a sample of brilliance, Communications of the ACM, 30(9), pages 754-757, doi:10.1145/30401.315746 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> Result<(), Error> {
     let k = u64::try_from(out.len()).unwrap_or(u64::MAX);
     if k > n {
@@ -151,6 +157,12 @@ pub fn choose_sorted<R: RandomSource>(n: u64, out: &mut [u64], rng: &mut R) -> R
 ///
 /// [`choose_sorted`] returns sorted indices for a known population size.
 /// [`crate::weighted_reservoir_offer`] uses unequal relative weights.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_offer>
+/// - Vitter, J. S. (1985), Random sampling with a reservoir, ACM Transactions on Mathematical Software, 11(1), pages 37-57, doi:10.1145/3147.3165 (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn reservoir_offer<R: RandomSource>(
     items: &mut [u64],
     seen: &mut u64,
@@ -204,6 +216,12 @@ pub fn reservoir_offer<R: RandomSource>(
 /// ```
 /// # See also
 /// [`reservoir_skip_next`] advances the reservoir; [`reservoir_offer`] offers each item.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_skip_start>
+/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> Result<T, Error> {
     if k == 0 {
         return Err(invalid("k", "must be positive"));
@@ -237,6 +255,12 @@ pub fn reservoir_skip_start<T: Float, R: RandomSource>(k: u64, rng: &mut R) -> R
 /// ```
 /// # See also
 /// [`reservoir_skip_start`] initializes the weight; [`reservoir_offer`] uses Algorithm R.
+///
+/// # References
+///
+/// - Method note: <https://github.com/ricemath/ricemath-sampling/blob/main/docs/methods/subset.md#reservoir_skip_next>
+/// - Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software (algorithm; not read; only the publication data were checked).
+/// - Status: open gap, no source text was read; locator missing.
 pub fn reservoir_skip_next<T: Float, R: RandomSource>(
     k: u64,
     w: &mut T,

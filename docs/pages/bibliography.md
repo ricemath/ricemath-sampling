@@ -89,3 +89,52 @@ Publication data checked: Crossref register, 2026-12-25.
 - `latin_hypercube_centered`: see-also, locator missing, not read; only the publication data were checked
 - `stratified`: see-also, locator missing, not read; only the publication data were checked
 
+## bentley1987
+
+Bentley, J., Floyd, B. (1987), Programming pearls: a sample of brilliance, Communications of the ACM, 30(9), pages 754-757, doi:10.1145/30401.315746
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `choose_sorted`: algorithm, locator missing, not read; only the publication data were checked
+
+## vitter1985
+
+Vitter, J. S. (1985), Random sampling with a reservoir, ACM Transactions on Mathematical Software, 11(1), pages 37-57, doi:10.1145/3147.3165
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `reservoir_offer`: algorithm, locator missing, not read; only the publication data were checked
+
+## durstenfeld1964
+
+Durstenfeld, R. (1964), Algorithm 235: Random permutation, Communications of the ACM, 7(7), pages 420, doi:10.1145/364520.364540
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `shuffle`: algorithm, locator missing, not read; only the publication data were checked
+
+## lemire2019
+
+Lemire, D. (2019), Fast Random Integer Generation in an Interval, ACM Transactions on Modeling and Computer Simulation, 29(1), pages 1-12, doi:10.1145/3230636
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `uniform_below`: algorithm, locator missing, not read; only the publication data were checked
+
+## efraimidis2006
+
+Efraimidis, P. S., Spirakis, P. G. (2006), Weighted random sampling with a reservoir, Information Processing Letters, 97(5), pages 181-185, doi:10.1016/j.ipl.2005.11.003
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `weighted_reservoir_offer`: algorithm, locator missing, not read; only the publication data were checked
+
+## li1994
+
+Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software
+
+Publication data checked: no.
+
+- `reservoir_skip_next`: algorithm, locator missing, not read; only the publication data were checked
+- `reservoir_skip_start`: algorithm, locator missing, not read; only the publication data were checked
+
