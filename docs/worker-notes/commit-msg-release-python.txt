@@ -1,7 +1,0 @@
-SAMPLING-PLATFORM-TESTS-HAVE-PYTHON-ON-ALPINE-AND-CROSS: format release_ci_python test with rustfmt
-
-The test file capi/tests/release_ci_python.rs had rustfmt differences
-that failed the gate. This change only reflows lines; the five tests
-in that file pass.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
