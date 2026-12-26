@@ -10,6 +10,8 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Unreleased
 
+- The platform workflow installs python3 for the Alpine tests and the emulated tests (`.github/cross.toml`); the test `capi/tests/release_ci_python.rs` checks it.
+
 - The gate prints the findings of gnatcheck (file, line and rule text) when the Ada rule check fails, and no longer prints findings of an earlier run.
 - The crate package includes the folder `benches/`, so a build from the package finds each `[[bench]]` file.
 - Python: a source package and wheels for free-threaded Python 3.14t are built in the wheels workflow (not on PyPI yet).

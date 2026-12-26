@@ -15,7 +15,6 @@ fn emulated_targets(workflow: &str) -> Vec<String> {
     let matrix = job.split("        target:\n").nth(1).expect("target matrix");
     matrix
         .lines()
-        .skip(1)
         .take_while(|l| l.trim_start().starts_with("- "))
         .map(|l| l.trim_start().trim_start_matches("- ").trim().to_owned())
         .collect()
