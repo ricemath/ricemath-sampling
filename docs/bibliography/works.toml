@@ -104,3 +104,71 @@ issue = "2"
 pages = "239"
 doi = "10.2307/1268522"
 checked = "Crossref register, 2026-12-25"
+
+[bentley1987]
+kind = "paper"
+authors = ["Bentley, J.", "Floyd, B."]
+title = "Programming pearls: a sample of brilliance"
+year = 1987
+container = "Communications of the ACM"
+volume = "30"
+issue = "9"
+pages = "754-757"
+doi = "10.1145/30401.315746"
+checked = "Crossref register, 2026-12-25"
+
+[vitter1985]
+kind = "paper"
+authors = ["Vitter, J. S."]
+title = "Random sampling with a reservoir"
+year = 1985
+container = "ACM Transactions on Mathematical Software"
+volume = "11"
+issue = "1"
+pages = "37-57"
+doi = "10.1145/3147.3165"
+checked = "Crossref register, 2026-12-25"
+
+[durstenfeld1964]
+kind = "paper"
+authors = ["Durstenfeld, R."]
+title = "Algorithm 235: Random permutation"
+year = 1964
+container = "Communications of the ACM"
+volume = "7"
+issue = "7"
+pages = "420"
+doi = "10.1145/364520.364540"
+checked = "Crossref register, 2026-12-25"
+
+[lemire2019]
+kind = "paper"
+authors = ["Lemire, D."]
+title = "Fast Random Integer Generation in an Interval"
+year = 2019
+container = "ACM Transactions on Modeling and Computer Simulation"
+volume = "29"
+issue = "1"
+pages = "1-12"
+doi = "10.1145/3230636"
+checked = "Crossref register, 2026-12-25"
+
+[efraimidis2006]
+kind = "paper"
+authors = ["Efraimidis, P. S.", "Spirakis, P. G."]
+title = "Weighted random sampling with a reservoir"
+year = 2006
+container = "Information Processing Letters"
+volume = "97"
+issue = "5"
+pages = "181-185"
+doi = "10.1016/j.ipl.2005.11.003"
+checked = "Crossref register, 2026-12-25"
+
+[li1994]
+kind = "paper"
+authors = ["Li"]
+title = "Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked"
+year = 1994
+container = "ACM Transactions on Mathematical Software"
+checked = "no"
