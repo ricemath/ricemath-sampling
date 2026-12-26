@@ -168,7 +168,7 @@ checked = "Crossref register, 2026-12-25"
 [li1994]
 kind = "paper"
 authors = ["Li"]
-title = "Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked"
+title = "Algorithm L (reservoir sampling with skips); title and authors as named in `spec/reservoir_skip.yaml`, not checked"
 year = 1994
 container = "ACM Transactions on Mathematical Software"
 checked = "no"

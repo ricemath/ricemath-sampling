@@ -131,7 +131,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 ## li1994
 
-Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in spec/reservoir_skip.yaml, not checked, ACM Transactions on Mathematical Software
+Li (1994), Algorithm L (reservoir sampling with skips); title and authors as named in `spec/reservoir_skip.yaml`, not checked, ACM Transactions on Mathematical Software
 
 Publication data checked: no.
 
