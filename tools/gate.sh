@@ -187,37 +187,49 @@ print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 CHECK
 
 step "crates.io package: unpack in an empty folder and run cargo test there (no python3, node or git)"
-# No mktemp: the work folder is made with mkdir only, so a thin PATH is enough.
-pkg_tmp="${TMPDIR:-/tmp}/ricemath-package-test.$$"
-rm -rf "$pkg_tmp"
-mkdir -p "$pkg_tmp"
-trap 'rm -rf "$pkg_tmp"' EXIT
+# The gate may run with a thin PATH (no mktemp, rm, ln, chmod): this step uses python3 and bash builtins only.
 cargo package --no-verify --allow-dirty --offline
-pkg_crate=$(ls -t "$REPO_ROOT"/target/package/ricemath-sampling-*.crate | head -n 1)
-mkdir "$pkg_tmp/unpacked" "$pkg_tmp/bin"
-tar -xzf "$pkg_crate" -C "$pkg_tmp/unpacked"
-pkg_dir=$(find "$pkg_tmp/unpacked" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-[ -n "$pkg_dir" ] || fail "the package has no folder"
-for tool in cargo rustc cc gcc ld as ar; do
-  found=$(command -v "$tool" 2>/dev/null || true)
-  [ -z "$found" ] || ln -s "$found" "$pkg_tmp/bin/$tool"
-done
-for tool in python3 node git; do
-  printf '#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' "$tool" > "$pkg_tmp/bin/$tool"
-  chmod +x "$pkg_tmp/bin/$tool"
-done
+pkg_tmp="${TMPDIR:-/tmp}/ricemath-package-test.$$"
 pkg_log="$pkg_tmp/test.log"
+trap 'python3 -I -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$pkg_tmp"' EXIT
+pkg_dir=$(python3 -I - "$REPO_ROOT" "$pkg_tmp" <<'PY'
+import glob, os, shutil, stat, sys, tarfile
+repo, tmp = sys.argv[1], sys.argv[2]
+shutil.rmtree(tmp, ignore_errors=True)
+os.makedirs(tmp + "/unpacked")
+os.makedirs(tmp + "/bin")
+crates = sorted(glob.glob(repo + "/target/package/ricemath-sampling-*.crate"), key=os.path.getmtime)
+if not crates:
+    raise SystemExit("no .crate file")
+with tarfile.open(crates[-1], "r:gz") as tar:
+    tar.extractall(tmp + "/unpacked")
+dirs = [d for d in glob.glob(tmp + "/unpacked/*") if os.path.isdir(d)]
+if not dirs:
+    raise SystemExit("the package has no folder")
+for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+    found = shutil.which(tool)
+    if found:
+        os.symlink(found, tmp + "/bin/" + tool)
+for tool in ("python3", "node", "git"):
+    path = tmp + "/bin/" + tool
+    with open(path, "w") as f:
+        f.write('#!/bin/sh\necho "%s is not available in the package test" >&2\nexit 127\n' % tool)
+    os.chmod(path, 0o755)
+print(dirs[0])
+PY
+) || fail "could not unpack the package"
+[ -n "$pkg_dir" ] || fail "the package has no folder"
 (cd "$pkg_dir" && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
-  CARGO_TARGET_DIR="$REPO_ROOT/target/package-test" cargo test --offline $J) 2>&1 | tee "$pkg_log" ||
-  fail "cargo test in the unpacked package failed (a test reads a file outside the package or starts another program)"
+  CARGO_TARGET_DIR="$REPO_ROOT/target/package-test" cargo test --offline $J) > "$pkg_log" 2>&1 ||
+  { while IFS= read -r pkg_line; do printf '%s\n' "$pkg_line"; done < "$pkg_log"
+    fail "cargo test in the unpacked package failed (a test reads a file outside the package or starts another program)"; }
 pkg_ran=0
 while IFS= read -r pkg_line; do
+  printf '%s\n' "$pkg_line"
   if [[ $pkg_line =~ ^test\ result:\ [a-z]+\.\ ([0-9]+)\ passed ]]; then pkg_ran=$((pkg_ran + BASH_REMATCH[1])); fi
 done < "$pkg_log"
 [ "${pkg_ran:-0}" -gt 0 ] || fail "the package test ran 0 tests"
 echo "crates.io package: $pkg_ran tests ran in the unpacked package"
-rm -rf "$pkg_tmp"
-trap - EXIT
 
 step "packed files: every named bench, test and example of Cargo.toml is in the package (standard-library check)"
 packed_list=$(cargo package --list --allow-dirty --offline)
