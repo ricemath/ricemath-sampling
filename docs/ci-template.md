@@ -34,6 +34,10 @@ Change its package name and URL by hand.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
+## s390x runner
+
+The s390x table of `.github/cross.toml` sets `runner = "native"`. The QEMU 5.1.0 of the cross image computes some f32 operations of optimized code wrongly, so the test programs run through the QEMU handlers registered on the runner (QEMU 8 or later, checked by a step before `cross test`).
+
 ## crates.io
 
 `release.yml` publishes the crate by trusted publishing. It uses no stored token.
