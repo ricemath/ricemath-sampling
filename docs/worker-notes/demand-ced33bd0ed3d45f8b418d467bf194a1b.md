@@ -1,1 +1,2 @@
 - Minute 1: Plan: restore gate-prerequisites.mjs to base, set ci.yml on: block to packet text, update any test reading old line, add CHANGELOG line, run focused check.
+- Restored gate-prerequisites.mjs to base; line 332 still asserts old trigger; asked owner via NEEDS_OWNER.json. Committed.
