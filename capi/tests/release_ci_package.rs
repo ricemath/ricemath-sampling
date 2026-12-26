@@ -37,7 +37,9 @@ fn alpine_reads_the_package_from_cargo_target_dir() {
 fn native_windows_path_goes_through_cygpath() {
     let w = workflow();
     assert!(
-        w.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"),
+        w.contains(
+            "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+        ),
         "native step does not convert RUNNER_TEMP on Windows"
     );
     for l in tar_lines(&w) {
