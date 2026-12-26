@@ -187,7 +187,10 @@ print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 CHECK
 
 step "crates.io package: unpack in an empty folder and run cargo test there (no python3, node or git)"
-pkg_tmp=$(mktemp -d)
+# No mktemp: the work folder is made with mkdir only, so a thin PATH is enough.
+pkg_tmp="${TMPDIR:-/tmp}/ricemath-package-test.$$"
+rm -rf "$pkg_tmp"
+mkdir -p "$pkg_tmp"
 trap 'rm -rf "$pkg_tmp"' EXIT
 cargo package --no-verify --allow-dirty --offline
 pkg_crate=$(ls -t "$REPO_ROOT"/target/package/ricemath-sampling-*.crate | head -n 1)
@@ -207,7 +210,10 @@ pkg_log="$pkg_tmp/test.log"
 (cd "$pkg_dir" && env PATH="$pkg_tmp/bin" HOME="$HOME" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" \
   CARGO_TARGET_DIR="$REPO_ROOT/target/package-test" cargo test --offline $J) 2>&1 | tee "$pkg_log" ||
   fail "cargo test in the unpacked package failed (a test reads a file outside the package or starts another program)"
-pkg_ran=$(sed -n 's/^test result: [a-z]*\. \([0-9][0-9]*\) passed.*/\1/p' "$pkg_log" | paste -sd+ - | bc)
+pkg_ran=0
+while IFS= read -r pkg_line; do
+  if [[ $pkg_line =~ ^test\ result:\ [a-z]+\.\ ([0-9]+)\ passed ]]; then pkg_ran=$((pkg_ran + BASH_REMATCH[1])); fi
+done < "$pkg_log"
 [ "${pkg_ran:-0}" -gt 0 ] || fail "the package test ran 0 tests"
 echo "crates.io package: $pkg_ran tests ran in the unpacked package"
 rm -rf "$pkg_tmp"
