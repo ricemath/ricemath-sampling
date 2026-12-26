@@ -1,0 +1,1 @@
+- Minute 1: Plan: restore gate-prerequisites.mjs to base, set ci.yml on: block to packet text, update any test reading old line, add CHANGELOG line, run focused check.
