@@ -1,2 +1,0 @@
-- run start: fix review finding (gate-prerequisites.mjs out of scope). Plan: restore base file, then edit only the on-block assertion (line 332).
-- edited line 332 assertion to new on-block; node --test gate-prerequisites.mjs 94/94 pass. committing.
