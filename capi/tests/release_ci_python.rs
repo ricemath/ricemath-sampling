@@ -130,3 +130,50 @@ fn s390x_check_step_fails_below_emulator_version_8() {
     assert!(w.contains("-lt 8"));
     assert!(w.contains("emulator version unknown"));
 }
+
+/// Returns the body of the `[target.powerpc64le-unknown-linux-gnu]` table of `cross.toml`.
+fn ppc64le_table(cross: &str) -> &str {
+    let body = cross
+        .split("[target.powerpc64le-unknown-linux-gnu]")
+        .nth(1)
+        .unwrap_or("");
+    body.split("\n[").next().unwrap_or("")
+}
+
+#[test]
+fn powerpc64le_table_runs_native_runner() {
+    let cross = read(".github/cross.toml");
+    assert!(
+        ppc64le_table(&cross)
+            .lines()
+            .any(|l| l.trim() == "runner = \"native\""),
+        "powerpc64le table has no runner = \"native\""
+    );
+}
+
+#[test]
+fn emulator_check_step_covers_s390x_and_powerpc64le() {
+    for w in [
+        read(".github/workflows/release-ci.yml"),
+        read("docs/sources/ci-template/release-ci.yml"),
+    ] {
+        assert!(w.contains(
+            "if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'"
+        ));
+        assert!(w.contains("tonistiigi/binfmt --version"));
+        assert!(w.contains("-lt 8"));
+        assert!(w.contains("emulator version unknown"));
+    }
+}
+
+#[test]
+fn ci_template_doc_names_both_systems() {
+    for d in [
+        read("docs/ci-template.md"),
+        read("docs/sources/ci-template/ci-template.md"),
+    ] {
+        assert!(d.contains("## s390x and powerpc64le runners"));
+        assert!(d.contains("powerpc64le"));
+        assert!(d.contains("QEMU 8 or later"));
+    }
+}

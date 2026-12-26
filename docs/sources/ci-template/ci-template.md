@@ -33,9 +33,9 @@ Change its package name and URL by hand.
 - Do not use `macos-13` or `macos-14`.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
-## s390x runner
+## s390x and powerpc64le runners
 
-The s390x table of `.github/cross.toml` sets `runner = "native"`. The QEMU 5.1.0 of the cross image computes some f32 operations of optimized code wrongly, so the test programs run through the QEMU handlers registered on the runner (QEMU 8 or later, checked by a step before `cross test`).
+The s390x and powerpc64le tables of `.github/cross.toml` set `runner = "native"`. The QEMU 5.1.0 of the cross image computes some f32 operations of optimized code wrongly (for s390x and, for NaN and infinity, for powerpc64le), so the test programs run through the QEMU handlers registered on the runner (QEMU 8 or later, checked by a step before `cross test` for both targets).
 
 ## crates.io
 

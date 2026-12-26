@@ -20,4 +20,7 @@ pre-build = ["apt-get update && apt-get install --assume-yes python3"]
 pre-build = ["apt-get update && apt-get install --assume-yes python3"]
 
 [target.powerpc64le-unknown-linux-gnu]
+# Native runner: the test programs run through the QEMU handlers registered on the runner,
+# not the QEMU 5.1.0 of the image (same fault as s390x for NaN and infinity).
+runner = "native"
 pre-build = ["apt-get update && apt-get install --assume-yes python3"]

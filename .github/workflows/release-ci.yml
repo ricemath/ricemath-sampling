@@ -126,8 +126,8 @@ jobs:
         run: |
           docker run --privileged --rm tonistiigi/binfmt --install all
           cargo install cross --locked
-      - name: Check the registered s390x emulator is QEMU 8 or later
-        if: matrix.target == 's390x-unknown-linux-gnu'
+      - name: Check the registered s390x and powerpc64le emulator is QEMU 8 or later
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
         run: |
           out=$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1) || { echo "$out"; echo "emulator version unknown"; exit 1; }
           echo "$out"
