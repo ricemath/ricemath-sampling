@@ -11,6 +11,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## Unreleased
 
 - The gate and the platform run test the crate package as a user gets it: it is unpacked in an empty folder and `cargo test` runs there. Tests that read files outside the package are not in the package. Alpine and the cross images install no python3; `capi/tests/release_ci_python.rs` checks it.
+- The gate workflow runs for pushes to `main`, `dev-*` and `release/**` branches, for tags and for pull requests, not for each `task/...` branch push.
 - The powerpc64le tests run on the registered emulator (QEMU 8 or later, checked by the workflow step), not the QEMU 5.1.0 of the cross image, as s390x already does.
 
 - The gate prints the findings of gnatcheck (file, line and rule text) when the Ada rule check fails, and no longer prints findings of an earlier run.

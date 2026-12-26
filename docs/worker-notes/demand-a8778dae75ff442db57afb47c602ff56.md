@@ -1,0 +1,1 @@
+- resolved CHANGELOG conflict (kept both, dropped stale python3 line); gate step already uses no mktemp/rm in thin PATH
