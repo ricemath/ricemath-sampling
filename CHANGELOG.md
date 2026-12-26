@@ -4,6 +4,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Rust (unreleased)
 
+- Platform CI: the Alpine and native jobs read the `.crate` file from `CARGO_TARGET_DIR/package` and fail unless there is exactly one; Windows converts the runner path with `cygpath -u` before `tar`.
 - New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
 - `von_mises` is in Go, Ada, WebAssembly and JavaScript and the Excel add-in (`SAMPLING.VON_MISES`).
 - `von_mises` is in the C library and in the C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and Excel XLL bindings.
