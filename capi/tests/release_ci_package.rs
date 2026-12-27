@@ -110,8 +110,8 @@ fn check_c_test_coverage(workflow: &str, test_files: &[String]) -> Result<(), St
 }
 
 #[test]
-fn every_c_test_file_runs_on_platform_jobs_or_is_excepted() -> Result<(), Box<dyn core::error::Error>>
-{
+fn every_c_test_file_runs_on_platform_jobs_or_is_excepted()
+-> Result<(), Box<dyn core::error::Error>> {
     let files = fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
         .filter_map(Result::ok)
         .filter_map(|entry| {
