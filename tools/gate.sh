@@ -582,6 +582,10 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force
     || fail "pyrmathsampling._native_pyo3 of the wheel was not imported from target/wheel-venv"
 )
 
+step "Python: public names of pyrmathsampling are completely typed (pyright 100 percent)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathsampling --ignoreexternal
+
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
