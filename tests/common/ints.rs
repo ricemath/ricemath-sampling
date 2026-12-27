@@ -25,7 +25,8 @@ pub(crate) fn replay_ints<F: Fn(&str, &[&str]) -> Result<Vec<u64>, Error>>(
 ) -> (usize, usize) {
     // Read at run time: a compile-time env! value stays in the cached test binary and points at a
     // folder of an earlier package test run.
-    let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"));
+    let root =
+        PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"));
     let path: PathBuf = root.join("tests").join("fixtures").join("integers.tsv");
     let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
