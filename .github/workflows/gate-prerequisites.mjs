@@ -326,23 +326,18 @@ for (const field of ["doi", "publication_date", "orcid", "title", "license"]) {
   });
 }
 
-test("CI provisions prerequisites and runs the gate on pushes and pull requests", () => {
-  // Given the CI workflow, when read, then both events run setup, tests and the gate with pinned actions.
+test("CI runs the gate in the shared image on pushes and pull requests", () => {
+  // Given the CI workflow, when read, then both events run setup, tests and the gate in order.
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /permissions:\n  contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   const actions = workflow.split("\n").filter((line) => line.includes("uses:"));
-  assert.equal(actions.length, 3);
+  assert.equal(actions.length, 1);
   for (const action of actions)
     assert.match(action, /uses: actions\/[\w-]+@[a-f0-9]{40} # v\S+$/);
-  assert.doesNotMatch(workflow, /dtolnay/);
-  assert.match(
-    workflow,
-    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
-  );
-  assert.match(workflow, /rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay|setup-node|setup-go|rustup|apt-get/);
   const commands = [
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
@@ -354,10 +349,62 @@ test("CI provisions prerequisites and runs the gate on pushes and pull requests"
     assert.ok(position > previous, `${command} must run in order`);
     previous = position;
   }
-  const setup = readFileSync(
-    new URL("./gate-setup.sh", import.meta.url),
-    "utf8",
+});
+
+function ciWorkflow() {
+  return readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+}
+
+test("the job uses the image by its sha256 digest", () => {
+  // Given the CI workflow, when read, then the gate job runs in the pinned image digest.
+  assert.match(
+    ciWorkflow(),
+    /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
   );
+});
+
+test("a container image without a digest fails the image check", () => {
+  // Given an image tag instead of a digest, when checked, then it fails.
+  const w = ciWorkflow().replace(
+    /ricemath-gate@sha256:[a-f0-9]{64}/,
+    "ricemath-gate:latest",
+  );
+  assert.notEqual(w, ciWorkflow());
+  assert.doesNotMatch(w, /ricemath-gate@sha256:[a-f0-9]{64}$/m);
+});
+
+test("the checkout has fetch-depth 0", () => {
+  // Given the checkout step, when read, then it fetches the full history.
+  assert.match(
+    ciWorkflow(),
+    /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/,
+  );
+});
+
+test("a shallow checkout fails the fetch-depth check", () => {
+  // Given a checkout without fetch-depth 0, when checked, then the check fails.
+  const w = ciWorkflow().replace("          fetch-depth: 0\n", "");
+  assert.notEqual(w, ciWorkflow());
+  assert.doesNotMatch(w, /fetch-depth: 0/);
+});
+
+test("the safe.directory line is there", () => {
+  // Given the workflow, when read, then the workspace is marked safe for git.
+  assert.match(
+    ciWorkflow(),
+    /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/,
+  );
+});
+
+test("gate-setup.sh installs no tool", () => {
+  // Given gate-setup.sh, when read, then it has no tool or language installation and only fetches crates.
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  assert.doesNotMatch(
+    setup,
+    /apt-get|\binstall\b|\bnpm\b|\bpip\b|rustup|\bcurl\b|cmake|\balr\b|\bgo install\b|\bcargo install\b/,
+  );
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   const result = spawnSync("/bin/bash", ["-n"], {
     input: setup,
     encoding: "utf8",
@@ -547,50 +594,4 @@ test("the release workflow check fails when the crates-io environment is removed
   const w = releaseText().replace("    environment: crates-io\n", "");
   assert.notEqual(w, releaseText());
   assert.throws(() => releaseWorkflowCheck(w));
-});
-
-test("the setup script provides every tool that the gate needs", () => {
-  // Given the gate tool list, when gate-setup.sh is read, then each tool has a provider.
-  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-  const image = new Set("c++ cc g++ gcc node perl prove python3 cargo rustup go".split(" "));
-  const provider = {
-    "clang-tidy": "clang-tidy",
-    cobc: "gnucobol",
-    fpm: "fortran-fpm",
-    gfortran: "gfortran",
-    cppcheck: "CPPCHECK_VERSION=",
-    gnat: "gnat",
-    gnatcheck: "gnatcheck",
-    gnatformat: "gnatformat",
-    gnatprove: "gnatprove",
-    gprbuild: "gprbuild",
-    gprls: "gprbuild",
-    gofumpt: "gofumpt@",
-    goimports: "goimports@",
-    staticcheck: "staticcheck@",
-    "golangci-lint": "golangci-lint",
-    mh_lint: "miss_hit==",
-    mh_metric: "miss_hit==",
-    mh_style: "miss_hit==",
-    dotnet: "dotnet-sdk-10.0",
-    java: "openjdk-25-jdk",
-    javac: "openjdk-25-jdk",
-    javadoc: "openjdk-25-jdk",
-    mkoctfile: "octave-dev",
-    octave: "octave",
-    perlcritic: "libperl-critic-perl",
-    perltidy: "perltidy",
-    R: "r-base",
-    Rscript: "r-base",
-    ruff: "ruff==",
-    pyright: "pyright==",
-    tsc: "typescript@",
-    wine: "wine",
-    "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
-  };
-  for (const name of tools) {
-    if (image.has(name)) continue;
-    assert.ok(provider[name], `no provider is listed for tool ${name}`);
-    assert.ok(setup.includes(provider[name]), `gate-setup.sh does not install tool ${name}`);
-  }
 });
