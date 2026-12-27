@@ -25,6 +25,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_sampling_capi -l
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself `libricemath_sampling_capi.so` (on macOS, `@rpath/libricemath_sampling_capi.dylib`), so a program finds it through the standard folders or through an rpath set at link time, not through the build folder. Copy it next to your program or into a folder on the library path.
+
 ## Prebuilt archives
 
 Prebuilt archives are on the release page:
