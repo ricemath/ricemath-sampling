@@ -33,7 +33,7 @@ require_target() {
 # Check all executable and target prerequisites before invoking cargo.
 for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style javac javadoc java dotnet mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 pyright ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
