@@ -10,6 +10,7 @@ import ast
 import importlib.util
 import inspect
 import math
+import shutil
 import struct
 import subprocess
 import sys
@@ -239,10 +240,12 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
         assert not node.args.posonlyargs
 
 
-def test_stubs_pass_mypy_strict(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
-    if importlib.util.find_spec("mypy") is None:
-        pytest.skip("mypy is not installed for this interpreter")
+    program = shutil.which("mypy")
+    module_available = importlib.util.find_spec("mypy") is not None
+    if program is None and not module_available:
+        pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmathsampling"
     package.mkdir()
     (package / "__init__.pyi").write_text("", encoding="utf-8")
@@ -264,16 +267,27 @@ def test_stubs_pass_mypy_strict(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
-    # Run mypy in this process: the child interpreter of a subprocess may not see the
-    # mypy that the skip check found (the module search path can differ), so the check
-    # would fail for a reason that is not a stub error.
-    # Loaded by name: the skip check above already proves mypy is importable, and a
-    # static import here fails the pyright lint in environments without mypy.
-    mypy_api = importlib.import_module("mypy.api")
-
-    monkeypatch.chdir(tmp_path)
-    stdout, stderr, status = mypy_api.run(["--strict", "--no-incremental", "use.py"])
-    assert status == 0, stdout + stderr
+    if program is not None and sys.platform != "win32":
+        result = subprocess.run(
+            ["/usr/bin/env", "mypy", "--strict", "--no-incremental", "use.py"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
+    elif module_available:
+        result = subprocess.run(
+            [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
+    else:
+        pytest.skip("mypy is not installed for this platform")
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_iterator_type_is_accepted(native: ModuleType) -> None:
