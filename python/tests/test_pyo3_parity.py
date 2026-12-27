@@ -243,7 +243,15 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
     program = shutil.which("mypy")
-    module_available = importlib.util.find_spec("mypy") is not None
+    module_available = (
+        subprocess.run(
+            [sys.executable, "-I", "-m", "mypy", "--version"],
+            capture_output=True,
+            check=False,
+            timeout=55,
+        ).returncode
+        == 0
+    )
     if program is None and not module_available:
         pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmathsampling"
