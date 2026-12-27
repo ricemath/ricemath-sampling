@@ -49,6 +49,8 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
+      - name: Test the C library package
+        run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test the core crate from the unpacked package
         run: |
           cargo package --no-verify --allow-dirty --locked
@@ -64,9 +66,8 @@ jobs:
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
       - name: Test the other crates of the workspace
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+      - name: Test all C library package tests
+        run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -124,7 +125,7 @@ jobs:
               tar -xzf "$1" -C /tmp/unpacked
               (cd /tmp/unpacked/"$LIB_CRATE"-* && cargo test --release)
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
