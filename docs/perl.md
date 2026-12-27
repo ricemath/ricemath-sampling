@@ -62,8 +62,8 @@ Import line: `use Math::RiceMath::Sampling qw(normal);`. The module exports noth
 This program gets five results, then catches an error. It uses fixed words so that the output repeats. In your programs, use a source of independent uniform 64-bit words.
 
 ```perl
-use feature 'say';
 package main;
+use feature 'say';
 
 use 5.020;
 use strict;
