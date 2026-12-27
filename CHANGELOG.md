@@ -4,6 +4,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Rust (unreleased)
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation; the Languages line links to them.
 - C library: the shared library now names itself (`libricemath_sampling_capi.so`, or `@rpath/libricemath_sampling_capi.dylib` on macOS), so a program still starts when the library is moved out of the build folder.
 - Python: every public name of `pyrmathsampling` has a complete type (`py.typed`); the gate runs `pyright --verifytypes` and fails below 100 percent. No behaviour changed.
 - Platform CI: the Alpine and native jobs read the `.crate` file from `CARGO_TARGET_DIR/package` and fail unless there is exactly one; Windows converts the runner path with `cygpath -u` before `tar`.
