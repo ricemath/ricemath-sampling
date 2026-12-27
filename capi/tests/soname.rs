@@ -16,7 +16,14 @@ fn find_shared_library() -> PathBuf {
     }
     // cargo test builds the rlib and the tests, not the cdylib: build it here, offline and locked.
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "--locked", "-p", "ricemath-sampling-capi", "--lib"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-sampling-capi",
+            "--lib",
+        ])
         .current_dir(repo_root())
         .status()
         .expect("cargo must run");
@@ -47,7 +54,11 @@ fn readelf_dynamic(path: &Path) -> String {
         .arg(path)
         .output()
         .expect("readelf must run");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -95,5 +106,8 @@ fn program_linked_by_full_path_needs_only_short_name() {
     let needed = needed_of(&readelf_dynamic(&exe));
     let _ = std::fs::remove_dir_all(&dir);
     assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
-    assert!(needed.iter().all(|n| !n.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
 }
