@@ -64,7 +64,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib" target/python
           lib=$(find target/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -99,7 +99,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib" target/python
           lib=$(find target/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -177,7 +177,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib" target/python
           lib=$(find target/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and four threads
         shell: bash

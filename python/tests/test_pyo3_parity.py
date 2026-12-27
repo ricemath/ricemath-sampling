@@ -242,7 +242,9 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
 
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
-    if not (shutil.which("mypy") or importlib.util.find_spec("mypy")):
+    program = shutil.which("mypy")
+    module_available = importlib.util.find_spec("mypy") is not None
+    if program is None and not module_available:
         pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmathsampling"
     package.mkdir()
@@ -265,14 +267,26 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
-    result = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=55,
-    )
+    if program is not None and sys.platform != "win32":
+        result = subprocess.run(
+            ["/usr/bin/env", "mypy", "--strict", "--no-incremental", "use.py"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
+    elif module_available:
+        result = subprocess.run(
+            [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
+    else:
+        pytest.skip("mypy is not installed for this platform")
     assert result.returncode == 0, result.stdout + result.stderr
 
 

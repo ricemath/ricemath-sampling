@@ -26,7 +26,7 @@ printf '%s\n' "$HOME/.local/bin" >> "${GITHUB_PATH:-/dev/null}"
 test "$(cppcheck --version)" = "Cppcheck ${CPPCHECK_VERSION}"
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
-python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44
+python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 pyright==1.1.414 miss_hit==0.9.44
 export PATH="$HOME/.local/bin:$HOME/go/bin:$PATH"
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0

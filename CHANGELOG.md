@@ -4,6 +4,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 
 ## Rust (unreleased)
 
+- Python: every public name of `pyrmathsampling` has a complete type (`py.typed`); the gate runs `pyright --verifytypes` and fails below 100 percent. No behaviour changed.
 - Platform CI: the Alpine and native jobs read the `.crate` file from `CARGO_TARGET_DIR/package` and fail unless there is exactly one; Windows converts the runner path with `cygpath -u` before `tar`.
 - New function `von_mises` in the Rust crate (`directional` module): random directions on a circle from the von Mises distribution, for `f32` and `f64`.
 - `von_mises` is in Go, Ada, WebAssembly and JavaScript and the Excel add-in (`SAMPLING.VON_MISES`).
@@ -12,6 +13,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## Unreleased
 
 - The gate and the platform run test the crate package as a user gets it: it is unpacked in an empty folder and `cargo test` runs there. Tests that read files outside the package are not in the package. Alpine and the cross images install no python3; `capi/tests/release_ci_python.rs` checks it.
+- Platform CI: the native, musl and emulated jobs run all tests of the C package (`cargo test -p ricemath-sampling-capi`, `cross test` on the emulated targets). The exception list of `release-ci.yml` is empty; `capi/tests/release_ci_package.rs` fails when a `capi/tests/*.rs` file is in neither place. The C smoke build uses `--target-dir target`, so it finds the library when `CARGO_TARGET_DIR` is set. This run could not start the workflow (no network).
 - The gate workflow runs for pushes to `main`, `dev-*` and `release/**` branches, for tags and for pull requests, not for each `task/...` branch push.
 - The powerpc64le tests run on the registered emulator (QEMU 8 or later, checked by the workflow step), not the QEMU 5.1.0 of the cross image, as s390x already does.
 
@@ -20,6 +22,8 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 - Python: a source package and wheels for free-threaded Python 3.14t are built in the wheels workflow (not on PyPI yet).
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`, `unit_sphere`, `unit_ball`, `dirichlet` and `multinomial`.
+
+- Python tests: the mypy stub test runs the `mypy` program when it is on the path, and `python -m mypy` when only the module is installed; it is skipped when neither exists.
 
 ## Ada (unreleased)
 

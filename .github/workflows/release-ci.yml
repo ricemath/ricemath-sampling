@@ -49,6 +49,8 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
+      - name: Test the C library package
+        run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test the core crate from the unpacked package
         run: |
           cargo package --no-verify --allow-dirty --locked
@@ -64,9 +66,9 @@ jobs:
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
       - name: Test the other crates of the workspace
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
-      - name: Build the C library
+      - name: Build the C library for the C smoke test
         if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+        run: cargo build --release --locked --target-dir target -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -82,7 +84,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force target | Out-Null
-          $output = & cargo rustc --release --locked -p $env:LIB_CAPI_PACKAGE --lib --crate-type staticlib -- --print native-static-libs 2>&1
+          $output = & cargo rustc --release --locked --target-dir target -p $env:LIB_CAPI_PACKAGE --lib --crate-type staticlib -- --print native-static-libs 2>&1
           if ($LASTEXITCODE -ne 0) { throw 'Could not obtain Rust native libraries' }
           $libraryLines = @($output | ForEach-Object { "$_" } | Select-String 'native-static-libs:\s*(.+)$')
           if ($libraryLines.Count -eq 0) { throw 'Rust did not report native-static-libs' }
@@ -124,9 +126,10 @@ jobs:
               tar -xzf "$1" -C /tmp/unpacked
               (cd /tmp/unpacked/"$LIB_CRATE"-* && cargo test --release)
               cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+              cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
+  # C test exceptions: pages.mjs (a Node module that wasm/tests/readme.mjs imports; no platform job has a Node step, and the wasm checks run it, not these jobs). Every capi/tests/*.rs file runs in each job; smoke.c runs in the native job.
   emulated:
     name: emulated ${{ matrix.target }}
     runs-on: ubuntu-24.04
@@ -158,6 +161,10 @@ jobs:
           if [ -z "$v" ]; then echo "emulator version unknown"; exit 1; fi
           if [ "$v" -lt 8 ]; then echo "emulator major version $v is older than 8"; exit 1; fi
       - run: cargo fetch --locked
+      - name: Test the C library package
+        env:
+          CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
+        run: cross test --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}
       - name: Test the core crate from the unpacked package
         env:
           CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
