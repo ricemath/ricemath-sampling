@@ -4,3 +4,4 @@
 - soname tests pass (2/2). Running gate now.
 - 2026-12-27T18:26:12Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-59fa4dc7bcb347cea758a8d051b74b86.md.
 - fmt fixed; rerunning gate.
+- Mirrored steps into docs/sources/ci-template/c-release.yml; capi workflow+soname tests pass. Gate fails at pre-existing crates.io unpacked-package step (tests/fixtures missing from package, root crate; not touched by this change). Stopping.
