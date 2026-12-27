@@ -68,7 +68,7 @@ jobs:
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
       - name: Build the C library for the C smoke test
         if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+        run: cargo build --release --locked --target-dir target -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -84,7 +84,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force target | Out-Null
-          $output = & cargo rustc --release --locked -p $env:LIB_CAPI_PACKAGE --lib --crate-type staticlib -- --print native-static-libs 2>&1
+          $output = & cargo rustc --release --locked --target-dir target -p $env:LIB_CAPI_PACKAGE --lib --crate-type staticlib -- --print native-static-libs 2>&1
           if ($LASTEXITCODE -ne 0) { throw 'Could not obtain Rust native libraries' }
           $libraryLines = @($output | ForEach-Object { "$_" } | Select-String 'native-static-libs:\s*(.+)$')
           if ($libraryLines.Count -eq 0) { throw 'Rust did not report native-static-libs' }
