@@ -21,6 +21,8 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 - C archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline.
 - Fortran has a user page, and the gate runs its tests. COBOL calls `cholesky_lower`, `alias_weights_from_float` and `alias_build_float`, `unit_sphere`, `unit_ball`, `dirichlet` and `multinomial`.
 
+- Python tests: the mypy stub test runs the `mypy` program when it is on the path, and `python -m mypy` when only the module is installed; it is skipped when neither exists.
+
 ## Ada (unreleased)
 
 - New in the Ada package `Ricemath_Sampling.Normal`: `Cholesky_Lower`, `Multivariate_Normal`, `Unit_Sphere` and `Unit_Ball`, with the same results as the Rust crate.
