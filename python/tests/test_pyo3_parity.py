@@ -10,11 +10,11 @@ import ast
 import importlib.util
 import inspect
 import math
+import shutil
 import struct
 import subprocess
 import sys
 import threading
-import shutil
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import ModuleType
@@ -243,11 +243,8 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
     program = shutil.which("mypy")
-    if program is not None:
-        mypy_command = [program]
-    elif importlib.util.find_spec("mypy") is not None:
-        mypy_command = [sys.executable, "-m", "mypy"]
-    else:
+    module_available = importlib.util.find_spec("mypy") is not None
+    if program is None and not module_available:
         pytest.skip("mypy is not installed")
     package = tmp_path / "pyrmathsampling"
     package.mkdir()
@@ -270,14 +267,28 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
-    result = subprocess.run(
-        [*mypy_command, "--strict", "--no-incremental", "use.py"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=55,
-    )
+    if program is not None and sys.platform != "win32":
+        result = subprocess.run(
+            ["/usr/bin/env", "mypy", "--strict", "--no-incremental", "use.py"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
+    else:
+        if module_available:
+            command = [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"]
+        else:
+            pytest.skip("mypy is not installed for this platform")
+        result = subprocess.run(
+            command,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=55,
+        )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
