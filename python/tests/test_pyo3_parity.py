@@ -239,7 +239,7 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
         assert not node.args.posonlyargs
 
 
-def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
+def test_stubs_pass_mypy_strict(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
     if importlib.util.find_spec("mypy") is None:
         pytest.skip("mypy is not installed for this interpreter")
@@ -264,16 +264,14 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
-    # Run the mypy module of this interpreter, the one that the skip check found.
-    result = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=55,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
+    # Run mypy in this process: the child interpreter of a subprocess may not see the
+    # mypy that the skip check found (the module search path can differ), so the check
+    # would fail for a reason that is not a stub error.
+    import mypy.api
+
+    monkeypatch.chdir(tmp_path)
+    stdout, stderr, status = mypy.api.run(["--strict", "--no-incremental", "use.py"])
+    assert status == 0, stdout + stderr
 
 
 def test_iterator_type_is_accepted(native: ModuleType) -> None:
