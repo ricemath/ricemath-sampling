@@ -1,5 +1,0 @@
-- Plan: verify the workflow already runs all capi/tests (native, musl, emulated), check the guard tests in capi/tests/c_release_workflow.rs and release_ci_package.rs.
-- Reviews failed on the python mypy --strict test (env: mypy missing for /usr/local/bin/python3), not on the workflow.
-- Run focused cargo tests for capi with CARGO_TARGET_DIR=target/jobs-check; no full gate.
-- Edited coverage check to all capi/tests files, exception line for pages.mjs, synced ci-template. Next: run capi tests.
-- Focused capi tests pass (native cmd run with CARGO_TARGET_DIR=target/jobs-check). Committing; gate not run (time).
