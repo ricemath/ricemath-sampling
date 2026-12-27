@@ -1,0 +1,2 @@
+- Plan: add capi/build.rs SONAME/install_name link args, a Linux readelf test in capi/tests/, workflow check steps, and a CHANGELOG.d line.
+- Read capi/, workflow and gate first.
