@@ -1,0 +1,1 @@
+- Plan: add 'use feature say;' to printing examples in docs/perl.md (via tool if one writes page), make perl/t example runner write each example as-is.
