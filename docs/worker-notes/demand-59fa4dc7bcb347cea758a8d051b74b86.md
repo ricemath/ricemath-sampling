@@ -3,3 +3,4 @@
 - Then add capi SONAME test + build.rs, workflow steps, docs line.
 - Keep gate green; commit often.
 - Cause: packaged crate tests read tests/fixtures/* (not in Cargo.toml include). Fix: include /tests/fixtures/** in Cargo.toml. C-library work already on branch (3282b231, 4aa15946).
+- Added /tests/fixtures/** to Cargo.toml include; alias replay_fixtures passes. Running gate.

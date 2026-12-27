@@ -15,7 +15,7 @@ repository = "https://github.com/ricemath/ricemath-sampling"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
-    "/CITATION.cff", "/Cargo.toml",
+    "/CITATION.cff", "/Cargo.toml", "/tests/fixtures/**",
     "!/tests/doc_examples.rs", "!/tests/stratified_grid.rs", "!/tests/sverif.rs",
     "!/tests/validation_report.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/benchmarks_doc.rs", "!/tests/stratified_pages.rs", "!/tests/bibliography/**",
