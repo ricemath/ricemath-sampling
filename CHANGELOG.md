@@ -12,6 +12,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## Unreleased
 
 - The gate and the platform run test the crate package as a user gets it: it is unpacked in an empty folder and `cargo test` runs there. Tests that read files outside the package are not in the package. Alpine and the cross images install no python3; `capi/tests/release_ci_python.rs` checks it.
+- Platform CI: the native, musl and emulated jobs run all tests of the C package (`cargo test -p ricemath-sampling-capi`, `cross test` on the emulated targets). The exception list of `release-ci.yml` is empty; `capi/tests/release_ci_package.rs` fails when a `capi/tests/*.rs` file is in neither place. The C smoke build uses `--target-dir target`, so it finds the library when `CARGO_TARGET_DIR` is set. This run could not start the workflow (no network).
 - The gate workflow runs for pushes to `main`, `dev-*` and `release/**` branches, for tags and for pull requests, not for each `task/...` branch push.
 - The powerpc64le tests run on the registered emulator (QEMU 8 or later, checked by the workflow step), not the QEMU 5.1.0 of the cross image, as s390x already does.
 
