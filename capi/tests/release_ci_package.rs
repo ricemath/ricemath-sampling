@@ -76,28 +76,42 @@ fn check_c_test_coverage(workflow: &str, test_files: &[String]) -> Result<(), St
         .nth(1)
         .and_then(|tail| tail.lines().next())
         .ok_or("missing C test exceptions list")?;
-    let native = workflow.split("\n  native:").nth(1).ok_or("no native job")?;
+    let native = workflow
+        .split("\n  native:")
+        .nth(1)
+        .ok_or("no native job")?;
     let native = native.split("\n  musl:").next().ok_or("no musl job")?;
     let musl = workflow.split("\n  musl:").nth(1).ok_or("no musl job")?;
-    let musl = musl.split("\n  # C test exceptions:").next().ok_or("no emulated job")?;
-    let emulated = workflow.split("\n  emulated:").nth(1).ok_or("no emulated job")?;
+    let musl = musl
+        .split("\n  # C test exceptions:")
+        .next()
+        .ok_or("no emulated job")?;
+    let emulated = workflow
+        .split("\n  emulated:")
+        .nth(1)
+        .ok_or("no emulated job")?;
     for file in test_files {
         let name = file.strip_suffix(".rs").ok_or("not an rs test")?;
-        let native_runs_all = native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+        let native_runs_all =
+            native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
         let musl_runs_all = musl.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
-        let emulated_runs_all = emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+        let emulated_runs_all =
+            emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
         if native_runs_all && musl_runs_all && emulated_runs_all {
             continue;
         }
         if exceptions.contains("none") || !exceptions.contains(name) {
-            return Err(format!("{file} is not covered by every platform job or excepted"));
+            return Err(format!(
+                "{file} is not covered by every platform job or excepted"
+            ));
         }
     }
     Ok(())
 }
 
 #[test]
-fn every_c_test_file_runs_on_platform_jobs_or_is_excepted() -> Result<(), Box<dyn std::error::Error>> {
+fn every_c_test_file_runs_on_platform_jobs_or_is_excepted() -> Result<(), Box<dyn std::error::Error>>
+{
     let files = fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
         .filter_map(Result::ok)
         .filter_map(|entry| {
