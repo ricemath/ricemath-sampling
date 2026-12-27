@@ -720,7 +720,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- First user page for Fortran. The tests of the folder run in the gate.
+- First user page for Fortran.
 
 ## Source
 
@@ -729,6 +729,10 @@ The source folder is [fortran](https://github.com/ricemath/ricemath-sampling/tre
 ## Help
 
 Write to the issue tracker of [the repository](https://github.com/ricemath/ricemath-sampling/issues).
+
+## Technical notes
+
+The tests of the folder run in the gate.
 
 
 ---

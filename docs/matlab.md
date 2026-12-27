@@ -6,11 +6,11 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The package `ricemath.sampling` is not in a package registry. Build it from a checkout of the repository. It calls the C library through one MEX gateway (a compiled file that MATLAB and Octave can call). The MEX is for one host: build it again for another platform, processor type or Octave version.
+The package `ricemath.sampling` is not published and is not in a package registry. Build it from a checkout of the repository. It calls the C library through one MEX gateway (a compiled file that MATLAB and Octave can call). The MEX is for one host: build it again for another platform, processor type or Octave version.
 
-Supported: Octave 8 or newer (the gate tests it on Linux), and MATLAB with a C compiler set up for `mex` (the build uses `-R2018a`). The MATLAB build is an owner step: the gate has no MATLAB licence.
+Supported: Octave 8 or newer (tested on Linux), and MATLAB with a C compiler set up for `mex` (the build uses `-R2018a`). Do the MATLAB build by hand on your computer.
 
-Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed. These are the gate's host build commands:
+Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed. These are the host build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-sampling-capi
@@ -47,8 +47,7 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Adjust library names and linker options for other platforms. The gate runs Octave; no MATLAB licence is available. MATLAB compilation and `checkcode` are owner
-steps (D54). MATLAB users add the directories directly; the package builder and `%!test` runner require Octave.
+Adjust library names and linker options for other platforms. MATLAB compilation and `checkcode` are steps that you do by hand on your computer. MATLAB users add the directories directly; the package builder and `%!test` runner require Octave.
 
 The import line is the path setup: `addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), fullfile(pwd, 'target/matlab'));`. After that, call functions with the prefix `ricemath.sampling.`.
 
@@ -1124,10 +1123,6 @@ Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampli
 Report a problem or ask a question on [the issues page](https://github.com/ricemath/ricemath-sampling/issues).
 
 ## Technical notes
-
-### Status
-
-`ricemath.sampling` calls the C library through one MEX gateway. It is not published. The package contains a host-specific MEX; rebuild for another platform, architecture or Octave ABI.
 
 ### Bits
 

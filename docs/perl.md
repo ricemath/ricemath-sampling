@@ -1071,7 +1071,7 @@ These notes are for people who work on the library.
 - The C library stores no state between calls. Keep callbacks and mutable buffers separate for concurrent calls, and use one random source per thread.
 - See [the C page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/c-api.md) for domains, buffer lengths and integer widths.
 
-## Lint and tests
+### Lint and tests
 
 Run `tools/gate.sh` from the repository root. Its Perl steps are:
 

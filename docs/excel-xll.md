@@ -1,10 +1,39 @@
 # Excel XLL
 
-## Status
+## Install
 
 The native add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. It is never code-signed (owner decision D55). There is no
+and not published. The add-in is never code-signed. There is no
 signing step or certificate placeholder in the build.
+
+### Build
+
+Build the XLL from a checkout of the repository. The XLL stages are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+The reported native libraries go to `x86_64-w64-mingw32-gcc`, which
+builds `excel-xll/src/xll.c` as a shared library. The XLL uses `-static-libgcc`,
+so no MinGW GCC runtime DLL is needed. The output to install is
+`target/xll/ricemath_sampling.xll`.
+
+### Install and unblock
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_sampling.xll` to a trusted folder that you control.
+2. For a downloaded file, right-click the copied XLL, choose **Properties**,
+   tick **Unblock** if shown, then select **Apply** and **OK** before adding it.
+3. In 64-bit Windows Excel, use **File > Options > Add-ins**. Select
+   **Excel Add-ins** in the Manage list, choose **Go**, then **Browse** to the
+   XLL. Enable its checkbox and select **OK**.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
+   never signed; review the file's origin before accepting any warning.
+   Organizational policy may require you to obtain approval to load it.
+5. Disable the Office.js add-in before using overlapping `SAMPLING.<ID>` names.
 
 ## Which route
 
@@ -117,78 +146,6 @@ other failures, including exhausted random-word ranges, coercion failures,
 allocation failures and rejection limits. No error details are exposed in a
 worksheet cell. Supply more random cells when a range is exhausted.
 
-## Build
-
-From the repository root, run `nice -n 10 tools/gate.sh`. It uses offline,
-locked Cargo builds with two jobs and requires the tools and Rust targets listed
-in the gate, including mingw-w64, `x86_64-pc-windows-gnu` and Wine.
-The XLL stages are:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-The gate passes the reported native libraries to `x86_64-w64-mingw32-gcc`,
-builds `excel-xll/src/xll.c` as a shared library, and links the test harness
-against the same Rust static library. It uses `-static-libgcc` for both binaries,
-so no MinGW GCC runtime DLL is needed. The output to install is
-`target/xll/ricemath_sampling.xll`; `target/xll/harness.exe` is a test program.
-The gate's final success line is `GATE GREEN`.
-
-## Install and unblock — owner steps
-
-1. Copy `ricemath_sampling.xll` to a trusted folder that you control.
-2. For a downloaded file, right-click the copied XLL, choose **Properties**,
-   tick **Unblock** if shown, then select **Apply** and **OK** before adding it.
-3. In 64-bit Windows Excel, use **File > Options > Add-ins**. Select
-   **Excel Add-ins** in the Manage list, choose **Go**, then **Browse** to the
-   XLL. Enable its checkbox and select **OK**.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
-   never signed (D55); review the file's origin before accepting any warning.
-   Organizational policy may require the owner to obtain approval to load it.
-5. Disable the Office.js add-in before using overlapping `SAMPLING.<ID>` names.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains original interoperability declarations based
-on public Excel C API reference facts, recalled without reading source text.
-No Microsoft SDK file is in the tree or fetched by the build. These declarations
-use the repository's MIT OR Apache-2.0 licence; they are not an SDK redistribution.
-No reference text or sample code is copied. No external document locator is
-asserted here. The compile-time size checks pin `sizeof(XLOPER12)` to 32 bytes
-and its `xltype` offset to 24 bytes for the supported 64-bit layout.
-
-## Lint and tests
-
-The gate compiles both the XLL and harness with GCC's `-std=c11 -O2`,
-`-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow`,
-`-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2`,
-`-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
-It runs clang-tidy with `excel-xll/.clang-tidy` for the MinGW target and cppcheck
-with `--platform=win64 --enable=warning,style,performance,portability`,
-`--error-exitcode=1 --inline-suppr --std=c11`.
-Exceptions use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
-
-The Wine harness checks all 45 registrations, valid and invalid UDF calls, and
-fixture replay against C API results. The replay reports integer rows that
-cannot be represented exactly within the adapter's input limits. The document
-check in `excel-xll/tests/docs.c` checks that the table names every registered
-Excel ID, invokes exported UDFs for the example, and reports the first differing
-example line. A missing document, marker or fence fails the check.
-
-The gate generates the C API comparison results and runs:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-sampling-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_sampling.xll' target/xll/fixture_results.tsv tests/fixtures
-```
-
-The dedicated Wine prefix is `target/xll/wine`; the DLL overrides disable
-`mscoree` and `mshtml`. Wine tests the callback ABI without launching Excel.
-The owner still performs the Excel install steps above.
-
 ## Example
 
 Set each cell in A1:D1 to `=2^-1022`. Each supplies the IEEE bit pattern
@@ -216,3 +173,56 @@ The harness prints three modules and one error; numeric formatting uses
 - Errors: a bad `location` or `concentration` gives `#NUM!`. A range with too few words gives `#VALUE!`. The single-precision form of the C library is not offered in Excel, as for the other functions.
 
 Example: `=SAMPLING.VON_MISES(0, -1, A1:D1)` gives `#NUM!`.
+
+## Technical notes
+
+### Build and gate
+
+From the repository root, run `nice -n 10 tools/gate.sh`. It uses offline,
+locked Cargo builds with two jobs and requires the tools and Rust targets listed
+in the gate, including mingw-w64, `x86_64-pc-windows-gnu` and Wine.
+The gate passes the reported native libraries to `x86_64-w64-mingw32-gcc`,
+builds `excel-xll/src/xll.c` as a shared library, and links the test harness
+against the same Rust static library. It uses `-static-libgcc` for both binaries.
+`target/xll/harness.exe` is a test program.
+The gate's final success line is `GATE GREEN`.
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains original interoperability declarations based
+on public Excel C API reference facts, recalled without reading source text.
+No Microsoft SDK file is in the tree or fetched by the build. These declarations
+use the repository's MIT OR Apache-2.0 licence; they are not an SDK redistribution.
+No reference text or sample code is copied. No external document locator is
+asserted here. The compile-time size checks pin `sizeof(XLOPER12)` to 32 bytes
+and its `xltype` offset to 24 bytes for the supported 64-bit layout.
+
+### Lint and tests
+
+The gate compiles both the XLL and harness with GCC's `-std=c11 -O2`,
+`-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow`,
+`-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2`,
+`-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer`.
+It runs clang-tidy with `excel-xll/.clang-tidy` for the MinGW target and cppcheck
+with `--platform=win64 --enable=warning,style,performance,portability`,
+`--error-exitcode=1 --inline-suppr --std=c11`.
+Exceptions use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>` and must fit the fixed lint baseline.
+
+The Wine harness checks all 45 registrations, valid and invalid UDF calls, and
+fixture replay against C API results. The replay reports integer rows that
+cannot be represented exactly within the adapter's input limits. The document
+check in `excel-xll/tests/docs.c` checks that the table names every registered
+Excel ID, invokes exported UDFs for the example, and reports the first differing
+example line. A missing document, marker or fence fails the check.
+
+The gate generates the C API comparison results and runs:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-sampling-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe 'target\xll\ricemath_sampling.xll' target/xll/fixture_results.tsv tests/fixtures
+```
+
+The dedicated Wine prefix is `target/xll/wine`; the DLL overrides disable
+`mscoree` and `mshtml`. Wine tests the callback ABI without launching Excel.
+The Excel install steps above are not part of these tests.
