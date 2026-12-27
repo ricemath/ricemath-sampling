@@ -90,37 +90,47 @@ fn check_c_test_coverage(workflow: &str, test_files: &[String]) -> Result<(), St
         .split("\n  emulated:")
         .nth(1)
         .ok_or("no emulated job")?;
+    let native_runs_all = native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+    let musl_runs_all = musl.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+    let emulated_runs_all =
+        emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
     for file in test_files {
-        let name = file.strip_suffix(".rs").ok_or("not an rs test")?;
-        let native_runs_all =
-            native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
-        let musl_runs_all = musl.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
-        let emulated_runs_all =
-            emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
-        if native_runs_all && musl_runs_all && emulated_runs_all {
-            continue;
-        }
-        if exceptions.contains("none") || !exceptions.contains(name) {
-            return Err(format!(
-                "{file} is not covered by every platform job or excepted"
-            ));
+        if let Some(name) = file.strip_suffix(".rs") {
+            // Cargo runs every capi/tests/*.rs file in each job of the list above.
+            if native_runs_all && musl_runs_all && emulated_runs_all {
+                continue;
+            }
+            if exceptions.contains("none") || !exceptions.contains(name) {
+                return Err(format!(
+                    "{file} is not covered by every platform job or excepted"
+                ));
+            }
+        } else if file == "smoke.c" {
+            // The C smoke test is compiled and run by the native job only.
+            if !native.contains("capi/tests/smoke.c") {
+                return Err(format!("{file} is not run by the native job"));
+            }
+        } else if !exceptions.contains(file.as_str()) {
+            return Err(format!("{file} is in no job and in no exception"));
         }
     }
     Ok(())
 }
 
+/// Lists every file of capi/tests/ (the manifest directory of this package is capi/).
+fn c_test_files() -> Result<Vec<String>, std::io::Error> {
+    Ok(fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_file())
+        .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
+        .collect())
+}
+
 #[test]
 fn every_c_test_file_runs_on_platform_jobs_or_is_excepted()
 -> Result<(), Box<dyn core::error::Error>> {
-    let files = fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
-        .filter_map(Result::ok)
-        .filter_map(|entry| {
-            let path = entry.path();
-            (path.extension().and_then(|value| value.to_str()) == Some("rs"))
-                .then(|| path.file_name()?.to_str().map(str::to_owned))
-                .flatten()
-        })
-        .collect::<Vec<_>>();
+    let files = c_test_files()?;
+    assert!(files.iter().any(|f| f == "release_ci_package.rs"));
     check_c_test_coverage(&workflow(), &files).map_err(std::io::Error::other)?;
     Ok(())
 }
@@ -131,15 +141,11 @@ fn coverage_check_rejects_the_old_workflow() -> Result<(), Box<dyn core::error::
         .replace("      - name: Test the C library package\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n", "")
         .replace("              cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n", "")
         .replace("      - name: Test the C library package\n        env:\n          CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml\n        run: cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target ${{ matrix.target }}\n", "");
-    let files = fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
-        .filter_map(Result::ok)
-        .filter_map(|entry| {
-            let path = entry.path();
-            (path.extension().and_then(|value| value.to_str()) == Some("rs"))
-                .then(|| path.file_name()?.to_str().map(str::to_owned))
-                .flatten()
-        })
-        .collect::<Vec<_>>();
+    let files = c_test_files()?;
     assert!(check_c_test_coverage(&old_workflow, &files).is_err());
+    // A non-Rust file that no job runs and no exception names is a fault, even with the current workflow.
+    let mut extra = files.clone();
+    extra.push("new_unlisted_check.mjs".to_owned());
+    assert!(check_c_test_coverage(&workflow(), &extra).is_err());
     Ok(())
 }

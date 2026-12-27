@@ -129,7 +129,7 @@ jobs:
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
-  # C test exceptions: none. Every capi/tests/*.rs file runs in each job.
+  # C test exceptions: pages.mjs (a Node module that wasm/tests/readme.mjs imports; no platform job has a Node step, and the wasm checks run it, not these jobs). Every capi/tests/*.rs file runs in each job; smoke.c runs in the native job.
   emulated:
     name: emulated ${{ matrix.target }}
     runs-on: ubuntu-24.04
