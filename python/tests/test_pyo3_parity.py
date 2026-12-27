@@ -276,19 +276,17 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
             check=False,
             timeout=55,
         )
-    else:
-        if module_available:
-            command = [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"]
-        else:
-            pytest.skip("mypy is not installed for this platform")
+    elif module_available:
         result = subprocess.run(
-            command,
+            [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
             cwd=tmp_path,
             capture_output=True,
             text=True,
             check=False,
             timeout=55,
         )
+    else:
+        pytest.skip("mypy is not installed for this platform")
     assert result.returncode == 0, result.stdout + result.stderr
 
 
