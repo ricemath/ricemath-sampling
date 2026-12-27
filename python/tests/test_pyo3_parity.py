@@ -267,10 +267,12 @@ def test_stubs_pass_mypy_strict(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     # Run mypy in this process: the child interpreter of a subprocess may not see the
     # mypy that the skip check found (the module search path can differ), so the check
     # would fail for a reason that is not a stub error.
-    import mypy.api
+    # Loaded by name: the skip check above already proves mypy is importable, and a
+    # static import here fails the pyright lint in environments without mypy.
+    mypy_api = importlib.import_module("mypy.api")
 
     monkeypatch.chdir(tmp_path)
-    stdout, stderr, status = mypy.api.run(["--strict", "--no-incremental", "use.py"])
+    stdout, stderr, status = mypy_api.run(["--strict", "--no-incremental", "use.py"])
     assert status == 0, stdout + stderr
 
 
