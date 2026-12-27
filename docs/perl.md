@@ -63,6 +63,7 @@ This program gets five results, then catches an error. It uses fixed words so th
 
 ```perl
 package main;
+use feature 'say';
 
 use 5.020;
 use strict;
@@ -136,6 +137,7 @@ Each example below sets `$rng` to an array reference of fixed words, so that the
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(uniform_open);
 
 printf "%.6g\n", uniform_open( 1 << 63 );
@@ -162,6 +164,7 @@ printf "%.6g\n", uniform_open( 1 << 63 );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(uniform_fine);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -190,6 +193,7 @@ printf "%.6g\n", uniform_fine($rng);
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(uniform_below);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -218,6 +222,7 @@ printf "%d\n", uniform_below( 6, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(shuffle);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -248,6 +253,7 @@ say "[@items]";
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(exponential);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -277,6 +283,7 @@ printf "%.6g\n", exponential( 2, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(weibull);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -306,6 +313,7 @@ printf "%.6g\n", weibull( 1.5, 10, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(gumbel);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -335,6 +343,7 @@ printf "%.6g\n", gumbel( 0, 1, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(logistic);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -364,6 +373,7 @@ printf "%.6g\n", logistic( 0, 1, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(cauchy);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -393,6 +403,7 @@ printf "%.6g\n", cauchy( 0, 1, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(pareto);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -420,6 +431,7 @@ printf "%.6g\n", pareto( 3, 2, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(standard_normal);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -449,6 +461,7 @@ printf "%.6g\n", standard_normal( $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(normal);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -477,6 +490,7 @@ printf "%.6g\n", normal( 10, 2, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(normal_tail);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -506,6 +520,7 @@ printf "%.6g\n", normal_tail( 3, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(von_mises);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -535,6 +550,7 @@ printf "%.6f\n", von_mises( 0, 2, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(gamma);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -564,6 +580,7 @@ printf "%.6g\n", gamma( 2, 3, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(beta);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -592,6 +609,7 @@ printf "%.6g\n", beta( 2, 5, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(chi_squared);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -620,6 +638,7 @@ printf "%.6g\n", chi_squared( 4, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(student_t);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -648,6 +667,7 @@ printf "%.6g\n", student_t( 5, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(bernoulli);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -677,6 +697,7 @@ false
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(bernoulli_ratio);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -705,6 +726,7 @@ false
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(geometric);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -735,6 +757,7 @@ printf "%d\n", geometric( 0.2, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(alias_build);
 
 my @weights   = ( 3, 1, 2 );
@@ -769,6 +792,7 @@ say "$total [@threshold] [@alias]";
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(alias_build alias_sample);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -803,6 +827,7 @@ say alias_sample( \@threshold, \@alias, $total, $rng );
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(choose_sorted);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -835,6 +860,7 @@ say "[@out]";
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(reservoir_offer);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -870,6 +896,7 @@ say "[@items] $seen";
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(weighted_reservoir_offer);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -902,6 +929,7 @@ say "[@items] $len";
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(stratified);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];
@@ -934,6 +962,7 @@ say '[', join( q{ }, map { sprintf '%.6g', $_ } @out ), ']';
 - **Example:**
 
 ```perl
+use feature 'say';
 use Math::RiceMath::Sampling qw(latin_hypercube);
 
 my $rng = [ (0x9e3779b97f4a7c15, 0xbf58476d1ce4e5b9, 0x94d049bb133111eb, 0x2545f4914f6cdd1d) x 8 ];

@@ -58,9 +58,10 @@ for ( my $i = 0; $i + 3 <= $#blocks; $i += 2 ) {
     $count++;
     my $file = "$Bin/example_$count.pl";
     open my $out, '>', $file;
-    print {$out} "use 5.020;\nuse strict;\nuse warnings;\n$blocks[$i + 1]";
+    print {$out} $blocks[ $i + 1 ];
     close $out;
-    open my $run, '-|', $^X, "-I$root/perl/lib", $file;
+    local $ENV{PERL5LIB} = "$root/perl/lib" . ( $ENV{PERL5LIB} ? ":$ENV{PERL5LIB}" : q{} );
+    open my $run, '-|', $^X, $file;
     my $got = do { local $/ = undef; <$run> };
     close $run;
     unlink $file;
