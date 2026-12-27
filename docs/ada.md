@@ -18,8 +18,6 @@ with "path/to/ricemath-sampling/ada/ricemath_sampling.gpr";
 
 Use a compiler for Ada 2022, for example GNAT 14 or newer. The library has no other dependency.
 
-To run the tests, run `tools/gate.sh` in the root of the clone. Its last line is `GATE GREEN`.
-
 ## How to use it
 
 Each sampler is a generic package. You make an instance for your float type, then call the functions. You supply the random bits: extend `Random_Source` and write `Next_U64`. The library does not give a generator. The quality of your source sets the quality of the numbers.
@@ -1557,6 +1555,10 @@ The batch kernels of the Rust crate are not in the Ada package. Use the [Rust pa
 ## Licence
 
 MIT or Apache 2.0, at your option.
+
+## Technical notes
+
+To run the tests, run `tools/gate.sh` in the root of the clone. Its last line is `GATE GREEN`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

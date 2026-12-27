@@ -1,10 +1,39 @@
 # Excel XLL
 
-## Status
+## Install
 
 The native add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. It is never code-signed (owner decision D55). There is no
+and not published. The add-in is never code-signed. There is no
 signing step or certificate placeholder in the build.
+
+### Build
+
+Build the XLL from a checkout of the repository. The XLL stages are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+The reported native libraries go to `x86_64-w64-mingw32-gcc`, which
+builds `excel-xll/src/xll.c` as a shared library. The XLL uses `-static-libgcc`,
+so no MinGW GCC runtime DLL is needed. The output to install is
+`target/xll/ricemath_sampling.xll`.
+
+### Install and unblock
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_sampling.xll` to a trusted folder that you control.
+2. For a downloaded file, right-click the copied XLL, choose **Properties**,
+   tick **Unblock** if shown, then select **Apply** and **OK** before adding it.
+3. In 64-bit Windows Excel, use **File > Options > Add-ins**. Select
+   **Excel Add-ins** in the Manage list, choose **Go**, then **Browse** to the
+   XLL. Enable its checkbox and select **OK**.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
+   never signed; review the file's origin before accepting any warning.
+   Organizational policy may require you to obtain approval to load it.
+5. Disable the Office.js add-in before using overlapping `SAMPLING.<ID>` names.
 
 ## Which route
 
@@ -117,37 +146,18 @@ other failures, including exhausted random-word ranges, coercion failures,
 allocation failures and rejection limits. No error details are exposed in a
 worksheet cell. Supply more random cells when a range is exhausted.
 
-## Build
+## Technical notes
+
+### Build and gate
 
 From the repository root, run `nice -n 10 tools/gate.sh`. It uses offline,
 locked Cargo builds with two jobs and requires the tools and Rust targets listed
 in the gate, including mingw-w64, `x86_64-pc-windows-gnu` and Wine.
-The XLL stages are:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sampling-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
 The gate passes the reported native libraries to `x86_64-w64-mingw32-gcc`,
 builds `excel-xll/src/xll.c` as a shared library, and links the test harness
-against the same Rust static library. It uses `-static-libgcc` for both binaries,
-so no MinGW GCC runtime DLL is needed. The output to install is
-`target/xll/ricemath_sampling.xll`; `target/xll/harness.exe` is a test program.
+against the same Rust static library. It uses `-static-libgcc` for both binaries.
+`target/xll/harness.exe` is a test program.
 The gate's final success line is `GATE GREEN`.
-
-## Install and unblock — owner steps
-
-1. Copy `ricemath_sampling.xll` to a trusted folder that you control.
-2. For a downloaded file, right-click the copied XLL, choose **Properties**,
-   tick **Unblock** if shown, then select **Apply** and **OK** before adding it.
-3. In 64-bit Windows Excel, use **File > Options > Add-ins**. Select
-   **Excel Add-ins** in the Manage list, choose **Go**, then **Browse** to the
-   XLL. Enable its checkbox and select **OK**.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. The XLL is
-   never signed (D55); review the file's origin before accepting any warning.
-   Organizational policy may require the owner to obtain approval to load it.
-5. Disable the Office.js add-in before using overlapping `SAMPLING.<ID>` names.
 
 ## The declarations
 
@@ -159,7 +169,7 @@ No reference text or sample code is copied. No external document locator is
 asserted here. The compile-time size checks pin `sizeof(XLOPER12)` to 32 bytes
 and its `xltype` offset to 24 bytes for the supported 64-bit layout.
 
-## Lint and tests
+### Lint and tests
 
 The gate compiles both the XLL and harness with GCC's `-std=c11 -O2`,
 `-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow`,
@@ -187,32 +197,5 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The dedicated Wine prefix is `target/xll/wine`; the DLL overrides disable
 `mscoree` and `mshtml`. Wine tests the callback ABI without launching Excel.
-The owner still performs the Excel install steps above.
+The Excel install steps above are not part of these tests.
 
-## Example
-
-Set each cell in A1:D1 to `=2^-1022`. Each supplies the IEEE bit pattern
-`0x0010000000000000`. These fixed words demonstrate replay only; they are not
-a source of independent random samples. Each formula starts at A1 again.
-The harness prints three modules and one error; numeric formatting uses
-`%.12g` (up to 12 significant digits).
-
-<!-- expected output of the XLL harness example -->
-```text
-=SAMPLING.UNIFORM_OPEN(2^52) | 0.000244140625
-=SAMPLING.EXPONENTIAL(2,A1:D1) | 6.10537848241e-05
-=SAMPLING.BERNOULLI(0.75,A1:D1) | 1
-=SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
-```
-
-## SAMPLING.VON_MISES
-
-`=SAMPLING.VON_MISES(location, concentration, rng)` gives a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
-
-- `location`: any finite number, in radians.
-- `concentration`: from 0 to 1e15, no unit.
-- `rng`: a range of random words, as for the other functions.
-- Result: an angle above -pi and at most pi.
-- Errors: a bad `location` or `concentration` gives `#NUM!`. A range with too few words gives `#VALUE!`. The single-precision form of the C library is not offered in Excel, as for the other functions.
-
-Example: `=SAMPLING.VON_MISES(0, -1, A1:D1)` gives `#NUM!`.
