@@ -93,6 +93,20 @@ step "npm workflow: tag npm-v* publishes from environment npm, manual run is a d
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate; npm and C copies"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'CHECK'
+from pathlib import Path
+checks = {
+    "wasm/build-npm.sh": "NOTICE",
+    "wasm/js/package.json": '"NOTICE"',
+    ".github/workflows/c-release.yml": "NOTICE",
+}
+for path, word in checks.items():
+    if word not in Path(path).read_text(encoding="utf-8"):
+        raise SystemExit(f"{path} does not copy NOTICE into the package")
+CHECK
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'CHECK'
 import json
@@ -533,7 +547,7 @@ python3 -I tools/gen_keep.py --check
 (cd python/pyo3 && cargo check --offline --locked $J --no-default-features --features free-threaded)
 step "Python: source package holds the Rust sources and no built library; install without _lib/ and replay"
 require_tool maturin
-python3 -I -c 'import shutil, pathlib; shutil.rmtree("target/sdist-out", ignore_errors=True); shutil.rmtree("python/pyrmathsampling/_lib", ignore_errors=True); [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE")]'
+python3 -I -c 'import shutil, pathlib; shutil.rmtree("target/sdist-out", ignore_errors=True); shutil.rmtree("python/pyrmathsampling/_lib", ignore_errors=True); [pathlib.Path("python", n).unlink(missing_ok=True) for n in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")]'
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - <<'CHECK' || fail "the source package is wrong (see above)"
 import glob, sys, tarfile
@@ -559,13 +573,24 @@ python3 -I -c 'import shutil; shutil.rmtree("target/wheels", ignore_errors=True)
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
 mkdir -p python/pyrmathsampling/_lib
 cp target/release/libricemath_sampling_capi.so python/pyrmathsampling/_lib/
-cp LICENSE-MIT LICENSE-APACHE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --release --locked --offline $J --compatibility linux --target-dir ../target/pyo3 -i python3 -o ../target/wheels)
 WHEELS=$(find target/wheels -maxdepth 1 -name 'pyrmathsampling-0.1.2-cp311-abi3-*.whl' | sort)
 [ "$(find target/wheels -maxdepth 1 -name '*.whl' | wc -l)" -eq 1 ] || fail "expected exactly one wheel in target/wheels"
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" -eq 1 ] || fail "expected one pyrmathsampling-0.1.2-cp311-abi3-*.whl"
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_lib/") and not n.endswith("/") for n in names))' "$WHEELS" \
   || fail "wheel has no pyrmathsampling/_lib/ library: $WHEELS"
+python3 -I - "$WHEELS" <<'CHECK' || fail "the wheel's licence files differ from the root files (see above)"
+import sys, zipfile
+from pathlib import Path
+archive = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    found = [n for n in archive.namelist() if n.endswith("/licenses/" + name)]
+    if len(found) != 1:
+        sys.exit(f"wheel: expected one {name} under licenses/, found {found}")
+    if archive.read(found[0]) != Path(name).read_bytes():
+        sys.exit(f"wheel: {found[0]} differs from the root {name}")
+CHECK
 python3 -I -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); sys.exit(not any(n.startswith("pyrmathsampling/_native_pyo3.") and n.endswith((".so", ".pyd")) for n in names) or "pyrmathsampling/_native.py" not in names)' "$WHEELS" \
   || fail "wheel lacks the pyo3 module or the ctypes layer: $WHEELS"
 python3 -m venv --clear --system-site-packages target/wheel-venv
