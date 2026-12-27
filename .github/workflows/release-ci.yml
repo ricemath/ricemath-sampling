@@ -68,6 +68,9 @@ jobs:
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
       - name: Test all C library package tests
         run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
+      - name: Build the C library for the C smoke test
+        if: hashFiles('capi/tests/smoke.c') != ''
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
@@ -128,6 +131,7 @@ jobs:
               cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
+  # C test exceptions: none. Every capi/tests/*.rs file runs in each job.
   emulated:
     name: emulated ${{ matrix.target }}
     runs-on: ubuntu-24.04
@@ -159,6 +163,10 @@ jobs:
           if [ -z "$v" ]; then echo "emulator version unknown"; exit 1; fi
           if [ "$v" -lt 8 ]; then echo "emulator major version $v is older than 8"; exit 1; fi
       - run: cargo fetch --locked
+      - name: Test the C library package
+        env:
+          CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
+        run: cross test --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }}
       - name: Test the core crate from the unpacked package
         env:
           CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
