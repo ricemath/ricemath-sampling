@@ -33,7 +33,7 @@ require_target() {
 # Check all executable and target prerequisites before invoking cargo.
 for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnat gprbuild gprls gnatformat gnatcheck gnatprove go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style javac javadoc java dotnet mkoctfile node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  python3 pyright ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 gprls -P aunit >/dev/null 2>&1 || fail "required Ada library AUnit is missing"
@@ -606,6 +606,10 @@ target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index --force
   env -u RICEMATH_SAMPLING_LIB -u PYTHONPATH ./bin/python -I -c 'import pathlib, sys, pyrmathsampling, pyrmathsampling._native_pyo3 as m; print("pyrmathsampling backend:", pyrmathsampling.BACKEND); sys.exit(pathlib.Path(sys.prefix).resolve() not in pathlib.Path(m.__file__).resolve().parents or (pyrmathsampling.BACKEND == "pyo3") != (pyrmathsampling.NATIVE_PYO3 is m))' \
     || fail "pyrmathsampling._native_pyo3 of the wheel was not imported from target/wheel-venv"
 )
+
+step "Python: public names of pyrmathsampling are completely typed (pyright 100 percent)"
+require_tool pyright
+PYTHONPATH=python pyright --verifytypes pyrmathsampling --ignoreexternal
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
