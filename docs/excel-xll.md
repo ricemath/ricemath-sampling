@@ -146,6 +146,34 @@ other failures, including exhausted random-word ranges, coercion failures,
 allocation failures and rejection limits. No error details are exposed in a
 worksheet cell. Supply more random cells when a range is exhausted.
 
+## Example
+
+Set each cell in A1:D1 to `=2^-1022`. Each supplies the IEEE bit pattern
+`0x0010000000000000`. These fixed words demonstrate replay only; they are not
+a source of independent random samples. Each formula starts at A1 again.
+The harness prints three modules and one error; numeric formatting uses
+`%.12g` (up to 12 significant digits).
+
+<!-- expected output of the XLL harness example -->
+```text
+=SAMPLING.UNIFORM_OPEN(2^52) | 0.000244140625
+=SAMPLING.EXPONENTIAL(2,A1:D1) | 6.10537848241e-05
+=SAMPLING.BERNOULLI(0.75,A1:D1) | 1
+=SAMPLING.EXPONENTIAL(-1,A1:D1) | #NUM!
+```
+
+## SAMPLING.VON_MISES
+
+`=SAMPLING.VON_MISES(location, concentration, rng)` gives a random direction on a circle, as an angle in radians. Most angles fall near `location`. A larger `concentration` keeps them closer.
+
+- `location`: any finite number, in radians.
+- `concentration`: from 0 to 1e15, no unit.
+- `rng`: a range of random words, as for the other functions.
+- Result: an angle above -pi and at most pi.
+- Errors: a bad `location` or `concentration` gives `#NUM!`. A range with too few words gives `#VALUE!`. The single-precision form of the C library is not offered in Excel, as for the other functions.
+
+Example: `=SAMPLING.VON_MISES(0, -1, A1:D1)` gives `#NUM!`.
+
 ## Technical notes
 
 ### Build and gate
@@ -159,7 +187,7 @@ against the same Rust static library. It uses `-static-libgcc` for both binaries
 `target/xll/harness.exe` is a test program.
 The gate's final success line is `GATE GREEN`.
 
-## The declarations
+### The declarations
 
 `excel-xll/src/xll_abi.h` contains original interoperability declarations based
 on public Excel C API reference facts, recalled without reading source text.
@@ -198,4 +226,3 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The dedicated Wine prefix is `target/xll/wine`; the DLL overrides disable
 `mscoree` and `mshtml`. Wine tests the callback ABI without launching Excel.
 The Excel install steps above are not part of these tests.
-

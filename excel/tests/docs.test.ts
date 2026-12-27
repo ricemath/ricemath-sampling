@@ -70,9 +70,9 @@ await test("Given the document, when checked, then the source and every function
   ]) {
     assert.ok(text.includes(`## ${section}\n`), section);
   }
-  for (const section of ["Status", "How it works", "Lint and tests", "Example source"]) {
+  for (const section of ["How it works", "Lint and tests", "Example source"]) {
     assert.ok(text.includes(`### ${section}\n`), section);
   }
-  assert.match(text, /owner steps/i);
+  assert.match(text, /by hand on your computer/i);
   assert.ok(!text.includes("TO" + "DO"));
 });

@@ -11,7 +11,7 @@ Two add-ins give these formulas. Choose one. **Load only one at a time**, becaus
 - **Office add-in (Office.js).** It runs in Excel on the web, Mac and Windows. It needs a small local web server for sideloading. Choose it on a Mac or in Excel on the web, or when you want every function documented here.
 - **XLL add-in.** It is a native file for 64-bit Excel for Windows only. It needs no web server. Choose it for Windows desktop Excel. See [the XLL page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/excel-xll.md) for its install steps and technical text.
 
-Nothing is in a package registry or in an add-in store today. Build from a checkout of the repository. The steps for the Office add-in follow. They are **owner steps**: the gate does not run them.
+The Office.js add-in is in the `excel/` folder. Nothing is published: no AppSource listing or npm package. This page covers the Office.js add-in only. Nothing is in a package registry or in an add-in store today. Build from a checkout of the repository. The steps for the Office add-in follow. Do these steps by hand on your computer.
 
 1. Install the `wasm32-unknown-unknown` Rust target and the host JavaScript tools described below.
 2. Build and copy the wasm module, then build the add-in:
@@ -26,7 +26,7 @@ Nothing is in a package registry or in an add-in store today. Build from a check
 3. Serve `target/excel/dist` as the HTTPS document root at `https://localhost:3000`, with a certificate trusted by the Excel host. Preserve the emitted `excel/` and `wasm/` paths. Check that `/excel/src/functions.html`, `/excel/generated/functions.json`, `/excel/src/register.js` and `/excel/src/sampling.wasm` are reachable.
 4. In Excel, use **Insert > Add-ins > Upload My Add-in** and select `target/excel/dist/excel/manifest.xml`. The host must support the manifest's `CustomFunctionsRuntime` and `SharedRuntime` requirement sets. Enter formulas using `SAMPLING` and caller-provided ranges of random words.
 
-The manifest's `https://localhost:3000` URLs are sideload placeholders, not a hosted service. The local manifest check requires that origin and the declared build resource paths. Before distribution, the owner must arrange hosting and review the manifest URLs and permissions. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` command is an additional owner check; it is not run by the gate and the local check does not replace it.
+The manifest's `https://localhost:3000` URLs are sideload placeholders, not a hosted service. The local manifest check requires that origin and the declared build resource paths. Before distribution, you must arrange hosting and review the manifest URLs and permissions. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml` command is an additional check that you can run. The local check does not replace it.
 
 The supported platforms are Excel with custom functions and the `CustomFunctionsRuntime` and `SharedRuntime` requirement sets (Excel on the web, Mac or Windows). Node 22 or later builds the add-in. To use a formula, type it in a cell, for example `=SAMPLING.EXPONENTIAL(2,A1:H8)`.
 
@@ -906,10 +906,6 @@ Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampli
 Report a problem or ask a question on [the issues page](https://github.com/ricemath/ricemath-sampling/issues).
 
 ## Technical notes
-
-### Status
-
-The Office.js add-in is implemented in `excel/`. Nothing is published: no AppSource listing or npm package. The native Excel XLL chain follows this Office.js chain. This document covers the Office.js add-in only.
 
 ### How it works
 
