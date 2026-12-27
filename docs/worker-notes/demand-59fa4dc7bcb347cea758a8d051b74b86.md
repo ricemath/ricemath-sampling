@@ -3,3 +3,4 @@
 - Wrote build.rs, capi/tests/soname.rs, workflow steps, docs, changelog. Next: cargo test soname, gate.
 - soname tests pass (2/2). Running gate now.
 - 2026-12-27T18:26:12Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/build.rs, capi/tests/soname.rs, docs/c-api.md, docs/worker-notes/demand-59fa4dc7bcb347cea758a8d051b74b86.md.
+- fmt fixed; rerunning gate.
