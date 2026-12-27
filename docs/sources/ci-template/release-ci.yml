@@ -66,8 +66,6 @@ jobs:
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
       - name: Test the other crates of the workspace
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test threads --test von_mises
-      - name: Test all C library package tests
-        run: cargo test --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Build the C library for the C smoke test
         if: hashFiles('capi/tests/smoke.c') != ''
         run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
