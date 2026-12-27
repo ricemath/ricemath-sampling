@@ -1,1 +1,3 @@
 - Plan: add 'use feature say;' to printing examples in docs/perl.md (via tool if one writes page), make perl/t example runner write each example as-is.
+- Done: inserted use feature say into all 29 perl fences + example.pl. Next: rewrite perl/t/20-docs.t runner to write block as-is, run with PERL5LIB env.
+- Last: perl -c on extracted 29 examples shows no syntax error at say; FFI::Platypus not installed here so 20-docs.t and gate cannot run. Committing.

@@ -1,3 +1,4 @@
+use feature 'say';
 package main;
 
 use 5.020;
