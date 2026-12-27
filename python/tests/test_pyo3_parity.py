@@ -242,8 +242,8 @@ def test_stub_signatures_equal_runtime(native: ModuleType) -> None:
 
 def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
     """The checker mypy --strict accepts a module that calls each exported function."""
-    if not (shutil.which("mypy") or importlib.util.find_spec("mypy")):
-        pytest.skip("mypy is not installed")
+    if shutil.which("mypy") is None:
+        pytest.skip("mypy executable is not on PATH")
     package = tmp_path / "pyrmathsampling"
     package.mkdir()
     (package / "__init__.pyi").write_text("", encoding="utf-8")
@@ -265,11 +265,9 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
-    # Run the same mypy that the skip test found: the interpreter of this test may not have mypy.
-    mypy_command = shutil.which("mypy")
-    prefix = [mypy_command] if mypy_command else [sys.executable, "-m", "mypy"]
+    # Run the mypy on PATH that the skip check found, by its literal name.
     result = subprocess.run(
-        [*prefix, "--strict", "--no-incremental", "use.py"],
+        ["mypy", "--strict", "--no-incremental", "use.py"],
         cwd=tmp_path,
         capture_output=True,
         text=True,
