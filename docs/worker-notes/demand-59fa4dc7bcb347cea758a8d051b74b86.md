@@ -1,0 +1,5 @@
+# Worker notes
+- Plan: read gate failure (packaged crate test reads tests/fixtures/integers.tsv, not in package).
+- Then add capi SONAME test + build.rs, workflow steps, docs line.
+- Keep gate green; commit often.
+- Cause: packaged crate tests read tests/fixtures/* (not in Cargo.toml include). Fix: include /tests/fixtures/** in Cargo.toml. C-library work already on branch (3282b231, 4aa15946).
