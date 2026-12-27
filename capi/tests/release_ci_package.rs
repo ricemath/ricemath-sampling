@@ -119,11 +119,13 @@ fn check_c_test_coverage(workflow: &str, test_files: &[String]) -> Result<(), St
 
 /// Lists every file of capi/tests/ (the manifest directory of this package is capi/).
 fn c_test_files() -> Result<Vec<String>, std::io::Error> {
-    Ok(fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
-        .filter_map(Result::ok)
-        .filter(|entry| entry.path().is_file())
-        .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
-        .collect())
+    Ok(
+        fs::read_dir(format!("{}/tests", env!("CARGO_MANIFEST_DIR")))?
+            .filter_map(Result::ok)
+            .filter(|entry| entry.path().is_file())
+            .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
+            .collect(),
+    )
 }
 
 #[test]
