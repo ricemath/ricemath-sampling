@@ -265,8 +265,11 @@ def test_stubs_pass_mypy_strict(tmp_path: Path) -> None:
                 args.append("1")
         calls.append(f"m.{name}({', '.join(args)})")
     (tmp_path / "use.py").write_text("\n".join(calls) + "\n", encoding="utf-8")
+    # Run the same mypy that the skip test found: the interpreter of this test may not have mypy.
+    mypy_command = shutil.which("mypy")
+    prefix = [mypy_command] if mypy_command else [sys.executable, "-m", "mypy"]
     result = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "use.py"],
+        [*prefix, "--strict", "--no-incremental", "use.py"],
         cwd=tmp_path,
         capture_output=True,
         text=True,
