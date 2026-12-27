@@ -69,6 +69,7 @@ function run({
 "clippy --version") exit ${component === "clippy" ? 1 : 0} ;;
 *) echo 'unexpected cargo invocation' >&2; exit 73 ;;
 esac`;
+      if (name === "pyright") body = "echo pyright 1.1.414";
       if (name === "rustup")
         body = rustupFails
           ? "exit 9"
@@ -582,6 +583,7 @@ test("the setup script provides every tool that the gate needs", () => {
     R: "r-base",
     Rscript: "r-base",
     ruff: "ruff==",
+    pyright: "pyright==",
     tsc: "typescript@",
     wine: "wine",
     "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
