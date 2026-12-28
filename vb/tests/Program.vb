@@ -158,7 +158,7 @@ Module Program
             Next
             Dim g As New SplitMix64(Part(r(1), "s"c, 0UL))
             Sampling.ShuffleU64(items, g.Source())
-            Dim want As ULong() = Array.ConvertAll(r(4).Split(","c), Function(s As String) ULong.Parse(s, CultureInfo.InvariantCulture))
+            Dim want As ULong() = If(r(4) = "-", New ULong() {}, Array.ConvertAll(r(4).Split(","c), Function(s As String) ULong.Parse(s, CultureInfo.InvariantCulture)))
             Check(items.SequenceEqual(want), "shuffle " & r(1) & " " & r(2))
             count += 1
         Next
