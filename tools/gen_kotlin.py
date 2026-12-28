@@ -9,6 +9,10 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_pages import root_functions
+
 PKG = "com.ricemath.sampling.kotlin"
 KDIR = "kotlin/src/main/kotlin/com/ricemath/sampling/kotlin"
 JAVA = "java/src/main/java/com/ricemath/sampling/Sampling.java"
@@ -181,14 +185,6 @@ def input_cells(bullets: str) -> str:
             unit = f" ({m.group(2)})" if m.group(2) else ""
             cells.append(f"`{camel(m.group(1))}`{unit}")
     return "; ".join(cells)
-
-
-def root_functions(lib: str) -> list[str]:
-    """Return the snake_case names that the crate root re-exports."""
-    names: list[str] = []
-    for m in re.finditer(r"pub use \w+::(?:\{([^}]*)\}|(\w+));", lib):
-        names += [n.strip() for n in (m.group(1) or m.group(2)).split(",")]
-    return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
 
 
 def section_key(name: str, sections: dict[str, Section]) -> str:
