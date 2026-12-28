@@ -6,7 +6,11 @@ final class CoverageTests: XCTestCase {
     static func headerNames() throws -> [String] {
         let text = try Repo.read("capi/include/ricemath_sampling.h")
         var names: [String] = []
-        for line in text.split(separator: "\n") where !line.hasPrefix("#") && !line.hasPrefix("/*") {
+        for raw in text.split(separator: "\n") where !raw.hasPrefix("#") && !raw.hasPrefix("/*") {
+            var line = raw
+            if line.hasPrefix("RM_SAMPLING_DEPRECATED("), let end = line.range(of: "\") ") {
+                line = line[end.upperBound...]
+            }
             guard let open = line.firstIndex(of: "("), line.hasSuffix(");") else { continue }
             let head = line[..<open]
             if let name = head.split(whereSeparator: { $0 == " " || $0 == "*" }).last,

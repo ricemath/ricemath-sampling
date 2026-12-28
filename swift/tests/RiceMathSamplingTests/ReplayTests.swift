@@ -268,10 +268,12 @@ final class ReplayTests: XCTestCase {
         }
         XCTAssertFalse(replayed.isEmpty, "the replay data has no rows")
         let listed = try CoverageTests.notInThisPackage()
+        var named: Set<String> = []
+        let metadata: Set<String> = ["error_kind", "error_kind_name", "version"]
         for name in try CoverageTests.headerNames() where listed[name] == nil {
             var base = String(name.dropFirst("rm_sampling_".count))
             if base.hasSuffix("_f32") { base = String(base.dropLast(4)) }
-            if !replayed.contains(base) && !replayed.contains(base.replacingOccurrences(of: "_u64", with: "")) {
+            if !metadata.contains(base) && named.insert(base).inserted && !replayed.contains(base) && !replayed.contains(base.replacingOccurrences(of: "_u64", with: "")) {
                 print("no replay data: \(base): the replay tables of tests/fixtures/ have no rows for this function")
             }
         }
