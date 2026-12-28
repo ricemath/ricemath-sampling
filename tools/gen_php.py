@@ -275,8 +275,12 @@ def table_row(base: str, funcs: list[Func], doc: dict[str, dict[str, str]]) -> s
         names.append(php_name(f.cname) + "F32")
     info = doc.get(base, {})
     inputs = re.findall(r"^- `(\w+)` \(([^)]*)\)", info.get("inputs", ""), re.MULTILINE)
-    ins = ", ".join(f"`{n}` ({u})" for n, u in inputs if n != "rng") or "none"
-    result = info.get("result") or "see the page of the C library"
+    skip = ("rng", "detail", "ctx", "next_u64")
+    ins = ", ".join(f"`{n}` ({u})" for n, u in inputs if n != "rng")
+    if not ins:
+        own = [p.name for p in f.params if p.name not in skip and not p.name.endswith("_len")]
+        ins = ", ".join(f"`{n}` (a number or a list, no unit)" for n in own) or "none"
+    result = info.get("result") or "a number, or a list that you give filled in place (no unit)"
     names_text = ", ".join(f"`{n}`" for n in names)
     return f"| {names_text} | {ins} | {result.replace('|', '/')} |"
 

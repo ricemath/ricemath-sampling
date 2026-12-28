@@ -106,10 +106,10 @@ The table has one line for each function. A line with `F32` covers the `double` 
 
 | PHP method (the `float` form ends with `F32`) | Inputs, with units | Result |
 | --- | --- | --- |
-| `standardNormal`, `standardNormalF32` | none | A finite number. Most results are between -3 and 3. |
+| `standardNormal`, `standardNormalF32` | `out` (a number or a list, no unit) | A finite number. Most results are between -3 and 3. |
 | `normal`, `normalF32` | `mean` (any unit), `standard_deviation` (same unit) | A finite number. |
 | `normalTail`, `normalTailF32` | `a` (same unit as the result, in standard deviations) | A number at or above `a`. |
-| `vonMises`, `vonMisesF32` | none | An angle in radians, in `(-pi, pi]`. For a large concentration `k` the variance of the angle is about `1/k`. |
+| `vonMises`, `vonMisesF32` | `location` (a number or a list, no unit), `concentration` (a number or a list, no unit), `out` (a number or a list, no unit) | An angle in radians, in `(-pi, pi]`. For a large concentration `k` the variance of the angle is about `1/k`. |
 | `exponential`, `exponentialF32` | `rate` (events per unit of time) | A time above 0. Its average is 1 divided by the rate. |
 | `weibull`, `weibullF32` | `shape` (no unit), `scale` (same unit as the result) | A lifetime above 0. |
 | `gumbel`, `gumbelF32` | `location` (any unit), `scale` (same unit) | Any finite number. |
@@ -120,13 +120,13 @@ The table has one line for each function. A line with `F32` covers the `double` 
 | `beta`, `betaF32` | `a` (no unit), `b` (no unit) | A number from 0 to 1. |
 | `chiSquared`, `chiSquaredF32` | `degrees_of_freedom` (a count, may be a fraction) | A number above 0. |
 | `studentT`, `studentTF32` | `degrees_of_freedom` (a count, may be a fraction) | A finite number. |
-| `uniformFine`, `uniformFineF32` | none | A number above 0 and below 1. Very small values occur with the right chance. |
+| `uniformFine`, `uniformFineF32` | `out` (a number or a list, no unit) | A number above 0 and below 1. Very small values occur with the right chance. |
 | `uniformOpen`, `uniformOpenF32` | `bits` (64 random bits, any value) | A number strictly between 0 and 1. |
 | `bernoulli`, `bernoulliF32` | `p` (chance, no unit) | true or false. |
 | `geometric`, `geometricF32` | `p` (chance, no unit) | A whole number, 0 or more. |
 | `bernoulliRatio` | `numerator` (whole number), `denominator` (whole number) | true or false. The chance of true is exactly numerator divided by denominator. |
 | `uniformBelow` | `n` (a count, whole number) | A whole number from 0 to n minus 1. Each value has the same chance. |
-| `shuffleU64` | none | see the page of the C library |
+| `shuffleU64` | `items` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
 | `chooseSorted` | `n` (a count), `out` (a list that you own) | The list `out` holds k different numbers in increasing order. |
 | `reservoirOffer` | `items` (a list that you own), `seen` (a count), `item` (a whole number) | Nothing. `items` and `seen` change in place. |
 | `weightedReservoirOffer`, `weightedReservoirOfferF32` | `items` (a list that you own), `keys` (a list that you own), `len` (a count), `item` (a whole number), `weight` (no unit) | Nothing. The lists and `len` change in place. |
@@ -134,25 +134,25 @@ The table has one line for each function. A line with `F32` covers the `double` 
 | `aliasSample` | `total` (whole number) | The number of the chosen item, from 0. |
 | `stratified`, `stratifiedF32` | `out` (a list that you own) | The list `out` holds one point in each part, in order: part 0 first. |
 | `latinHypercube`, `latinHypercubeF32` | `n` (a count), `out` (a list that you own), `perm` (a list that you own) | The list `out` holds the points. Each dimension has one point in each of `n` equal parts. |
-| `normalTruncated`, `normalTruncatedF32` | none | see the page of the C library |
-| `normalBetween`, `normalBetweenF32` | none | see the page of the C library |
-| `aliasWeightsFromFloat`, `aliasWeightsFromFloatF32` | none | see the page of the C library |
-| `aliasBuildFloat`, `aliasBuildFloatF32` | none | see the page of the C library |
+| `normalTruncated`, `normalTruncatedF32` | `lower` (a number or a list, no unit), `upper` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `normalBetween`, `normalBetweenF32` | `mean` (a number or a list, no unit), `std_dev` (a number or a list, no unit), `lower` (a number or a list, no unit), `upper` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `aliasWeightsFromFloat`, `aliasWeightsFromFloatF32` | `weights` (a number or a list, no unit), `scaled` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `aliasBuildFloat`, `aliasBuildFloatF32` | `weights` (a number or a list, no unit), `scaled` (a number or a list, no unit), `threshold` (a number or a list, no unit), `alias` (a number or a list, no unit), `work` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
 | `choleskyLower`, `choleskyLowerF32` | `covariance` (unit squared), `n` (no unit) | The factor `L` with `L L^T = covariance`, in the unit of the deviation. The part above the diagonal is 0. |
 | `multivariateNormal`, `multivariateNormalF32` | `mean` (any unit), `lower` (unit of the deviation) | `mean + L z`, in the unit of `mean`. |
-| `unitSphere`, `unitSphereF32` | none | Numbers without a unit; their squares add up to 1. |
-| `unitBall`, `unitBallF32` | none | Numbers without a unit; their squares add up to 1 or less. |
-| `fisherF`, `fisherFF32` | none | see the page of the C library |
-| `dirichlet`, `dirichletF32` | none | see the page of the C library |
-| `poisson`, `poissonF32` | none | see the page of the C library |
-| `binomial`, `binomialF32` | none | see the page of the C library |
-| `multinomial`, `multinomialF32` | none | see the page of the C library |
-| `latinHypercubeCentered`, `latinHypercubeCenteredF32` | none | see the page of the C library |
-| `latinHypercubeCentred`, `latinHypercubeCentredF32` | none | see the page of the C library |
-| `jitteredGrid`, `jitteredGridF32` | none | see the page of the C library |
-| `reservoirSkipStart`, `reservoirSkipStartF32` | none | see the page of the C library |
-| `reservoirSkipNext`, `reservoirSkipNextF32` | none | see the page of the C library |
-| `hypergeometric` | none | see the page of the C library |
+| `unitSphere`, `unitSphereF32` | `out` (a number or a list, no unit) | Numbers without a unit; their squares add up to 1. |
+| `unitBall`, `unitBallF32` | `out` (a number or a list, no unit) | Numbers without a unit; their squares add up to 1 or less. |
+| `fisherF`, `fisherFF32` | `d1` (a number or a list, no unit), `d2` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `dirichlet`, `dirichletF32` | `alpha` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `poisson`, `poissonF32` | `mean` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `binomial`, `binomialF32` | `n` (a number or a list, no unit), `p` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `multinomial`, `multinomialF32` | `n` (a number or a list, no unit), `weights` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `latinHypercubeCentered`, `latinHypercubeCenteredF32` | `n` (a number or a list, no unit), `out` (a number or a list, no unit), `perm` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `latinHypercubeCentred`, `latinHypercubeCentredF32` | `n` (a number or a list, no unit), `out` (a number or a list, no unit), `perm` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `jitteredGrid`, `jitteredGridF32` | `k` (a number or a list, no unit), `d` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `reservoirSkipStart`, `reservoirSkipStartF32` | `k` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `reservoirSkipNext`, `reservoirSkipNextF32` | `k` (a number or a list, no unit), `w` (a number or a list, no unit), `out` (a number or a list, no unit), `slot` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
+| `hypergeometric` | `population` (a number or a list, no unit), `successes` (a number or a list, no unit), `draws` (a number or a list, no unit), `out` (a number or a list, no unit) | a number, or a list that you give filled in place (no unit) |
 
 ### standardNormal
 
