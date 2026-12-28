@@ -219,16 +219,16 @@ fn wheel_publish_job_is_preserved() {
 }
 
 #[test]
-fn nuget_workflow_publishes_only_on_v_tags_with_pinned_actions() {
+fn nuget_workflow_builds_and_uploads_the_artifact_only_with_pinned_actions() {
     let w = read(".github/workflows/nuget.yml");
     assert!(w.contains("tags: ['v*']"));
     assert!(!w.contains("c-v*") && !w.contains("py-v"));
-    let publish = w.split_once("  publish:\n").expect("publish job").1;
-    assert!(publish.contains("startsWith(github.ref, 'refs/tags/v')"));
-    assert!(publish.contains("environment: nuget"));
-    assert!(publish.contains("NUGET_API_KEY is not set"));
-    assert!(publish.contains("already on NuGet"));
-    assert_eq!(w.matches("environment:").count(), 1);
+    assert!(w.contains("name: nuget-package"));
+    assert!(w.contains("bash csharp/pack.sh"));
+    assert!(!w.contains("environment:"));
+    assert!(!w.contains("secrets."));
+    assert!(!w.contains("NUGET_API_KEY"));
+    assert!(!w.contains("nuget push"));
     for rid in [
         "linux-x64",
         "linux-arm64",
