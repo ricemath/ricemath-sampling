@@ -18,7 +18,8 @@ BEGIN = "<!-- php-functions:begin -->"
 END = "<!-- php-functions:end -->"
 PREFIX = "rm_sampling_"
 FUNC = re.compile(
-    r"^(?:RM_SAMPLING_DEPRECATED\(\"[^\"]*\"\) )?(int32_t|const char \*) ?(rm_sampling_\w+)\((.*)\);$",
+    r"^(?:RM_SAMPLING_DEPRECATED\(\"[^\"]*\"\) )?"
+    r"(int32_t|const char \*) ?(rm_sampling_\w+)\((.*)\);$",
 )
 SCALARS = {
     "double": "float",
@@ -100,8 +101,11 @@ def declarations(text: str) -> str:
         "// DO NOT EDIT: made by tools/gen_php.py from capi/include/ricemath_sampling.h.",
         "typedef uint64_t (*rm_sampling_next_u64)(void *ctx);",
     ]
-    struct = re.search(r"typedef struct rm_sampling_error_detail \{.*?\} rm_sampling_error_detail;",
-                       text, re.DOTALL)
+    struct = re.search(
+        r"typedef struct rm_sampling_error_detail \{.*?\} rm_sampling_error_detail;",
+        text,
+        re.DOTALL,
+    )
     out.append(struct.group(0) if struct else "")
     for f in parse_header(text):
         line = next(x for x in text.splitlines() if f" {f.cname}(" in x or f" *{f.cname}(" in x)
@@ -174,8 +178,10 @@ def render(f: Func) -> list[str]:
     """Return the PHP lines of one wrapper method."""
     build(f)
     uses_state = any("$state" in b for b in f.body)
-    finish = "Library::finish($code, $detail, $state);" if uses_state else (
-        "Library::finish($code, $detail, null);"
+    finish = (
+        "Library::finish($code, $detail, $state);"
+        if uses_state
+        else ("Library::finish($code, $detail, null);")
     )
     lines = ["    /**"]
     lines.append(f"     * Call {f.cname}.")
@@ -293,10 +299,11 @@ def page_block(text: str, lib: str, fn_text: str) -> str:
     for base in bases:
         info = doc.get(base)
         if info and info["plain"]:
-            out += [f"### {php_name(PREFIX + base)}", "", f"**In plain words:** {info['plain']}", ""]
+            title = f"### {php_name(PREFIX + base)}"
+            out += [title, "", f"**In plain words:** {info['plain']}", ""]
             if info["inputs"]:
                 out += ["**Inputs:**", "", info["inputs"], ""]
-    have = {b for b in bases}
+    have = set(bases)
     missing = [n for n in root_functions(lib) if n not in have]
     if missing:
         out += ["Not in this language: " + ", ".join(missing), ""]
