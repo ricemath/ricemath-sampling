@@ -21,7 +21,7 @@
   </ItemGroup>
   <!-- NativeDir: a folder that holds <rid>/native/<library file>. csharp/pack.sh and nuget.yml set it. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+    <None Include="$(NativeDir)/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- NativeStage: a folder that holds runtimes/<rid>/native/<library file>. The gate and nuget.yml set it. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
