@@ -11,7 +11,6 @@ object Sampling {
     /**
      * Calls the C function of the library.
      *
-     *
      * @return the version text
      * @throws SamplingException when the library rejects the input
      */
@@ -21,6 +20,7 @@ object Sampling {
      * Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
      *
      * The C function is `rm_sampling_standard_normal`.
+     *
      * @param source the random source
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -31,6 +31,7 @@ object Sampling {
      * Gives you a random number from the bell curve with centre 0 and spread 1. Use it as noise or as a building block.
      *
      * The C function is `rm_sampling_standard_normal_f32`.
+     *
      * @param source the random source
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -41,6 +42,7 @@ object Sampling {
      * Gives you a random number from a bell curve with the centre and spread that you choose. Use it for heights, measurement errors or noise.
      *
      * The C function is `rm_sampling_normal`.
+     *
      * @param mean the argument mean
      * @param standardDeviation the argument standard deviation
      * @param source the random source
@@ -53,6 +55,7 @@ object Sampling {
      * Gives you a random number from a bell curve with the centre and spread that you choose. Use it for heights, measurement errors or noise.
      *
      * The C function is `rm_sampling_normal_f32`.
+     *
      * @param mean the argument mean
      * @param standardDeviation the argument standard deviation
      * @param source the random source
@@ -65,6 +68,7 @@ object Sampling {
      * Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
      *
      * The C function is `rm_sampling_von_mises`.
+     *
      * @param location the mean direction in radians; it must be finite
      * @param concentration
      * @param source the random source
@@ -77,6 +81,7 @@ object Sampling {
      * Gives you a random direction on a circle, as an angle in radians. Most directions fall near a location you choose; a concentration sets how close.
      *
      * The C function is `rm_sampling_von_mises_f32`.
+     *
      * @param location the mean direction in radians; it must be finite
      * @param concentration
      * @param source the random source
@@ -89,6 +94,7 @@ object Sampling {
      * Gives you a random number from the bell curve that is known to be above a limit. Use it to study rare, large values.
      *
      * The C function is `rm_sampling_normal_tail`.
+     *
      * @param a the argument a
      * @param source the random source
      * @return the result of the call
@@ -100,6 +106,7 @@ object Sampling {
      * Gives you a random number from the bell curve that is known to be above a limit. Use it to study rare, large values.
      *
      * The C function is `rm_sampling_normal_tail_f32`.
+     *
      * @param a the argument a
      * @param source the random source
      * @return the result of the call
@@ -111,6 +118,7 @@ object Sampling {
      * Gives you a random waiting time between events that arrive at a steady average rate. Use it for the time until the next phone call or the next failure.
      *
      * The C function is `rm_sampling_exponential`.
+     *
      * @param rate the argument rate
      * @param source the random source
      * @return the result of the call
@@ -122,6 +130,7 @@ object Sampling {
      * Gives you a random waiting time between events that arrive at a steady average rate. Use it for the time until the next phone call or the next failure.
      *
      * The C function is `rm_sampling_exponential_f32`.
+     *
      * @param rate the argument rate
      * @param source the random source
      * @return the result of the call
@@ -133,6 +142,7 @@ object Sampling {
      * Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a machine part lasts.
      *
      * The C function is `rm_sampling_weibull`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -145,6 +155,7 @@ object Sampling {
      * Gives you a random lifetime of a part that wears out or fails early. Use it to model how long a machine part lasts.
      *
      * The C function is `rm_sampling_weibull_f32`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -157,6 +168,7 @@ object Sampling {
      * Gives you a random value for the largest of many things, such as the highest flood in a year. Use it to model extremes.
      *
      * The C function is `rm_sampling_gumbel`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -169,6 +181,7 @@ object Sampling {
      * Gives you a random value for the largest of many things, such as the highest flood in a year. Use it to model extremes.
      *
      * The C function is `rm_sampling_gumbel_f32`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -181,6 +194,7 @@ object Sampling {
      * Gives you a random value with a bell shape that has longer tails than the normal bell. Use it for noise with some far values.
      *
      * The C function is `rm_sampling_logistic`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -193,6 +207,7 @@ object Sampling {
      * Gives you a random value with a bell shape that has longer tails than the normal bell. Use it for noise with some far values.
      *
      * The C function is `rm_sampling_logistic_f32`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -205,6 +220,7 @@ object Sampling {
      * Gives you random values that are often near the centre but sometimes very far from it. Use it to test code against wild outliers.
      *
      * The C function is `rm_sampling_cauchy`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -217,6 +233,7 @@ object Sampling {
      * Gives you random values that are often near the centre but sometimes very far from it. Use it to test code against wild outliers.
      *
      * The C function is `rm_sampling_cauchy_f32`.
+     *
      * @param location the argument location
      * @param scale the argument scale
      * @param source the random source
@@ -229,6 +246,7 @@ object Sampling {
      * Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
      *
      * The C function is `rm_sampling_pareto`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -241,6 +259,7 @@ object Sampling {
      * Gives you a random size where small sizes are common and huge sizes are rare. Use it for income, city size or file size.
      *
      * The C function is `rm_sampling_pareto_f32`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -253,6 +272,7 @@ object Sampling {
      * Gives you a random waiting time until several events have happened. Use it for the total time of a few steps.
      *
      * The C function is `rm_sampling_gamma`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -265,6 +285,7 @@ object Sampling {
      * Gives you a random waiting time until several events have happened. Use it for the total time of a few steps.
      *
      * The C function is `rm_sampling_gamma_f32`.
+     *
      * @param shape the argument shape
      * @param scale the argument scale
      * @param source the random source
@@ -277,6 +298,7 @@ object Sampling {
      * Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click rate, with a prior belief.
      *
      * The C function is `rm_sampling_beta`.
+     *
      * @param a the argument a
      * @param b the argument b
      * @param source the random source
@@ -289,6 +311,7 @@ object Sampling {
      * Gives you a random fraction between 0 and 1. Use it to model a unknown rate, such as a click rate, with a prior belief.
      *
      * The C function is `rm_sampling_beta_f32`.
+     *
      * @param a the argument a
      * @param b the argument b
      * @param source the random source
@@ -301,6 +324,7 @@ object Sampling {
      * Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test how large a spread is.
      *
      * The C function is `rm_sampling_chi_squared`.
+     *
      * @param degreesOfFreedom the argument degrees of freedom
      * @param source the random source
      * @return the result of the call
@@ -312,6 +336,7 @@ object Sampling {
      * Gives you a random number that behaves like a sum of squared bell-curve numbers. Use it to test how large a spread is.
      *
      * The C function is `rm_sampling_chi_squared_f32`.
+     *
      * @param degreesOfFreedom the argument degrees of freedom
      * @param source the random source
      * @return the result of the call
@@ -323,6 +348,7 @@ object Sampling {
      * Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small samples or for noise with outliers.
      *
      * The C function is `rm_sampling_student_t`.
+     *
      * @param degreesOfFreedom the argument degrees of freedom
      * @param source the random source
      * @return the result of the call
@@ -334,6 +360,7 @@ object Sampling {
      * Gives you a random number from the t shape, a bell curve with heavy tails. Use it for small samples or for noise with outliers.
      *
      * The C function is `rm_sampling_student_t_f32`.
+     *
      * @param degreesOfFreedom the argument degrees of freedom
      * @param source the random source
      * @return the result of the call
@@ -345,6 +372,7 @@ object Sampling {
      * Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
      *
      * The C function is `rm_sampling_uniform_fine`.
+     *
      * @param source the random source
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -355,6 +383,7 @@ object Sampling {
      * Gives you one random number between 0 and 1, with fine detail near 0. Use it when very small values must also occur.
      *
      * The C function is `rm_sampling_uniform_fine_f32`.
+     *
      * @param source the random source
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -365,6 +394,7 @@ object Sampling {
      * Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
      *
      * The C function is `rm_sampling_uniform_open`.
+     *
      * @param bits the argument bits
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -375,6 +405,7 @@ object Sampling {
      * Gives you one random number between 0 and 1, never 0 and never 1. Use it when you need a plain random fraction.
      *
      * The C function is `rm_sampling_uniform_open_f32`.
+     *
      * @param bits the argument bits
      * @return the result of the call
      * @throws SamplingException when the library rejects the input
@@ -385,6 +416,7 @@ object Sampling {
      * Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a yes or no event.
      *
      * The C function is `rm_sampling_bernoulli`.
+     *
      * @param p the argument p
      * @param source the random source
      * @return the result of the call
@@ -396,6 +428,7 @@ object Sampling {
      * Gives you the number of failures before the first success. Use it to count how many tries you need.
      *
      * The C function is `rm_sampling_geometric`.
+     *
      * @param p the argument p
      * @param source the random source
      * @return the result of the call
@@ -407,6 +440,7 @@ object Sampling {
      * Gives you true or false, where true has the chance that you set. Use it for a coin flip or for a yes or no event.
      *
      * The C function is `rm_sampling_bernoulli_f32`.
+     *
      * @param p the argument p
      * @param source the random source
      * @return the result of the call
@@ -418,6 +452,7 @@ object Sampling {
      * Gives you the number of failures before the first success. Use it to count how many tries you need.
      *
      * The C function is `rm_sampling_geometric_f32`.
+     *
      * @param p the argument p
      * @param source the random source
      * @return the result of the call
@@ -429,6 +464,7 @@ object Sampling {
      * Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the chance is exact, such as 3 in 7.
      *
      * The C function is `rm_sampling_bernoulli_ratio`.
+     *
      * @param numerator the argument numerator
      * @param denominator the argument denominator
      * @param source the random source
@@ -441,6 +477,7 @@ object Sampling {
      * Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
      *
      * The C function is `rm_sampling_uniform_below`.
+     *
      * @param n the argument n
      * @param source the random source
      * @return the result of the call
@@ -452,6 +489,7 @@ object Sampling {
      * Puts the items of a list in a random order. Use it to deal cards or to mix test data.
      *
      * The C function is `rm_sampling_shuffle_u64`.
+     *
      * @param items the argument items
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -462,6 +500,7 @@ object Sampling {
      * Picks k different numbers from 0 up to n minus 1, in increasing order. Use it to choose a random sample without repeats.
      *
      * The C function is `rm_sampling_choose_sorted`.
+     *
      * @param n the argument n
      * @param out the argument out
      * @param source the random source
@@ -473,6 +512,7 @@ object Sampling {
      * Keeps a fair random sample of a stream when you do not know how long the stream is. Call it once for each item.
      *
      * The C function is `rm_sampling_reservoir_offer`.
+     *
      * @param items the argument items
      * @param seen the argument seen
      * @param item the argument item
@@ -485,6 +525,7 @@ object Sampling {
      * Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
      *
      * The C function is `rm_sampling_weighted_reservoir_offer`.
+     *
      * @param items the argument items
      * @param keys the argument keys
      * @param len the argument len
@@ -499,6 +540,7 @@ object Sampling {
      * Keeps a random sample of a stream where some items count more than others. Call it once for each item with its weight.
      *
      * The C function is `rm_sampling_weighted_reservoir_offer_f32`.
+     *
      * @param items the argument items
      * @param keys the argument keys
      * @param len the argument len
@@ -513,6 +555,7 @@ object Sampling {
      * Prepares a table so that you can pick items with unequal chances very fast. Use it once, then pick many times.
      *
      * The C function is `rm_sampling_alias_build`.
+     *
      * @param weights the argument weights
      * @param threshold the argument threshold
      * @param alias the argument alias
@@ -526,6 +569,7 @@ object Sampling {
      * Picks one item from a prepared table. An item with a higher weight comes more often. Use it for a loaded die or a lottery.
      *
      * The C function is `rm_sampling_alias_sample`.
+     *
      * @param threshold the argument threshold
      * @param alias the argument alias
      * @param total the argument total
@@ -539,6 +583,7 @@ object Sampling {
      * Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover a range evenly.
      *
      * The C function is `rm_sampling_stratified`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -549,6 +594,7 @@ object Sampling {
      * Makes random points in several dimensions so that each dimension is covered evenly. Use it to plan computer experiments.
      *
      * The C function is `rm_sampling_latin_hypercube`.
+     *
      * @param n the argument n
      * @param out the argument out
      * @param perm the argument perm
@@ -561,6 +607,7 @@ object Sampling {
      * Splits the range 0 to 1 into equal parts and puts one random point in each part. Use it to cover a range evenly.
      *
      * The C function is `rm_sampling_stratified_f32`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -571,6 +618,7 @@ object Sampling {
      * Makes random points in several dimensions so that each dimension is covered evenly. Use it to plan computer experiments.
      *
      * The C function is `rm_sampling_latin_hypercube_f32`.
+     *
      * @param n the argument n
      * @param out the argument out
      * @param perm the argument perm
@@ -583,6 +631,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_normal_truncated`.
+     *
      * @param lower the argument lower
      * @param upper the argument upper
      * @param source the random source
@@ -595,6 +644,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_normal_truncated_f32`.
+     *
      * @param lower the argument lower
      * @param upper the argument upper
      * @param source the random source
@@ -607,6 +657,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_normal_between`.
+     *
      * @param mean the argument mean
      * @param stdDev the argument std dev
      * @param lower the argument lower
@@ -621,6 +672,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_normal_between_f32`.
+     *
      * @param mean the argument mean
      * @param stdDev the argument std dev
      * @param lower the argument lower
@@ -635,6 +687,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_alias_weights_from_float`.
+     *
      * @param weights the argument weights
      * @param scaled the argument scaled
      * @return the result of the call
@@ -646,6 +699,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_alias_build_float`.
+     *
      * @param weights the argument weights
      * @param scaled the argument scaled
      * @param threshold the argument threshold
@@ -660,6 +714,7 @@ object Sampling {
      * Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You pass the factor to multivariate_normal. It draws no random number.
      *
      * The C function is `rm_sampling_cholesky_lower`.
+     *
      * @param covariance the argument covariance
      * @param n the argument n
      * @param lower the argument lower
@@ -671,6 +726,7 @@ object Sampling {
      * Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements.
      *
      * The C function is `rm_sampling_multivariate_normal`.
+     *
      * @param mean the argument mean
      * @param lower the argument lower
      * @param out the argument out
@@ -683,6 +739,7 @@ object Sampling {
      * Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
      *
      * The C function is `rm_sampling_unit_sphere`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -693,6 +750,7 @@ object Sampling {
      * Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list, spread evenly through the volume.
      *
      * The C function is `rm_sampling_unit_ball`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -703,6 +761,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_alias_weights_from_float_f32`.
+     *
      * @param weights the argument weights
      * @param scaled the argument scaled
      * @return the result of the call
@@ -714,6 +773,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_alias_build_float_f32`.
+     *
      * @param weights the argument weights
      * @param scaled the argument scaled
      * @param threshold the argument threshold
@@ -728,6 +788,7 @@ object Sampling {
      * Takes a covariance matrix (how several numbers vary and move together) and gives you its lower-triangle factor. You pass the factor to multivariate_normal. It draws no random number.
      *
      * The C function is `rm_sampling_cholesky_lower_f32`.
+     *
      * @param covariance the argument covariance
      * @param n the argument n
      * @param lower the argument lower
@@ -739,6 +800,7 @@ object Sampling {
      * Gives you one random point of several numbers that vary together, with the means and the spread that you choose. Use it for linked measurements.
      *
      * The C function is `rm_sampling_multivariate_normal_f32`.
+     *
      * @param mean the argument mean
      * @param lower the argument lower
      * @param out the argument out
@@ -751,6 +813,7 @@ object Sampling {
      * Gives you a random direction: a point on the surface of a sphere with radius 1, in as many dimensions as the length of your list.
      *
      * The C function is `rm_sampling_unit_sphere_f32`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -761,6 +824,7 @@ object Sampling {
      * Gives you a random point inside a ball with radius 1, in as many dimensions as the length of your list, spread evenly through the volume.
      *
      * The C function is `rm_sampling_unit_ball_f32`.
+     *
      * @param out the argument out
      * @param source the random source
      * @throws SamplingException when the library rejects the input
@@ -771,6 +835,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_fisher_f`.
+     *
      * @param d1 the argument d 1
      * @param d2 the argument d 2
      * @param source the random source
@@ -783,6 +848,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_dirichlet`.
+     *
      * @param alpha the argument alpha
      * @param out the argument out
      * @param source the random source
@@ -794,6 +860,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_poisson`.
+     *
      * @param mean the argument mean
      * @param source the random source
      * @return the result of the call
@@ -805,6 +872,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_binomial`.
+     *
      * @param n the argument n
      * @param p the argument p
      * @param source the random source
@@ -817,6 +885,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_multinomial`.
+     *
      * @param n the argument n
      * @param weights the argument weights
      * @param out the argument out
@@ -829,6 +898,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_latin_hypercube_centered`.
+     *
      * @param n the argument n
      * @param out the argument out
      * @param perm the argument perm
@@ -841,6 +911,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_jittered_grid`.
+     *
      * @param k the argument k
      * @param d the argument d
      * @param out the argument out
@@ -853,6 +924,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_reservoir_skip_start`.
+     *
      * @param k the argument k
      * @param source the random source
      * @return the result of the call
@@ -864,6 +936,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_reservoir_skip_next`.
+     *
      * @param k the argument k
      * @param w the argument w
      * @param source the random source
@@ -876,6 +949,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_fisher_f_f32`.
+     *
      * @param d1 the argument d 1
      * @param d2 the argument d 2
      * @param source the random source
@@ -888,6 +962,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_dirichlet_f32`.
+     *
      * @param alpha the argument alpha
      * @param out the argument out
      * @param source the random source
@@ -899,6 +974,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_poisson_f32`.
+     *
      * @param mean the argument mean
      * @param source the random source
      * @return the result of the call
@@ -910,6 +986,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_binomial_f32`.
+     *
      * @param n the argument n
      * @param p the argument p
      * @param source the random source
@@ -922,6 +999,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_multinomial_f32`.
+     *
      * @param n the argument n
      * @param weights the argument weights
      * @param out the argument out
@@ -934,6 +1012,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_latin_hypercube_centered_f32`.
+     *
      * @param n the argument n
      * @param out the argument out
      * @param perm the argument perm
@@ -946,6 +1025,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_jittered_grid_f32`.
+     *
      * @param k the argument k
      * @param d the argument d
      * @param out the argument out
@@ -958,6 +1038,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_reservoir_skip_start_f32`.
+     *
      * @param k the argument k
      * @param source the random source
      * @return the result of the call
@@ -969,6 +1050,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_reservoir_skip_next_f32`.
+     *
      * @param k the argument k
      * @param w the argument w
      * @param source the random source
@@ -981,6 +1063,7 @@ object Sampling {
      * Calls the C function of the library.
      *
      * The C function is `rm_sampling_hypergeometric`.
+     *
      * @param population the argument population
      * @param successes the argument successes
      * @param draws the argument draws

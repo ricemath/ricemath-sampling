@@ -204,12 +204,13 @@ def section_key(name: str, sections: dict[str, Section]) -> str:
 def kdoc(method: Method, summary: str, indent: str) -> str:
     """Return the KDoc comment of a wrapper."""
     lines = [summary or "Calls the C function of the library.", ""]
-    lines.append(f"The C function is `{method.cname}`." if method.cname else "")
+    if method.cname:
+        lines += [f"The C function is `{method.cname}`.", ""]
     lines += [f"@param {p.name} {p.doc}" for p in method.params]
     if method.ret != "void":
         lines.append(f"@return {method.ret_doc or 'the result'}")
     lines.append("@throws SamplingException when the library rejects the input")
-    body = "\n".join(f"{indent} * {x}".rstrip() for x in lines if x is not None)
+    body = "\n".join(f"{indent} * {x}".rstrip() for x in lines)
     return f"{indent}/**\n{body}\n{indent} */"
 
 
