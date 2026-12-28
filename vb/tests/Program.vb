@@ -202,13 +202,13 @@ Module Program
                 inFunctions = True
             ElseIf line = "## Release notes" Then
                 inFunctions = False
-            ElseIf inFunctions AndAlso line.StartsWith("### ", StringComparison.Ordinal) Then
-                Dim name As String = line.Substring(4).Trim().Trim("`"c).Split(" "c)(0).Replace("(", "").Replace(")", "")
+            ElseIf inFunctions AndAlso (line.StartsWith("Function ", StringComparison.Ordinal) OrElse line.StartsWith("Sub ", StringComparison.Ordinal)) Then
+                Dim name As String = line.Substring(line.IndexOf(" "c) + 1).Split("("c)(0)
                 Check(methods.Contains(name.ToLowerInvariant()), "the page names " & name & ", the assembly has no such method")
                 count += 1
             End If
         Next
-        Check(count > 40, "page: only " & count & " function names")
+        Check(count > 80, "page: only " & count & " function names")
     End Sub
 
     Private Sub RunTest(name As String, test As Action)
