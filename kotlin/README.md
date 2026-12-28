@@ -61,7 +61,11 @@ fun main() {
 It prints:
 
 ```text
-OUTPUT```
+normal: 12.068091189062454
+exponential: 0.3679029837906132
+shuffled: [1, 3, 2, 5, 4, 0]
+error: INVALID_INPUT in rate: must be finite and positive
+```
 
 ## Errors
 
