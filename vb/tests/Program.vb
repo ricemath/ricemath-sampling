@@ -71,8 +71,8 @@ Module Program
         End Select
     End Function
 
-    Private Function Part(variant As String, letter As Char, fallback As ULong) As ULong
-        For Each p As String In variant.Split("/"c)
+    Private Function Part(tag As String, letter As Char, fallback As ULong) As ULong
+        For Each p As String In tag.Split("/"c)
             Dim v As ULong
             If p.Length > 1 AndAlso p(0) = letter AndAlso ULong.TryParse(p.Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, v) Then
                 Return v
