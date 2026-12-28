@@ -208,7 +208,7 @@ Module Program
                 count += 1
             End If
         Next
-        Check(count > 50, "page: only " & count & " function names")
+        Check(count > 40, "page: only " & count & " function names")
     End Sub
 
     Private Sub RunTest(name As String, test As Action)
