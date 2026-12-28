@@ -9,6 +9,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_pages import root_functions
+
 HEADER = "capi/include/ricemath_sampling.h"
 DECLARATIONS = "php/src/declarations.h"
 WRAPPER = "php/src/Sampling.php"
@@ -120,8 +124,12 @@ def array_param(f: Func, p: Param, n_name: str) -> None:
     ctype = p.ctype
     ref = "" if p.const else "&"
     f.php_params.append(f"array {ref}${var}")
-    f.body.append(f"$n{var[:1].upper()}{var[1:]} = count(${var});")
-    f.body.append(f"$c{var[:1].upper()}{var[1:]} = Library::toC($ffi, '{ctype}', ${var});")
+    f.body.extend(
+        (
+            f"$n{var[:1].upper()}{var[1:]} = count(${var});",
+            f"$c{var[:1].upper()}{var[1:]} = Library::toC($ffi, '{ctype}', ${var});",
+        )
+    )
     if not p.const:
         f.copy_back.append(f"${var} = Library::fromC($c{var[:1].upper()}{var[1:]}, ${n_name});")
 
@@ -170,8 +178,12 @@ def build(f: Func) -> None:
             args.append(f"${var}")
         i += 1
     f.body.insert(0, "$ffi = Library::ffi();")
-    f.body.append("$detail = $ffi->new('rm_sampling_error_detail');")
-    f.body.append(f"$code = $ffi->{f.cname}({', '.join(args)});")
+    f.body.extend(
+        (
+            "$detail = $ffi->new('rm_sampling_error_detail');",
+            f"$code = $ffi->{f.cname}({', '.join(args)});",
+        )
+    )
 
 
 def render(f: Func) -> list[str]:
@@ -186,8 +198,7 @@ def render(f: Func) -> list[str]:
     lines = ["    /**"]
     lines.append(f"     * Call {f.cname}.")
     if f.deprecated:
-        lines.append("     *")
-        lines.append("     * @deprecated Use the centered form.")
+        lines.extend(("     *", "     * @deprecated Use the centered form."))
     lines.append("     */")
     sig = f"    public static function {php_name(f.cname)}({', '.join(f.php_params)}): {f.returns}"
     lines += [sig, "    {"]
@@ -257,14 +268,6 @@ def sections(text: str) -> dict[str, dict[str, str]]:
             "result": " ".join(result.group(1).split()) if result else "",
         }
     return out
-
-
-def root_functions(lib: str) -> list[str]:
-    """Return the snake_case names that the crate root re-exports."""
-    names: list[str] = []
-    for m in re.finditer(r"pub use \w+::(?:\{([^}]*)\}|(\w+));", lib):
-        names += [n.strip() for n in (m.group(1) or m.group(2)).split(",")]
-    return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
 
 
 def table_row(base: str, funcs: list[Func], doc: dict[str, dict[str, str]]) -> str:
