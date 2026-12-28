@@ -31,7 +31,7 @@ final class ErrorTests: XCTestCase {
 
     func testErrorOfTheRandomSourceReachesTheCaller() {
         struct Broken: Error {}
-        XCTAssertThrowsError(try Sampling.normal(mean: 0, standardDeviation: 1, source: { throw Broken() })) { error in
+        XCTAssertThrowsError(try Sampling.normal(mean: 0.0, standardDeviation: 1.0, source: { throw Broken() })) { error in
             XCTAssertTrue(error is Broken, "got \(error)")
         }
     }
