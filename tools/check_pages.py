@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-sampling/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LINKS = (
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -19,14 +18,14 @@ LINKS = (
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
     ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
     ("COBOL", "cobol/README.md"),
 )
 LANGUAGES = "**Languages:** " + " | ".join(f"[{a}]({BASE}{b})" for a, b in LINKS)
@@ -47,11 +46,13 @@ PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
     "cobol/README.md", "fortran/README.md",
     "r/README.md", "java/README.md", "csharp/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 )
 # Pages that must cover every function of docs/pages/functions.md,
 # also the ones that the crate root does not re-export.
 STRICT = ("fortran/README.md",)
 SPECIAL = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
 PLAIN = re.compile(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", re.DOTALL)
 
 
@@ -154,7 +155,7 @@ def check_page(name: str, text: str, plain: dict[str, str | None]) -> list[str]:
     if MARK not in text:
         return []
     errs = layout_errors(name, text)
-    if Path(name).name not in SPECIAL:
+    if Path(name).name not in SPECIAL and PREP not in text:
         errs += function_errors(name, text, plain)
     return errs
 
@@ -207,6 +208,9 @@ def self_test() -> None:
     full = plain_words(good + f"\n### extra\n\n{pw}w.\n")
     assert not check_page("p.md", page.replace("qux", "qux, extra"), full)
     assert check_page("p.md", page, full), "strict set needs every function"
+    prep = page.replace("Not in this language: qux", "").replace("### FooBar", "### Other")
+    assert check_page("p.md", prep, plain), "a page with no function text is a fault"
+    assert not check_page("p.md", prep.replace("# T\n", f"# T\n\n{PREP}\n"), plain)
     tn = page + "\n## Technical notes\n\nSee PLAN.md\n"
     assert not any("banned" in e for e in check_page("p.md", tn, plain))
     sys.stdout.write("self-test ok\n")

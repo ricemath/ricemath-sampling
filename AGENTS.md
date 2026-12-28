@@ -147,3 +147,9 @@
 2. A lint exception is `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<one-line reason>")` with the
    matching `Exempt_Off`, on the smallest code range. A unit with float arithmetic has
    `SPARK_Mode => Off` and a one-line reason in a comment.
+
+## 7. Kotlin, PHP, Swift and Visual Basic rows (`kotlin/`, `php/`, `swift/`, `vb/`)
+
+1. Each of the four folders has its package, its tests, its page (`README.md`) and its own `gate.sh`.
+   `tools/gate.sh` runs a `gate.sh` when it exists. A task of one language changes only its folder
+   and its generator in `tools/`.
