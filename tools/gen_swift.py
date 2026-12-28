@@ -9,6 +9,12 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_pages import root_functions
+from gen_kotlin import camel
+from gen_php import Param, parse_param, sections
+
 HEADER = "capi/include/ricemath_sampling.h"
 WRAPPER = "swift/Sources/RiceMathSampling/Sampling.swift"
 PAGE = "swift/README.md"
@@ -36,16 +42,6 @@ SKIP_INPUTS = ("rng", "detail", "ctx", "next_u64")
 
 
 @dataclass
-class Param:
-    """One parameter of a C function."""
-
-    ctype: str
-    name: str
-    pointer: bool
-    const: bool
-
-
-@dataclass
 class Func:
     """One C function of the header."""
 
@@ -67,24 +63,9 @@ class Plan:
     float_input: bool = False
 
 
-def camel(snake: str) -> str:
-    """Return the lowerCamelCase form of a snake_case name."""
-    head, *tail = snake.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in tail)
-
-
 def upper_first(text: str) -> str:
     """Return the text with a capital first letter."""
     return text[:1].upper() + text[1:]
-
-
-def parse_param(text: str) -> Param:
-    """Parse one C parameter."""
-    const = text.startswith("const ")
-    text = text.removeprefix("const ")
-    pointer = "*" in text
-    ctype, _, name = text.replace("*", " ").rpartition(" ")
-    return Param(ctype.strip(), name.strip(), pointer, const)
 
 
 def parse_header(text: str) -> list[Func]:
@@ -240,24 +221,6 @@ def wrapper(text: str, skip: set[str]) -> str:
     return "\n".join(lines)
 
 
-def sections(text: str) -> dict[str, dict[str, str]]:
-    """Map each function of docs/pages/functions.md to its plain words, inputs and result."""
-    out: dict[str, dict[str, str]] = {}
-    for block in re.split(r"\n(?=### )", text):
-        m = re.match(r"### `?(\w+)`?\n", block)
-        if not m:
-            continue
-        plain = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\n|\Z)", block, re.DOTALL)
-        inputs = re.search(r"\*\*Inputs:\*\*\n\n((?:- .*\n?)+)", block)
-        result = re.search(r"\*\*Result:\*\*(.*?)(?:\n\n|\Z)", block, re.DOTALL)
-        out[m.group(1)] = {
-            "plain": " ".join(plain.group(1).split()) if plain else "",
-            "inputs": inputs.group(1).rstrip() if inputs else "",
-            "result": " ".join(result.group(1).split()) if result else "",
-        }
-    return out
-
-
 def input_names(func: Func) -> list[str]:
     """Return the names of the inputs of a function: no source, length or returned value."""
     names: list[str] = []
@@ -303,14 +266,6 @@ def groups(funcs: list[Func]) -> list[list[Func]]:
     return out
 
 
-def root_functions(lib: str) -> list[str]:
-    """Return the snake_case names that the crate root re-exports."""
-    names: list[str] = []
-    for m in re.finditer(r"pub use \w+::(?:\{([^}]*)\}|(\w+));", lib):
-        names += [n.strip() for n in (m.group(1) or m.group(2)).split(",")]
-    return [n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
-
-
 def page_block(text: str, lib: str, root: Path) -> str:
     """Return the generated part of the page: the table and one section for each function."""
     skip = not_here(root)
@@ -340,9 +295,9 @@ def page_block(text: str, lib: str, root: Path) -> str:
 
 def page(old: str, block: str) -> str:
     """Return the page with the text between the markers replaced."""
-    head, _, rest = old.partition(BEGIN)
-    _, _, tail = rest.partition(END)
-    return f"{head}{BEGIN}\n\n{block}\n{END}{tail}"
+    start = old.index(BEGIN) + len(BEGIN)
+    stop = old.index(END, start)
+    return old[:start] + "\n\n" + block + "\n" + old[stop:]
 
 
 def outputs(root: Path) -> dict[str, str]:
@@ -356,19 +311,24 @@ def outputs(root: Path) -> dict[str, str]:
     }
 
 
+def stale(root: Path, name: str, text: str) -> bool:
+    """Return True when the file on disk differs from the generated text."""
+    path = root / name
+    return not path.exists() or path.read_text(encoding="utf-8") != text
+
+
 def main(argv: list[str]) -> int:
     """Write the files, or with --check compare them."""
     root = Path.cwd()
-    bad = 0
-    for name, text in outputs(root).items():
-        path = root / name
-        if "--check" in argv:
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                sys.stderr.write(f"gen_swift: {name} is not up to date; run tools/gen_swift.py\n")
-                bad = 1
-        else:
-            path.write_text(text, encoding="utf-8")
-    return bad
+    files = outputs(root)
+    if "--check" not in argv:
+        for name, text in files.items():
+            (root / name).write_text(text, encoding="utf-8")
+        return 0
+    old = [n for n, t in files.items() if stale(root, n, t)]
+    for name in old:
+        sys.stderr.write(f"gen_swift: {name} is not up to date; run tools/gen_swift.py\n")
+    return 1 if old else 0
 
 
 if __name__ == "__main__":
