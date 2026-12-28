@@ -105,10 +105,10 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 
 | Swift function (the `Float` form shares the line) | Inputs, with units | Result |
 | --- | --- | --- |
-| `Sampling.standardNormal`, `Sampling.standardNormalF32` | `out` (no unit) | A finite number. Most results are between -3 and 3. |
+| `Sampling.standardNormal`, `Sampling.standardNormalF32` | none | A finite number. Most results are between -3 and 3. |
 | `Sampling.normal` | `mean` (any unit), `standardDeviation` (same unit) | A finite number. |
 | `Sampling.normalTail` | `a` (same unit as the result, in standard deviations) | A number at or above `a`. |
-| `Sampling.vonMises` | `location` (no unit), `concentration` (no unit), `out` (no unit) | An angle in radians, in `(-pi, pi]`. For a large concentration `k` the variance of the angle is about `1/k`. |
+| `Sampling.vonMises` | `location` (no unit), `concentration` (no unit) | An angle in radians, in `(-pi, pi]`. For a large concentration `k` the variance of the angle is about `1/k`. |
 | `Sampling.exponential` | `rate` (events per unit of time) | A time above 0. Its average is 1 divided by the rate. |
 | `Sampling.weibull` | `shape` (no unit), `scale` (same unit as the result) | A lifetime above 0. |
 | `Sampling.gumbel` | `location` (any unit), `scale` (same unit) | Any finite number. |
@@ -119,7 +119,7 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 | `Sampling.beta` | `a` (no unit), `b` (no unit) | A number from 0 to 1. |
 | `Sampling.chiSquared` | `degreesOfFreedom` (a count, may be a fraction) | A number above 0. |
 | `Sampling.studentT` | `degreesOfFreedom` (a count, may be a fraction) | A finite number. |
-| `Sampling.uniformFine`, `Sampling.uniformFineF32` | `out` (no unit) | A number above 0 and below 1. Very small values occur with the right chance. |
+| `Sampling.uniformFine`, `Sampling.uniformFineF32` | none | A number above 0 and below 1. Very small values occur with the right chance. |
 | `Sampling.uniformOpen`, `Sampling.uniformOpenF32` | `bits` (64 random bits, any value) | A number strictly between 0 and 1. |
 | `Sampling.bernoulli` | `p` (chance, no unit) | true or false. |
 | `Sampling.geometric` | `p` (chance, no unit) | A whole number, 0 or more. |
@@ -133,24 +133,24 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 | `Sampling.aliasSample` | `total` (whole number) | The number of the chosen item, from 0. |
 | `Sampling.stratified` | `out` (a list that you own) | The list `out` holds one point in each part, in order: part 0 first. |
 | `Sampling.latinHypercube` | `n` (a count), `out` (a list that you own), `perm` (a list that you own) | The list `out` holds the points. Each dimension has one point in each of `n` equal parts. |
-| `Sampling.normalTruncated` | `lower` (no unit), `upper` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.normalBetween` | `mean` (no unit), `stdDev` (no unit), `lower` (no unit), `upper` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.aliasWeightsFromFloat` | `weights` (no unit), `scaled` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.aliasBuildFloat` | `weights` (no unit), `scaled` (no unit), `threshold` (no unit), `alias` (no unit), `work` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.normalTruncated` | `lower` (no unit), `upper` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.normalBetween` | `mean` (no unit), `stdDev` (no unit), `lower` (no unit), `upper` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.aliasWeightsFromFloat` | `weights` (no unit), `scaled` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.aliasBuildFloat` | `weights` (no unit), `scaled` (no unit), `threshold` (no unit), `alias` (no unit), `work` (no unit) | a number, or a list that you give and the call fills (no unit) |
 | `Sampling.choleskyLower` | `covariance` (unit squared), `n` (no unit) | The factor `L` with `L L^T = covariance`, in the unit of the deviation. The part above the diagonal is 0. |
 | `Sampling.multivariateNormal` | `mean` (any unit), `lower` (unit of the deviation) | `mean + L z`, in the unit of `mean`. |
 | `Sampling.unitSphere` | `out` (no unit) | Numbers without a unit; their squares add up to 1. |
 | `Sampling.unitBall` | `out` (no unit) | Numbers without a unit; their squares add up to 1 or less. |
-| `Sampling.fisherF` | `d1` (no unit), `d2` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.fisherF` | `d1` (no unit), `d2` (no unit) | a number, or a list that you give and the call fills (no unit) |
 | `Sampling.dirichlet` | `alpha` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.poisson` | `mean` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.binomial` | `n` (no unit), `p` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.poisson` | `mean` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.binomial` | `n` (no unit), `p` (no unit) | a number, or a list that you give and the call fills (no unit) |
 | `Sampling.multinomial` | `n` (no unit), `weights` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
 | `Sampling.latinHypercubeCentered` | `n` (no unit), `out` (no unit), `perm` (no unit) | a number, or a list that you give and the call fills (no unit) |
 | `Sampling.jitteredGrid` | `k` (no unit), `d` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.reservoirSkipStart`, `Sampling.reservoirSkipStartF32` | `k` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.reservoirSkipNext` | `k` (no unit), `w` (no unit), `out` (no unit), `slot` (no unit) | a number, or a list that you give and the call fills (no unit) |
-| `Sampling.hypergeometric` | `population` (no unit), `successes` (no unit), `draws` (no unit), `out` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.reservoirSkipStart`, `Sampling.reservoirSkipStartF32` | `k` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.reservoirSkipNext` | `k` (no unit), `w` (no unit), `slot` (no unit) | a number, or a list that you give and the call fills (no unit) |
+| `Sampling.hypergeometric` | `population` (no unit), `successes` (no unit), `draws` (no unit) | a number, or a list that you give and the call fills (no unit) |
 
 ### standardNormal
 

@@ -258,6 +258,18 @@ def sections(text: str) -> dict[str, dict[str, str]]:
     return out
 
 
+def input_names(func: Func) -> list[str]:
+    """Return the names of the inputs of a function: no source, length or returned value."""
+    names: list[str] = []
+    ps = func.params
+    for i, p in enumerate(ps):
+        nxt = ps[i + 1].name if i + 1 < len(ps) else ""
+        returned = p.pointer and p.name == "out" and nxt != "out_len"
+        if p.name not in SKIP_INPUTS and not p.name.endswith("_len") and not returned:
+            names.append(p.name)
+    return names
+
+
 def table_row(group: list[Func], doc: dict[str, dict[str, str]]) -> str:
     """Return one table line for a function and its float form."""
     names: list[str] = []
@@ -270,8 +282,7 @@ def table_row(group: list[Func], doc: dict[str, dict[str, str]]) -> str:
     inputs = re.findall(r"^- `(\w+)` \(([^)]*)\)", info.get("inputs", ""), re.MULTILINE)
     ins = ", ".join(f"`{camel(n)}` ({u})" for n, u in inputs if n not in SKIP_INPUTS)
     if not ins:
-        own = [p.name for p in group[0].params if p.name not in SKIP_INPUTS]
-        own = [n for n in own if not n.endswith("_len")]
+        own = input_names(group[0])
         ins = ", ".join(f"`{camel(n)}` (no unit)" for n in own) or "none"
     result = info.get("result") or "a number, or a list that you give and the call fills (no unit)"
     names_text = ", ".join(f"`{n}`" for n in names)
