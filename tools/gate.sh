@@ -467,6 +467,9 @@ env -u RICEMATH_SAMPLING_LIB NUGET_PACKAGES="$PWD/target/nuget-cache" \
 env -u RICEMATH_SAMPLING_LIB \
   dotnet target/csharp/bin/RiceMath.Sampling.Tests-pkg/Release/net10.0/RiceMath.Sampling.Tests.dll
 
+step "C#: csharp/pack.sh builds the package, checks it and replays the fixtures from it"
+bash csharp/pack.sh
+
 ADA_BUILD="$PWD/target/ada"
 ada_before=$(git status --porcelain -- ada)
 step "Ada: build with warnings as errors (ada/)"
