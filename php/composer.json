@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/sampling",
+    "description": "Random samplers over the ricemath-sampling C library, called with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Sampling\\": "src/"
+        }
+    }
+}
