@@ -279,7 +279,7 @@ def render_tsv(header: str, methods: list[Method]) -> str:
     rows = ["function\treason"]
     for cname in header_functions(header):
         if java_name(cname) not in have:
-            short = cname.removeprefix("rm_sampling_")
+            short = cname.removeprefix("rm_sampling_").removesuffix("_f32")
             rows.append(f"{cname}\t{REASONS.get(short, DEFAULT_REASON)}")
     return "\n".join(rows) + "\n"
 
