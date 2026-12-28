@@ -1,0 +1,3 @@
+# function	reason
+latin_hypercube_centred	this is a deprecated spelling of latinHypercubeCentered; use that function
+latin_hypercube_centred_f32	this is a deprecated spelling of latinHypercubeCentered; use that function with Float arguments
