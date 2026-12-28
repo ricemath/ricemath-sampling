@@ -124,7 +124,7 @@ final class Library
             ($set & 16) !== 0 ? $detail->found_value : null,
         );
         $kind = ErrorKind::fromNumber($ffi->rm_sampling_error_kind($code));
-        $text = FFI::string($ffi->rm_sampling_error_kind_name($code));
+        $text = $ffi->rm_sampling_error_kind_name($code);
         $message = $text . ($info->field !== '' ? ' in ' . $info->field : '') . ': ' . $info->reason;
         throw new SamplingException($kind, $message, $info);
     }

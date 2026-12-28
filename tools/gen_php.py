@@ -218,7 +218,7 @@ def wrapper(text: str) -> str:
         "    /** Return the version text of the C library. */",
         "    public static function version(): string",
         "    {",
-        "        return FFI::string(Library::ffi()->rm_sampling_version());",
+        "        return Library::ffi()->rm_sampling_version();",
         "    }",
         "",
         "    /** Return the error kind number of an error code. */",
@@ -230,7 +230,7 @@ def wrapper(text: str) -> str:
         "    /** Return the name of the error kind of an error code. */",
         "    public static function errorKindName(int $code): string",
         "    {",
-        "        return FFI::string(Library::ffi()->rm_sampling_error_kind_name($code));",
+        "        return Library::ffi()->rm_sampling_error_kind_name($code);",
         "    }",
         "",
     ]
