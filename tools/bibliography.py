@@ -7,7 +7,8 @@ docs/bibliography/first-gaps.txt.
 Run: python3 -I tools/bibliography.py --check [--root DIR]   fail with the name and what to write
      python3 -I tools/bibliography.py --write [--root DIR]   write works.bib, the bibliography page,
                                                               the rustdoc References and the
-                                                              Sources lines; --check writes the first two
+                                                              Sources lines; --check writes
+                                                              the first two
 """
 
 import argparse
