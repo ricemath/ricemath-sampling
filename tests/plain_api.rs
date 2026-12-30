@@ -8,7 +8,7 @@ mod rng;
 
 use core::fmt::Debug;
 use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
-use ricemath_sampling::batch::{batch_kernel, with_scalar_kernel};
+use ricemath_sampling::batch::batch_kernel;
 use ricemath_sampling::bernoulli::{binomial, hypergeometric, multinomial, poisson};
 use ricemath_sampling::directional::von_mises;
 use ricemath_sampling::gamma::{dirichlet, fisher_f};
@@ -17,7 +17,7 @@ use ricemath_sampling::normal::{
 };
 use ricemath_sampling::batch::{stratified_batch, uniform_open_batch};
 use ricemath_sampling::stratified::{
-    jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32, latin_hypercube_centred,
+    jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
 };
 use ricemath_sampling::subset::{reservoir_skip_next, reservoir_skip_start};
 use ricemath_sampling::*;
@@ -168,6 +168,12 @@ fn continuous_calls() -> Vec<(&'static str, String)> {
     .to_vec()
 }
 
+// not here: latin_hypercube_centred: a deprecated name of latin_hypercube_centered, the same call and result
+// not here: with_scalar_kernel: it exists only with the feature `simd`, and it only forces the scalar kernel
+// not here: error_kind: a function of the C interface only
+// not here: error_kind_name: a function of the C interface only
+// not here: version: a function of the C interface only (the Rust constant VERSION is called below)
+// not here: shuffle_u64: the C name of shuffle for u64 items; shuffle is called above
 fn grid_calls() -> Vec<(&'static str, String)> {
     pins! {
         with(&[0.0_f64; 5], |out| stratified(out, &mut r(70)));
@@ -190,17 +196,11 @@ fn grid_calls() -> Vec<(&'static str, String)> {
             let done = latin_hypercube_centered_f32(3, &mut out, &mut perm, &mut r(74));
             (done, out, perm)
         };
-        {
-            let mut perm = [0u32; 3];
-            let mut out = [0.0_f64; 6];
-            let done = latin_hypercube_centred(3, &mut out, &mut perm, &mut r(75));
-            (done, out, perm)
-        };
-        with(&[0.0_f64; 6], |out| jittered_grid(3, 2, out, &mut r(76)));
+        with(&[0.0_f64; 18], |out| jittered_grid(3, 2, out, &mut r(76)));
         rng::seeded("pin/s77/i1").1;
         with(&[0.0_f64; 3], |out| uniform_open_batch(&[1, u64::MAX / 3, u64::MAX], out));
         with(&[0.0_f64; 3], |out| stratified_batch(&[7, u64::MAX / 5, u64::MAX], out));
-        with_scalar_kernel(|| batch_kernel().len() > 0);
+        batch_kernel().len() > 0;
         VERSION.split('.').count();
     }
     .to_vec()
