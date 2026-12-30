@@ -39,7 +39,7 @@ harness = false
 required-features = ["std", "simd"]
 
 [dependencies]
-libm = "0.2"
+libm = "=0.2.16"
 
 [lints]
 workspace = true
