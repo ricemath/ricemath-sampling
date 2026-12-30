@@ -903,6 +903,17 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+/// The text of a joined file: `tools/parts.py` joins it at run time, so a fresh clone needs no earlier step.
+fn show(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).unwrap()
+}
+
 fn files(dir: &str, ext: &str) -> Vec<(String, String)> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join(dir);
     let mut v: Vec<(String, String)> = std::fs::read_dir(&root)
@@ -1097,7 +1108,7 @@ const CITATION_NOT_IN_PROVENANCE: [(&str, &str); 0] = [];
 fn spec_citations_are_listed_in_provenance() {
     // D6.4: each cited author and year of a spec is in PROVENANCE.md, and no locator is given
     // for a source that was not read (`read: none` goes with `locator: missing`).
-    let prov = read("PROVENANCE.md");
+    let prov = show("PROVENANCE.md");
     let mut missing = Vec::new();
     let mut cited = 0;
     for (name, spec) in files("spec", "yaml") {
