@@ -5,6 +5,7 @@ This file lists what is new for a user of `ricemath-sampling`, one release at a 
 ## Rust (unreleased)
 
 <!-- parts -->
+- Repository basics: `tools/check_basics.py` checks files, versions, workflows, links and words in the gate; releases make a parts list (SBOM) and a build proof; the C archives hold a pkg-config file.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation; the Languages line links to them.
 - C library: the shared library now names itself (`libricemath_sampling_capi.so`, or `@rpath/libricemath_sampling_capi.dylib` on macOS), so a program still starts when the library is moved out of the build folder.
 - Python: every public name of `pyrmathsampling` has a complete type (`py.typed`); the gate runs `pyright --verifytypes` and fails below 100 percent. No behaviour changed.

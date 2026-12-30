@@ -364,6 +364,18 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sampling_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list and pkg-config file of the archive"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-sampling-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pkg_dir=$(mktemp -d)
+mkdir -p "$pkg_dir/include" "$pkg_dir/lib"
+cp capi/include/ricemath_sampling.h "$pkg_dir/include/"
+cp target/release/libricemath_sampling_capi.so "$pkg_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pkg_dir" ricemath_sampling_capi
+PKG_CONFIG_PATH="$pkg_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_sampling_capi
+cc -std=c99 capi/examples/example.c $(PKG_CONFIG_PATH="$pkg_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_sampling_capi) -o "$pkg_dir/example"
+LD_LIBRARY_PATH="$pkg_dir/lib" "$pkg_dir/example" > /dev/null
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-sampling-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_sampling_capi.a
@@ -831,6 +843,10 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
+step "basics of the repository: one check tool"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
