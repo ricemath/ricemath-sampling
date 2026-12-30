@@ -95,7 +95,6 @@ fn whole_sweep<const N: usize, R: Debug, E: Debug>(
     call: impl Fn([u64; N]) -> Result<R, E>,
 ) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
-    eprintln!("whole {name}");
     for i in 0..N {
         for j in i..N {
             for x in WHOLE {
@@ -327,5 +326,25 @@ fn empty_lists_and_lists_of_a_wrong_length() {
         let mut out = [0.0_f64; 3];
         run("stratified_batch", &[], || batch::stratified_batch(words, &mut out));
         run("uniform_open_batch", &[], || batch::uniform_open_batch(words, &mut out));
+    }
+}
+
+#[test]
+fn f32_samplers() {
+    // The same special values, cut to f32: the large ones become infinity, the small ones become 0.
+    sweeps! {
+        exponential_f32(rate = 1.5) => exponential::<f32, _>(rate as f32, &mut r());
+        weibull_f32(shape = 1.5, scale = 2.0) => weibull::<f32, _>(shape as f32, scale as f32, &mut r());
+        gumbel_f32(location = 0.5, scale = 2.0) => gumbel::<f32, _>(location as f32, scale as f32, &mut r());
+        logistic_f32(location = 0.5, scale = 2.0) => logistic::<f32, _>(location as f32, scale as f32, &mut r());
+        cauchy_f32(location = 0.5, scale = 2.0) => cauchy::<f32, _>(location as f32, scale as f32, &mut r());
+        pareto_f32(shape = 2.5, scale = 2.0) => pareto::<f32, _>(shape as f32, scale as f32, &mut r());
+        normal_f32(mean = 0.5, sd = 2.0) => normal::<f32, _>(mean as f32, sd as f32, &mut r());
+        normal_tail_f32(a = 3.5) => normal_tail::<f32, _>(a as f32, &mut r());
+        gamma_f32(shape = 2.5, scale = 2.0) => gamma::<f32, _>(shape as f32, scale as f32, &mut r());
+        beta_f32(a = 2.5, b = 1.5) => beta::<f32, _>(a as f32, b as f32, &mut r());
+        student_t_f32(k = 3.5) => student_t::<f32, _>(k as f32, &mut r());
+        poisson_f32(mean = 4.5) => poisson::<f32, _>(mean as f32, &mut r());
+        geometric_f32(p = 0.3) => geometric::<f32, _>(p as f32, &mut r());
     }
 }

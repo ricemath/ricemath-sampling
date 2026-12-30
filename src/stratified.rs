@@ -365,7 +365,8 @@ pub fn jittered_grid<T: Float, R: RandomSource>(
         return Err(invalid("d", "must be positive"));
     }
     let mut cells = 1_u64;
-    for _ in 0..d {
+    // With k = 1 the grid has one cell for any d; no loop over d, which can be huge.
+    for _ in 0..(if k == 1 { 0 } else { d }) {
         cells = cells
             .checked_mul(u64::from(k))
             .filter(|&v| v < (1_u64 << 32))
