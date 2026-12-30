@@ -3,6 +3,7 @@
 Run it in a fresh process: `python gil_probe.py`. It prints `{"before": b, "after": a}`.
 """
 
+import importlib
 import json
 import sys
 
@@ -13,7 +14,7 @@ def gil_enabled() -> bool:
     return True if probe is None else bool(probe())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> str:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> str:
     """Return an empty text when the pair is right, else the fault."""
     if free_threaded and (before or after):
         return f"free-threaded Python: the GIL is on (before {before}, after {after})"
@@ -22,12 +23,16 @@ def compare(before: bool, after: bool, free_threaded: bool) -> str:
     return ""
 
 
-def main() -> None:
+def values() -> dict[str, bool]:
     """Read the flag, import the package, read the flag again."""
     before = gil_enabled()
-    import pyrmathsampling  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathsampling")
+    return {"before": before, "after": gil_enabled()}
 
-    print(json.dumps({"before": before, "after": gil_enabled()}))
+
+def main() -> None:
+    """Print the two values as JSON."""
+    print(json.dumps(values()))
 
 
 if __name__ == "__main__":
