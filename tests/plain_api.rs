@@ -63,15 +63,15 @@ fn changes(old: &str, new: &str) -> Vec<String> {
 
 fn discrete_calls() -> Vec<(&'static str, String)> {
     pins! {
-        bernoulli(0.3141592653589793_f64, &mut r(1));
-        bernoulli(0.7182818_f32, &mut r(2));
+        bernoulli(0.314_159_265_358_979_3_f64, &mut r(1));
+        bernoulli(0.718_281_8_f32, &mut r(2));
         bernoulli_ratio(355, 1130, &mut r(3));
         geometric(0.0731_f64, &mut r(4));
         geometric(0.2718_f32, &mut r(5));
-        poisson(3.7182818_f64, &mut r(6));
-        poisson(61.803398_f64, &mut r(7));
+        poisson(3.718_281_8_f64, &mut r(6));
+        poisson(61.803_398_f64, &mut r(7));
         poisson(2.5_f32, &mut r(8));
-        binomial(37, 0.3819660_f64, &mut r(9));
+        binomial(37, 0.381_966_0_f64, &mut r(9));
         binomial(100_003, 0.0123_f64, &mut r(10));
         hypergeometric(1009, 337, 71, &mut r(11));
         with(&[0u64; 4], |out| multinomial(97, &[0.31_f64, 0.22, 0.17, 0.3], out, &mut r(12)));
@@ -91,7 +91,7 @@ fn discrete_calls() -> Vec<(&'static str, String)> {
         };
         reservoir_skip_start::<f64, _>(5, &mut r(19));
         {
-            let mut w = 0.4142135623730951_f64;
+            let mut w = 0.414_213_562_373_095_1_f64;
             let mut g = r(20);
             let first = reservoir_skip_next(5, &mut w, &mut g);
             (first, w)
@@ -101,7 +101,7 @@ fn discrete_calls() -> Vec<(&'static str, String)> {
             let mut keys = [0.0_f64; 3];
             let mut len = 0usize;
             let mut g = r(21);
-            let results: Vec<_> = (0..8u64).map(|i| weighted_reservoir_offer(&mut items, &mut keys, &mut len, i, 0.5 + 0.37 * i as f64, &mut g)).collect();
+            let results: Vec<_> = (0..8u32).map(|i| weighted_reservoir_offer(&mut items, &mut keys, &mut len, u64::from(i), 0.5 + 0.37 * f64::from(i), &mut g)).collect();
             (results, items, keys, len)
         };
         {
@@ -127,30 +127,30 @@ fn discrete_calls() -> Vec<(&'static str, String)> {
 
 fn continuous_calls() -> Vec<(&'static str, String)> {
     pins! {
-        exponential(1.7320508_f64, &mut r(40));
+        exponential(1.732_050_8_f64, &mut r(40));
         exponential(0.577_f32, &mut r(41));
         weibull(1.618_f64, 2.236_f64, &mut r(42));
-        gumbel(0.5772156649_f64, 1.4142135_f64, &mut r(43));
+        gumbel(0.577_215_664_9_f64, 1.415_213_5_f64, &mut r(43));
         logistic(-1.2345_f64, 0.8765_f64, &mut r(44));
         cauchy(0.3333_f64, 1.2599_f64, &mut r(45));
-        pareto(2.7182818_f64, 1.0986123_f64, &mut r(46));
-        pareto(3.5_f32, 0.6931_f32, &mut r(47));
+        pareto(2.727_981_8_f64, 1.098_612_3_f64, &mut r(46));
+        pareto(3.5_f32, 0.6951_f32, &mut r(47));
         standard_normal::<f64, _>(&mut r(48));
         standard_normal::<f32, _>(&mut r(49));
-        normal(1.4142135_f64, 0.7071067_f64, &mut r(50));
-        normal_tail(3.1415926_f64, &mut r(51));
+        normal(1.415_213_5_f64, 0.717_106_7_f64, &mut r(50));
+        normal_tail(3.131_592_6_f64, &mut r(51));
         normal_tail(5.7_f64, &mut r(52));
-        normal_truncated(-0.6180339_f64, 1.6180339_f64, &mut r(53));
+        normal_truncated(-0.618_033_9_f64, 1.618_033_9_f64, &mut r(53));
         normal_truncated(2.2_f64, 9.1_f64, &mut r(54));
-        normal_between(10.5_f64, 2.718_f64, 7.3_f64, 12.9_f64, &mut r(55));
+        normal_between(10.5_f64, 2.738_f64, 7.3_f64, 12.9_f64, &mut r(55));
         gamma(0.4142_f64, 1.7321_f64, &mut r(56));
-        gamma(2.7182818_f64, 1.4142135_f64, &mut r(57));
-        gamma(7.389056_f32, 0.5_f32, &mut r(58));
+        gamma(2.727_981_8_f64, 1.415_213_5_f64, &mut r(57));
+        gamma(7.389_056_f32, 0.5_f32, &mut r(58));
         beta(2.3_f64, 0.77_f64, &mut r(59));
         chi_squared(5.5_f64, &mut r(60));
         student_t(4.4_f64, &mut r(61));
         fisher_f(3.3_f64, 8.8_f64, &mut r(62));
-        von_mises(0.7853981_f64, 2.5_f64, &mut r(63));
+        von_mises(0.775_398_1_f64, 2.5_f64, &mut r(63));
         von_mises(-2.1_f64, 0.01_f64, &mut r(64));
         with(&[0.0_f64; 3], |out| dirichlet(&[0.9_f64, 1.7, 2.3], out, &mut r(65)));
         with(&[0.0_f64; 3], |out| unit_sphere(out, &mut r(66)));
@@ -200,7 +200,7 @@ fn grid_calls() -> Vec<(&'static str, String)> {
         rng::seeded("pin/s77/i1").1;
         with(&[0.0_f64; 3], |out| uniform_open_batch(&[1, u64::MAX / 3, u64::MAX], out));
         with(&[0.0_f64; 3], |out| stratified_batch(&[7, u64::MAX / 5, u64::MAX], out));
-        batch_kernel().len() > 0;
+        !batch_kernel().is_empty();
         VERSION.split('.').count();
     }
     .to_vec()
@@ -231,7 +231,7 @@ fn a_changed_or_absent_call_is_named() {
         changes("f(1.0)\t2.0\n", "f(1.0)\t2.0\ng(1.0)\t3.0\n"),
         [""; 0]
     );
-    for new in ["f(1.0)\t2.0000000000000004\n", ""] {
+    for new in ["f(1.0)\t2.0_000_000_000_000_004\n", ""] {
         assert!(changes("f(1.0)\t2.0\n", new)[0].starts_with("f(1.0): was 2.0"));
     }
 }
