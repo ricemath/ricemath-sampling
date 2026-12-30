@@ -89,11 +89,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select Java 25 from the runner
-        run: |
-          java_home="${JAVA_HOME_25_X64:?Java 25 is required on the runner}"
-          echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
-          echo "$java_home/bin" >> "$GITHUB_PATH"
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar, sources and javadoc
         run: |
           python3 -I java/check_pom.py
@@ -122,15 +122,11 @@ jobs:
         with:
           name: java-jars
           path: java/target
-      - name: Select Java 25 matching the runner architecture
-        run: |
-          case "$RUNNER_ARCH" in
-            ARM64) java_home="${JAVA_HOME_25_ARM64:?Java 25 ARM64 is required}" ;;
-            X64) java_home="${JAVA_HOME_25_X64:?Java 25 X64 is required}" ;;
-            *) echo 'Unsupported Java runner architecture' >&2; exit 1 ;;
-          esac
-          echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
-          echo "$java_home/bin" >> "$GITHUB_PATH"
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the assembled jar without loader overrides
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -151,11 +147,11 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: java/src/main/resources/native
-      - name: Select Java 25 from the runner
-        run: |
-          java_home="${JAVA_HOME_25_X64:?Java 25 is required on the runner}"
-          echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
-          echo "$java_home/bin" >> "$GITHUB_PATH"
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check tag and skip a version already on Maven Central
         id: central
         run: |
