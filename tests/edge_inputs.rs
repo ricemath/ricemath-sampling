@@ -298,34 +298,86 @@ fn empty_lists_and_lists_of_a_wrong_length() {
     run("unit_sphere", &[], || unit_sphere(&mut nonef, &mut r));
     run("unit_ball", &[], || unit_ball(&mut nonef, &mut r));
     run("shuffle", &[], || shuffle(&mut none64, &mut r));
-    run("choose_sorted", &[], || choose_sorted(5, &mut none64, &mut r));
+    run("choose_sorted", &[], || {
+        choose_sorted(5, &mut none64, &mut r)
+    });
     run("choose_sorted", &[], || choose_sorted(2, &mut ints, &mut r));
-    run("multinomial", &[], || multinomial(5, &empty, &mut none64, &mut r));
-    run("multinomial", &[], || multinomial(5, &[0.5_f64, 0.5], &mut ints, &mut r));
+    run("multinomial", &[], || {
+        multinomial(5, &empty, &mut none64, &mut r)
+    });
+    run("multinomial", &[], || {
+        multinomial(5, &[0.5_f64, 0.5], &mut ints, &mut r)
+    });
     run("dirichlet", &[], || dirichlet(&empty, &mut nonef, &mut r));
-    run("dirichlet", &[], || dirichlet(&[1.0_f64, 2.0], &mut three, &mut r));
-    run("multivariate_normal", &[], || multivariate_normal(&empty, &[], &mut nonef, &mut r));
-    run("multivariate_normal", &[], || multivariate_normal(&[0.0_f64; 2], &[1.0; 3], &mut three, &mut r));
-    run("cholesky_lower", &[], || cholesky_lower(&empty, 0, &mut nonef));
-    run("cholesky_lower", &[], || cholesky_lower(&[1.0_f64; 3], 2, &mut three));
-    run("alias_build", &[], || alias_build(&[], &mut none64, &mut [], &mut []));
-    run("alias_build", &[], || alias_build(&[1, 2, 3], &mut ints, &mut perm, &mut perm_short));
+    run("dirichlet", &[], || {
+        dirichlet(&[1.0_f64, 2.0], &mut three, &mut r)
+    });
+    run("multivariate_normal", &[], || {
+        multivariate_normal(&empty, &[], &mut nonef, &mut r)
+    });
+    run("multivariate_normal", &[], || {
+        multivariate_normal(&[0.0_f64; 2], &[1.0; 3], &mut three, &mut r)
+    });
+    run("cholesky_lower", &[], || {
+        cholesky_lower(&empty, 0, &mut nonef)
+    });
+    run("cholesky_lower", &[], || {
+        cholesky_lower(&[1.0_f64; 3], 2, &mut three)
+    });
+    run("alias_build", &[], || {
+        alias_build(&[], &mut none64, &mut [], &mut [])
+    });
+    run("alias_build", &[], || {
+        alias_build(&[1, 2, 3], &mut ints, &mut perm, &mut perm_short)
+    });
     run("alias_sample", &[], || alias_sample(&[], &[], 0, &mut r));
-    run("alias_sample", &[], || alias_sample(&[1, 2], &[0], 3, &mut r));
-    run("alias_weights_from_float", &[], || alias_weights_from_float(&empty, &mut none64));
-    run("alias_build_float", &[], || alias_build_float(&[1.0_f64, 2.0], &mut ints, &mut ints2, &mut perm, &mut perm2));
-    run("latin_hypercube", &[], || latin_hypercube(3, &mut nonef, &mut perm, &mut r));
-    run("latin_hypercube", &[], || latin_hypercube(3, &mut three, &mut [], &mut r));
-    run("latin_hypercube_centered", &[], || latin_hypercube_centered(3, &mut three, &mut perm_short, &mut r));
-    run("jittered_grid", &[], || jittered_grid(2, 2, &mut three, &mut r));
-    run("reservoir_offer", &[], || reservoir_offer(&mut none64, &mut 0, 1, &mut r));
-    run("weighted_reservoir_offer", &[], || weighted_reservoir_offer(&mut none64, &mut nonef, &mut 0, 1, 1.0_f64, &mut r));
-    run("weighted_reservoir_offer", &[], || weighted_reservoir_offer(&mut ints, &mut keys2, &mut 0, 1, 1.0_f64, &mut r));
-    run("weighted_reservoir_offer", &[], || weighted_reservoir_offer(&mut ints, &mut three, &mut 9, 1, 1.0_f64, &mut r));
+    run("alias_sample", &[], || {
+        alias_sample(&[1, 2], &[0], 3, &mut r)
+    });
+    run("alias_weights_from_float", &[], || {
+        alias_weights_from_float(&empty, &mut none64)
+    });
+    run("alias_build_float", &[], || {
+        alias_build_float(
+            &[1.0_f64, 2.0],
+            &mut ints,
+            &mut ints2,
+            &mut perm,
+            &mut perm2,
+        )
+    });
+    run("latin_hypercube", &[], || {
+        latin_hypercube(3, &mut nonef, &mut perm, &mut r)
+    });
+    run("latin_hypercube", &[], || {
+        latin_hypercube(3, &mut three, &mut [], &mut r)
+    });
+    run("latin_hypercube_centered", &[], || {
+        latin_hypercube_centered(3, &mut three, &mut perm_short, &mut r)
+    });
+    run("jittered_grid", &[], || {
+        jittered_grid(2, 2, &mut three, &mut r)
+    });
+    run("reservoir_offer", &[], || {
+        reservoir_offer(&mut none64, &mut 0, 1, &mut r)
+    });
+    run("weighted_reservoir_offer", &[], || {
+        weighted_reservoir_offer(&mut none64, &mut nonef, &mut 0, 1, 1.0_f64, &mut r)
+    });
+    run("weighted_reservoir_offer", &[], || {
+        weighted_reservoir_offer(&mut ints, &mut keys2, &mut 0, 1, 1.0_f64, &mut r)
+    });
+    run("weighted_reservoir_offer", &[], || {
+        weighted_reservoir_offer(&mut ints, &mut three, &mut 9, 1, 1.0_f64, &mut r)
+    });
     for words in [&[][..], &[1, 2][..]] {
         let mut out = [0.0_f64; 3];
-        run("stratified_batch", &[], || batch::stratified_batch(words, &mut out));
-        run("uniform_open_batch", &[], || batch::uniform_open_batch(words, &mut out));
+        run("stratified_batch", &[], || {
+            batch::stratified_batch(words, &mut out)
+        });
+        run("uniform_open_batch", &[], || {
+            batch::uniform_open_batch(words, &mut out)
+        });
     }
 }
 

@@ -9,13 +9,13 @@ mod rng;
 use core::fmt::Debug;
 use ricemath_sampling::alias::{alias_build_float, alias_weights_from_float};
 use ricemath_sampling::batch::batch_kernel;
+use ricemath_sampling::batch::{stratified_batch, uniform_open_batch};
 use ricemath_sampling::bernoulli::{binomial, hypergeometric, multinomial, poisson};
 use ricemath_sampling::directional::von_mises;
 use ricemath_sampling::gamma::{dirichlet, fisher_f};
 use ricemath_sampling::normal::{
     cholesky_lower, multivariate_normal, normal_between, normal_truncated, unit_ball, unit_sphere,
 };
-use ricemath_sampling::batch::{stratified_batch, uniform_open_batch};
 use ricemath_sampling::stratified::{
     jittered_grid, latin_hypercube_centered, latin_hypercube_centered_f32,
 };
