@@ -50,7 +50,21 @@ const WHOLE: [u64; 9] = [
 
 /// A fixed random source for each call.
 fn r() -> SplitMix64 {
-    SplitMix64::new(0x5EED)
+    rng::seeded("edge/s24301").0
+}
+
+/// A whole number as `usize`, `u32`: the largest value when it does not fit.
+fn us(x: u64) -> usize {
+    usize::try_from(x).unwrap_or(usize::MAX)
+}
+
+fn u3(x: u64) -> u32 {
+    u32::try_from(x).unwrap_or(u32::MAX)
+}
+
+/// An `f64` special value as `f32`.
+fn f(x: f64) -> f32 {
+    f32::from_f64(x)
 }
 
 /// Runs the call; a panic gives the name of the function.
@@ -102,8 +116,7 @@ fn whole_sweep<const N: usize, R: Debug, E: Debug>(
                     let mut a = good;
                     a[j] = y;
                     a[i] = x;
-                    let shown = a.map(|v| v as f64);
-                    run(name, &shown, || call(a));
+                    run(&format!("{name}{a:?}"), &[], || call(a));
                 }
             }
         }
@@ -221,7 +234,7 @@ fn uniform_and_direction_with_float_results() {
     assert!(uniform_fine::<f64, _>(&mut r()).is_finite());
     for k in [u64::MAX, 0, 1, 1 << 63] {
         let x = reservoir_skip_start::<f64, _>(k, &mut r());
-        run("reservoir_skip_start", &[k as f64], || x);
+        run("reservoir_skip_start", &[], || x);
     }
     assert!(standard_normal::<f64, _>(&mut r()).is_ok_and(f64::is_finite));
 }
@@ -256,28 +269,28 @@ fn whole_number_functions() {
         };
         alias_sample(total = 8, t = 3) => alias_sample(&[t, 4, 2], &[1, 2, 0], total, &mut r());
         latin_hypercube(n = 4, perm_value = 0) => {
-            let (mut out, mut perm) = ([0.0_f64; 8], [perm_value as u32; 4]);
-            latin_hypercube(n as usize, &mut out, &mut perm, &mut r()).map(|()| out)
+            let (mut out, mut perm) = ([0.0_f64; 8], [u3(perm_value); 4]);
+            latin_hypercube(us(n), &mut out, &mut perm, &mut r()).map(|()| out)
         };
         latin_hypercube_centered(n = 4) => {
             let (mut out, mut perm) = ([0.0_f64; 8], [0u32; 4]);
-            latin_hypercube_centered(n as usize, &mut out, &mut perm, &mut r()).map(|()| out)
+            latin_hypercube_centered(us(n), &mut out, &mut perm, &mut r()).map(|()| out)
         };
         jittered_grid(k = 3, d = 2) => {
             let mut out = [0.0_f64; 18];
-            jittered_grid(k as u32, d as usize, &mut out, &mut r()).map(|()| out)
+            jittered_grid(u3(k), us(d), &mut out, &mut r()).map(|()| out)
         };
         cholesky_lower(n = 2) => {
             let mut lower = [0.0_f64; 4];
-            cholesky_lower(&[4.0, 1.0, 1.0, 3.0], n as usize, &mut lower).map(|()| lower)
+            cholesky_lower(&[4.0, 1.0, 1.0, 3.0], us(n), &mut lower).map(|()| lower)
         };
         shuffle(len = 4) => {
             let mut items = [1u8, 2, 3, 4];
-            let take = (len as usize).min(4);
+            let take = (us(len)).min(4);
             shuffle(&mut items[..take], &mut r()).map(|()| items)
         };
         weighted_reservoir_offer(item = 5, len = 1) => {
-            let (mut items, mut keys, mut len) = ([0u64; 2], [0.5_f64; 2], len as usize);
+            let (mut items, mut keys, mut len) = ([0u64; 2], [0.5_f64; 2], us(len));
             weighted_reservoir_offer(&mut items, &mut keys, &mut len, item, 1.5, &mut r()).map(|()| (items, len))
         };
     }
@@ -287,13 +300,10 @@ fn whole_number_functions() {
 fn empty_lists_and_lists_of_a_wrong_length() {
     let mut r = r();
     let mut none64: [u64; 0] = [];
-    let mut keys2 = [0.0_f64; 2];
     let mut nonef: [f64; 0] = [];
     let empty: [f64; 0] = [];
     let mut three = [0.0_f64; 3];
     let mut ints = [0u64; 3];
-    let mut perm = [0u32; 3];
-    let (mut perm_short, mut perm2, mut ints2) = ([0u32; 1], [0u32; 3], [0u64; 3]);
     run("stratified", &[], || stratified(&mut nonef, &mut r));
     run("unit_sphere", &[], || unit_sphere(&mut nonef, &mut r));
     run("unit_ball", &[], || unit_ball(&mut nonef, &mut r));
@@ -324,6 +334,19 @@ fn empty_lists_and_lists_of_a_wrong_length() {
     run("cholesky_lower", &[], || {
         cholesky_lower(&[1.0_f64; 3], 2, &mut three)
     });
+}
+
+#[test]
+fn wrong_lengths_of_tables_and_reservoirs() {
+    let mut r = r();
+    let empty: [f64; 0] = [];
+    let mut none64: [u64; 0] = [];
+    let mut keys2 = [0.0_f64; 2];
+    let mut nonef: [f64; 0] = [];
+    let mut three = [0.0_f64; 3];
+    let mut ints = [0u64; 3];
+    let mut perm = [0u32; 3];
+    let (mut perm_short, mut perm2, mut ints2) = ([0u32; 1], [0u32; 3], [0u64; 3]);
     run("alias_build", &[], || {
         alias_build(&[], &mut none64, &mut [], &mut [])
     });
@@ -385,18 +408,18 @@ fn empty_lists_and_lists_of_a_wrong_length() {
 fn f32_samplers() {
     // The same special values, cut to f32: the large ones become infinity, the small ones become 0.
     sweeps! {
-        exponential_f32(rate = 1.5) => exponential::<f32, _>(rate as f32, &mut r());
-        weibull_f32(shape = 1.5, scale = 2.0) => weibull::<f32, _>(shape as f32, scale as f32, &mut r());
-        gumbel_f32(location = 0.5, scale = 2.0) => gumbel::<f32, _>(location as f32, scale as f32, &mut r());
-        logistic_f32(location = 0.5, scale = 2.0) => logistic::<f32, _>(location as f32, scale as f32, &mut r());
-        cauchy_f32(location = 0.5, scale = 2.0) => cauchy::<f32, _>(location as f32, scale as f32, &mut r());
-        pareto_f32(shape = 2.5, scale = 2.0) => pareto::<f32, _>(shape as f32, scale as f32, &mut r());
-        normal_f32(mean = 0.5, sd = 2.0) => normal::<f32, _>(mean as f32, sd as f32, &mut r());
-        normal_tail_f32(a = 3.5) => normal_tail::<f32, _>(a as f32, &mut r());
-        gamma_f32(shape = 2.5, scale = 2.0) => gamma::<f32, _>(shape as f32, scale as f32, &mut r());
-        beta_f32(a = 2.5, b = 1.5) => beta::<f32, _>(a as f32, b as f32, &mut r());
-        student_t_f32(k = 3.5) => student_t::<f32, _>(k as f32, &mut r());
-        poisson_f32(mean = 4.5) => poisson::<f32, _>(mean as f32, &mut r());
-        geometric_f32(p = 0.3) => geometric::<f32, _>(p as f32, &mut r());
+        exponential_f32(rate = 1.5) => exponential::<f32, _>(f(rate), &mut r());
+        weibull_f32(shape = 1.5, scale = 2.0) => weibull::<f32, _>(f(shape), f(scale), &mut r());
+        gumbel_f32(location = 0.5, scale = 2.0) => gumbel::<f32, _>(f(location), f(scale), &mut r());
+        logistic_f32(location = 0.5, scale = 2.0) => logistic::<f32, _>(f(location), f(scale), &mut r());
+        cauchy_f32(location = 0.5, scale = 2.0) => cauchy::<f32, _>(f(location), f(scale), &mut r());
+        pareto_f32(shape = 2.5, scale = 2.0) => pareto::<f32, _>(f(shape), f(scale), &mut r());
+        normal_f32(mean = 0.5, sd = 2.0) => normal::<f32, _>(f(mean), f(sd), &mut r());
+        normal_tail_f32(a = 3.5) => normal_tail::<f32, _>(f(a), &mut r());
+        gamma_f32(shape = 2.5, scale = 2.0) => gamma::<f32, _>(f(shape), f(scale), &mut r());
+        beta_f32(a = 2.5, b = 1.5) => beta::<f32, _>(f(a), f(b), &mut r());
+        student_t_f32(k = 3.5) => student_t::<f32, _>(f(k), &mut r());
+        poisson_f32(mean = 4.5) => poisson::<f32, _>(f(mean), &mut r());
+        geometric_f32(p = 0.3) => geometric::<f32, _>(f(p), &mut r());
     }
 }
