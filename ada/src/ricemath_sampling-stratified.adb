@@ -153,13 +153,15 @@ is
          Err := Invalid ("d", "must be positive");
          return;
       end if;
-      for Step in 1 .. D loop
-         Cells := Cells * Unsigned_64 (K);
-         if Cells >= Two_32 then
-            Err := Invalid ("d", "k^d must be below 2^32");
-            return;
-         end if;
-      end loop;
+      if K > 1 then
+         for Step in 1 .. D loop
+            Cells := Cells * Unsigned_64 (K);
+            if Cells >= Two_32 then
+               Err := Invalid ("d", "k^d must be below 2^32");
+               return;
+            end if;
+         end loop;
+      end if;
       if Unsigned_64 (Out_Values'Length) /= Cells * Unsigned_64 (D) then
          Err := Invalid ("out", "length must equal k^d * d");
          return;

@@ -1,0 +1,23 @@
+# function<TAB>reason: a plain function that is not in docs/validation-report.json
+alias_build_float	integer result of a float input: compared bit for bit in tests/alias_float.rs
+alias_weights_from_float	integer result: compared bit for bit in tests/alias_float.rs
+binomial	exact whole numbers: compared bit for bit in tests/hypergeometric.rs and tests/bernoulli.rs
+dirichlet	checked by the sum 1 law and by moments in tests/dirichlet.rs: no per-row reference values
+error_kind	a function of the C interface only: it gives a status number
+error_kind_name	a function of the C interface only: it gives a text
+fisher_f	checked by moments in tests/gamma.rs: no per-row reference values
+hypergeometric	exact whole numbers: compared bit for bit in tests/hypergeometric.rs
+jittered_grid	checked by the cell of each point in tests/stratified_grid.rs: no per-row reference values
+latin_hypercube_centered	checked by the cell centres in tests/stratified.rs: no per-row reference values
+latin_hypercube_centred	a deprecated name of latin_hypercube_centered
+multinomial	exact whole numbers: compared bit for bit in tests/multinomial.rs
+normal_between	checked by the bounds and by tests/normal_truncated.rs: no per-row reference values
+normal_truncated	checked by the bounds and by tests/normal_truncated.rs: no per-row reference values
+poisson	exact whole numbers: compared bit for bit in tests/bernoulli.rs
+reservoir_skip_next	checked by statistical tests in tests/reservoir_skip.rs: no per-row reference values
+reservoir_skip_start	checked by statistical tests in tests/reservoir_skip.rs: no per-row reference values
+shuffle_u64	the C name of shuffle: shuffle is in the report
+version	a function of the C interface only: it gives a text
+von_mises	checked by the mean of cos against I1(k)/I0(k) and a chi-square test: statistical
+batch_kernel	it gives a text
+with_scalar_kernel	it only forces the scalar kernel, with the feature simd; no value of its own
