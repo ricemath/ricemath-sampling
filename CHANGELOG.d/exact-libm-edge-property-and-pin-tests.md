@@ -1,0 +1,3 @@
+- The version of `libm` is exact (`=0.2.16`), so one version serves all ricemath libraries.
+- New tests pin the bits of the plain calls (`tests/plain_api.rs`), try edge inputs (`tests/edge_inputs.rs`), check laws with a fixed seed (`tests/properties.rs`) and check that each function is in each list (`tests/api_names.rs`).
+- Fixed: `jittered_grid` with `k = 1` and a very large `d` looped for `d` steps before it gave the length error. It now gives the error at once (also in the Ada port; the Go port had the guard already).
