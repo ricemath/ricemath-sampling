@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, the program that leaves out the gate steps of the
+//! Runs the self-test of `tools/gate_scope.py`, the program that leaves out the gate steps of the
 //! languages a review does not touch. The test passes with a message when python3 or the file is
 //! missing, because the crate package has no tools/ folder.
 
