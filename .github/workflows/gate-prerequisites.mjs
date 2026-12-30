@@ -533,7 +533,7 @@ function releaseWorkflowCheck(workflow) {
   assert.match(job, /needs: check/);
   assert.match(job, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/);
   assert.match(job, /environment: crates-io/);
-  assert.match(job, /permissions:\n      contents: read\n      id-token: write\n    steps:/);
+  assert.match(job, /permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:/);
   for (const line of workflow.split("\n").filter((l) => l.includes("uses:")))
     assert.match(line, /uses: [\w-]+\/[\w-]+@[a-f0-9]{40} # \S+$/);
   assert.match(
