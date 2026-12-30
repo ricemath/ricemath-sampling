@@ -95,6 +95,7 @@ fn whole_sweep<const N: usize, R: Debug, E: Debug>(
     call: impl Fn([u64; N]) -> Result<R, E>,
 ) {
     assert!(call(good).is_ok(), "{name}: the good input fails");
+    eprintln!("whole {name}");
     for i in 0..N {
         for j in i..N {
             for x in WHOLE {
@@ -201,8 +202,9 @@ fn discrete_samplers_with_float_arguments() {
             let mut w = w;
             reservoir_skip_next(4, &mut w, &mut r()).map(|v| (v, w))
         };
-        weighted_reservoir_offer(weight = 0.5, key = 0.25) => {
-            let (mut items, mut keys, mut len) = ([0u64; 2], [key; 2], 2usize);
+        // The stored keys are the state of the reservoir that the caller got from earlier offers, not an argument.
+        weighted_reservoir_offer(weight = 0.5) => {
+            let (mut items, mut keys, mut len) = ([0u64; 2], [-0.25; 2], 2usize);
             weighted_reservoir_offer(&mut items, &mut keys, &mut len, 9, weight, &mut r()).map(|()| (items, keys, len))
         };
     }
