@@ -6,7 +6,14 @@
 use std::fs;
 use std::path::Path;
 
-const WORKFLOWS: [&str; 6] = ["cpan.yml", "maven.yml", "release.yml", "npm.yml", "wheels.yml", "nuget.yml"];
+const WORKFLOWS: [&str; 6] = [
+    "cpan.yml",
+    "maven.yml",
+    "release.yml",
+    "npm.yml",
+    "wheels.yml",
+    "nuget.yml",
+];
 
 fn is_word(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
@@ -29,7 +36,9 @@ fn lib_names(line: &str) -> Vec<String> {
 }
 
 fn defines(line: &str, name: &str) -> bool {
-    line.trim_start().strip_prefix(name).is_some_and(|r| r.starts_with(':'))
+    line.trim_start()
+        .strip_prefix(name)
+        .is_some_and(|r| r.starts_with(':'))
 }
 
 fn calls(line: &str, program: &str) -> bool {
@@ -41,7 +50,11 @@ fn calls(line: &str, program: &str) -> bool {
     let mut idx = 0;
     while let Some(i) = rest.find(program) {
         let at = idx + i;
-        let before = if at == 0 { ' ' } else { t[..at].chars().last().unwrap_or(' ') };
+        let before = if at == 0 {
+            ' '
+        } else {
+            t[..at].chars().last().unwrap_or(' ')
+        };
         let after = t[at + program.len()..].chars().next().unwrap_or(' ');
         if matches!(before, ' ' | ';' | '&' | '|' | '(' | '"') && (after == ' ' || after == '\n') {
             return true;
@@ -87,30 +100,43 @@ fn check(file: &str, text: &str) -> Vec<String> {
     }
     for (job, lines) in jobs(text) {
         let first = |pred: &dyn Fn(&str) -> bool| lines.iter().position(|l| pred(l));
-        if let Some(c) = first(&|l| calls(l, "cpanm") && !l.contains("apt-get") && !l.contains("name:")) {
+        if let Some(c) =
+            first(&|l| calls(l, "cpanm") && !l.contains("apt-get") && !l.contains("name:"))
+        {
             let inst = first(&|l| l.contains("install -y cpanminus"));
             let env = first(&|l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
             if inst.is_none_or(|i| i >= c) || env.is_none_or(|i| i >= c) {
-                errs.push(format!("{file}: job {job} calls cpanm without an earlier install with PERL5LIB"));
+                errs.push(format!(
+                    "{file}: job {job} calls cpanm without an earlier install with PERL5LIB"
+                ));
             }
         }
         if let Some(c) = first(&|l| calls(l, "-m pytest") || calls(l, "pytest")) {
             let inst = first(&|l| l.contains("pip install") && l.contains("pytest"));
             if inst.is_none_or(|i| i > c) {
-                errs.push(format!("{file}: job {job} calls pytest without an earlier install"));
+                errs.push(format!(
+                    "{file}: job {job} calls pytest without an earlier install"
+                ));
             }
         }
         let java_use = first(&|l| {
-            calls(l, "javac") || calls(l, "java") || calls(l, "mvn") || l.contains("java/test-jar.sh")
+            calls(l, "javac")
+                || calls(l, "java")
+                || calls(l, "mvn")
+                || l.contains("java/test-jar.sh")
         });
         if let Some(c) = java_use {
             let setup = first(&|l| l.contains("actions/setup-java@"));
             if setup.is_none_or(|i| i >= c) {
-                errs.push(format!("{file}: job {job} uses java or mvn without an earlier setup-java step"));
+                errs.push(format!(
+                    "{file}: job {job} uses java or mvn without an earlier setup-java step"
+                ));
             }
         }
         if lines.iter().any(|l| l.contains("JAVA_HOME_")) {
-            errs.push(format!("{file}: job {job} looks for a Java of the machine image"));
+            errs.push(format!(
+                "{file}: job {job} looks for a Java of the machine image"
+            ));
         }
     }
     errs
@@ -120,7 +146,10 @@ fn check(file: &str, text: &str) -> Vec<String> {
 fn undefined_lib_name_fails_and_is_named() {
     let bad = "env:\n  LIB_A: 1\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_B\"\n";
     let errs = check("x.yml", bad);
-    assert_eq!(errs, vec!["x.yml: LIB_B is used and not defined".to_string()]);
+    assert_eq!(
+        errs,
+        vec!["x.yml: LIB_B is used and not defined".to_string()]
+    );
 }
 
 #[test]
