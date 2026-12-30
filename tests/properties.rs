@@ -31,6 +31,22 @@ impl Random {
     }
 }
 
+impl Random {
+    /// A whole number in `1..=high`.
+    fn whole(&mut self, high: u64) -> u64 {
+        self.number(0.0, 1.0);
+        self.0 % high + 1
+    }
+}
+
+/// Runs a law with `N` random whole numbers, each in `1..=high`.
+fn law_whole<const N: usize>(seed: u64, highs: [u64; N], check: impl Fn([u64; N])) {
+    let mut random = Random(seed);
+    for _ in 0..CASES {
+        check(highs.map(|high| random.whole(high)));
+    }
+}
+
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
     let mut random = Random(seed);
@@ -54,8 +70,7 @@ fn source(x: f64) -> SplitMix64 {
 // uniform: the value is in (0, 1), and it grows with the bits (an order law).
 #[test]
 fn uniform_open_is_inside_and_in_order() {
-    law(1, [(0.0, 1.0), (0.0, 1.0)], |[a, b]| {
-        let (x, y) = ((a * 1.8e19) as u64, (b * 1.8e19) as u64);
+    law_whole(1, [u64::MAX, u64::MAX], |[x, y]| {
         let (u, v) = (uniform_open::<f64>(x), uniform_open::<f64>(y));
         assert!(u > 0.0 && u < 1.0 && v > 0.0 && v < 1.0, "{x} {y}");
         assert!((x <= y) == (u <= v), "order: {x} {y} gave {u:e} {v:e}");
@@ -65,9 +80,8 @@ fn uniform_open_is_inside_and_in_order() {
 // uniform: the result is below n, and a shuffle keeps the items (a permutation).
 #[test]
 fn uniform_below_is_below_and_shuffle_permutes() {
-    law(2, [(1.0, 1.0e9), (0.0, 1.0)], |[n, s]| {
-        let mut r = source(s);
-        let n = n as u64;
+    law_whole(2, [1_000_000_000, u64::MAX], |[n, s]| {
+        let mut r = SplitMix64::new(s);
         assert!(uniform_below(n, &mut r).unwrap() < n, "n = {n}");
         let mut items: Vec<u32> = (0..9).collect();
         shuffle(&mut items, &mut r).unwrap();
@@ -204,14 +218,14 @@ fn gamma_scales_and_dirichlet_sums_to_one() {
 // bernoulli: a count never exceeds its limit (binomial <= n, hypergeometric <= draws).
 #[test]
 fn counts_stay_inside_their_limits() {
-    law(10, [(1.0, 5000.0), (0.0, 1.0), (0.0, 1.0)], |[n, p, s]| {
-        let n = n as u64;
+    law_whole(10, [5000, 999, u64::MAX], |[n, p, s]| {
+        let p = f64::from(u32::try_from(p).unwrap()) / 1000.0;
         assert!(
-            binomial(n, p, &mut source(s)).unwrap() <= n,
+            binomial(n, p, &mut SplitMix64::new(s)).unwrap() <= n,
             "binomial {n} {p}"
         );
         let draws = n / 3 + 1;
-        let got = hypergeometric(n + 10, n / 2 + 1, draws, &mut source(s)).unwrap();
+        let got = hypergeometric(n + 10, n / 2 + 1, draws, &mut SplitMix64::new(s)).unwrap();
         assert!(got <= draws.min(n / 2 + 1), "hypergeometric {got}");
     });
 }
@@ -219,37 +233,35 @@ fn counts_stay_inside_their_limits() {
 // alias: the table keeps the total, and a draw is an index below the length.
 #[test]
 fn alias_table_has_the_total_and_valid_draws() {
-    law(
-        11,
-        [(1.0, 1000.0), (1.0, 1000.0), (1.0, 1000.0), (0.0, 1.0)],
-        |[a, b, c, s]| {
-            let weights = [a as u64, b as u64, c as u64];
-            let (mut t, mut al, mut w) = ([0u64; 3], [0u32; 3], [0u32; 3]);
-            let total = alias_build(&weights, &mut t, &mut al, &mut w).unwrap();
-            assert_eq!(total, weights.iter().sum::<u64>());
-            assert!(alias_sample(&t, &al, total, &mut source(s)).unwrap() < 3);
-        },
-    );
+    law_whole(11, [1000, 1000, 1000, u64::MAX], |[a, b, c, s]| {
+        let weights = [a, b, c];
+        let (mut t, mut al, mut w) = ([0u64; 3], [0u32; 3], [0u32; 3]);
+        let total = alias_build(&weights, &mut t, &mut al, &mut w).unwrap();
+        assert_eq!(total, weights.iter().sum::<u64>());
+        assert!(alias_sample(&t, &al, total, &mut SplitMix64::new(s)).unwrap() < 3);
+    });
 }
 
 // stratified: each stratum holds one point (the Latin hypercube law), and the centred design sits on cell centres.
 #[test]
 fn latin_hypercube_has_one_point_in_each_stratum() {
-    law(12, [(2.0, 40.0), (0.0, 1.0)], |[n, s]| {
-        let n = n as usize;
-        let (mut out, mut perm) = (vec![0.0_f64; 2 * n], vec![0u32; n]);
-        latin_hypercube(n, &mut out, &mut perm, &mut source(s)).unwrap();
+    law_whole(12, [39, u64::MAX], |[n, s]| {
+        let n = u32::try_from(n + 1).unwrap();
+        let size = usize::try_from(n).unwrap();
+        let (mut out, mut perm) = (vec![0.0_f64; 2 * size], vec![0u32; size]);
+        latin_hypercube(size, &mut out, &mut perm, &mut SplitMix64::new(s)).unwrap();
+        let width = 1.0 / f64::from(n);
         for dim in 0..2 {
-            let mut seen = vec![false; n];
-            for i in 0..n {
-                let cell = (out[i * 2 + dim] * n as f64) as usize;
-                assert!(!seen[cell], "dimension {dim} has two points in cell {cell}");
-                seen[cell] = true;
+            for cell in 0..n {
+                let (low, high) = (f64::from(cell) * width, f64::from(cell + 1) * width);
+                let inside =
+                    (0..size).filter(|i| out[i * 2 + dim] >= low && out[i * 2 + dim] < high);
+                assert_eq!(inside.count(), 1, "dimension {dim}, cell {cell} of {n}");
             }
         }
-        latin_hypercube_centered(n, &mut out, &mut perm, &mut source(s)).unwrap();
+        latin_hypercube_centered(size, &mut out, &mut perm, &mut SplitMix64::new(s)).unwrap();
         for x in &out {
-            let cell = x * n as f64 - 0.5;
+            let cell = x * f64::from(n) - 0.5;
             assert!((cell - cell.round()).abs() <= 1e-9, "{x:e} is no centre");
         }
     });
@@ -258,10 +270,10 @@ fn latin_hypercube_has_one_point_in_each_stratum() {
 // subset: choose_sorted gives strictly increasing indices below n.
 #[test]
 fn choose_sorted_is_increasing_and_below_n() {
-    law(13, [(5.0, 100000.0), (0.0, 1.0)], |[n, s]| {
-        let n = n as u64;
+    law_whole(13, [100_000, u64::MAX], |[n, s]| {
+        let n = n + 5;
         let mut out = [0u64; 5];
-        choose_sorted(n, &mut out, &mut source(s)).unwrap();
+        choose_sorted(n, &mut out, &mut SplitMix64::new(s)).unwrap();
         assert!(
             out.windows(2).all(|w| w[0] < w[1]) && out[4] < n,
             "{out:?} for {n}"
@@ -286,8 +298,7 @@ fn weighted_reservoir_fills_to_its_capacity() {
 // The helper of the seeds: the variant `s<seed>/i<index>` gives the generator of that seed.
 #[test]
 fn a_variant_gives_the_generator_of_its_seed() {
-    law(15, [(0.0, 1.0e9)], |[seed]| {
-        let seed = seed as u64;
+    law_whole(15, [u64::MAX], |[seed]| {
         let (mut a, index) = rng::seeded(&format!("p/s{seed}/i2"));
         let mut b = SplitMix64::new(seed);
         assert_eq!((a.next_u64(), index), (b.next_u64(), 2));
