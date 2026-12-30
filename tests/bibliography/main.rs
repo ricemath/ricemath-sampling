@@ -212,13 +212,30 @@ fn direct_ref_without_locator_fails() {
 }
 
 #[test]
-fn written_file_that_differs_fails() {
+fn written_source_file_that_differs_fails() {
     if skip() {
         return;
     }
     let root = sample("written");
+    let path = root.join("src/demo.rs");
+    let text = fs::read_to_string(&path).unwrap();
+    fs::write(&path, text.replace("/// # References", "/// # Other")).unwrap();
+    fails_with(&root, "demo.rs: differs");
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git() {
+    if skip() {
+        return;
+    }
+    let root = sample("made");
     append(&root, "docs/bibliography/works.bib", "% edited by hand\n");
-    fails_with(&root, "works.bib: differs");
+    fs::remove_file(root.join("docs/pages/bibliography.md")).unwrap();
+    let (ok, text) = run(&root, "--check");
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(!bib.contains("edited by hand"));
+    assert!(root.join("docs/pages/bibliography.md").is_file());
 }
 
 #[test]

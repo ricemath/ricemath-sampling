@@ -6,8 +6,8 @@ docs/bibliography/first-gaps.txt.
 
 Run: python3 -I tools/bibliography.py --check [--root DIR]   fail with the name and what to write
      python3 -I tools/bibliography.py --write [--root DIR]   write works.bib, the bibliography page,
-                                                              the rustdoc References, the Sources
-                                                              lines and the README line
+                                                              the rustdoc References and the
+                                                              Sources lines; --check writes the first two
 """
 
 import argparse
@@ -22,7 +22,6 @@ KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constan
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 BIB = {"paper": "article", "book": "book", "report": "techreport", "standard": "techreport"}
-START, END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 PROOF = ("**Derivation.**", "**Definition.**")
 GAP_FILE = "docs/missing-citations.txt"
 
@@ -392,38 +391,29 @@ def put_sources(reg: Register, text: str) -> str:
     return "".join(out)
 
 
-BLOB = "https://github.com/ricemath/ricemath-sampling/blob/main/"
-
-
-def readme(reg: Register, text: str) -> str:
-    """Return README.md with the line of true counts."""
-    total = len(reg.public)
-    done = sum(1 for n in reg.public if reg.complete(n))
-    line = (
-        f"Sources and methods: {done} of {total} public functions have a complete source "
-        f"or derivation; {total - done} are open gaps, listed in "
-        f"[docs/missing-citations.txt]({BLOB}docs/missing-citations.txt). Each work and what it "
-        f"supports: [docs/pages/bibliography.md]({BLOB}docs/pages/bibliography.md)."
-    )
-    block = f"{START}\n{line}\n{END}"
-    if START in text:
-        pattern = re.escape(START) + r".*?" + re.escape(END)
-        return re.sub(pattern, lambda _: block, text, flags=re.DOTALL)
-    return re.sub(r"(?m)^(## Sources\n)", lambda m: f"{m.group(1)}\n{block}\n", text, count=1)
-
-
 def render(reg: Register) -> dict[str, str]:
     """Return every written file: path to text."""
-    out = {"docs/bibliography/works.bib": bib(reg), "docs/pages/bibliography.md": page(reg)}
+    out = {}
     for p in sorted((reg.root / "src").glob("*.rs")):
         out[f"src/{p.name}"] = put_docs(reg, read(p))
     fp = reg.root / "docs/pages/functions.md"
     if fp.exists():
         out["docs/pages/functions.md"] = put_sources(reg, read(fp))
-    rp = reg.root / "README.md"
-    if rp.exists():
-        out["README.md"] = readme(reg, read(rp))
     return out
+
+
+def made(reg: Register) -> dict[str, str]:
+    """Return the files that are not in git: path to text. --check writes them, no compare."""
+    return {"docs/bibliography/works.bib": bib(reg), "docs/pages/bibliography.md": page(reg)}
+
+
+def put(reg: Register, files: dict[str, str]) -> None:
+    """Write each file whose text differs."""
+    for path, text in files.items():
+        target = reg.root / path
+        if read(target) != text:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
@@ -435,13 +425,10 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     reg = Register(Path(args.root))
     if args.write:
-        for path, text in render(reg).items():
-            target = reg.root / path
-            if read(target) != text:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(text, encoding="utf-8")
+        put(reg, made(reg) | render(reg))
         return 0
     if args.check:
+        put(reg, made(reg))
         errs = check(reg)
         for e in errs:
             print(f"bibliography: {e}")

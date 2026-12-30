@@ -15,6 +15,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | McKay, Beckman and Conover (1979); Devroye (1986); Downey (2007) | as published | paper and book (cite) | text | Latin hypercube samples, inversion and exact Bernoulli trials, the fine uniform value; not read for the seed (`read: none`) |
 | Li (1994), ACM TOMS, Algorithm L | as published | paper (cite) | text | the skip reservoir (`reservoir_skip_start`, `reservoir_skip_next`); not read (`read: none`, locator `missing`) |
 | Muller (1959), CACM | as published | paper (cite) | text | points on the unit sphere and in the unit ball; not read (`read: none`, locator `missing`) |
+<!-- parts -->
 
 ## Citations of the methods
 
