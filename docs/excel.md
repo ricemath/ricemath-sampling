@@ -11,7 +11,7 @@ Two add-ins give these formulas. Choose one. **Load only one at a time**, becaus
 - **Office add-in (Office.js).** It runs in Excel on the web, Mac and Windows. It needs a small local web server for sideloading. Choose it on a Mac or in Excel on the web, or when you want every function documented here.
 - **XLL add-in.** It is a native file for 64-bit Excel for Windows only. It needs no web server. Choose it for Windows desktop Excel. See [the XLL page](https://github.com/ricemath/ricemath-sampling/blob/main/docs/excel-xll.md) for its install steps and technical text.
 
-The Office.js add-in is in the `excel/` folder. Nothing is published: no AppSource listing or npm package. This page covers the Office.js add-in only. Nothing is in a package registry or in an add-in store today. Build from a checkout of the repository. The steps for the Office add-in follow. Do these steps by hand on your computer.
+The Office.js add-in is in the `excel/` folder. This page covers the Office.js add-in only. Build from a checkout of the repository. The steps for the Office add-in follow. Do these steps by hand on your computer.
 
 1. Install the `wasm32-unknown-unknown` Rust target and the host JavaScript tools described below.
 2. Build and copy the wasm module, then build the add-in:
@@ -897,7 +897,7 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-No version of the Excel add-in is released. It is only in this repository. These releases of the library change nothing for an Excel user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io. Build the add-in from a checkout to get the newest functions.
+These releases of the library change nothing for an Excel user today: JavaScript 0.1.1 (2026-12-12), Python 0.1.1 (2026-12-10), Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08). Build the add-in from a checkout to get the newest functions.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 

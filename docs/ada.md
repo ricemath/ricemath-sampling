@@ -8,7 +8,7 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The package is not in the Alire index yet. Use a copy of this repository. In your crate, run `alr with ricemath_sampling --use=<path of the copy>/ada`. The name `ricemath_sampling` is the crate name in `ada/alire.toml`.
+Use a copy of this repository. In your crate, run `alr with ricemath_sampling --use=<path of the copy>/ada`. The name `ricemath_sampling` is the crate name in `ada/alire.toml`.
 
 Or, with `gprbuild`, add the project file `ada/ricemath_sampling.gpr` of the copy to yours:
 

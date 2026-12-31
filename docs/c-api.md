@@ -6,7 +6,7 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The C library is available from a checkout of this repository. It is not in a package registry.
+Build the C library from a checkout of this repository.
 Use Rust 1.85 or later to build it and a C99 compiler for your program.
 The header also works in C++. The host build gives static and shared libraries.
 The commands below target Linux. Firmware builds need the matching Rust target.
@@ -3554,8 +3554,9 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-The C library is in the repository. It has no package registry release.
-The current library version is 0.1.2. Build it from a checkout.
+Install the Rust crate with `cargo add ricemath-sampling@0.1.2`.
+If the registry does not have this version, build it from the source with
+`cargo build --release -p ricemath-sampling-capi`.
 See the [full release notes](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 
 ## Help

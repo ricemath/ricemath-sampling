@@ -8,7 +8,7 @@ This page is for people who write Swift. You need no knowledge of Rust or C. The
 
 ## Install
 
-The package is not on a package index. Use it from a copy of this repository:
+Use it from a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-sampling-capi`. This makes `target/release/libricemath_sampling_capi.so`.
 2. Add a path dependency on the `swift/` folder in your `Package.swift`:

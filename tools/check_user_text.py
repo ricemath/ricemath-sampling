@@ -10,6 +10,7 @@ names there.
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +25,10 @@ WORK_NOTES: dict[str, str] = {
 PLAN_ROW = re.compile(r"plan rows?\b")
 TASK_NAME = re.compile(r"SAMPLING-(?:[A-Z0-9]+-){2,}[A-Z0-9]+")
 TASK_BEFORE = re.compile(r"\b(?:Row|task) SAMPLING-[A-Z0-9-]*")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 CODE_FENCE = re.compile(r"^\s*(```|~~~)")
 DOC_COMMENT = re.compile(r"^\s*(//[/!]|#\s)")
 SPEC_FIELDS = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
@@ -70,7 +75,7 @@ def checked_lines(path: Path) -> list[tuple[int, str]]:
     return lines
 
 
-def line_problems(text: str) -> list[str]:
+def line_problems(text: str, *, check_registry: bool = True) -> list[str]:
     """Return the kinds of problem that one line of text has."""
     kinds: list[str] = []
     if PLAN_ROW.search(text):
@@ -79,6 +84,8 @@ def line_problems(text: str) -> list[str]:
         kinds.append("a task name is internal work-plan text")
     if TASK_BEFORE.search(text):
         kinds.append("'Row' or 'task' before a task name is internal work-plan text")
+    if check_registry and not text.lstrip().startswith("|") and REGISTRY_ABSENCE.search(text):
+        kinds.append("a package is described as absent from its registry")
     return kinds
 
 
@@ -88,7 +95,7 @@ def problems(path: Path) -> list[str]:
     return [
         f"{rel}:{number}: {kind}"
         for number, line in checked_lines(path)
-        for kind in line_problems(line)
+        for kind in line_problems(line, check_registry=path.name != "CHANGELOG.md")
     ]
 
 
@@ -101,11 +108,21 @@ def self_test() -> None:
         ("see SAMPLING-ALIAS-FROM-FLOAT-WEIGHTS here", True),
         ("the COBOL name RM-ADD-OK is real", False),
         ("the source is not read", False),
+        ("The package is not on NuGet yet", True),
+        ("| Other platforms | source package | not on PyPI yet |", False),
     ]
     failed = [text for text, expect in cases if bool(line_problems(text)) != expect]
     if failed:
         message = f"check_user_text self-test failed: {failed}"
         raise SystemExit(message)
+    with tempfile.TemporaryDirectory(prefix="check-user-text-", dir=ROOT) as folder:
+        page = Path(folder) / "README.md"
+        page.write_text("The package is not on NuGet yet.\n", encoding="utf-8")
+        found = problems(page)
+        expected = "README.md:1: a package is described as absent from its registry"
+        if len(found) != 1 or expected not in found[0]:
+            message = "check_user_text self-test did not name the page"
+            raise SystemExit(message)
     print(f"check_user_text self-test: {len(cases)} cases passed")
 
 
