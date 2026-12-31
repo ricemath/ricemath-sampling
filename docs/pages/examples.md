@@ -27,7 +27,7 @@ print(f"face={face}")
 face=4
 ```
 
-The result is the first face, numbered 0.
+The result is face 4, the fifth face when counted from 1.
 
 ## Model a one-in-four event
 
@@ -93,4 +93,4 @@ print(f"job={job}")
 job=2
 ```
 
-The result selects job type 0 for this repeatable input.
+The result selects job type 2, the third job type when counted from 1.
