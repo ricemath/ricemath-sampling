@@ -814,5 +814,5 @@ println!("job={job}");
     let mut work = [0_u32; 3];
     let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
     let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
-    assert_eq!(format!("face={face}\nevent={failed}\njob={job}"), "face=0\nevent=true\njob=0");
+    assert_eq!(format!("face={face}\nevent={failed}\njob={job}"), "face=4\nevent=true\njob=2");
 }

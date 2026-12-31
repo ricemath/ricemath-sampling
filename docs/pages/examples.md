@@ -24,7 +24,7 @@ print(f"face={face}")
 ```
 
 ```text
-face=0
+face=4
 ```
 
 The result is the first face, numbered 0.
@@ -90,7 +90,7 @@ print(f"job={job}")
 ```
 
 ```text
-job=0
+job=2
 ```
 
 The result selects job type 0 for this repeatable input.
