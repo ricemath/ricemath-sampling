@@ -391,14 +391,17 @@ class Formula:
     """Turn an exact formula into checked integer-ratio operations."""
 
     def __init__(self, f: Function) -> None:
+        """Keep each parameter's kind for formula conversion."""
         self.kinds = {p.name: p.kind for p in f.params}
         self.lines: list[str] = []
 
     def step(self, text: str) -> str:
+        """Append a checked operation and return its temporary name."""
         self.lines.append(f"        let t{len(self.lines)} = {text}?;")
         return f"t{len(self.lines) - 1}"
 
     def value(self, node: ast.expr) -> str:
+        """Return the Rust expression for a supported formula node."""
         if isinstance(node, ast.Constant) and isinstance(node.value, int):
             return self.step(f"number::whole({node.value:_}_i64)")
         if isinstance(node, ast.Name) and self.kinds.get(node.id) == "whole":
@@ -414,14 +417,17 @@ class Formula:
             for _ in range(power - 1):
                 out = self.step(f"{out}.checked_mul({base})")
             return out
-        raise SystemExit(f"gen_number_forms: unsupported formula: {ast.unparse(node)}")
+        message = f"gen_number_forms: unsupported formula: {ast.unparse(node)}"
+        raise SystemExit(message)
 
     def text(self, formula: str) -> list[str]:
+        """Return the checked calculation for the formula."""
         last = self.value(ast.parse(formula, mode="eval").body)
         return ["    let value = || {", *self.lines, f"        Some({last})", "    };"]
 
 
 def signature(f: Function, form: str, params: list[str], result: str) -> str:
+    """Return a wrapped Rust function signature."""
     head = "" if result.startswith("Result") else "#[must_use]\n"
     line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     return head + (
@@ -434,6 +440,7 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
 
 
 def literal(value: Fraction) -> str:
+    """Return the nearest f64 literal for an exact value."""
     text, _, power = repr(float(value)).partition("e")
     head, _, tail = text.partition(".")
     sign, head = ("-", head[1:]) if head.startswith("-") else ("", head)
@@ -442,14 +449,17 @@ def literal(value: Fraction) -> str:
 
 
 def exact_literal(value: Fraction, *, pair: bool = False) -> str:
+    """Return a Rust integer or ratio literal."""
     if max(abs(value.numerator), value.denominator) >= LIMIT:
-        raise SystemExit(f"gen_number_forms: example is too large: {value}")
+        message = f"gen_number_forms: example is too large: {value}"
+        raise SystemExit(message)
     if value.denominator == 1 and not pair:
         return f"{value.numerator:_}_i64"
     return f"({value.numerator:_}, {value.denominator:_})"
 
 
 def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
+    """Return form parameters, conversion statements, and plain arguments."""
     params, lines, args = [], [], []
     single = form == "f32"
     lists = [p for p in f.params if p.kind == "list" or (p.kind == "out" and single)]
@@ -483,6 +493,7 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
 
 
 def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
+    """Return the f32 result type and conversion expression."""
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     checked = fallible or inner != f.result
     if inner == "f64":
@@ -512,6 +523,7 @@ def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
 
 
 def f32_form(f: Function) -> str:
+    """Return the generated f32 wrapper for a function."""
     params, lines, args = body_of(f, "f32")
     lists = bool(lines)
     result, end = single_result(f, fallible=lists)
@@ -537,6 +549,7 @@ def f32_form(f: Function) -> str:
 
 
 def ratio_form(f: Function, formula: str) -> str:
+    """Return the generated exact-number wrapper for a function."""
     params, lines, args = body_of(f, "ratio")
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     mark = "?" if inner != f.result else ""
@@ -577,6 +590,7 @@ def ratio_form(f: Function, formula: str) -> str:
 def render(
     module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
 ) -> str:
+    """Render the generated Rust module for a list of functions."""
     forms = []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
