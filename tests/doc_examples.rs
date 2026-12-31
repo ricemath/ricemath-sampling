@@ -748,11 +748,11 @@ fn worked_examples_rust_blocks_match_and_run() {
     let tested = compact(
         r#"
 use ricemath_sampling::{RandomSource, uniform_below};
-struct Zero;
-impl RandomSource for Zero {
-    fn next_u64(&mut self) -> u64 { 0 }
+struct Four;
+impl RandomSource for Four {
+    fn next_u64(&mut self) -> u64 { 4 }
 }
-let face = uniform_below(6, &mut Zero).unwrap();
+let face = uniform_below(6, &mut Four).unwrap();
 println!("face={face}");
 
 use ricemath_sampling::{RandomSource, bernoulli_ratio};
@@ -764,16 +764,19 @@ let failed = bernoulli_ratio(1, 4, &mut Zero).unwrap();
 println!("event={failed}");
 
 use ricemath_sampling::{RandomSource, alias_build, alias_sample};
-struct Zero;
-impl RandomSource for Zero {
-    fn next_u64(&mut self) -> u64 { 0 }
+struct Words(u8);
+impl RandomSource for Words {
+    fn next_u64(&mut self) -> u64 {
+        self.0 += 1;
+        if self.0 == 1 { 1 } else { 0 }
+    }
 }
 let weights = [1_u64, 3, 6];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
 let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-let job = alias_sample(&threshold, &alias, total, &mut Zero).unwrap();
+let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
 println!("job={job}");
 "#,
     );
@@ -788,17 +791,28 @@ println!("job={job}");
     }
 
     use ricemath_sampling::{RandomSource, alias_build, alias_sample, bernoulli_ratio, uniform_below};
+    struct Four;
+    impl RandomSource for Four {
+        fn next_u64(&mut self) -> u64 { 4 }
+    }
     struct Zero;
     impl RandomSource for Zero {
         fn next_u64(&mut self) -> u64 { 0 }
     }
-    let face = uniform_below(6, &mut Zero).unwrap();
+    struct Words(u8);
+    impl RandomSource for Words {
+        fn next_u64(&mut self) -> u64 {
+            self.0 += 1;
+            if self.0 == 1 { 1 } else { 0 }
+        }
+    }
+    let face = uniform_below(6, &mut Four).unwrap();
     let failed = bernoulli_ratio(1, 4, &mut Zero).unwrap();
     let weights = [1_u64, 3, 6];
     let mut threshold = [0_u64; 3];
     let mut alias = [0_u32; 3];
     let mut work = [0_u32; 3];
     let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-    let job = alias_sample(&threshold, &alias, total, &mut Zero).unwrap();
+    let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
     assert_eq!(format!("face={face}\nevent={failed}\njob={job}"), "face=0\nevent=true\njob=0");
 }

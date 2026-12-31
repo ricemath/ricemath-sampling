@@ -8,19 +8,18 @@ A game needs one integer from 0 through 5. `uniform_below` gives each face the s
 
 ```rust
 use ricemath_sampling::{RandomSource, uniform_below};
-struct Zero;
-impl RandomSource for Zero {
-    fn next_u64(&mut self) -> u64 { 0 }
+struct Four;
+impl RandomSource for Four {
+    fn next_u64(&mut self) -> u64 { 4 }
 }
-let face = uniform_below(6, &mut Zero).unwrap();
+let face = uniform_below(6, &mut Four).unwrap();
 println!("face={face}");
 ```
 
 ```python
-from itertools import repeat
 import pyrmathsampling as sampling
 
-face = sampling.uniform_below(6, repeat(0))
+face = sampling.uniform_below(6, iter([4]))
 print(f"face={face}")
 ```
 
@@ -64,27 +63,29 @@ A work queue has three job types with weights 1, 3, and 6. `alias_sample` picks 
 
 ```rust
 use ricemath_sampling::{RandomSource, alias_build, alias_sample};
-struct Zero;
-impl RandomSource for Zero {
-    fn next_u64(&mut self) -> u64 { 0 }
+struct Words(u8);
+impl RandomSource for Words {
+    fn next_u64(&mut self) -> u64 {
+        self.0 += 1;
+        if self.0 == 1 { 1 } else { 0 }
+    }
 }
 let weights = [1_u64, 3, 6];
 let mut threshold = [0_u64; 3];
 let mut alias = [0_u32; 3];
 let mut work = [0_u32; 3];
 let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-let job = alias_sample(&threshold, &alias, total, &mut Zero).unwrap();
+let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
 println!("job={job}");
 ```
 
 ```python
-from itertools import repeat
 import pyrmathsampling as sampling
 
 weights = [1, 3, 6]
 threshold, alias, work = [0] * 3, [0] * 3, [0] * 3
 total = sampling.alias_build(weights, threshold, alias, work)
-job = sampling.alias_sample(threshold, alias, total, repeat(0))
+job = sampling.alias_sample(threshold, alias, total, iter([1, 0]))
 print(f"job={job}")
 ```
 
