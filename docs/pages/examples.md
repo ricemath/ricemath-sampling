@@ -10,7 +10,7 @@ A game needs one integer from 0 through 5. `uniform_below` gives each face the s
 use ricemath_sampling::{RandomSource, uniform_below};
 struct Four;
 impl RandomSource for Four {
-    fn next_u64(&mut self) -> u64 { 4 }
+    fn next_u64(&mut self) -> u64 { 3 << 62 }
 }
 let face = uniform_below(6, &mut Four).unwrap();
 println!("face={face}");
@@ -19,7 +19,7 @@ println!("face={face}");
 ```python
 import pyrmathsampling as sampling
 
-face = sampling.uniform_below(6, iter([4]))
+face = sampling.uniform_below(6, iter([3 << 62]))
 print(f"face={face}")
 ```
 
@@ -67,7 +67,7 @@ struct Words(u8);
 impl RandomSource for Words {
     fn next_u64(&mut self) -> u64 {
         self.0 += 1;
-        if self.0 == 1 { 1 } else { 0 }
+        3 << 62
     }
 }
 let weights = [1_u64, 3, 6];
@@ -85,7 +85,7 @@ import pyrmathsampling as sampling
 weights = [1, 3, 6]
 threshold, alias, work = [0] * 3, [0] * 3, [0] * 3
 total = sampling.alias_build(weights, threshold, alias, work)
-job = sampling.alias_sample(threshold, alias, total, iter([1, 0]))
+job = sampling.alias_sample(threshold, alias, total, iter([3 << 62, 3 << 62]))
 print(f"job={job}")
 ```
 

@@ -403,7 +403,7 @@ fn readme_examples_1() -> Vec<(&'static str, (String, String))> {
             "uniform_open",
             example! {
                 use ricemath_sampling::uniform_open;
-                let x: f64 = uniform_open(0x8000_0000_0000_0000);
+                let x: f64 = uniform_open(3 << 62);
                 println!("{x}");
             },
         ),
@@ -750,7 +750,7 @@ fn worked_examples_rust_blocks_match_and_run() {
 use ricemath_sampling::{RandomSource, uniform_below};
 struct Four;
 impl RandomSource for Four {
-    fn next_u64(&mut self) -> u64 { 4 }
+    fn next_u64(&mut self) -> u64 { 3 << 62 }
 }
 let face = uniform_below(6, &mut Four).unwrap();
 println!("face={face}");
@@ -768,7 +768,7 @@ struct Words(u8);
 impl RandomSource for Words {
     fn next_u64(&mut self) -> u64 {
         self.0 += 1;
-        if self.0 == 1 { 1 } else { 0 }
+        3 << 62
     }
 }
 let weights = [1_u64, 3, 6];
@@ -793,7 +793,7 @@ println!("job={job}");
     use ricemath_sampling::{RandomSource, alias_build, alias_sample, bernoulli_ratio, uniform_below};
     struct Four;
     impl RandomSource for Four {
-        fn next_u64(&mut self) -> u64 { 4 }
+        fn next_u64(&mut self) -> u64 { 3 << 62 }
     }
     struct Zero;
     impl RandomSource for Zero {
@@ -803,7 +803,7 @@ println!("job={job}");
     impl RandomSource for Words {
         fn next_u64(&mut self) -> u64 {
             self.0 += 1;
-            if self.0 == 1 { 1 } else { 0 }
+            3 << 62
         }
     }
     let face = uniform_below(6, &mut Four).unwrap();
