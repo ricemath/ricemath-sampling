@@ -85,8 +85,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    as_dict = getattr(value, "_asdict", None)
+    if callable(as_dict):
+        return {k: simple(v) for k, v in as_dict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -108,8 +109,9 @@ def run(function: Function, entry: Entry) -> object:
     kinds = typing.get_type_hints(function)
     given = copy.deepcopy(entry["example"]["arguments"])  # the function changes its lists
     arguments = {k: build(kinds.get(k), v) for k, v in given.items()}
-    if isinstance(arguments.get("rng"), int):
-        arguments["rng"] = stream(arguments["rng"])
+    seed = arguments.get("rng")
+    if isinstance(seed, int):
+        arguments["rng"] = stream(seed)
     result = function(**arguments)
     # A function with an output list gives its result in that list.
     out = [v for k, v in arguments.items() if k in entry["example"].get("show", [])]
