@@ -269,9 +269,6 @@ def files_of(module: str) -> dict[Path, str]:
     source = ROOT / f"src/{module}.rs"
     link = f'#[rustfmt::skip]\n#[path = "generated/{source.name}"]\nmod forms;\npub use forms::*;\n'
     current = source.read_text(encoding="utf-8")
-    if link not in current:
-        before, mark, after = current.partition("#[cfg(test)]")
-        current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
     forms = render(module, functions, rows, notes)
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
@@ -573,7 +570,8 @@ def ratio_form(f: Function, formula: str) -> str:
         inner = "Fraction"
         text = "gives the exact ratio. No number is rounded"
     else:
-        lines.append(f"    super::{f.name}({', '.join(args)}){mark}")
+        call = f"super::{f.name}({', '.join(args)})"
+        lines.append(f"    {call}{mark}" if mark else f"    Ok({call})")
         inner = f.result if f.result.startswith("Result") else f"Result<{inner}, Error>"
         text = (
             "rounds each ratio one time to `f64` and gives the result of the plain form"
