@@ -24,8 +24,8 @@ repository: the Rust code is written new from the mathematical relations.
    of the distribution tests of route S. Its source was not read and no code of it is in
    this repository.
 
-5. libm (Rust crate), the only dependency, MIT (its Cargo.toml says so; its licence text is in
-   the section below).
+5. libm and ricemath-core are Rust dependencies (their Cargo.toml files state their licences;
+   the licence texts of compiled third-party crates are in the section below).
 
 ==== Licence texts of the code that compiled packages contain ====
 
