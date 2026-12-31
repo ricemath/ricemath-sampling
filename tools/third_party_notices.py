@@ -59,9 +59,9 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
         used = {tuple(line.split()[:2]) for line in lines if line.strip()}
         for package in packages(lock.parent):
             key = (package["name"], package["version"])
-            own = package["source"] is None or (
-                package["name"].startswith("ricemath") and package["name"] != "ricemath-core"
-            )
+            own = (
+                package["source"] is None and package["name"] != "ricemath-core"
+            ) or package["name"].startswith("ricemath-sampling")
             if not own and (key[0], "v" + key[1]) in used:
                 folder = Path(package["manifest_path"]).parent
                 found[key] = (package["license"] or "see the text", folder)
