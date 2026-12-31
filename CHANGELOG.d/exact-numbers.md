@@ -1,0 +1,1 @@
+- The gate now checks that new numbers in the hand-written source files of the scope stay exact: a fraction is two integers, not rounded decimal text.
