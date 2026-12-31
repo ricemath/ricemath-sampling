@@ -16,9 +16,13 @@ crate-type = ["cdylib"]
 # this package, so it has its own Cargo.lock.
 [dependencies]
 ricemath-sampling = { path = "../.." }
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 # The C functions of capi/, linked as a Rust library so the module file exports them (src/keep.rs).
 ricemath-sampling-capi = { path = "../../capi", default-features = false, features = ["std"] }
+
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]

@@ -1,0 +1,1 @@
+- Add exact integer and ratio input types, with explicit checks when an integer cannot be represented by `f64`.
