@@ -121,7 +121,8 @@ def self_test() -> None:
         found = problems(page)
         expected = "README.md:1: a package is described as absent from its registry"
         if len(found) != 1 or expected not in found[0]:
-            raise SystemExit("check_user_text self-test did not name the page")
+            message = "check_user_text self-test did not name the page"
+            raise SystemExit(message)
     print(f"check_user_text self-test: {len(cases)} cases passed")
 
 
