@@ -5,3 +5,5 @@ The focused convention is Rust copy-and-match tests plus Python Markdown block e
 Next I am adding three deterministic examples from uniform, Bernoulli, and alias sampling.
 The Rust test and page checks pass; direct Python execution first failed because the local C shared library is not built.
 Next I will build that local target and run the focused Python test, then inspect the diff and record the final checks.
+The Python examples now run locally; the API returns a Python integer for the exact ratio, so the page normalizes it to the Rust boolean text.
+I am running the focused Python check and Rust formatting/test checks, then I will review the final change list.

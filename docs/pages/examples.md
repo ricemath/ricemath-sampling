@@ -47,8 +47,8 @@ println!("event={failed}");
 from itertools import repeat
 import pyrmathsampling as sampling
 
-event = sampling.bernoulli_ratio(1, 4, repeat(0))
-print(f"event={event}")
+event = bool(sampling.bernoulli_ratio(1, 4, repeat(0)))
+print(f"event={str(event).lower()}")
 ```
 
 ```text
