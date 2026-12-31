@@ -74,7 +74,7 @@ def checked_lines(path: Path) -> list[tuple[int, str]]:
     return lines
 
 
-def line_problems(text: str) -> list[str]:
+def line_problems(text: str, check_registry: bool = True) -> list[str]:
     """Return the kinds of problem that one line of text has."""
     kinds: list[str] = []
     if PLAN_ROW.search(text):
@@ -83,7 +83,7 @@ def line_problems(text: str) -> list[str]:
         kinds.append("a task name is internal work-plan text")
     if TASK_BEFORE.search(text):
         kinds.append("'Row' or 'task' before a task name is internal work-plan text")
-    if not text.lstrip().startswith("|") and REGISTRY_ABSENCE.search(text):
+    if check_registry and not text.lstrip().startswith("|") and REGISTRY_ABSENCE.search(text):
         kinds.append("a package is described as absent from its registry")
     return kinds
 
@@ -94,7 +94,7 @@ def problems(path: Path) -> list[str]:
     return [
         f"{rel}:{number}: {kind}"
         for number, line in checked_lines(path)
-        for kind in line_problems(line)
+        for kind in line_problems(line, path.name != "CHANGELOG.md")
     ]
 
 
@@ -108,6 +108,7 @@ def self_test() -> None:
         ("the COBOL name RM-ADD-OK is real", False),
         ("the source is not read", False),
         ("The package is not on NuGet yet", True),
+        ("| Other platforms | source package | not on PyPI yet |", False),
     ]
     failed = [text for text, expect in cases if bool(line_problems(text)) != expect]
     if failed:
