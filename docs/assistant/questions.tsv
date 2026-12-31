@@ -1,0 +1,36 @@
+How do I roll a die?	uniform_below
+How do I mix up a list of cards?	shuffle
+How long until the next phone call arrives?	exponential
+How long will a machine part last before it fails?	weibull
+How high will the biggest flood of the year be?	gumbel
+How do I make noise with wild outliers?	cauchy
+How do I model income or city size with a power law?	pareto
+How do I make Gaussian noise with mean 0 and spread 1?	standard_normal
+How do I make measurement errors with my own mean and spread?	normal
+How do I sample only the rare large values of a bell curve?	normal_tail
+How do I make bell-curve numbers that stay inside limits?	normal_between
+How do I make correlated random numbers from a covariance matrix?	multivariate_normal
+How do I get a random direction in 3D?	unit_sphere
+How do I get a random point inside a disc?	unit_ball
+How do I draw a random wind direction angle on a circle?	von_mises
+How do I draw an unknown click rate from a prior belief?	beta
+How do I draw numbers for a chi square test?	chi_squared
+How do I draw random numbers for a t test with a small sample?	student_t
+How do I split 100 percent into random shares?	dirichlet
+How do I count calls that arrive in one hour?	poisson
+How many heads in 20 coin flips?	binomial
+How do I flip a biased coin?	bernoulli
+How do I flip a coin with an exact chance of 3 in 7?	bernoulli_ratio
+How many tries until the first success?	geometric
+How many aces are in a hand of five cards from a deck?	hypergeometric
+How do I count dice results in each category?	multinomial
+How do I pick lottery numbers without repeats?	choose_sorted
+How do I keep a fair sample of a stream with unknown length?	reservoir_offer
+How do I sample a stream where some items count more?	weighted_reservoir_offer
+How do I spread sample points evenly over a range?	stratified
+How do I plan computer experiments that cover every input evenly?	latin_hypercube
+How do I pick items with a loaded die very fast?	alias_sample
+How do I prepare the table for weighted picks from decimal weights?	alias_build_float
+How do I get the matrix square root of a covariance matrix?	cholesky_lower
+How do I draw the time for several events together?	gamma
+How do I get a variance ratio for an F test?	fisher_f

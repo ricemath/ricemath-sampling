@@ -106,7 +106,8 @@ def same(a: object, b: object) -> bool:
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example; an number as rng is a seed."""
     kinds = typing.get_type_hints(function)
-    arguments = {k: build(kinds.get(k), v) for k, v in entry["example"]["arguments"].items()}
+    given = copy.deepcopy(entry["example"]["arguments"])  # the function changes its lists
+    arguments = {k: build(kinds.get(k), v) for k, v in given.items()}
     if isinstance(arguments.get("rng"), int):
         arguments["rng"] = stream(arguments["rng"])
     result = function(**arguments)

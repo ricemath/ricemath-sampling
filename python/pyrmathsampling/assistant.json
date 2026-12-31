@@ -1,0 +1,2707 @@
+{
+ "library": "pyrmathsampling",
+ "groups": [
+  {
+   "id": "basic",
+   "title": "Random numbers and shuffling"
+  },
+  {
+   "id": "lifetime",
+   "title": "Waiting times, lifetimes and heavy tails"
+  },
+  {
+   "id": "normal",
+   "title": "Normal (bell curve) numbers"
+  },
+  {
+   "id": "direction",
+   "title": "Directions and points on a sphere or circle"
+  },
+  {
+   "id": "statistics",
+   "title": "Shapes for statistics tests"
+  },
+  {
+   "id": "count",
+   "title": "Counts and yes or no events"
+  },
+  {
+   "id": "choice",
+   "title": "Weighted choice and samples of a list or stream"
+  },
+  {
+   "id": "points",
+   "title": "Evenly spread sample points"
+  }
+ ],
+ "functions": [
+  {
+   "function": "alias_build",
+   "summary": "Table for fast picks with unequal chances from whole-number weights",
+   "other_names": [
+    "weighted choice table",
+    "loaded die",
+    "Walker alias",
+    "Vose alias"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "whole-number weight of each item"
+    },
+    {
+     "name": "threshold",
+     "unit": "1",
+     "meaning": "space for the table, one place for each weight"
+    },
+    {
+     "name": "alias",
+     "unit": "1",
+     "meaning": "space for the table, one place for each weight"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "work space, one place for each weight"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "sum of the weights, needed by alias_sample"
+    }
+   ],
+   "forms": [
+    "alias_build_f32"
+   ],
+   "example": {
+    "arguments": {
+     "weights": [
+      1,
+      2,
+      3
+     ],
+     "threshold": [
+      0,
+      0,
+      0
+     ],
+     "alias": [
+      0,
+      0,
+      0
+     ],
+     "work": [
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     6,
+     [
+      3,
+      6,
+      6
+     ],
+     [
+      2,
+      1,
+      2
+     ]
+    ],
+    "show": [
+     "threshold",
+     "alias"
+    ]
+   },
+   "source": "walker1977"
+  },
+  {
+   "function": "alias_build_float",
+   "summary": "Table for fast weighted picks from decimal weights in one call",
+   "other_names": [
+    "weighted choice table",
+    "loaded die",
+    "Walker alias",
+    "decimal weights"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "decimal weight of each item, 0 or more"
+    },
+    {
+     "name": "scaled",
+     "unit": "1",
+     "meaning": "space for whole-number weights"
+    },
+    {
+     "name": "threshold",
+     "unit": "1",
+     "meaning": "space for the table"
+    },
+    {
+     "name": "alias",
+     "unit": "1",
+     "meaning": "space for the table"
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "work space"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "sum of the whole-number weights, needed by alias_sample"
+    }
+   ],
+   "forms": [
+    "alias_build_float_f32"
+   ],
+   "example": {
+    "arguments": {
+     "weights": [
+      0.5,
+      1.5,
+      2.0
+     ],
+     "scaled": [
+      0,
+      0,
+      0
+     ],
+     "threshold": [
+      0,
+      0,
+      0
+     ],
+     "alias": [
+      0,
+      0,
+      0
+     ],
+     "work": [
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     9223372036854775808,
+     [
+      1152921504606846976,
+      3458764513820540928,
+      4611686018427387904
+     ],
+     [
+      3458764513820540928,
+      9223372036854775808,
+      8070450532247928832
+     ],
+     [
+      2,
+      1,
+      1
+     ]
+    ],
+    "show": [
+     "scaled",
+     "threshold",
+     "alias"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "alias_sample",
+   "summary": "Index of one item picked by weight from a prepared alias table",
+   "other_names": [
+    "weighted random pick",
+    "loaded die",
+    "weighted choice",
+    "lottery draw"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "threshold",
+     "unit": "1",
+     "meaning": "table from alias_build"
+    },
+    {
+     "name": "alias",
+     "unit": "1",
+     "meaning": "table from alias_build"
+    },
+    {
+     "name": "total",
+     "unit": "1",
+     "meaning": "sum returned by alias_build"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of the chosen item, from 0"
+    }
+   ],
+   "forms": [
+    "alias_sample_f32"
+   ],
+   "example": {
+    "arguments": {
+     "threshold": [
+      3,
+      6,
+      6
+     ],
+     "alias": [
+      2,
+      1,
+      2
+     ],
+     "total": 6,
+     "rng": 7
+    },
+    "result": 1
+   },
+   "source": "walker1977"
+  },
+  {
+   "function": "alias_weights_from_float",
+   "summary": "Whole-number weights made from decimal weights, for an alias table",
+   "other_names": [
+    "scale weights",
+    "integer weights",
+    "convert weights",
+    "normalise weights"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "decimal weight of each item, 0 or more"
+    },
+    {
+     "name": "scaled",
+     "unit": "1",
+     "meaning": "space for the whole-number weights"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "sum of the whole-number weights"
+    }
+   ],
+   "forms": [
+    "alias_weights_from_float_f32"
+   ],
+   "example": {
+    "arguments": {
+     "weights": [
+      0.5,
+      1.5,
+      2.0
+     ],
+     "scaled": [
+      0,
+      0,
+      0
+     ]
+    },
+    "result": [
+     0,
+     [
+      1152921504606846976,
+      3458764513820540928,
+      4611686018427387904
+     ]
+    ],
+    "show": [
+     "scaled"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bernoulli",
+   "summary": "True or false where true has a chance that you set, as a coin flip",
+   "other_names": [
+    "coin flip",
+    "yes or no event",
+    "Bernoulli trial",
+    "biased coin"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance of true, 0 to 1"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "1 for true, 0 for false"
+    }
+   ],
+   "forms": [
+    "bernoulli_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 0.25,
+     "rng": 7
+    },
+    "result": 0
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "bernoulli_ratio",
+   "summary": "True or false where the chance is an exact fraction of two whole numbers",
+   "other_names": [
+    "exact coin flip",
+    "3 in 7 chance",
+    "exact odds",
+    "fraction chance"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "numerator",
+     "unit": "1",
+     "meaning": "top of the fraction, 0 up to the denominator"
+    },
+    {
+     "name": "denominator",
+     "unit": "1",
+     "meaning": "bottom of the fraction, 1 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "1 for true, 0 for false"
+    }
+   ],
+   "forms": [
+    "bernoulli_ratio_f32"
+   ],
+   "example": {
+    "arguments": {
+     "numerator": 3,
+     "denominator": 7,
+     "rng": 7
+    },
+    "result": 1
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "beta",
+   "summary": "Random fraction from 0 to 1, such as an unknown click rate with a prior belief",
+   "other_names": [
+    "unknown rate",
+    "click rate",
+    "Bayesian prior",
+    "BETA.DIST"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "first shape, above 0"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "second shape, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction from 0 to 1"
+    }
+   ],
+   "forms": [
+    "beta_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 2.0,
+     "b": 5.0,
+     "rng": 7
+    },
+    "result": 0.2627549639484272
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "binomial",
+   "summary": "Random number of successes in n tries with the same chance each time",
+   "other_names": [
+    "number of heads",
+    "count of successes",
+    "BINOM.DIST",
+    "successes in trials"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of tries"
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance of success in one try, 0 to 1"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number from 0 to n"
+    }
+   ],
+   "forms": [
+    "binomial_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 20,
+     "p": 0.3,
+     "rng": 7
+    },
+    "result": 6
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cauchy",
+   "summary": "Random value with wild outliers, often near the centre and sometimes very far",
+   "other_names": [
+    "outlier",
+    "wild outliers",
+    "Lorentz",
+    "heavy tail noise"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "location",
+     "unit": "any unit",
+     "meaning": "centre"
+    },
+    {
+     "name": "scale",
+     "unit": "same as location",
+     "meaning": "spread, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as location",
+     "meaning": "finite number"
+    }
+   ],
+   "forms": [
+    "cauchy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "location": 0.0,
+     "scale": 1.0,
+     "rng": 7
+    },
+    "result": -21.41989975944726
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "chi_squared",
+   "summary": "Random number like a sum of squared bell-curve numbers, to test a spread",
+   "other_names": [
+    "chi square",
+    "chi-square test",
+    "CHISQ.DIST",
+    "sum of squares"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "degrees_of_freedom",
+     "unit": "1",
+     "meaning": "how many squares, may be a fraction; above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number above 0"
+    }
+   ],
+   "forms": [
+    "chi_squared_f32"
+   ],
+   "example": {
+    "arguments": {
+     "degrees_of_freedom": 3.0,
+     "rng": 7
+    },
+    "result": 1.6478389280686871
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "cholesky_lower",
+   "summary": "Lower-triangle factor of a covariance matrix, for correlated random numbers",
+   "other_names": [
+    "Cholesky factor",
+    "covariance factor",
+    "matrix square root",
+    "CHOL"
+   ],
+   "group": "normal",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "covariance",
+     "unit": "unit squared",
+     "meaning": "n by n matrix, row by row; symmetric, positive definite"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of rows"
+    },
+    {
+     "name": "lower",
+     "unit": "unit",
+     "meaning": "space for the factor, n times n places"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "unit",
+     "meaning": "nothing; lower holds the factor"
+    }
+   ],
+   "forms": [
+    "cholesky_lower_f32"
+   ],
+   "example": {
+    "arguments": {
+     "covariance": [
+      4.0,
+      2.0,
+      2.0,
+      3.0
+     ],
+     "n": 2,
+     "lower": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "result": [
+     null,
+     [
+      2.0,
+      0.0,
+      1.0,
+      1.4142135623730951
+     ]
+    ],
+    "show": [
+     "lower"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "choose_sorted",
+   "summary": "k different random numbers from 0 to n minus 1, in increasing order",
+   "other_names": [
+    "sample without repeats",
+    "random subset",
+    "choose k of n",
+    "lottery numbers"
+   ],
+   "group": "choice",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "size of the population, at least the length of out"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the numbers; its length is k"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds k different numbers in order"
+    }
+   ],
+   "forms": [
+    "choose_sorted_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 20,
+     "out": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0,
+      6,
+      11,
+      17
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "bentley1987"
+  },
+  {
+   "function": "dirichlet",
+   "summary": "Random list of fractions that add up to 1, with chosen shares",
+   "other_names": [
+    "random proportions",
+    "random shares",
+    "random split",
+    "random weights"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "alpha",
+     "unit": "1",
+     "meaning": "shape of each share, above 0"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the fractions, same length as alpha"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds fractions that add to 1"
+    }
+   ],
+   "forms": [
+    "dirichlet_f32"
+   ],
+   "example": {
+    "arguments": {
+     "alpha": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "out": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.09214311224156875,
+      0.22443778279285675,
+      0.6834191049655745
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "exponential",
+   "summary": "Random waiting time between events that come at a steady average rate",
+   "other_names": [
+    "time until the next phone call",
+    "waiting time",
+    "time between events",
+    "interarrival time",
+    "EXPON.DIST"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rate",
+     "unit": "events per time unit",
+     "meaning": "average events per time unit, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "time unit",
+     "meaning": "waiting time above 0"
+    }
+   ],
+   "forms": [
+    "exponential_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rate": 0.5,
+     "rng": 7
+    },
+    "result": 0.02992210665404871
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "fisher_f",
+   "summary": "Random ratio of two spreads, as used in F tests",
+   "other_names": [
+    "F distribution",
+    "variance ratio",
+    "F test",
+    "F.DIST"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "d1",
+     "unit": "1",
+     "meaning": "degrees of freedom of the top, above 0"
+    },
+    {
+     "name": "d2",
+     "unit": "1",
+     "meaning": "degrees of freedom of the bottom, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number above 0"
+    }
+   ],
+   "forms": [
+    "fisher_f_f32"
+   ],
+   "example": {
+    "arguments": {
+     "d1": 4.0,
+     "d2": 8.0,
+     "rng": 7
+    },
+    "result": 0.9430186067616151
+   },
+   "source": "definition"
+  },
+  {
+   "function": "gamma",
+   "summary": "Random total waiting time until several events have happened",
+   "other_names": [
+    "Erlang",
+    "waiting for several events",
+    "GAMMA.DIST",
+    "sum of waits"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "how many events, may be a fraction; above 0"
+    },
+    {
+     "name": "scale",
+     "unit": "time unit",
+     "meaning": "time for one event, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "time unit",
+     "meaning": "number above 0"
+    }
+   ],
+   "forms": [
+    "gamma_f32"
+   ],
+   "example": {
+    "arguments": {
+     "shape": 2.5,
+     "scale": 2.0,
+     "rng": 7
+    },
+    "result": 3.3706532913390297
+   },
+   "source": "marsaglia2000"
+  },
+  {
+   "function": "geometric",
+   "summary": "Random number of failures before the first success",
+   "other_names": [
+    "tries until success",
+    "waiting for a success",
+    "failures before success",
+    "trials to first hit"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "chance of success in one try, above 0 up to 1"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number, 0 or more"
+    }
+   ],
+   "forms": [
+    "geometric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "p": 0.2,
+     "rng": 7
+    },
+    "result": 6
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "gumbel",
+   "summary": "Random extreme value such as the highest flood in a year",
+   "other_names": [
+    "extreme value",
+    "yearly maximum",
+    "flood peak",
+    "maximum of many"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "location",
+     "unit": "any unit",
+     "meaning": "most likely value"
+    },
+    {
+     "name": "scale",
+     "unit": "same as location",
+     "meaning": "spread, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as location",
+     "meaning": "finite number"
+    }
+   ],
+   "forms": [
+    "gumbel_f32"
+   ],
+   "example": {
+    "arguments": {
+     "location": 10.0,
+     "scale": 2.0,
+     "rng": 7
+    },
+    "result": 7.125181073399551
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "hypergeometric",
+   "summary": "Random number of marked items in a draw without replacement from a population",
+   "other_names": [
+    "draw without replacement",
+    "cards from a deck",
+    "HYPGEOM.DIST",
+    "sampling without replacement"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "population",
+     "unit": "1",
+     "meaning": "number of items in all"
+    },
+    {
+     "name": "successes",
+     "unit": "1",
+     "meaning": "number of marked items in the population"
+    },
+    {
+     "name": "draws",
+     "unit": "1",
+     "meaning": "number of items drawn"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "number of marked items drawn"
+    }
+   ],
+   "forms": [
+    "hypergeometric_f32"
+   ],
+   "example": {
+    "arguments": {
+     "population": 52,
+     "successes": 13,
+     "draws": 5,
+     "rng": 7
+    },
+    "result": 1
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "jittered_grid",
+   "summary": "Random points one in each cell of a grid in the unit cube",
+   "other_names": [
+    "jittered sampling",
+    "grid with noise",
+    "pixel sampling",
+    "cell sampling"
+   ],
+   "group": "points",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "cells along each side"
+    },
+    {
+     "name": "d",
+     "unit": "1",
+     "meaning": "number of dimensions"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the points, k to the power d times d places"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the points"
+    }
+   ],
+   "forms": [
+    "jittered_grid_f32"
+   ],
+   "example": {
+    "arguments": {
+     "k": 2,
+     "d": 2,
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.19491487419563575,
+      0.008394147264078111,
+      0.4503803403034417,
+      0.791465146514039,
+      0.7262209475057342,
+      0.12471576114137167,
+      0.7339765021114368,
+      0.6640383695762515
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "latin_hypercube",
+   "summary": "Random points in several dimensions that cover each dimension evenly",
+   "other_names": [
+    "experiment design",
+    "Latin hypercube",
+    "LHS",
+    "space-filling design"
+   ],
+   "group": "points",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the points; length a multiple of n"
+    },
+    {
+     "name": "perm",
+     "unit": "1",
+     "meaning": "work space with n places"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the points"
+    }
+   ],
+   "forms": [
+    "latin_hypercube_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "perm": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.6457325732570195,
+      0.775889986836253,
+      0.8631104737528671,
+      0.7399685191432729,
+      0.062357880570685836,
+      0.22950489628653312,
+      0.3669882510557184,
+      0.46783293996918596
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "mckay1979"
+  },
+  {
+   "function": "latin_hypercube_centered",
+   "summary": "Points in several dimensions at the centre of each of n equal parts, in random order",
+   "other_names": [
+    "Latin hypercube",
+    "centred design",
+    "experiment design",
+    "space-filling design"
+   ],
+   "group": "points",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the points; length a multiple of n"
+    },
+    {
+     "name": "perm",
+     "unit": "1",
+     "meaning": "work space with n places"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the points"
+    }
+   ],
+   "forms": [
+    "latin_hypercube_centered_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "perm": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.625,
+      0.875,
+      0.875,
+      0.125,
+      0.125,
+      0.375,
+      0.375,
+      0.625
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "mckay1979"
+  },
+  {
+   "function": "latin_hypercube_centred",
+   "summary": "Points in several dimensions at the centre of each of n equal parts, in random order, old spelling",
+   "other_names": [
+    "Latin hypercube",
+    "centred design",
+    "experiment design",
+    "space-filling design"
+   ],
+   "group": "points",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of points"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the points; length a multiple of n"
+    },
+    {
+     "name": "perm",
+     "unit": "1",
+     "meaning": "work space with n places"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the points"
+    }
+   ],
+   "forms": [
+    "latin_hypercube_centred_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 4,
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "perm": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.625,
+      0.875,
+      0.875,
+      0.125,
+      0.125,
+      0.375,
+      0.375,
+      0.625
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "mckay1979"
+  },
+  {
+   "function": "logistic",
+   "summary": "Random value with a bell shape and longer tails than the normal bell",
+   "other_names": [
+    "logistic noise",
+    "sigmoid noise",
+    "logistic growth noise",
+    "heavy bell"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "location",
+     "unit": "any unit",
+     "meaning": "centre"
+    },
+    {
+     "name": "scale",
+     "unit": "same as location",
+     "meaning": "spread, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as location",
+     "meaning": "finite number"
+    }
+   ],
+   "forms": [
+    "logistic_f32"
+   ],
+   "example": {
+    "arguments": {
+     "location": 0.0,
+     "scale": 1.0,
+     "rng": 7
+    },
+    "result": -4.1948150463280145
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "multinomial",
+   "summary": "Random counts in several categories for n trials with chosen chances",
+   "other_names": [
+    "counts per category",
+    "dice counts",
+    "category counts",
+    "split n trials"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "number of trials"
+    },
+    {
+     "name": "weights",
+     "unit": "1",
+     "meaning": "chance weight of each category, 0 or more"
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the counts, one for each category"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds counts that add to n"
+    }
+   ],
+   "forms": [
+    "multinomial_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 10,
+     "weights": [
+      1.0,
+      2.0,
+      3.0
+     ],
+     "out": [
+      0,
+      0,
+      0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      2,
+      2,
+      6
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "multivariate_normal",
+   "summary": "Random point of several linked numbers with chosen means and spread",
+   "other_names": [
+    "correlated noise",
+    "multivariate Gaussian",
+    "joint bell curve",
+    "correlated normal"
+   ],
+   "group": "normal",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "mean",
+     "unit": "any unit",
+     "meaning": "centre of each number"
+    },
+    {
+     "name": "lower",
+     "unit": "unit",
+     "meaning": "factor from cholesky_lower, n times n"
+    },
+    {
+     "name": "out",
+     "unit": "same as mean",
+     "meaning": "space for the point"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as mean",
+     "meaning": "nothing; out holds the point"
+    }
+   ],
+   "forms": [
+    "multivariate_normal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean": [
+      0.0,
+      10.0
+     ],
+     "lower": [
+      2.0,
+      0.0,
+      1.0,
+      1.5
+     ],
+     "out": [
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      -0.7094807499014276,
+      9.707188496790945
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal",
+   "summary": "Random bell-curve number with the mean and spread that you choose",
+   "other_names": [
+    "Gaussian",
+    "bell curve",
+    "NORM.INV",
+    "measurement error"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mean",
+     "unit": "any unit",
+     "meaning": "centre"
+    },
+    {
+     "name": "standard_deviation",
+     "unit": "same as mean",
+     "meaning": "spread, 0 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as mean",
+     "meaning": "finite number"
+    }
+   ],
+   "forms": [
+    "normal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean": 170.0,
+     "standard_deviation": 10.0,
+     "rng": 7
+    },
+    "result": 166.45259625049286
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "normal_between",
+   "summary": "Random bell-curve number with mean and spread, cut to an interval",
+   "other_names": [
+    "clipped bell curve",
+    "bounded Gaussian",
+    "truncated normal",
+    "limited normal"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mean",
+     "unit": "any unit",
+     "meaning": "centre"
+    },
+    {
+     "name": "std_dev",
+     "unit": "same as mean",
+     "meaning": "spread, above 0"
+    },
+    {
+     "name": "lower",
+     "unit": "same as mean",
+     "meaning": "lower end"
+    },
+    {
+     "name": "upper",
+     "unit": "same as mean",
+     "meaning": "upper end"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as mean",
+     "meaning": "number from lower to upper"
+    }
+   ],
+   "forms": [
+    "normal_between_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean": 0.0,
+     "std_dev": 2.0,
+     "lower": -1.0,
+     "upper": 3.0,
+     "rng": 7
+    },
+    "result": 0.559318993565086
+   },
+   "source": "robert1995"
+  },
+  {
+   "function": "normal_tail",
+   "summary": "Random bell-curve number known to lie above a limit, for rare large values",
+   "other_names": [
+    "tail of the bell curve",
+    "rare large values",
+    "exceedance",
+    "tail sample"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "standard deviations",
+     "meaning": "the limit, from 0 to 2^32"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "standard deviations",
+     "meaning": "number at or above a"
+    }
+   ],
+   "forms": [
+    "normal_tail_f32"
+   ],
+   "example": {
+    "arguments": {
+     "a": 3.0,
+     "rng": 7
+    },
+    "result": 3.4146952692501578
+   },
+   "source": "robert1995"
+  },
+  {
+   "function": "normal_truncated",
+   "summary": "Random bell-curve number cut to an interval from lower to upper",
+   "other_names": [
+    "clipped bell curve",
+    "bounded Gaussian",
+    "truncated Gaussian",
+    "limited normal"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "lower",
+     "unit": "standard deviations",
+     "meaning": "lower end, may be minus infinity"
+    },
+    {
+     "name": "upper",
+     "unit": "standard deviations",
+     "meaning": "upper end, may be infinity"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "standard deviations",
+     "meaning": "number from lower to upper"
+    }
+   ],
+   "forms": [
+    "normal_truncated_f32"
+   ],
+   "example": {
+    "arguments": {
+     "lower": -1.0,
+     "upper": 2.0,
+     "rng": 7
+    },
+    "result": -0.3547403749507138
+   },
+   "source": "robert1995"
+  },
+  {
+   "function": "pareto",
+   "summary": "Random size where small sizes are common and huge sizes are rare",
+   "other_names": [
+    "income",
+    "city size",
+    "file size",
+    "power law",
+    "80/20 rule"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "higher makes huge sizes rarer; above 0"
+    },
+    {
+     "name": "scale",
+     "unit": "size unit",
+     "meaning": "smallest possible size, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "same as scale",
+     "meaning": "size at or above scale"
+    }
+   ],
+   "forms": [
+    "pareto_f32"
+   ],
+   "example": {
+    "arguments": {
+     "shape": 2.0,
+     "scale": 1.0,
+     "rng": 7
+    },
+    "result": 1.0075085756999946
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "poisson",
+   "summary": "Random count of events in a fixed time when events come at a steady rate",
+   "other_names": [
+    "event count",
+    "arrivals per hour",
+    "POISSON.DIST",
+    "number of calls"
+   ],
+   "group": "count",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mean",
+     "unit": "1",
+     "meaning": "average number of events, 0 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number, 0 or more"
+    }
+   ],
+   "forms": [
+    "poisson_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean": 4.0,
+     "rng": 7
+    },
+    "result": 4
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "reservoir_offer",
+   "summary": "Fair random sample of a stream of unknown length, one item at a time",
+   "other_names": [
+    "stream sample",
+    "reservoir sampling",
+    "sample of a stream",
+    "keep k items"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "the sample, not empty, changed in place"
+    },
+    {
+     "name": "seen",
+     "unit": "1",
+     "meaning": "one place holding the count of items offered before"
+    },
+    {
+     "name": "item",
+     "unit": "1",
+     "meaning": "the new item"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; items and seen change"
+    }
+   ],
+   "forms": [
+    "reservoir_offer_f32"
+   ],
+   "example": {
+    "arguments": {
+     "items": [
+      0,
+      0,
+      0
+     ],
+     "seen": [
+      0
+     ],
+     "item": 9,
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "show": [
+     "items",
+     "seen"
+    ]
+   },
+   "source": "vitter1985"
+  },
+  {
+   "function": "reservoir_skip_next",
+   "summary": "Number of items to skip and the slot to replace in a stream sample",
+   "other_names": [
+    "skip ahead",
+    "fast stream sample",
+    "reservoir skip",
+    "Algorithm L"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "size of the sample, 1 or more"
+    },
+    {
+     "name": "w",
+     "unit": "1",
+     "meaning": "one place holding the weight, changed in place"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "pair: items to skip, slot to replace"
+    }
+   ],
+   "forms": [
+    "reservoir_skip_next_f32"
+   ],
+   "example": {
+    "arguments": {
+     "k": 3,
+     "w": [
+      0.5
+     ],
+     "rng": 7
+    },
+    "result": [
+     [
+      1,
+      2
+     ],
+     [
+      0.44942745033447695
+     ]
+    ],
+    "show": [
+     "w"
+    ]
+   },
+   "source": "li1994"
+  },
+  {
+   "function": "reservoir_skip_start",
+   "summary": "Start value for a stream sample that skips ahead instead of looking at each item",
+   "other_names": [
+    "skip ahead",
+    "fast stream sample",
+    "reservoir skip",
+    "Algorithm L"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "size of the sample, 1 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "start weight, above 0 and below 1"
+    }
+   ],
+   "forms": [
+    "reservoir_skip_start_f32"
+   ],
+   "example": {
+    "arguments": {
+     "k": 3,
+     "rng": 7
+    },
+    "result": 0.633466299815734
+   },
+   "source": "li1994"
+  },
+  {
+   "function": "shuffle",
+   "summary": "Random new order of a list, as when you shuffle cards",
+   "other_names": [
+    "shuffle cards",
+    "random permutation",
+    "mix a list",
+    "randomize order"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "list of whole numbers, changed in place"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; items are in the new order"
+    }
+   ],
+   "forms": [
+    "shuffle_f32"
+   ],
+   "example": {
+    "arguments": {
+     "items": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      4,
+      5,
+      3,
+      1,
+      2
+     ]
+    ],
+    "show": [
+     "items"
+    ]
+   },
+   "source": "durstenfeld1964"
+  },
+  {
+   "function": "standard_normal",
+   "summary": "Random bell-curve number with centre 0 and spread 1",
+   "other_names": [
+    "bell curve",
+    "Gaussian noise",
+    "NORM.S.INV",
+    "randn"
+   ],
+   "group": "normal",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "finite number, mostly between -3 and 3"
+    }
+   ],
+   "forms": [
+    "standard_normal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rng": 7
+    },
+    "result": -0.3547403749507138
+   },
+   "source": "marsaglia2000b"
+  },
+  {
+   "function": "stratified",
+   "summary": "One random point in each of n equal parts of the range 0 to 1",
+   "other_names": [
+    "spread points evenly over a range",
+    "stratified sampling",
+    "even cover",
+    "one point per part",
+    "jittered sampling"
+   ],
+   "group": "points",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the points; its length is the number of parts"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds one point in each part, in order"
+    }
+   ],
+   "forms": [
+    "stratified_f32"
+   ],
+   "example": {
+    "arguments": {
+     "out": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      0.09745743709781787,
+      0.25419707363203903,
+      0.7251901701517208,
+      0.8957325732570195
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "mckay1979"
+  },
+  {
+   "function": "student_t",
+   "summary": "Random number from the t shape, a bell with heavy tails, for small samples",
+   "other_names": [
+    "t distribution",
+    "small sample",
+    "T.DIST",
+    "Student"
+   ],
+   "group": "statistics",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "degrees_of_freedom",
+     "unit": "1",
+     "meaning": "low value gives heavier tails; above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "finite number"
+    }
+   ],
+   "forms": [
+    "student_t_f32"
+   ],
+   "example": {
+    "arguments": {
+     "degrees_of_freedom": 5.0,
+     "rng": 7
+    },
+    "result": -0.3757701415038669
+   },
+   "source": "definition"
+  },
+  {
+   "function": "uniform_below",
+   "summary": "Random whole number from 0 up to n minus 1, as a die roll or position",
+   "other_names": [
+    "roll a die",
+    "random integer",
+    "RANDBETWEEN",
+    "random index"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "count of values, 1 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "whole number from 0 to n minus 1"
+    }
+   ],
+   "forms": [
+    "uniform_below_f32"
+   ],
+   "example": {
+    "arguments": {
+     "n": 10,
+     "rng": 7
+    },
+    "result": 3
+   },
+   "source": "lemire2019"
+  },
+  {
+   "function": "uniform_fine",
+   "summary": "Random fraction between 0 and 1 that also gives very small values",
+   "other_names": [
+    "random fraction",
+    "uniform random number",
+    "rand",
+    "RAND"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction above 0 and below 1"
+    }
+   ],
+   "forms": [
+    "uniform_fine_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rng": 7
+    },
+    "result": 0.25419707363203903
+   },
+   "source": "definition"
+  },
+  {
+   "function": "uniform_open",
+   "summary": "Random fraction strictly between 0 and 1 from 64 random bits",
+   "other_names": [
+    "random fraction",
+    "uniform random number",
+    "rand",
+    "RAND"
+   ],
+   "group": "basic",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "bits",
+     "unit": "1",
+     "meaning": "64 random bits as a whole number"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "fraction above 0 and below 1"
+    }
+   ],
+   "forms": [
+    "uniform_open_f32"
+   ],
+   "example": {
+    "arguments": {
+     "bits": 4611686018427387904
+    },
+    "result": 0.2500000000000001
+   },
+   "source": "definition"
+  },
+  {
+   "function": "unit_ball",
+   "summary": "Random point inside a ball with radius 1, spread evenly",
+   "other_names": [
+    "point in a ball",
+    "point in a disc",
+    "random point inside",
+    "uniform in ball"
+   ],
+   "group": "direction",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the point; its length is the number of dimensions"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the point"
+    }
+   ],
+   "forms": [
+    "unit_ball_f32"
+   ],
+   "example": {
+    "arguments": {
+     "out": [
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      -0.9427209719730646,
+      0.10971713452803876
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "muller1959"
+  },
+  {
+   "function": "unit_sphere",
+   "summary": "Random direction: a point on the surface of a sphere with radius 1",
+   "other_names": [
+    "random direction",
+    "point on a sphere",
+    "unit vector",
+    "uniform on sphere"
+   ],
+   "group": "direction",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "space for the point; its length is the number of dimensions"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; out holds the point"
+    }
+   ],
+   "forms": [
+    "unit_sphere_f32"
+   ],
+   "example": {
+    "arguments": {
+     "out": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      -0.11342862529019315,
+      0.013201216595667507,
+      0.9934584414283122
+     ]
+    ],
+    "show": [
+     "out"
+    ]
+   },
+   "source": "muller1959"
+  },
+  {
+   "function": "von_mises",
+   "summary": "Random direction on a circle as an angle in radians, near a chosen angle",
+   "other_names": [
+    "circular normal",
+    "wind direction",
+    "angle noise",
+    "directional data"
+   ],
+   "group": "direction",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "location",
+     "unit": "radians",
+     "meaning": "most likely angle"
+    },
+    {
+     "name": "concentration",
+     "unit": "1",
+     "meaning": "how strongly angles cluster, 0 to 1e15"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "radians",
+     "meaning": "angle in (-pi, pi]"
+    }
+   ],
+   "forms": [
+    "von_mises_f32"
+   ],
+   "example": {
+    "arguments": {
+     "location": 0.0,
+     "concentration": 4.0,
+     "rng": 7
+    },
+    "result": -0.1794800819431245
+   },
+   "source": "best1979"
+  },
+  {
+   "function": "weibull",
+   "summary": "Random lifetime of a part that fails early or wears out",
+   "other_names": [
+    "failure time",
+    "lifetime",
+    "time to failure",
+    "WEIBULL.DIST"
+   ],
+   "group": "lifetime",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "shape",
+     "unit": "1",
+     "meaning": "below 1 early failures, above 1 wear out; above 0"
+    },
+    {
+     "name": "scale",
+     "unit": "time unit",
+     "meaning": "typical lifetime, above 0"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "time unit",
+     "meaning": "lifetime above 0"
+    }
+   ],
+   "forms": [
+    "weibull_f32"
+   ],
+   "example": {
+    "arguments": {
+     "shape": 1.5,
+     "scale": 100.0,
+     "rng": 7
+    },
+    "result": 6.0716693662902355
+   },
+   "source": "devroye1986"
+  },
+  {
+   "function": "weighted_reservoir_offer",
+   "summary": "Random sample of a stream where some items count more than others",
+   "other_names": [
+    "weighted stream sample",
+    "weighted reservoir",
+    "importance sample",
+    "keep heavy items"
+   ],
+   "group": "choice",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "items",
+     "unit": "1",
+     "meaning": "the sample, not empty, changed in place"
+    },
+    {
+     "name": "keys",
+     "unit": "1",
+     "meaning": "keys, same length as items"
+    },
+    {
+     "name": "len",
+     "unit": "1",
+     "meaning": "one place holding the places in use"
+    },
+    {
+     "name": "item",
+     "unit": "1",
+     "meaning": "the new item"
+    },
+    {
+     "name": "weight",
+     "unit": "1",
+     "meaning": "how much the item counts, 0 or more"
+    },
+    {
+     "name": "rng",
+     "unit": "1",
+     "meaning": "Source of random 64-bit words; the example gives a number, the seed of a test stream"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "nothing; the lists and len change"
+    }
+   ],
+   "forms": [
+    "weighted_reservoir_offer_f32"
+   ],
+   "example": {
+    "arguments": {
+     "items": [
+      0,
+      0,
+      0
+     ],
+     "keys": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "len": [
+      0
+     ],
+     "item": 9,
+     "weight": 2.0,
+     "rng": 7
+    },
+    "result": [
+     null,
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      -0.6848227161810655,
+      0.0,
+      0.0
+     ],
+     [
+      1
+     ]
+    ],
+    "show": [
+     "items",
+     "keys",
+     "len"
+    ]
+   },
+   "source": "efraimidis2006"
+  }
+ ]
+}
