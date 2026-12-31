@@ -103,6 +103,7 @@ name = "pyrmathsampling-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-sampling",
  "ricemath-sampling-capi",
 ]
