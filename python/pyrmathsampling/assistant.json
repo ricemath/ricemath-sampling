@@ -100,7 +100,19 @@
       0
      ]
     },
-    "result": null,
+    "result": [
+     6,
+     [
+      3,
+      6,
+      6
+     ],
+     [
+      2,
+      1,
+      2
+     ]
+    ],
     "show": [
      "threshold",
      "alias"
@@ -183,7 +195,24 @@
       0
      ]
     },
-    "result": null,
+    "result": [
+     9223372036854775808,
+     [
+      1152921504606846976,
+      3458764513820540928,
+      4611686018427387904
+     ],
+     [
+      3458764513820540928,
+      9223372036854775808,
+      8070450532247928832
+     ],
+     [
+      2,
+      1,
+      1
+     ]
+    ],
     "show": [
      "scaled",
      "threshold",
@@ -249,7 +278,7 @@
      "total": 6,
      "rng": 7
     },
-    "result": null
+    "result": 1
    },
    "source": "walker1977"
   },
@@ -298,7 +327,14 @@
       0
      ]
     },
-    "result": null,
+    "result": [
+     0,
+     [
+      1152921504606846976,
+      3458764513820540928,
+      4611686018427387904
+     ]
+    ],
     "show": [
      "scaled"
     ]
@@ -342,7 +378,7 @@
      "p": 0.25,
      "rng": 7
     },
-    "result": null
+    "result": 0
    },
    "source": "devroye1986"
   },
@@ -389,7 +425,7 @@
      "denominator": 7,
      "rng": 7
     },
-    "result": null
+    "result": 1
    },
    "source": "devroye1986"
   },
@@ -436,7 +472,7 @@
      "b": 5.0,
      "rng": 7
     },
-    "result": null
+    "result": 0.2627549639484272
    },
    "source": "derivation"
   },
@@ -483,7 +519,7 @@
      "p": 0.3,
      "rng": 7
     },
-    "result": null
+    "result": 6
    },
    "source": "derivation"
   },
@@ -530,7 +566,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": null
+    "result": -21.41989975944726
    },
    "source": "devroye1986"
   },
@@ -571,7 +607,7 @@
      "degrees_of_freedom": 3.0,
      "rng": 7
     },
-    "result": null
+    "result": 1.6478389280686871
    },
    "source": "derivation"
   },
@@ -628,7 +664,15 @@
       0.0
      ]
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      2.0,
+      0.0,
+      1.0,
+      1.4142135623730951
+     ]
+    ],
     "show": [
      "lower"
     ]
@@ -683,7 +727,15 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0,
+      6,
+      11,
+      17
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -741,7 +793,14 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.09214311224156875,
+      0.22443778279285675,
+      0.6834191049655745
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -785,7 +844,7 @@
      "rate": 0.5,
      "rng": 7
     },
-    "result": null
+    "result": 0.02992210665404871
    },
    "source": "devroye1986"
   },
@@ -832,7 +891,7 @@
      "d2": 8.0,
      "rng": 7
     },
-    "result": null
+    "result": 0.9430186067616151
    },
    "source": "definition"
   },
@@ -879,7 +938,7 @@
      "scale": 2.0,
      "rng": 7
     },
-    "result": null
+    "result": 3.3706532913390297
    },
    "source": "marsaglia2000"
   },
@@ -920,7 +979,7 @@
      "p": 0.2,
      "rng": 7
     },
-    "result": null
+    "result": 6
    },
    "source": "devroye1986"
   },
@@ -967,7 +1026,7 @@
      "scale": 2.0,
      "rng": 7
     },
-    "result": null
+    "result": 7.125181073399551
    },
    "source": "devroye1986"
   },
@@ -1020,7 +1079,7 @@
      "draws": 5,
      "rng": 7
     },
-    "result": null
+    "result": 1
    },
    "source": "derivation"
   },
@@ -1076,7 +1135,13 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.19491487419563575,
+      0.5083941472640781
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1140,7 +1205,15 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.5083941472640781,
+      0.22622094750573424,
+      0.4503803403034417,
+      0.6247157611413716
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1204,7 +1277,15 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.75,
+      0.75,
+      0.25,
+      0.25
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1268,7 +1349,15 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.75,
+      0.75,
+      0.25,
+      0.25
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1318,7 +1407,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": null
+    "result": -4.1948150463280145
    },
    "source": "devroye1986"
   },
@@ -1379,7 +1468,14 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      2,
+      2,
+      6
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1446,7 +1542,13 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      -0.7094807499014276,
+      9.707188496790945
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -1496,7 +1598,7 @@
      "standard_deviation": 10.0,
      "rng": 7
     },
-    "result": null
+    "result": 166.45259625049286
    },
    "source": "derivation"
   },
@@ -1555,7 +1657,7 @@
      "upper": 3.0,
      "rng": 7
     },
-    "result": null
+    "result": 0.559318993565086
    },
    "source": "robert1995"
   },
@@ -1596,7 +1698,7 @@
      "a": 3.0,
      "rng": 7
     },
-    "result": null
+    "result": 3.4146952692501578
    },
    "source": "robert1995"
   },
@@ -1643,7 +1745,7 @@
      "upper": 2.0,
      "rng": 7
     },
-    "result": null
+    "result": -0.3547403749507138
    },
    "source": "robert1995"
   },
@@ -1690,7 +1792,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": null
+    "result": 1.0075085756999946
    },
    "source": "devroye1986"
   },
@@ -1731,7 +1833,7 @@
      "mean": 4.0,
      "rng": 7
     },
-    "result": null
+    "result": 4
    },
    "source": "derivation"
   },
@@ -1790,7 +1892,17 @@
      "item": 9,
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      1
+     ]
+    ],
     "show": [
      "items",
      "seen"
@@ -1843,7 +1955,15 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     [
+      1,
+      2
+     ],
+     [
+      0.44942745033447695
+     ]
+    ],
     "show": [
      "w"
     ]
@@ -1887,7 +2007,7 @@
      "k": 3,
      "rng": 7
     },
-    "result": null
+    "result": 0.633466299815734
    },
    "source": "li1994"
   },
@@ -1934,7 +2054,16 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      4,
+      5,
+      3,
+      1,
+      2
+     ]
+    ],
     "show": [
      "items"
     ]
@@ -1972,7 +2101,7 @@
     "arguments": {
      "rng": 7
     },
-    "result": null
+    "result": -0.3547403749507138
    },
    "source": "marsaglia2000b"
   },
@@ -2017,7 +2146,14 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      0.12994324946375715,
+      0.33892943150938537,
+      0.9669202268689611
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -2061,7 +2197,7 @@
      "degrees_of_freedom": 5.0,
      "rng": 7
     },
-    "result": null
+    "result": -0.3757701415038669
    },
    "source": "definition"
   },
@@ -2102,7 +2238,7 @@
      "n": 10,
      "rng": 7
     },
-    "result": null
+    "result": 3
    },
    "source": "lemire2019"
   },
@@ -2137,7 +2273,7 @@
     "arguments": {
      "rng": 7
     },
-    "result": null
+    "result": 0.25419707363203903
    },
    "source": "definition"
   },
@@ -2172,7 +2308,7 @@
     "arguments": {
      "bits": 4611686018427387904
     },
-    "result": null
+    "result": 0.2500000000000001
    },
    "source": "definition"
   },
@@ -2216,7 +2352,13 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      -0.9427209719730646,
+      0.10971713452803876
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -2264,7 +2406,14 @@
      ],
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      -0.11342862529019315,
+      0.013201216595667507,
+      0.9934584414283122
+     ]
+    ],
     "show": [
      "out"
     ]
@@ -2314,7 +2463,7 @@
      "concentration": 4.0,
      "rng": 7
     },
-    "result": null
+    "result": -0.1794800819431245
    },
    "source": "best1979"
   },
@@ -2361,7 +2510,7 @@
      "scale": 100.0,
      "rng": 7
     },
-    "result": null
+    "result": 6.0716693662902355
    },
    "source": "devroye1986"
   },
@@ -2436,7 +2585,22 @@
      "weight": 2.0,
      "rng": 7
     },
-    "result": null,
+    "result": [
+     null,
+     [
+      9,
+      0,
+      0
+     ],
+     [
+      -0.6848227161810655,
+      0.0,
+      0.0
+     ],
+     [
+      1
+     ]
+    ],
     "show": [
      "items",
      "keys",
