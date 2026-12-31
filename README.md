@@ -43,6 +43,8 @@ ricemath-sampling = { version = "0.1", default-features = false }
 - **Platforms:** the crate is pure Rust, so it builds on any platform that Rust supports. It is built for Linux, Windows, WebAssembly (`wasm32-unknown-unknown`) and bare-metal ARM (`thumbv7em-none-eabihf`).
 - **Import:** the functions are at the crate root.
 
+See [worked examples](https://github.com/ricemath/ricemath-sampling/blob/main/docs/pages/examples.md) for repeatable sampling tasks.
+
 ```rust
 use ricemath_sampling::{RandomSource, normal};
 ```
