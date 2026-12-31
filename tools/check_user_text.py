@@ -10,6 +10,7 @@ names there.
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +115,13 @@ def self_test() -> None:
     if failed:
         message = f"check_user_text self-test failed: {failed}"
         raise SystemExit(message)
+    with tempfile.TemporaryDirectory(prefix="check-user-text-", dir=ROOT) as folder:
+        page = Path(folder) / "README.md"
+        page.write_text("The package is not on NuGet yet.\n", encoding="utf-8")
+        found = problems(page)
+        expected = "README.md:1: a package is described as absent from its registry"
+        if len(found) != 1 or expected not in found[0]:
+            raise SystemExit("check_user_text self-test did not name the page")
     print(f"check_user_text self-test: {len(cases)} cases passed")
 
 
