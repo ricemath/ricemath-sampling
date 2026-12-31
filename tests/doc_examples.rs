@@ -741,8 +741,30 @@ fn print_readme_example_outputs() {
     }
 }
 
+struct WorkedFour;
+impl RandomSource for WorkedFour {
+    fn next_u64(&mut self) -> u64 {
+        3 << 62
+    }
+}
+
+struct WorkedZero;
+impl RandomSource for WorkedZero {
+    fn next_u64(&mut self) -> u64 {
+        0
+    }
+}
+
+struct WorkedWords(u8);
+impl RandomSource for WorkedWords {
+    fn next_u64(&mut self) -> u64 {
+        self.0 += 1;
+        3 << 62
+    }
+}
+
 #[test]
-fn worked_examples_rust_blocks_match_and_run() {
+fn worked_examples_rust_blocks_match_runnable_copy() {
     let page = include_str!("../docs/pages/examples.md");
     let compact = |s: &str| s.chars().filter(|c| !c.is_whitespace()).collect::<String>();
     let tested = compact(
@@ -792,39 +814,22 @@ println!("job={job}");
             "Rust block lacks runnable test"
         );
     }
+}
 
-    use ricemath_sampling::{
-        RandomSource, alias_build, alias_sample, bernoulli_ratio, uniform_below,
-    };
-    struct Four;
-    impl RandomSource for Four {
-        fn next_u64(&mut self) -> u64 {
-            3 << 62
-        }
-    }
-    struct Zero;
-    impl RandomSource for Zero {
-        fn next_u64(&mut self) -> u64 {
-            0
-        }
-    }
-    struct Words(u8);
-    impl RandomSource for Words {
-        fn next_u64(&mut self) -> u64 {
-            self.0 += 1;
-            3 << 62
-        }
-    }
-    let face = uniform_below(6, &mut Four).unwrap();
-    let failed = bernoulli_ratio(1, 4, &mut Zero).unwrap();
+#[test]
+fn worked_examples_rust_values_match_printed_results() {
+    use ricemath_sampling::{alias_build, alias_sample, bernoulli_ratio, uniform_below};
+
+    let face = uniform_below(6, &mut WorkedFour).unwrap();
+    let event = bernoulli_ratio(1, 4, &mut WorkedZero).unwrap();
     let weights = [1_u64, 3, 6];
     let mut threshold = [0_u64; 3];
     let mut alias = [0_u32; 3];
     let mut work = [0_u32; 3];
     let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
-    let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
+    let job = alias_sample(&threshold, &alias, total, &mut WorkedWords(0)).unwrap();
     assert_eq!(
-        format!("face={face}\nevent={failed}\njob={job}"),
+        format!("face={face}\nevent={event}\njob={job}"),
         "face=4\nevent=true\njob=2"
     );
 }
