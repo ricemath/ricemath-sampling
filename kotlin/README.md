@@ -10,7 +10,7 @@ The package runs on the desktop and server JVM, Java 22 or later. It does not ru
 
 ## Install
 
-The package is not on a package index. Build it from the source folder of this repository. You need Java 22 or later, `kotlinc` and `cargo`.
+Build it from the source folder of this repository. You need Java 22 or later, `kotlinc` and `cargo`.
 
 1. Build the C library: `cargo build --release -p ricemath-sampling-capi`.
 2. Compile the Java classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/sampling/*.java`.

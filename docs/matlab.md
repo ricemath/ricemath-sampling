@@ -6,7 +6,7 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The package `ricemath.sampling` is not published and is not in a package registry. Build it from a checkout of the repository. It calls the C library through one MEX gateway (a compiled file that MATLAB and Octave can call). The MEX is for one host: build it again for another platform, processor type or Octave version.
+Build `ricemath.sampling` from a checkout of the repository. It calls the C library through one MEX gateway (a compiled file that MATLAB and Octave can call). The MEX is for one host: build it again for another platform, processor type or Octave version.
 
 Supported: Octave 8 or newer (tested on Linux), and MATLAB with a C compiler set up for `mex` (the build uses `-R2018a`). Do the MATLAB build by hand on your computer.
 
@@ -1114,7 +1114,7 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-No version of the MATLAB and Octave package is released. It is only in this repository. These releases of the library change nothing for a MATLAB or Octave user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io.
+These releases of the library change nothing for a MATLAB or Octave user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io.
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 

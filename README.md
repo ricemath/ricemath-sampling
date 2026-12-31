@@ -10,7 +10,7 @@ The crate makes random samples from the normal (Gaussian), exponential, gamma, b
 
 You give the random bits. The crate has no random number generator of its own.
 
-**Ada:** the native Ada 2022 port is in `ada/`. The package is not in the Alire index yet. For the steps that work today, see [docs/ada.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/ada.md).
+**Ada:** the native Ada 2022 port is in `ada/`. For installation steps, see [docs/ada.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/ada.md).
 
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform: the 64-bit words of your source fix each sample.

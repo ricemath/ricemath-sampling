@@ -8,7 +8,7 @@ This page is for people who write Visual Basic (VB.NET) with .NET 10 or newer. Y
 
 ## Install
 
-The package is not on a package index. Build it from the source in a copy of this repository:
+Build it from the source in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-sampling-capi`. The library is in `target/release/`.
 2. In your Visual Basic project, add a project reference to the assembly project. In the project file, write `<ProjectReference Include="<path of the copy>/csharp/src/RiceMath.Sampling.csproj" />`.
