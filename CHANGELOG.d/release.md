@@ -1,0 +1,1 @@
+- Install instructions for published packages now lead with registry commands and include source build steps as a fallback; user pages no longer depend on mutable publication status text.
