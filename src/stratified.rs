@@ -393,3 +393,8 @@ pub fn jittered_grid<T: Float, R: RandomSource>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/stratified.rs"]
+mod forms;
+pub use forms::*;

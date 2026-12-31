@@ -334,6 +334,11 @@ pub fn shuffle<V, R: RandomSource>(items: &mut [V], rng: &mut R) -> Result<(), E
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/uniform.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Error, RandomSource, exact_from_u64, shuffle, uniform_below, uniform_fine};

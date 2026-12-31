@@ -437,3 +437,8 @@ pub fn pareto<T: Float, R: RandomSource>(shape: T, scale: T, rng: &mut R) -> Res
     let (upper, p) = tail::<T, _>(rng);
     finite(scale * (energy(upper, p) / shape).exp())
 }
+
+#[rustfmt::skip]
+#[path = "generated/inversion.rs"]
+mod forms;
+pub use forms::*;

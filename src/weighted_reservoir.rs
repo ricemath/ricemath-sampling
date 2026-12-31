@@ -125,3 +125,8 @@ pub fn weighted_reservoir_offer<T: Float, R: RandomSource>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/weighted_reservoir.rs"]
+mod forms;
+pub use forms::*;
