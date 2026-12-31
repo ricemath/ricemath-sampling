@@ -593,16 +593,126 @@ def ratio_form(f: Function, formula: str) -> str:
     )
 
 
+def call_args(f: Function, args: list[str], form: str, big: str) -> str:
+    """Return arguments for a generated form test."""
+    out = []
+    for p, arg in zip(f.params, args, strict=True):
+        values = (
+            [number(x) or Fraction(0) for x in items_of(arg)]
+            if p.kind in ("real", "list")
+            else []
+        )
+        pair = p.kind == "list" and any(v.denominator > 1 for v in values)
+        texts = {
+            "f64": [literal(v) for v in values],
+            "wide": [f"f64::from(number::rounded({literal(v)}))" for v in values],
+            "f32": [f"number::rounded({literal(v)})" for v in values],
+            "ratio": [exact_literal(v, pair=pair) for v in values],
+        }[form]
+        if big == p.name and texts:
+            texts[0] = texts[0] if pair else BIG
+        if p.kind == "out":
+            out.append(f"&mut {p.name}_{'f32' if form == 'f32' else 'f64'}")
+        elif p.kind == "list":
+            out.append(f"&[{', '.join(texts)}]")
+        else:
+            whole = p.kind == "whole" and arg.isdecimal()
+            out.append(texts[0] if texts else f"{int(arg):_}" if whole else arg)
+    if any(
+        p.kind == "list" or (p.kind == "out" and form == "f32") for p in f.params
+    ) and form in ("f32", "ratio"):
+        out.append("&mut [0.0; 64]")
+    return ", ".join(out)
+
+
+def f32_test(f: Function, args: list[str]) -> list[str]:
+    """Return generated assertions for an f32 form."""
+    plain = f"super::super::{f.name}({call_args(f, args, 'wide', '')})"
+    lines = [f"        let single = {f.name}_f32({call_args(f, args, 'f32', '')});"]
+    result, _ = single_result(
+        f, fallible=any(p.kind in ("list", "out") for p in f.params)
+    )
+    if "f32" not in result:
+        wrap = (
+            plain
+            if f.result.startswith("Result") or not result.startswith("Result")
+            else f"Ok({plain})"
+        )
+        lines.append(f"        assert_eq!(single, {wrap});")
+    elif result == "Option<f32>":
+        lines.append(f"        assert_eq!(single, {plain}.map(number::rounded));")
+    elif "(" in result or "Option" in result:
+        lines.append(
+            "        assert!(single.is_ok());"
+            if result.startswith("Result")
+            else "        let _ = single;"
+        )
+    else:
+        plain = f"{plain}.unwrap()" if f.result.startswith("Result") else plain
+        single = "single.unwrap()" if result.startswith("Result") else "single"
+        lines.append(
+            f"        assert_eq!({single}.to_bits(), number::rounded({plain}).to_bits());"
+        )
+    outs = [p.name for p in f.params if p.kind == "out"]
+    return lines + [
+        f"        assert_eq!({p}_f32, {p}_f64.map(number::rounded));" for p in outs
+    ]
+
+
+def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
+    """Return generated assertions for a ratio form."""
+    call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
+    plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
+    checked = f.result.startswith("Result")
+    if formula:
+        plain += ".unwrap()" * checked
+        return [f"        number::agrees({call}, {plain});"]
+    first = f.reals()[0].name
+    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    big = call_args(f, args, "ratio", first)
+    if BIG not in big:
+        return lines
+    return [
+        *lines,
+        f"        let big = {f.name}_ratio({big});",
+        f'        assert_eq!(big.err(), Some(number::refused("{first}")));',
+    ]
+
+
+def tests_of(f: Function, row: dict[str, str]) -> str:
+    """Return the generated tests for a function's forms."""
+    args = example_of(f, row["example"])
+    if args is None:
+        message = f"gen_number_forms: {f.name}: invalid example: {row['example']}"
+        raise SystemExit(message)
+    lines = []
+    for p, arg in zip(f.params, args, strict=True):
+        if p.kind == "out":
+            size = arg.rsplit(";", 1)[-1].strip(" ]")
+            line = (
+                f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
+                f"([0.0; {size}], [0.0; {size}]);"
+            )
+            lines.append(line)
+    if row["f32"] == "rounded":
+        lines += f32_test(f, args)
+    if row["ratio"] != "-":
+        lines += ratio_test(f, args, row["formula"])
+    return "\n".join(["    #[test]", f"    fn {f.name}_forms() {{", *lines, "    }\n"])
+
+
 def render(
     module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
 ) -> str:
     """Render the generated Rust module for a list of functions."""
-    forms = []
+    forms, tests = [], []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
             forms.append(f32_form(f))
         if row["ratio"] != "-":
             forms.append(ratio_form(f, row["formula"]))
+        if (row["f32"] == "rounded" or row["ratio"] != "-") and row["example"] != "?":
+            tests.append(tests_of(f, row))
     if not forms:
         return ""
     code = "\n".join(forms)
@@ -624,7 +734,10 @@ def render(
             )
     if names:
         head += f"use crate::{{{', '.join(sorted(names))}}};\n\n"
-    return head + code
+    test = (
+        "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+    )
+    return head + code + test
 
 
 if __name__ == "__main__":
