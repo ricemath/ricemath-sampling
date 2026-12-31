@@ -8,13 +8,11 @@ This page is for people who write C#, F# or Visual Basic. You need no knowledge 
 
 ## Install
 
-When the package is on NuGet, this command installs it:
-
 ```sh
 dotnet add package RiceMath.Sampling
 ```
 
-The package is not on NuGet yet. Until then, build it from the source in a copy of this repository:
+If the registry does not have this version, build it from the source in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-sampling-capi`. The library is in `target/release/`.
 2. Build the project file: `dotnet build csharp/src/RiceMath.Sampling.csproj`.

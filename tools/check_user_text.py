@@ -24,6 +24,10 @@ WORK_NOTES: dict[str, str] = {
 PLAN_ROW = re.compile(r"plan rows?\b")
 TASK_NAME = re.compile(r"SAMPLING-(?:[A-Z0-9]+-){2,}[A-Z0-9]+")
 TASK_BEFORE = re.compile(r"\b(?:Row|task) SAMPLING-[A-Z0-9-]*")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 CODE_FENCE = re.compile(r"^\s*(```|~~~)")
 DOC_COMMENT = re.compile(r"^\s*(//[/!]|#\s)")
 SPEC_FIELDS = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):")
@@ -79,6 +83,8 @@ def line_problems(text: str) -> list[str]:
         kinds.append("a task name is internal work-plan text")
     if TASK_BEFORE.search(text):
         kinds.append("'Row' or 'task' before a task name is internal work-plan text")
+    if REGISTRY_ABSENCE.search(text):
+        kinds.append("a package is described as absent from its registry")
     return kinds
 
 
@@ -101,6 +107,7 @@ def self_test() -> None:
         ("see SAMPLING-ALIAS-FROM-FLOAT-WEIGHTS here", True),
         ("the COBOL name RM-ADD-OK is real", False),
         ("the source is not read", False),
+        ("The package is not on NuGet yet", True),
     ]
     failed = [text for text, expect in cases if bool(line_problems(text)) != expect]
     if failed:
