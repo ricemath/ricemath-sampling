@@ -1,0 +1,2 @@
+- Python: platform availability text no longer depends on mutable registry publication status.
+- User install pages lead with the registry command and include source build steps as a fallback.

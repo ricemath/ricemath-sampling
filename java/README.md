@@ -8,14 +8,7 @@ This page is for people who write Java. You need no knowledge of Rust or C. The 
 
 ## Install
 
-Until then, build it from the source (Java 22 or later). The package is not on Maven Central yet. In a copy of this repository:
-
-1. Build the C library: `cargo build --release -p ricemath-sampling-capi`.
-2. Compile the classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/sampling/*.java`.
-3. Make the jar: `jar --create --file ricemath-sampling.jar -C classes .`.
-4. Put the jar on your class path, and set the system property `ricemath.sampling.lib` to the C library file, for example `-Dricemath.sampling.lib=<path of the copy>/target/release/libricemath_sampling_capi.so`.
-
-When the package is on Maven Central, this command installs it:
+Install with Maven:
 
 ```xml
 <dependency>
@@ -30,6 +23,13 @@ For Gradle:
 ```groovy
 implementation 'com.ricemath:ricemath-sampling:0.1.2'
 ```
+
+If the registry does not have this version, build it from the source (Java 22 or later). In a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-sampling-capi`.
+2. Compile the classes: `javac --release 22 -d classes java/src/main/java/com/ricemath/sampling/*.java`.
+3. Make the jar: `jar --create --file ricemath-sampling.jar -C classes .`.
+4. Put the jar on your class path, and set the system property `ricemath.sampling.lib` to the C library file, for example `-Dricemath.sampling.lib=<path of the copy>/target/release/libricemath_sampling_capi.so`.
 
 The jar includes the C library for Linux x86_64 and aarch64 (glibc), macOS x86_64
 and aarch64, and Windows x86_64. No separate C library installation is needed on

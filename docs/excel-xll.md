@@ -2,8 +2,8 @@
 
 ## Install
 
-The native add-in supports **64-bit Excel for Windows only**. It is not signed
-and not published. The add-in is never code-signed. There is no
+The native add-in supports **64-bit Excel for Windows only**. The add-in is never
+code-signed. There is no
 signing step or certificate placeholder in the build.
 
 ### Build

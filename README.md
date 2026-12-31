@@ -10,7 +10,7 @@ The crate makes random samples from the normal (Gaussian), exponential, gamma, b
 
 You give the random bits. The crate has no random number generator of its own.
 
-**Ada:** the native Ada 2022 port is in `ada/`. The package is not in the Alire index yet. For the steps that work today, see [docs/ada.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/ada.md).
+**Ada:** the native Ada 2022 port is in `ada/`. For installation steps, see [docs/ada.md](https://github.com/ricemath/ricemath-sampling/blob/main/docs/ada.md).
 
 - It works with `f32` and `f64`.
 - It gives the same bits on every platform: the 64-bit words of your source fix each sample.
@@ -1276,11 +1276,11 @@ The newest release is first. The full list is in [CHANGELOG.md](https://github.c
 
 ### Rust 0.1.1 (2026-12-09)
 
-- Update of the crate `ricemath-sampling` on crates.io. The functions of 0.1.0 stay the same.
+- Version 0.1.1 of the crate `ricemath-sampling`; its functions stay the same as 0.1.0.
 
 ### Rust 0.1.0 (2026-12-08)
 
-First release of the crate `ricemath-sampling` on crates.io.
+Version 0.1.0 of the crate `ricemath-sampling`, with all samplers described in this page.
 
 - Exact uniform numbers and permutations: `uniform_open`, `uniform_fine`, `uniform_below`, `shuffle`.
 - Waiting times, lifetimes and heavy tails, with exact far tails: `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`.
