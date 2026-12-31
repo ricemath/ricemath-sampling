@@ -93,7 +93,8 @@ def spellings(name: str) -> set[str]:
             if name.endswith(ending):
                 name, again = name.removesuffix(ending), True
                 out = {word + rest for word in words for rest in out}
-    return {plain(name) + rest for rest in out}
+    base = plain(name)
+    return {x + rest for x in {base, base.replace("centred", "centered")} for rest in out}
 
 
 def names(root: Path, language: str) -> set[str]:

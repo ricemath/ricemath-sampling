@@ -3,40 +3,31 @@ alias_build_float_f32: ada cobol excel excel-xll go matlab r wasm
 alias_weights_from_float_f32: ada cobol excel excel-xll go matlab r wasm
 bernoulli_f32: ada excel excel-xll matlab r wasm
 beta_f32: ada excel excel-xll matlab r wasm
-binomial: cobol
 binomial_f32: ada cobol excel excel-xll go matlab r wasm
 cauchy_f32: ada excel excel-xll matlab r wasm
 chi_squared_f32: ada excel excel-xll matlab r wasm
 cholesky_lower_f32: ada cobol excel excel-xll go matlab r wasm
 dirichlet_f32: ada cobol excel excel-xll go matlab r wasm
 exponential_f32: ada excel excel-xll matlab r wasm
-fisher_f: cobol
 fisher_f_f32: ada cobol excel excel-xll go matlab r wasm
 gamma_f32: ada excel excel-xll matlab r wasm
 geometric_f32: ada excel excel-xll matlab r wasm
 gumbel_f32: ada excel excel-xll matlab r wasm
-hypergeometric: cobol
 jittered_grid_f32: ada cobol excel excel-xll go matlab r wasm
 latin_hypercube_centered_f32: ada cobol excel excel-xll go matlab r wasm
-latin_hypercube_centred: java r
-latin_hypercube_centred_f32: ada cobol excel excel-xll go java matlab r wasm
+latin_hypercube_centred_f32: ada cobol excel excel-xll go matlab r wasm
 latin_hypercube_f32: ada excel excel-xll matlab r wasm
 logistic_f32: ada excel excel-xll matlab r wasm
 multinomial_f32: ada cobol excel excel-xll go matlab r wasm
 multivariate_normal_f32: ada cobol excel excel-xll go matlab r wasm
-normal_between: cobol
 normal_between_f32: ada cobol excel excel-xll go matlab r wasm
 normal_f32: ada excel excel-xll matlab r wasm
 normal_tail_f32: ada excel excel-xll matlab r wasm
-normal_truncated: cobol
 normal_truncated_f32: ada cobol excel excel-xll go matlab r wasm
 pareto_f32: ada excel excel-xll matlab r wasm
-poisson: cobol
 poisson_f32: ada cobol excel excel-xll go matlab r wasm
 reservoir_skip_next_f32: ada cobol excel excel-xll go matlab r wasm
-reservoir_skip_start: cobol
 reservoir_skip_start_f32: ada cobol excel excel-xll go matlab r wasm
-shuffle_u64: ada excel excel-xll
 standard_normal_f32: ada excel excel-xll matlab r wasm
 stratified_f32: ada excel excel-xll matlab r wasm
 student_t_f32: ada excel excel-xll matlab r wasm
@@ -44,7 +35,6 @@ uniform_fine_f32: ada excel excel-xll matlab r wasm
 uniform_open_f32: ada excel excel-xll matlab r wasm
 unit_ball_f32: ada cobol excel excel-xll go matlab r wasm
 unit_sphere_f32: ada cobol excel excel-xll go matlab r wasm
-version: excel-xll
 von_mises_f32: ada excel excel-xll go matlab r wasm
 weibull_f32: ada excel excel-xll matlab r wasm
 weighted_reservoir_offer_f32: ada excel excel-xll matlab r wasm
