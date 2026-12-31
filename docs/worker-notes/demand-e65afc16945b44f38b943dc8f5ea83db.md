@@ -7,3 +7,5 @@ The Rust test and page checks pass; direct Python execution first failed because
 Next I will build that local target and run the focused Python test, then inspect the diff and record the final checks.
 The Python examples now run locally; the API returns a Python integer for the exact ratio, so the page normalizes it to the Rust boolean text.
 I am running the focused Python check and Rust formatting/test checks, then I will review the final change list.
+Focused checks pass: Rust example tests, Python output test, formatting, clippy, page checks, user-text check, and diff whitespace check.
+The full gate is intentionally left for the factory because this session instruction prohibits running its long command; I am recording the final review now.
