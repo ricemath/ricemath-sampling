@@ -41,8 +41,7 @@
    "other_names": [
     "weighted choice table",
     "loaded die",
-    "Walker alias",
-    "Vose alias"
+    "Walker alias"
    ],
    "group": "choice",
    "whole_task": false,
@@ -101,19 +100,7 @@
       0
      ]
     },
-    "result": [
-     6,
-     [
-      3,
-      6,
-      6
-     ],
-     [
-      2,
-      1,
-      2
-     ]
-    ],
+    "result": null,
     "show": [
      "threshold",
      "alias"
@@ -127,8 +114,7 @@
    "other_names": [
     "weighted choice table",
     "loaded die",
-    "Walker alias",
-    "decimal weights"
+    "Walker alias"
    ],
    "group": "choice",
    "whole_task": false,
@@ -197,24 +183,7 @@
       0
      ]
     },
-    "result": [
-     9223372036854775808,
-     [
-      1152921504606846976,
-      3458764513820540928,
-      4611686018427387904
-     ],
-     [
-      3458764513820540928,
-      9223372036854775808,
-      8070450532247928832
-     ],
-     [
-      2,
-      1,
-      1
-     ]
-    ],
+    "result": null,
     "show": [
      "scaled",
      "threshold",
@@ -229,8 +198,7 @@
    "other_names": [
     "weighted random pick",
     "loaded die",
-    "weighted choice",
-    "lottery draw"
+    "weighted choice"
    ],
    "group": "choice",
    "whole_task": false,
@@ -281,7 +249,7 @@
      "total": 6,
      "rng": 7
     },
-    "result": 1
+    "result": null
    },
    "source": "walker1977"
   },
@@ -291,8 +259,7 @@
    "other_names": [
     "scale weights",
     "integer weights",
-    "convert weights",
-    "normalise weights"
+    "convert weights"
    ],
    "group": "choice",
    "whole_task": false,
@@ -312,7 +279,7 @@
     {
      "name": "result",
      "unit": "1",
-     "meaning": "sum of the whole-number weights"
+     "meaning": "number returned for the scaling; the whole-number weights are in scaled"
     }
    ],
    "forms": [
@@ -331,14 +298,7 @@
       0
      ]
     },
-    "result": [
-     0,
-     [
-      1152921504606846976,
-      3458764513820540928,
-      4611686018427387904
-     ]
-    ],
+    "result": null,
     "show": [
      "scaled"
     ]
@@ -351,8 +311,7 @@
    "other_names": [
     "coin flip",
     "yes or no event",
-    "Bernoulli trial",
-    "biased coin"
+    "Bernoulli trial"
    ],
    "group": "count",
    "whole_task": true,
@@ -383,7 +342,7 @@
      "p": 0.25,
      "rng": 7
     },
-    "result": 0
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -393,8 +352,7 @@
    "other_names": [
     "exact coin flip",
     "3 in 7 chance",
-    "exact odds",
-    "fraction chance"
+    "exact odds"
    ],
    "group": "count",
    "whole_task": true,
@@ -431,7 +389,7 @@
      "denominator": 7,
      "rng": 7
     },
-    "result": 1
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -441,8 +399,7 @@
    "other_names": [
     "unknown rate",
     "click rate",
-    "Bayesian prior",
-    "BETA.DIST"
+    "Bayesian prior"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -479,7 +436,7 @@
      "b": 5.0,
      "rng": 7
     },
-    "result": 0.2627549639484272
+    "result": null
    },
    "source": "derivation"
   },
@@ -489,8 +446,7 @@
    "other_names": [
     "number of heads",
     "count of successes",
-    "BINOM.DIST",
-    "successes in trials"
+    "BINOM.DIST"
    ],
    "group": "count",
    "whole_task": true,
@@ -527,7 +483,7 @@
      "p": 0.3,
      "rng": 7
     },
-    "result": 6
+    "result": null
    },
    "source": "derivation"
   },
@@ -537,8 +493,7 @@
    "other_names": [
     "outlier",
     "wild outliers",
-    "Lorentz",
-    "heavy tail noise"
+    "Lorentz"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -575,7 +530,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": -21.41989975944726
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -585,8 +540,7 @@
    "other_names": [
     "chi square",
     "chi-square test",
-    "CHISQ.DIST",
-    "sum of squares"
+    "CHISQ.DIST"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -617,7 +571,7 @@
      "degrees_of_freedom": 3.0,
      "rng": 7
     },
-    "result": 1.6478389280686871
+    "result": null
    },
    "source": "derivation"
   },
@@ -627,8 +581,7 @@
    "other_names": [
     "Cholesky factor",
     "covariance factor",
-    "matrix square root",
-    "CHOL"
+    "matrix square root"
    ],
    "group": "normal",
    "whole_task": false,
@@ -675,15 +628,7 @@
       0.0
      ]
     },
-    "result": [
-     null,
-     [
-      2.0,
-      0.0,
-      1.0,
-      1.4142135623730951
-     ]
-    ],
+    "result": null,
     "show": [
      "lower"
     ]
@@ -696,8 +641,7 @@
    "other_names": [
     "sample without repeats",
     "random subset",
-    "choose k of n",
-    "lottery numbers"
+    "choose k of n"
    ],
    "group": "choice",
    "whole_task": true,
@@ -739,15 +683,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0,
-      6,
-      11,
-      17
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -760,8 +696,7 @@
    "other_names": [
     "random proportions",
     "random shares",
-    "random split",
-    "random weights"
+    "random split"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -806,14 +741,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.09214311224156875,
-      0.22443778279285675,
-      0.6834191049655745
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -826,9 +754,7 @@
    "other_names": [
     "time until the next phone call",
     "waiting time",
-    "time between events",
-    "interarrival time",
-    "EXPON.DIST"
+    "time between events"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -859,7 +785,7 @@
      "rate": 0.5,
      "rng": 7
     },
-    "result": 0.02992210665404871
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -869,8 +795,7 @@
    "other_names": [
     "F distribution",
     "variance ratio",
-    "F test",
-    "F.DIST"
+    "F test"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -907,7 +832,7 @@
      "d2": 8.0,
      "rng": 7
     },
-    "result": 0.9430186067616151
+    "result": null
    },
    "source": "definition"
   },
@@ -917,8 +842,7 @@
    "other_names": [
     "Erlang",
     "waiting for several events",
-    "GAMMA.DIST",
-    "sum of waits"
+    "GAMMA.DIST"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -955,7 +879,7 @@
      "scale": 2.0,
      "rng": 7
     },
-    "result": 3.3706532913390297
+    "result": null
    },
    "source": "marsaglia2000"
   },
@@ -965,8 +889,7 @@
    "other_names": [
     "tries until success",
     "waiting for a success",
-    "failures before success",
-    "trials to first hit"
+    "failures before success"
    ],
    "group": "count",
    "whole_task": true,
@@ -997,7 +920,7 @@
      "p": 0.2,
      "rng": 7
     },
-    "result": 6
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -1007,8 +930,7 @@
    "other_names": [
     "extreme value",
     "yearly maximum",
-    "flood peak",
-    "maximum of many"
+    "flood peak"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -1045,7 +967,7 @@
      "scale": 2.0,
      "rng": 7
     },
-    "result": 7.125181073399551
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -1055,8 +977,7 @@
    "other_names": [
     "draw without replacement",
     "cards from a deck",
-    "HYPGEOM.DIST",
-    "sampling without replacement"
+    "HYPGEOM.DIST"
    ],
    "group": "count",
    "whole_task": true,
@@ -1099,7 +1020,7 @@
      "draws": 5,
      "rng": 7
     },
-    "result": 1
+    "result": null
    },
    "source": "derivation"
   },
@@ -1109,8 +1030,7 @@
    "other_names": [
     "jittered sampling",
     "grid with noise",
-    "pixel sampling",
-    "cell sampling"
+    "pixel sampling"
    ],
    "group": "points",
    "whole_task": true,
@@ -1149,32 +1069,14 @@
    "example": {
     "arguments": {
      "k": 2,
-     "d": 2,
+     "d": 1,
      "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
       0.0,
       0.0
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.19491487419563575,
-      0.008394147264078111,
-      0.4503803403034417,
-      0.791465146514039,
-      0.7262209475057342,
-      0.12471576114137167,
-      0.7339765021114368,
-      0.6640383695762515
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1187,8 +1089,7 @@
    "other_names": [
     "experiment design",
     "Latin hypercube",
-    "LHS",
-    "space-filling design"
+    "LHS"
    ],
    "group": "points",
    "whole_task": true,
@@ -1226,12 +1127,8 @@
    ],
    "example": {
     "arguments": {
-     "n": 4,
+     "n": 2,
      "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
       0.0,
       0.0,
       0.0,
@@ -1239,25 +1136,11 @@
      ],
      "perm": [
       0,
-      0,
-      0,
       0
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.6457325732570195,
-      0.775889986836253,
-      0.8631104737528671,
-      0.7399685191432729,
-      0.062357880570685836,
-      0.22950489628653312,
-      0.3669882510557184,
-      0.46783293996918596
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1270,8 +1153,7 @@
    "other_names": [
     "Latin hypercube",
     "centred design",
-    "experiment design",
-    "space-filling design"
+    "experiment design"
    ],
    "group": "points",
    "whole_task": true,
@@ -1309,12 +1191,8 @@
    ],
    "example": {
     "arguments": {
-     "n": 4,
+     "n": 2,
      "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
       0.0,
       0.0,
       0.0,
@@ -1322,25 +1200,11 @@
      ],
      "perm": [
       0,
-      0,
-      0,
       0
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.625,
-      0.875,
-      0.875,
-      0.125,
-      0.125,
-      0.375,
-      0.375,
-      0.625
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1353,8 +1217,7 @@
    "other_names": [
     "Latin hypercube",
     "centred design",
-    "experiment design",
-    "space-filling design"
+    "experiment design"
    ],
    "group": "points",
    "whole_task": true,
@@ -1392,12 +1255,8 @@
    ],
    "example": {
     "arguments": {
-     "n": 4,
+     "n": 2,
      "out": [
-      0.0,
-      0.0,
-      0.0,
-      0.0,
       0.0,
       0.0,
       0.0,
@@ -1405,25 +1264,11 @@
      ],
      "perm": [
       0,
-      0,
-      0,
       0
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.625,
-      0.875,
-      0.875,
-      0.125,
-      0.125,
-      0.375,
-      0.375,
-      0.625
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1436,8 +1281,7 @@
    "other_names": [
     "logistic noise",
     "sigmoid noise",
-    "logistic growth noise",
-    "heavy bell"
+    "logistic growth noise"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -1474,7 +1318,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": -4.1948150463280145
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -1484,8 +1328,7 @@
    "other_names": [
     "counts per category",
     "dice counts",
-    "category counts",
-    "split n trials"
+    "category counts"
    ],
    "group": "count",
    "whole_task": true,
@@ -1536,14 +1379,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      2,
-      2,
-      6
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1556,8 +1392,7 @@
    "other_names": [
     "correlated noise",
     "multivariate Gaussian",
-    "joint bell curve",
-    "correlated normal"
+    "joint bell curve"
    ],
    "group": "normal",
    "whole_task": false,
@@ -1611,13 +1446,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      -0.7094807499014276,
-      9.707188496790945
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -1630,8 +1459,7 @@
    "other_names": [
     "Gaussian",
     "bell curve",
-    "NORM.INV",
-    "measurement error"
+    "NORM.INV"
    ],
    "group": "normal",
    "whole_task": true,
@@ -1668,7 +1496,7 @@
      "standard_deviation": 10.0,
      "rng": 7
     },
-    "result": 166.45259625049286
+    "result": null
    },
    "source": "derivation"
   },
@@ -1678,8 +1506,7 @@
    "other_names": [
     "clipped bell curve",
     "bounded Gaussian",
-    "truncated normal",
-    "limited normal"
+    "truncated normal"
    ],
    "group": "normal",
    "whole_task": true,
@@ -1728,7 +1555,7 @@
      "upper": 3.0,
      "rng": 7
     },
-    "result": 0.559318993565086
+    "result": null
    },
    "source": "robert1995"
   },
@@ -1738,8 +1565,7 @@
    "other_names": [
     "tail of the bell curve",
     "rare large values",
-    "exceedance",
-    "tail sample"
+    "exceedance"
    ],
    "group": "normal",
    "whole_task": true,
@@ -1770,7 +1596,7 @@
      "a": 3.0,
      "rng": 7
     },
-    "result": 3.4146952692501578
+    "result": null
    },
    "source": "robert1995"
   },
@@ -1780,8 +1606,7 @@
    "other_names": [
     "clipped bell curve",
     "bounded Gaussian",
-    "truncated Gaussian",
-    "limited normal"
+    "truncated Gaussian"
    ],
    "group": "normal",
    "whole_task": true,
@@ -1818,7 +1643,7 @@
      "upper": 2.0,
      "rng": 7
     },
-    "result": -0.3547403749507138
+    "result": null
    },
    "source": "robert1995"
   },
@@ -1828,9 +1653,7 @@
    "other_names": [
     "income",
     "city size",
-    "file size",
-    "power law",
-    "80/20 rule"
+    "file size"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -1867,7 +1690,7 @@
      "scale": 1.0,
      "rng": 7
     },
-    "result": 1.0075085756999946
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -1877,8 +1700,7 @@
    "other_names": [
     "event count",
     "arrivals per hour",
-    "POISSON.DIST",
-    "number of calls"
+    "POISSON.DIST"
    ],
    "group": "count",
    "whole_task": true,
@@ -1909,7 +1731,7 @@
      "mean": 4.0,
      "rng": 7
     },
-    "result": 4
+    "result": null
    },
    "source": "derivation"
   },
@@ -1919,8 +1741,7 @@
    "other_names": [
     "stream sample",
     "reservoir sampling",
-    "sample of a stream",
-    "keep k items"
+    "sample of a stream"
    ],
    "group": "choice",
    "whole_task": false,
@@ -1969,17 +1790,7 @@
      "item": 9,
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      9,
-      0,
-      0
-     ],
-     [
-      1
-     ]
-    ],
+    "result": null,
     "show": [
      "items",
      "seen"
@@ -1993,8 +1804,7 @@
    "other_names": [
     "skip ahead",
     "fast stream sample",
-    "reservoir skip",
-    "Algorithm L"
+    "reservoir skip"
    ],
    "group": "choice",
    "whole_task": false,
@@ -2033,15 +1843,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     [
-      1,
-      2
-     ],
-     [
-      0.44942745033447695
-     ]
-    ],
+    "result": null,
     "show": [
      "w"
     ]
@@ -2054,8 +1856,7 @@
    "other_names": [
     "skip ahead",
     "fast stream sample",
-    "reservoir skip",
-    "Algorithm L"
+    "reservoir skip"
    ],
    "group": "choice",
    "whole_task": false,
@@ -2086,7 +1887,7 @@
      "k": 3,
      "rng": 7
     },
-    "result": 0.633466299815734
+    "result": null
    },
    "source": "li1994"
   },
@@ -2096,8 +1897,7 @@
    "other_names": [
     "shuffle cards",
     "random permutation",
-    "mix a list",
-    "randomize order"
+    "mix a list"
    ],
    "group": "basic",
    "whole_task": true,
@@ -2134,16 +1934,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      4,
-      5,
-      3,
-      1,
-      2
-     ]
-    ],
+    "result": null,
     "show": [
      "items"
     ]
@@ -2156,8 +1947,7 @@
    "other_names": [
     "bell curve",
     "Gaussian noise",
-    "NORM.S.INV",
-    "randn"
+    "NORM.S.INV"
    ],
    "group": "normal",
    "whole_task": true,
@@ -2182,7 +1972,7 @@
     "arguments": {
      "rng": 7
     },
-    "result": -0.3547403749507138
+    "result": null
    },
    "source": "marsaglia2000b"
   },
@@ -2192,9 +1982,7 @@
    "other_names": [
     "spread points evenly over a range",
     "stratified sampling",
-    "even cover",
-    "one point per part",
-    "jittered sampling"
+    "even cover"
    ],
    "group": "points",
    "whole_task": true,
@@ -2225,20 +2013,11 @@
      "out": [
       0.0,
       0.0,
-      0.0,
       0.0
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      0.09745743709781787,
-      0.25419707363203903,
-      0.7251901701517208,
-      0.8957325732570195
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -2251,8 +2030,7 @@
    "other_names": [
     "t distribution",
     "small sample",
-    "T.DIST",
-    "Student"
+    "T.DIST"
    ],
    "group": "statistics",
    "whole_task": true,
@@ -2283,7 +2061,7 @@
      "degrees_of_freedom": 5.0,
      "rng": 7
     },
-    "result": -0.3757701415038669
+    "result": null
    },
    "source": "definition"
   },
@@ -2293,8 +2071,7 @@
    "other_names": [
     "roll a die",
     "random integer",
-    "RANDBETWEEN",
-    "random index"
+    "RANDBETWEEN"
    ],
    "group": "basic",
    "whole_task": true,
@@ -2325,7 +2102,7 @@
      "n": 10,
      "rng": 7
     },
-    "result": 3
+    "result": null
    },
    "source": "lemire2019"
   },
@@ -2335,8 +2112,7 @@
    "other_names": [
     "random fraction",
     "uniform random number",
-    "rand",
-    "RAND"
+    "rand"
    ],
    "group": "basic",
    "whole_task": true,
@@ -2361,7 +2137,7 @@
     "arguments": {
      "rng": 7
     },
-    "result": 0.25419707363203903
+    "result": null
    },
    "source": "definition"
   },
@@ -2371,8 +2147,7 @@
    "other_names": [
     "random fraction",
     "uniform random number",
-    "rand",
-    "RAND"
+    "rand"
    ],
    "group": "basic",
    "whole_task": true,
@@ -2397,7 +2172,7 @@
     "arguments": {
      "bits": 4611686018427387904
     },
-    "result": 0.2500000000000001
+    "result": null
    },
    "source": "definition"
   },
@@ -2407,8 +2182,7 @@
    "other_names": [
     "point in a ball",
     "point in a disc",
-    "random point inside",
-    "uniform in ball"
+    "random point inside"
    ],
    "group": "direction",
    "whole_task": true,
@@ -2442,13 +2216,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      -0.9427209719730646,
-      0.10971713452803876
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -2461,8 +2229,7 @@
    "other_names": [
     "random direction",
     "point on a sphere",
-    "unit vector",
-    "uniform on sphere"
+    "unit vector"
    ],
    "group": "direction",
    "whole_task": true,
@@ -2497,14 +2264,7 @@
      ],
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      -0.11342862529019315,
-      0.013201216595667507,
-      0.9934584414283122
-     ]
-    ],
+    "result": null,
     "show": [
      "out"
     ]
@@ -2517,8 +2277,7 @@
    "other_names": [
     "circular normal",
     "wind direction",
-    "angle noise",
-    "directional data"
+    "angle noise"
    ],
    "group": "direction",
    "whole_task": true,
@@ -2555,7 +2314,7 @@
      "concentration": 4.0,
      "rng": 7
     },
-    "result": -0.1794800819431245
+    "result": null
    },
    "source": "best1979"
   },
@@ -2565,8 +2324,7 @@
    "other_names": [
     "failure time",
     "lifetime",
-    "time to failure",
-    "WEIBULL.DIST"
+    "time to failure"
    ],
    "group": "lifetime",
    "whole_task": true,
@@ -2603,7 +2361,7 @@
      "scale": 100.0,
      "rng": 7
     },
-    "result": 6.0716693662902355
+    "result": null
    },
    "source": "devroye1986"
   },
@@ -2613,8 +2371,7 @@
    "other_names": [
     "weighted stream sample",
     "weighted reservoir",
-    "importance sample",
-    "keep heavy items"
+    "importance sample"
    ],
    "group": "choice",
    "whole_task": false,
@@ -2679,22 +2436,7 @@
      "weight": 2.0,
      "rng": 7
     },
-    "result": [
-     null,
-     [
-      9,
-      0,
-      0
-     ],
-     [
-      -0.6848227161810655,
-      0.0,
-      0.0
-     ],
-     [
-      1
-     ]
-    ],
+    "result": null,
     "show": [
      "items",
      "keys",

@@ -49,5 +49,8 @@ bindings = "pyo3"
 module-name = "pyrmathsampling._native_pyo3"
 python-source = "."
 # The C library of the ctypes layer; it is not in git, so it is named here.
-include = [{ path = "pyrmathsampling/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathsampling/_lib/*", format = "wheel" },
+    { path = "pyrmathsampling/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathsampling/__pycache__/**"]
