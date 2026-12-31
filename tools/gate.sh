@@ -852,6 +852,10 @@ step "basics of the repository: one check tool"
 python3 -I tools/check_basics.py --self-test
 python3 -I tools/check_basics.py
 
+step "lint script: tests and all languages"
+if [ -f tests/lint_script.sh ]; then sh tests/lint_script.sh; fi
+if [ -f tools/lint.sh ]; then sh tools/lint.sh --all; fi
+
 # A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
 for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
