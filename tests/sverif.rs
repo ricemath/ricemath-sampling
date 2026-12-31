@@ -2613,6 +2613,8 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
         "benches",
         "Cargo.lock",
         "README.md",
+        // The crate manifest patches `ricemath-core` to this checked local copy.
+        "vendor/generated/num-core",
         "tests/common",
         "tests/fixtures",
     ] {
