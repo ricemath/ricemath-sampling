@@ -195,7 +195,10 @@ def example_of(f: Function, text: str) -> list[str] | None:
             return None
         if (
             p.kind in ("same", "whole", "other")
-            and re.fullmatch(r"&?[a-z]\w*", arg)
+            and (
+                re.fullmatch(r"&?[a-z]\w*", arg)
+                or re.fullmatch(r"&mut\s+[a-z]\w*", arg)
+            )
             and arg not in ("true", "false")
         ):
             return None
