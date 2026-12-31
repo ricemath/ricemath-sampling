@@ -1,6 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-stratified	-	native	-	-	-			no real number
-latin_hypercube	-	native	-	-	-			no real number
-latin_hypercube_centered	-	native	-	-	-			no real number
-latin_hypercube_centred	-	native	-	-	-			no real number
-jittered_grid	-	native	-	-	-			no real number

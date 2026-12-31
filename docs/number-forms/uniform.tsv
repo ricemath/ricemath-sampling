@@ -1,5 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-uniform_open	yes	native	-	-	-			no real parameter
-uniform_fine	yes	native	-	-	-			no real parameter
-uniform_below	-	-	-	-	-			no real number
-shuffle	-	-	-	-	-			no real number

@@ -1,5 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-alias_build	-	-	-	-	-			no real number
-alias_sample	-	-	-	-	-			no real number
-alias_weights_from_float	yes	native	-	rounded	yes		&[0.5_f64, 0.25], &mut scaled	uncertain: the result is not a real number
-alias_build_float	yes	native	-	rounded	yes		&[1.0_f64], &mut scaled, &mut threshold, &mut alias, &mut work	uncertain: the result is not a real number

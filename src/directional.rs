@@ -162,8 +162,3 @@ pub fn von_mises<T: Float, R: RandomSource>(
     };
     Ok(wrap(location + x))
 }
-
-#[rustfmt::skip]
-#[path = "generated/directional.rs"]
-mod forms;
-pub use forms::*;

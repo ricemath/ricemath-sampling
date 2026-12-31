@@ -1,2 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-von_mises	yes	native	-	rounded	yes		0.0_f64, 2.0, &mut rng	?

@@ -1,7 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gamma	yes	native	-	rounded	yes		?	?
-beta	yes	native	-	rounded	yes		?	?
-chi_squared	yes	native	-	rounded	yes		?	?
-student_t	yes	native	-	rounded	yes		?	?
-dirichlet	yes	native	-	rounded	yes		?	?
-fisher_f	yes	native	-	rounded	yes		?	?

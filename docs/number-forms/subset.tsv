@@ -1,5 +1,0 @@
-function	f64	f32	uncertain	ratio	integer	formula	example	reason
-choose_sorted	-	-	-	-	-			no real number
-reservoir_offer	-	-	-	-	-			no real number
-reservoir_skip_start	yes	native	-	-	-			no real parameter
-reservoir_skip_next	yes	native	-	-	-			?

@@ -277,8 +277,3 @@ pub fn reservoir_skip_next<T: Float, R: RandomSource>(
     *w = *w * (uniform_fine::<T, R>(rng).ln() / T::from_f64(exact_from_u64::<f64>(k))).exp();
     Ok((skip, slot))
 }
-
-#[rustfmt::skip]
-#[path = "generated/subset.rs"]
-mod forms;
-pub use forms::*;
