@@ -574,7 +574,7 @@ def ratio_form(f: Function, formula: str) -> str:
         text = "gives the exact ratio. No number is rounded"
     else:
         call = f"super::{f.name}({', '.join(args)})"
-        lines.append(f"    {call}{mark}" if mark else f"    Ok({call})")
+        lines.append(f"    Ok({call}{mark})")
         inner = f.result if f.result.startswith("Result") else f"Result<{inner}, Error>"
         text = (
             "rounds each ratio one time to `f64` and gives the result of the plain form"
@@ -749,6 +749,8 @@ def render(
         head += f"use crate::{{{', '.join(ordered)}}};\n\n"
     test = (
         "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
+        if tests
+        else ""
     )
     return head + code + test
 
