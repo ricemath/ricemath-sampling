@@ -83,7 +83,7 @@ def line_problems(text: str) -> list[str]:
         kinds.append("a task name is internal work-plan text")
     if TASK_BEFORE.search(text):
         kinds.append("'Row' or 'task' before a task name is internal work-plan text")
-    if REGISTRY_ABSENCE.search(text):
+    if not text.lstrip().startswith("|") and REGISTRY_ABSENCE.search(text):
         kinds.append("a package is described as absent from its registry")
     return kinds
 

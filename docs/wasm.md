@@ -188,7 +188,6 @@ publishing (OIDC, `id-token: write`); it uses no token secret.
 - `f32` members round every float argument to f32 and widen the result; `f64` members compute in f64.
 - A list may have at most 16777216 slots; a longer list gives status 100.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `SamplingError`. Do not reuse the instance after it.
-- The package in `wasm/js/` is private and is not published.
 
 ## Example
 
