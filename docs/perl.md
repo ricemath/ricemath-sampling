@@ -1075,17 +1075,13 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 
-### Unreleased
-
-- The Perl module is on CPAN: `cpanm Math::RiceMath::Sampling`. Build it from a checkout, as the Install section shows.
-
 ### Rust 0.1.1 (2026-12-09)
 
-- The crate `ricemath-sampling` on crates.io is updated. The functions of 0.1.0 stay the same. The Perl code follows this crate version, 0.1.1.
+- The crate `ricemath-sampling` version 0.1.1 keeps the functions of 0.1.0. The Perl code follows this crate version.
 
 ### Rust 0.1.0 (2026-12-08)
 
-- First release of the crate `ricemath-sampling` on crates.io. It has all the samplers that this page lists.
+- Version 0.1.0 of the crate `ricemath-sampling` has all the samplers that this page lists.
 
 ## Help
 

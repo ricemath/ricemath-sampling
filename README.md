@@ -1276,11 +1276,11 @@ The newest release is first. The full list is in [CHANGELOG.md](https://github.c
 
 ### Rust 0.1.1 (2026-12-09)
 
-- Update of the crate `ricemath-sampling` on crates.io. The functions of 0.1.0 stay the same.
+- Version 0.1.1 of the crate `ricemath-sampling`; its functions stay the same as 0.1.0.
 
 ### Rust 0.1.0 (2026-12-08)
 
-First release of the crate `ricemath-sampling` on crates.io.
+Version 0.1.0 of the crate `ricemath-sampling`, with all samplers described in this page.
 
 - Exact uniform numbers and permutations: `uniform_open`, `uniform_fine`, `uniform_below`, `shuffle`.
 - Waiting times, lifetimes and heavy tails, with exact far tails: `exponential`, `weibull`, `gumbel`, `logistic`, `cauchy`, `pareto`.
