@@ -73,7 +73,7 @@ def split_top(text: str) -> list[str]:
 def closing(text: str, start: int) -> int:
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{\n") - (text[start] in ")]}")
+        depth += (text[start] in "([{") - (text[start] in ")]}")
         start += 1
     return start
 
