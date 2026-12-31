@@ -2,3 +2,4 @@ I will verify the imported crate, current module exports, and the exact crate er
 Then I will adapt the supplied number module and any permitted dependency/license bookkeeping.
 I will keep edits within the task scope and run focused formatting, lint, and Rust checks.
 The full gate is intentionally omitted because its measured runtime exceeds this session budget.
+- 2026-12-31T07:47:08Z launcher: no commit for 60 s; 258 s elapsed. Files changed so far: CHANGELOG.d/number-types.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-8e73ac846cd04adcb2eb4fa0b48608c4.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, src/lib.rs, src/number.rs, tools/lint/baseline.d/number-types.txt.
