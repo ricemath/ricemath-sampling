@@ -6,7 +6,7 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-The C library is available from a checkout of this repository. It is not in a package registry.
+Build the C library from a checkout of this repository.
 Use Rust 1.85 or later to build it and a C99 compiler for your program.
 The header also works in C++. The host build gives static and shared libraries.
 The commands below target Linux. Firmware builds need the matching Rust target.

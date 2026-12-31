@@ -492,8 +492,6 @@ fun unitBall(out: FloatArray, source: RandomSource)
 
 ## Release notes
 
-No release yet.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

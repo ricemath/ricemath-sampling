@@ -1114,7 +1114,7 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-These releases of the library change nothing for a MATLAB or Octave user today: JavaScript 0.1.1 (2026-12-12) on npm, Python 0.1.1 (2026-12-10) on PyPI, Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08) on crates.io.
+These releases of the library change nothing for a MATLAB or Octave user today: JavaScript 0.1.1 (2026-12-12), Python 0.1.1 (2026-12-10), Rust 0.1.1 (2026-12-09) and 0.1.0 (2026-12-08).
 
 Read the full list in [CHANGELOG.md](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 

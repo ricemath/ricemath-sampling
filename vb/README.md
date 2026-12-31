@@ -1085,8 +1085,6 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-No release yet.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

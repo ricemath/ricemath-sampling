@@ -27,7 +27,7 @@ This library makes random numbers for you. A computer cannot roll a die, so it n
 
 ## Install
 
-Install the Perl module from CPAN with `cpanm`. The module is on MetaCPAN: [Math::RiceMath::Sampling](https://metacpan.org/pod/Math::RiceMath::Sampling).
+Install with `cpanm`:
 
 ```sh
 cpanm Math::RiceMath::Sampling
