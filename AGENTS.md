@@ -14,9 +14,10 @@
    Do not write code of another random-number or sampling library (for example the Rust crates `rand` and
    `rand_distr`, or the generators of numpy) from memory, and do not read their source. scipy was called
    for route X values only; its code was not read.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
-   dev-dependency and no other ricemath crate (also not `ricemath-qmc` or `ricemath-gum`) without the
-   owner's approval. Tests may call `libm`.
+4. Dependencies of the library: `libm` and the checked shared number crate (alias `num_core`) in
+   `vendor/generated/num-core/` only. No other dependency, no dev-dependency and no other ricemath
+   crate (also not `ricemath-qmc` or `ricemath-gum`) without the owner's approval. Tests may call
+   `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
 
