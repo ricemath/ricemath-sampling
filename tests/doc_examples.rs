@@ -787,17 +787,26 @@ println!("job={job}");
         .collect::<Vec<_>>();
     assert_eq!(blocks.len(), 3);
     for block in blocks {
-        assert!(tested.contains(&compact(block)), "Rust block lacks runnable test");
+        assert!(
+            tested.contains(&compact(block)),
+            "Rust block lacks runnable test"
+        );
     }
 
-    use ricemath_sampling::{RandomSource, alias_build, alias_sample, bernoulli_ratio, uniform_below};
+    use ricemath_sampling::{
+        RandomSource, alias_build, alias_sample, bernoulli_ratio, uniform_below,
+    };
     struct Four;
     impl RandomSource for Four {
-        fn next_u64(&mut self) -> u64 { 3 << 62 }
+        fn next_u64(&mut self) -> u64 {
+            3 << 62
+        }
     }
     struct Zero;
     impl RandomSource for Zero {
-        fn next_u64(&mut self) -> u64 { 0 }
+        fn next_u64(&mut self) -> u64 {
+            0
+        }
     }
     struct Words(u8);
     impl RandomSource for Words {
@@ -814,5 +823,8 @@ println!("job={job}");
     let mut work = [0_u32; 3];
     let total = alias_build(&weights, &mut threshold, &mut alias, &mut work).unwrap();
     let job = alias_sample(&threshold, &alias, total, &mut Words(0)).unwrap();
-    assert_eq!(format!("face={face}\nevent={failed}\njob={job}"), "face=4\nevent=true\njob=2");
+    assert_eq!(
+        format!("face={face}\nevent={failed}\njob={job}"),
+        "face=4\nevent=true\njob=2"
+    );
 }
