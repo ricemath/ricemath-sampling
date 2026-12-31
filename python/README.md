@@ -17,8 +17,8 @@ The package needs Python 3.11 or later. Wheels exist for Linux (x86_64 and aarch
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (Python 3.11 and later) | wheel | on PyPI |
-| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python (3.14t) | wheel without abi3 | built in the workflow, not on PyPI yet |
+| Other systems that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | install from source |
+| Free-threaded Python (3.14t) | wheel without abi3 | built in the workflow |
 
 Import the package in your program:
 

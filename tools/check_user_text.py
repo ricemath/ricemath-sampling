@@ -74,7 +74,7 @@ def checked_lines(path: Path) -> list[tuple[int, str]]:
     return lines
 
 
-def line_problems(text: str, check_registry: bool = True) -> list[str]:
+def line_problems(text: str, *, check_registry: bool = True) -> list[str]:
     """Return the kinds of problem that one line of text has."""
     kinds: list[str] = []
     if PLAN_ROW.search(text):
@@ -94,7 +94,7 @@ def problems(path: Path) -> list[str]:
     return [
         f"{rel}:{number}: {kind}"
         for number, line in checked_lines(path)
-        for kind in line_problems(line, path.name != "CHANGELOG.md")
+        for kind in line_problems(line, check_registry=path.name != "CHANGELOG.md")
     ]
 
 

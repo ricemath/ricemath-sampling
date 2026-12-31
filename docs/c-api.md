@@ -3554,8 +3554,9 @@ Not in this language: uniform_open_batch, stratified_batch, batch_kernel
 
 ## Release notes
 
-The C library is in the repository. It has no package registry release.
-The current library version is 0.1.2. Build it from a checkout.
+Install the Rust crate with `cargo add ricemath-sampling@0.1.2`.
+If the registry does not have this version, build it from the source with
+`cargo build --release -p ricemath-sampling-capi`.
 See the [full release notes](https://github.com/ricemath/ricemath-sampling/blob/main/CHANGELOG.md).
 
 ## Help
