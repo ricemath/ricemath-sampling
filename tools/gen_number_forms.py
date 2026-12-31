@@ -385,6 +385,7 @@ BIG = "9_007_199_254_740_993_i64"
 LIMIT = 2**63
 WIDTH = 100
 METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
+KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 
 
 class Formula:
@@ -732,8 +733,19 @@ def render(
                 f"#![expect({note.partition('expect:')[2].strip()}, "
                 'reason = "the names are those of the plain forms")]\n'
             )
+    types = " ".join(p.type for f in functions for p in f.params) + " ".join(
+        f.result for f in functions
+    )
+    here = {
+        name
+        for name in re.findall(r"\b[A-Z]\w+", types)
+        if name not in KNOWN and re.search(rf"\b{name}\b", code)
+    }
+    if here:
+        head += f"use super::{{{', '.join(sorted(here))}}};\n"
     if names:
-        head += f"use crate::{{{', '.join(sorted(names))}}};\n\n"
+        ordered = sorted(names, key=lambda name: (name == "number", name))
+        head += f"use crate::{{{', '.join(ordered)}}};\n\n"
     test = (
         "\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n" + "\n".join(tests) + "}\n"
     )
