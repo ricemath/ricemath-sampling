@@ -89,3 +89,20 @@ def test_no_repository_text() -> None:
     """Keep work-tracking words and placeholders off the package page."""
     for text in ("factory-progress", "dev-0", "owner", "path/to/"):
         assert text not in README
+
+
+def test_worked_examples_run_and_match_printed_results(tmp_path: Path) -> None:
+    """Run each Python block on the worked examples page and compare its result."""
+    root = PYTHON_DIR.parent
+    if str(PYTHON_DIR) not in sys.path:
+        sys.path.insert(0, str(PYTHON_DIR))
+    page = (root / "docs/pages/examples.md").read_text(encoding="utf-8")
+    pairs = re.findall(r"```python\n(.*?)```\n+```text\n(.*?)```", page, re.DOTALL)
+    assert len(pairs) >= 3
+    for index, (code, expected) in enumerate(pairs):
+        script = tmp_path / f"worked_example_{index}.py"
+        script.write_text(code, encoding="utf-8")
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            runpy.run_path(str(script))
+        assert buffer.getvalue() == expected, code
