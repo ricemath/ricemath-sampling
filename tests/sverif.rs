@@ -2633,7 +2633,17 @@ fn run_mutant(name: &str, file: &str, from: &str, to: &str, test: &str) -> Strin
     std::fs::write(&path, body.replacen(from, to, 1)).expect("mutate");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let out = Command::new(cargo)
-        .args(["test", "--offline", "--test", test])
+        .args([
+            "test",
+            "--offline",
+            "--config",
+            &format!(
+                "patch.crates-io.ricemath-core.path={:?}",
+                root.join("vendor/generated/num-core")
+            ),
+            "--test",
+            test,
+        ])
         .current_dir(&dir)
         .env("CARGO_TARGET_DIR", base.join("target"))
         .output()
