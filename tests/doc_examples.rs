@@ -403,7 +403,7 @@ fn readme_examples_1() -> Vec<(&'static str, (String, String))> {
             "uniform_open",
             example! {
                 use ricemath_sampling::uniform_open;
-                let x: f64 = uniform_open(3 << 62);
+                let x: f64 = uniform_open(0x8000_0000_0000_0000);
                 println!("{x}");
             },
         ),
