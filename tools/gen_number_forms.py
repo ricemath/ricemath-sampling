@@ -27,11 +27,36 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
 JOINED = ROOT / "docs/number-forms.tsv"
-COLUMNS = ["function", "f64", "f32", "uncertain", "ratio", "integer", "formula", "example", "reason"]
+COLUMNS = [
+    "function",
+    "f64",
+    "f32",
+    "uncertain",
+    "ratio",
+    "integer",
+    "formula",
+    "example",
+    "reason",
+]
 HEAD = "\t".join(COLUMNS) + "\n"
 FORM = re.compile(r"_(u|propagate|budget|f32|ratio)$")
-FUNCTION = re.compile(r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE)
-WHOLE = {"u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64", "i128", "isize"}
+FUNCTION = re.compile(
+    r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE
+)
+WHOLE = {
+    "u8",
+    "u16",
+    "u32",
+    "u64",
+    "u128",
+    "usize",
+    "i8",
+    "i16",
+    "i32",
+    "i64",
+    "i128",
+    "isize",
+}
 KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
 METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
 EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
@@ -42,6 +67,7 @@ LIMIT = 2**63
 
 class Param(NamedTuple):
     """One parameter: its name, type and kind."""
+
     name: str
     type: str
     kind: str
@@ -49,6 +75,7 @@ class Param(NamedTuple):
 
 class Function(NamedTuple):
     """One public function of a module."""
+
     name: str
     params: list[Param]
     result: str
@@ -79,37 +106,54 @@ def closing(text: str, start: int) -> int:
 
 
 def kind_of(type_: str) -> str:
-    if type_ == "f64": return "real"
-    if type_ == "&[f64]": return "list"
-    if type_ == "&mut [f64]": return "out"
-    if type_ in WHOLE: return "whole"
+    if type_ == "f64":
+        return "real"
+    if type_ == "&[f64]":
+        return "list"
+    if type_ == "&mut [f64]":
+        return "out"
+    if type_ in WHOLE:
+        return "whole"
     return "other" if re.search(r"\bf64\b|\bFn", type_) else "same"
 
 
 @cache
 def names_of(root: Path) -> set[str]:
     files = [p for p in root.rglob("*.rs") if p.parent.name != "generated"]
-    code = "\n".join(re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files)
+    code = "\n".join(
+        re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files
+    )
     return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn \w+", code))
 
 
 def read_module(module: str) -> list[Function]:
     names = names_of(ROOT / "src")
-    text = (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    text = (
+        (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+    )
     found = []
     for m in FUNCTION.finditer(text):
-        if FORM.search(m[1]) and "fn " + FORM.sub("", m[1]) in names: continue
+        if FORM.search(m[1]) and "fn " + FORM.sub("", m[1]) in names:
+            continue
         end = closing(text, m.end())
-        result = re.match(r"\s*(?:->\s*(.*?))?\s*(?:where\b.*?)?\{", text[end:], re.DOTALL)
-        number = re.search(r"\b([A-Z]\w*)\s*:\s*[\w:]*(?:Float|Real|Scalar)\b", m[2] or "")
+        result = re.match(
+            r"\s*(?:->\s*(.*?))?\s*(?:where\b.*?)?\{", text[end:], re.DOTALL
+        )
+        number = re.search(
+            r"\b([A-Z]\w*)\s*:\s*[\w:]*(?:Float|Real|Scalar)\b", m[2] or ""
+        )
         params = []
-        for part in split_top(text[m.end():end - 1]):
+        for part in split_top(text[m.end() : end - 1]):
             name, type_ = (" ".join(x.split()) for x in part.split(":", 1))
             type_ = re.sub(rf"\b{number[1]}\b", "f64", type_) if number else type_
             params.append(Param(name.removeprefix("mut "), type_, kind_of(type_)))
         out = " ".join((result[1] or "()").split()) if result else "()"
         out = re.sub(rf"\b{number[1]}\b", "f64", out) if number else out
-        found.append(Function(m[1], params, out, bool(number), text[:m.start()].rsplit("\n\n", 1)[-1]))
+        found.append(
+            Function(
+                m[1], params, out, bool(number), text[: m.start()].rsplit("\n\n", 1)[-1]
+            )
+        )
     return found
 
 
@@ -118,9 +162,12 @@ def number(text: str) -> Fraction | None:
         if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
             return EXACT[type(node.op)](value(node.left), value(node.right))
         return Fraction(ast.get_source_segment(plain, node) or "")
+
     plain = re.sub(r"_|f64", "", text).strip()
-    try: return value(ast.parse(plain, mode="eval").body)
-    except (SyntaxError, ValueError): return None
+    try:
+        return value(ast.parse(plain, mode="eval").body)
+    except (SyntaxError, ValueError):
+        return None
 
 
 def items_of(text: str) -> list[str]:
@@ -133,31 +180,48 @@ def items_of(text: str) -> list[str]:
 
 def example_of(f: Function, text: str) -> list[str] | None:
     args = [] if text == "()" else split_top(text)
-    if len(args) != len(f.params) or not text: return None
+    if len(args) != len(f.params) or not text:
+        return None
     for p, arg in zip(f.params, args, strict=True):
         items = items_of(arg) if p.kind == "list" else [arg]
-        if p.kind in ("real", "list") and any(number(x) is None for x in items): return None
-        if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg): return None
-        if p.kind in ("same", "whole", "other") and re.fullmatch(r"&?[a-z]\w*", arg) and arg not in ("true", "false"): return None
+        if p.kind in ("real", "list") and any(number(x) is None for x in items):
+            return None
+        if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
+            return None
+        if (
+            p.kind in ("same", "whole", "other")
+            and re.fullmatch(r"&?[a-z]\w*", arg)
+            and arg not in ("true", "false")
+        ):
+            return None
     return args
 
 
 def example_from_docs(f: Function) -> str:
-    if not f.params: return "()"
+    if not f.params:
+        return "()"
     docs = re.sub(r"^\s*///", "", f.docs, flags=re.MULTILINE)
     for m in re.finditer(rf"\b{f.name}\(", docs):
-        text = " ".join(docs[m.end():closing(docs, m.end()) - 1].split())
+        text = " ".join(docs[m.end() : closing(docs, m.end()) - 1].split())
         text = re.sub(r"\bricemath_\w+::", "crate::", text)
-        if example_of(f, text): return ", ".join(split_top(text))
+        if example_of(f, text):
+            return ", ".join(split_top(text))
     return "?"
 
 
 def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
-    if not real: return "no real number"
-    if blocked: return "?"
-    if not f.reals(): return "no real parameter"
+    if not real:
+        return "no real number"
+    if blocked:
+        return "?"
+    if not f.reals():
+        return "no real parameter"
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
-    return "uncertain: the result is not a real number" if inner in {*WHOLE, "bool"} else "?"
+    return (
+        "uncertain: the result is not a real number"
+        if inner in {*WHOLE, "bool"}
+        else "?"
+    )
 
 
 def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
@@ -165,17 +229,25 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
     odd = any(re.search(r"Measured|\bFn|Option<&\[", p.type) for p in f.params)
-    blocked = odd or (other and not f.reals()) or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
+    blocked = (
+        odd
+        or (other and not f.reals())
+        or (f.result.startswith("Result") and not f.result.endswith(", Error>"))
+    )
     real = bool(f.reals() or other or re.search(r"\bf64\b", f.result))
     f32 = "native" if f.generic else "-" if blocked or not real else "rounded"
     ratio = "-" if f32 == "-" or not (f.reals() or row["formula"]) else "rounded"
     ratio = "exact" if row["formula"] else ratio
     off = [c for c in ("f32", "ratio") if row["reason"] and old.get(c) == "-"]
-    row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(off, "-")
+    row |= {"f64": "yes" if real else "-", "f32": f32, "ratio": ratio} | dict.fromkeys(
+        off, "-"
+    )
     row["uncertain"] = "yes" if f"{f.name}_u" in names_of(ROOT / "src") else "-"
     row["integer"] = "-" if row["ratio"] == "-" else "yes"
-    if "-" in (row["f32"], row["ratio"], row["uncertain"]): row["reason"] = row["reason"] or reason_of(f, real=real, blocked=blocked)
-    if row["ratio"] != "-" or row["f32"] == "rounded": row["example"] = row["example"] or example_from_docs(f)
+    if "-" in (row["f32"], row["ratio"], row["uncertain"]):
+        row["reason"] = row["reason"] or reason_of(f, real=real, blocked=blocked)
+    if row["ratio"] != "-" or row["f32"] == "rounded":
+        row["example"] = row["example"] or example_from_docs(f)
     return row
 
 
@@ -191,7 +263,11 @@ def files_of(module: str) -> dict[Path, str]:
     if link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
-    return {LISTS / f"{module}.tsv": text, source.parent / "generated" / source.name: "", source: current}
+    return {
+        LISTS / f"{module}.tsv": text,
+        source.parent / "generated" / source.name: "",
+        source: current,
+    }
 
 
 def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
@@ -203,8 +279,15 @@ def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
 
 
 def modules() -> list[str]:
-    found = [p.relative_to(ROOT / "src").with_suffix("").as_posix() for p in sorted((ROOT / "src").rglob("*.rs"))]
-    return [m for m in found if m not in {"lib", "number"} and "generated/" not in m and read_module(m)]
+    found = [
+        p.relative_to(ROOT / "src").with_suffix("").as_posix()
+        for p in sorted((ROOT / "src").rglob("*.rs"))
+    ]
+    return [
+        m
+        for m in found
+        if m not in {"lib", "number"} and "generated/" not in m and read_module(m)
+    ]
 
 
 def joined(listed: list[str]) -> str:
@@ -216,22 +299,46 @@ def joined(listed: list[str]) -> str:
 
 
 def check(*, complete: bool) -> None:
-    listed = sorted(p.relative_to(LISTS).with_suffix("").as_posix() for p in LISTS.rglob("*.tsv")) if LISTS.exists() else []
+    listed = (
+        sorted(
+            p.relative_to(LISTS).with_suffix("").as_posix()
+            for p in LISTS.rglob("*.tsv")
+        )
+        if LISTS.exists()
+        else []
+    )
     missing = [m for m in modules() if m not in listed]
-    bad = [f"{m}: no docs/number-forms/{m}.tsv; run --write {m}" for m in missing if complete]
+    bad = [
+        f"{m}: no docs/number-forms/{m}.tsv; run --write {m}"
+        for m in missing
+        if complete
+    ]
     for m in listed:
         for path, text in files_of(m).items():
             name = path.relative_to(ROOT).as_posix()
             current = path.read_text(encoding="utf-8") if path.is_file() else ""
-            if current != text: bad.append(f"{name}: is old; run tools/gen_number_forms.py --write {m}")
+            if current != text:
+                bad.append(f"{name}: is old; run tools/gen_number_forms.py --write {m}")
             if path.suffix == ".tsv":
-                cells = [line.split("\t") for line in text.splitlines() if "?" in line.split("\t")]
+                cells = [
+                    line.split("\t")
+                    for line in text.splitlines()
+                    if "?" in line.split("\t")
+                ]
                 bad += [f"{name}: {c[0]}: replace the `?`" for c in cells]
     lines = JOINED.read_text(encoding="utf-8").splitlines() if JOINED.is_file() else []
     names = {line.split("\t")[0] for line in lines[1:]}
-    if (complete or lines) and lines != joined([m for m in listed if complete or m in names]).splitlines(): bad.append("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
-    if bad: sys.exit("\n".join(bad))
-    print(f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}")
+    if (complete or lines) and lines != joined(
+        [m for m in listed if complete or m in names]
+    ).splitlines():
+        bad.append(
+            "docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join"
+        )
+    if bad:
+        sys.exit("\n".join(bad))
+    print(
+        f"number forms: ok, {len(listed)} modules; without a list: {' '.join(missing) or 'none'}"
+    )
 
 
 def main() -> None:
@@ -242,11 +349,18 @@ def main() -> None:
                 if text:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(text, encoding="utf-8")
-                elif path.is_file(): path.unlink()
+                elif path.is_file():
+                    path.unlink()
     elif args == ["--join"]:
-        JOINED.write_text(joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]), encoding="utf-8")
-    elif args and set(args) <= {"--check", "--complete"}: check(complete="--complete" in args)
-    else: sys.exit(__doc__)
+        JOINED.write_text(
+            joined([m for m in modules() if (LISTS / f"{m}.tsv").is_file()]),
+            encoding="utf-8",
+        )
+    elif args and set(args) <= {"--check", "--complete"}:
+        check(complete="--complete" in args)
+    else:
+        sys.exit(__doc__)
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()
