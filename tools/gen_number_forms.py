@@ -83,10 +83,12 @@ class Function(NamedTuple):
     docs: str
 
     def reals(self) -> list[Param]:
+        """Return the parameters that take a real number."""
         return [p for p in self.params if p.kind in ("real", "list")]
 
 
 def split_top(text: str) -> list[str]:
+    """Split at commas outside all brackets."""
     parts, depth = [""], 0
     for ch in text.replace("->", "\0"):
         depth += (ch in "<[({") - (ch in ">])}")
@@ -98,6 +100,7 @@ def split_top(text: str) -> list[str]:
 
 
 def closing(text: str, start: int) -> int:
+    """Return the place after the closing bracket."""
     depth = 1
     while depth and start < len(text):
         depth += (text[start] in "([{") - (text[start] in ")]}")
@@ -106,6 +109,7 @@ def closing(text: str, start: int) -> int:
 
 
 def kind_of(type_: str) -> str:
+    """Return how a form handles a parameter type."""
     if type_ == "f64":
         return "real"
     if type_ == "&[f64]":
@@ -119,6 +123,7 @@ def kind_of(type_: str) -> str:
 
 @cache
 def names_of(root: Path) -> set[str]:
+    """Return words and function names from Rust source files."""
     files = [p for p in root.rglob("*.rs") if p.parent.name != "generated"]
     code = "\n".join(
         re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files
@@ -127,6 +132,7 @@ def names_of(root: Path) -> set[str]:
 
 
 def read_module(module: str) -> list[Function]:
+    """Return public functions of a module, excluding generated forms."""
     names = names_of(ROOT / "src")
     text = (
         (ROOT / f"src/{module}.rs").read_text(encoding="utf-8").split("#[cfg(test)]")[0]
@@ -158,6 +164,8 @@ def read_module(module: str) -> list[Function]:
 
 
 def number(text: str) -> Fraction | None:
+    """Return the exact value of a decimal or decimal calculation."""
+
     def value(node: ast.expr) -> Fraction:
         if isinstance(node, ast.BinOp) and type(node.op) in EXACT:
             return EXACT[type(node.op)](value(node.left), value(node.right))
@@ -171,6 +179,7 @@ def number(text: str) -> Fraction | None:
 
 
 def items_of(text: str) -> list[str]:
+    """Return the numbers in a list expression."""
     inner = text.strip("&[] ")
     if ";" in inner:
         item, count = inner.split(";")
@@ -179,6 +188,7 @@ def items_of(text: str) -> list[str]:
 
 
 def example_of(f: Function, text: str) -> list[str] | None:
+    """Return example arguments when they fit the function parameters."""
     args = [] if text == "()" else split_top(text)
     if len(args) != len(f.params) or not text:
         return None
@@ -198,6 +208,7 @@ def example_of(f: Function, text: str) -> list[str] | None:
 
 
 def example_from_docs(f: Function) -> str:
+    """Return the first documented call example, or a question mark."""
     if not f.params:
         return "()"
     docs = re.sub(r"^\s*///", "", f.docs, flags=re.MULTILINE)
@@ -210,6 +221,7 @@ def example_from_docs(f: Function) -> str:
 
 
 def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
+    """Return the reason a number form is missing."""
     if not real:
         return "no real number"
     if blocked:
@@ -225,6 +237,7 @@ def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
 
 
 def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
+    """Return a function row, preserving edited columns from the old row."""
     old = {k: v for k, v in old.items() if v != "?"}
     row = {c: old.get(c, "") for c in COLUMNS} | {"function": f.name}
     other = any(p.kind == "other" for p in f.params)
@@ -252,6 +265,7 @@ def row_of(f: Function, old: dict[str, str]) -> dict[str, str]:
 
 
 def files_of(module: str) -> dict[Path, str]:
+    """Return the generated list, source forms and module link."""
     functions = read_module(module)
     notes, old = read_list(module)
     rows = [row_of(f, old.get(f.name, {})) for f in functions]
@@ -271,6 +285,7 @@ def files_of(module: str) -> dict[Path, str]:
 
 
 def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
+    """Read lint notes and edited cells from a module list."""
     path = LISTS / f"{module}.tsv"
     lines = path.read_text(encoding="utf-8").splitlines()[1:] if path.is_file() else []
     cells = [line.split("\t") for line in lines if not line.startswith("#")]
@@ -279,6 +294,7 @@ def read_list(module: str) -> tuple[list[str], dict[str, dict[str, str]]]:
 
 
 def modules() -> list[str]:
+    """Return modules that have at least one public function."""
     found = [
         p.relative_to(ROOT / "src").with_suffix("").as_posix()
         for p in sorted((ROOT / "src").rglob("*.rs"))
@@ -291,6 +307,7 @@ def modules() -> list[str]:
 
 
 def joined(listed: list[str]) -> str:
+    """Return the joined number-forms table."""
     out = "module\t" + HEAD
     for m in listed:
         lines = (LISTS / f"{m}.tsv").read_text(encoding="utf-8").splitlines()[1:]
@@ -299,6 +316,7 @@ def joined(listed: list[str]) -> str:
 
 
 def check(*, complete: bool) -> None:
+    """Compare generated files and lists with the source code."""
     listed = (
         sorted(
             p.relative_to(LISTS).with_suffix("").as_posix()
@@ -342,6 +360,7 @@ def check(*, complete: bool) -> None:
 
 
 def main() -> None:
+    """Run the command line tool."""
     args = sys.argv[1:]
     if args[:1] == ["--write"] and args[1:]:
         for m in args[1:]:
