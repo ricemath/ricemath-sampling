@@ -5,15 +5,16 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
-for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin" "$HOME/.local/go/bin" "$HOME/go/bin" "$JS/.bin"; do
+for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin" "$HOME/.local/go/bin" "$HOME/go/bin"; do
     PATH="$PATH:$place"
 done
+PATH="$JS/.bin:$PATH" # the JavaScript tools of the gate come first: the system eslint is too old
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-fixed
+COBOL_FORM=-free
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -85,7 +86,7 @@ lint_java() {
     need javac || return 1
     # shellcheck disable=SC2046
     javac --release 22 -proc:none -Xlint:all -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
-    tests=$(files java 'src/test/*.java')
+    tests=$(files java 'src/test/*.java' 'examples/*.java')
     [ -z "$tests" ] || {
         # shellcheck disable=SC2086
         javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $tests
