@@ -9,7 +9,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/repo/tools" "$work/repo/capi/include" "$work/repo/wasm" "$work/bin"
 cp "$root/tools/lint.sh" "$work/repo/tools/lint.sh"
 # The false linters: cc and c++ fail when the file named below holds the word FINDING.
-for tool in cc c++ node; do
+for tool in cc c++ node tsc; do
     cat >"$work/bin/$tool" <<'EOF'
 #!/bin/sh
 for a in "$@"; do [ -f "$a" ] && grep -q FINDING "$a" && exit 1; done
@@ -26,6 +26,8 @@ git init -q . && git config user.email t@example.invalid && git config user.name
 echo 'int x;' >capi/include/a.h
 echo 'x' >wasm/a.js
 git add -A && git commit -qm base
+# The shared branch: the commit above is on it, so it is no change of this branch.
+git update-ref refs/remotes/origin/main HEAD
 fail() { echo "lint_script: FAIL: $1"; exit 1; }
 # 1. clean branch: no language
 out=$(run) || fail "clean branch exited non-zero: $out"
