@@ -360,6 +360,10 @@ step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-sampling-capi
+step "languages: each function of the C header, and the names of the C library"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_sampling_capi.so
 mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_sampling_capi.a -ldl -lpthread -lm -o target/capi/smoke

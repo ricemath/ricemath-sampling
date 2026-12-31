@@ -676,3 +676,7 @@ Write to the issue tracker of [the repository](https://github.com/ricemath/ricem
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sampling/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sampling/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Functions that the replay test calls
+
+`cobol/tests/replay.cob` calls these functions of the C library for their reference rows: `binomial`, `fisher_f`, `hypergeometric`, `normal_between`, `normal_truncated`, `poisson` and `reservoir_skip_start`. The call is `CALL "rm_sampling_<name>"` with the same arguments as in the C header.
