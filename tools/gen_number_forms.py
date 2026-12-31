@@ -379,6 +379,7 @@ def main() -> None:
     else:
         sys.exit(__doc__)
 
+
 # The rendering helpers below keep the generated module next to its source.
 BIG = "9_007_199_254_740_993_i64"
 LIMIT = 2**63
@@ -423,7 +424,13 @@ class Formula:
 def signature(f: Function, form: str, params: list[str], result: str) -> str:
     head = "" if result.startswith("Result") else "#[must_use]\n"
     line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
-    return head + (line if len(line) <= WIDTH else f"pub fn {f.name}_{form}(\n" + "".join(f"    {p},\n" for p in params) + f") -> {result} {{")
+    return head + (
+        line
+        if len(line) <= WIDTH
+        else f"pub fn {f.name}_{form}(\n"
+        + "".join(f"    {p},\n" for p in params)
+        + f") -> {result} {{"
+    )
 
 
 def literal(value: Fraction) -> str:
@@ -450,13 +457,23 @@ def body_of(f: Function, form: str) -> tuple[list[str], list[str], list[str]]:
     for p in f.params:
         if p in lists:
             last = f"_{work}" if p is lists[-1] else work
-            call = f"widen({p.name}, {work})" if single else f'fill({p.name}, {work}, "{p.name}")'
+            call = (
+                f"widen({p.name}, {work})"
+                if single
+                else f'fill({p.name}, {work}, "{p.name}")'
+            )
             lines.append(f"    let ({p.name}_f64, {last}) = number::{call}?;")
-            params.append(f"{p.name}: {'&mut ' if p.kind == 'out' else '&'}[{ 'f32' if single else 'impl ExactNumber'}]")
+            params.append(
+                f"{p.name}: {'&mut ' if p.kind == 'out' else '&'}[{'f32' if single else 'impl ExactNumber'}]"
+            )
             args.append(f"{p.name}_f64")
         elif p.kind == "real":
             params.append(f"{p.name}: {'f32' if single else 'impl ExactNumber'}")
-            args.append(f'f64::from({p.name})' if single else f'number::real({p.name}, "{p.name}")?')
+            args.append(
+                f"f64::from({p.name})"
+                if single
+                else f'number::real({p.name}, "{p.name}")?'
+            )
         else:
             params.append(f"{p.name}: {p.type}")
             args.append(p.name)
@@ -469,14 +486,26 @@ def single_result(f: Function, *, fallible: bool) -> tuple[str, str]:
     inner = re.sub(r"^Result<(.*), Error>$", r"\1", f.result)
     checked = fallible or inner != f.result
     if inner == "f64":
-        return (("Result<f32, Error>", "number::single(value)") if checked else ("f32", "number::rounded(value)"))
+        return (
+            ("Result<f32, Error>", "number::single(value)")
+            if checked
+            else ("f32", "number::rounded(value)")
+        )
     if inner == "Option<f64>":
         end = "value.map(number::rounded)"
-        return ("Result<Option<f32>, Error>", f"Ok({end})") if checked else ("Option<f32>", end)
+        return (
+            ("Result<Option<f32>, Error>", f"Ok({end})")
+            if checked
+            else ("Option<f32>", end)
+        )
     if parts := re.fullmatch(r"\((f64(?:, f64)+)\)", inner):
         n = len(split_top(parts[1]))
         cast = "single" if checked else "rounded"
-        end = "(" + ", ".join(f"number::{cast}(value.{i}){'?' * checked}" for i in range(n)) + ")"
+        end = (
+            "("
+            + ", ".join(f"number::{cast}(value.{i}){'?' * checked}" for i in range(n))
+            + ")"
+        )
         kind = f"({', '.join(['f32'] * n)})"
         return (f"Result<{kind}, Error>", f"Ok({end})") if checked else (kind, end)
     return (f"Result<{inner}, Error>", "Ok(value)") if checked else (inner, "value")
@@ -489,11 +518,21 @@ def f32_form(f: Function) -> str:
     mark = "?" if f.result.startswith("Result") else ""
     call = f"super::{f.name}({', '.join(args)}){mark}"
     lines.append(f"    let value = {call};")
-    lines += [f"    number::narrow({p.name}_f64, {p.name})?;" for p in f.params if p.kind == "out"]
+    lines += [
+        f"    number::narrow({p.name}_f64, {p.name})?;"
+        for p in f.params
+        if p.kind == "out"
+    ]
     lines.append(f"    {end}")
-    docs = [f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. It calculates in `f64` and rounds once."]
+    docs = [
+        f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. It calculates in `f64` and rounds once."
+    ]
     if result.startswith("Result"):
-        docs += ["///", "/// # Errors", "/// As the plain form, and `NoResult` when the result is outside the range of `f32`."]
+        docs += [
+            "///",
+            "/// # Errors",
+            "/// As the plain form, and `NoResult` when the result is outside the range of `f32`.",
+        ]
     return "\n".join([*docs, signature(f, "f32", params, result), *lines, "}\n"])
 
 
@@ -504,18 +543,40 @@ def ratio_form(f: Function, formula: str) -> str:
     if formula:
         reals = [p.name for p in f.params if p.kind == "real"]
         lines = [f'    let {n} = number::ratio({n}, "{n}")?;' for n in reals]
-        args = [f"number::nearest({p.name})" if p.kind == "real" else p.name for p in f.params]
-        lines += ["    // The plain form checks the range of the inputs.", f"    super::{f.name}({', '.join(args)}){mark};", *Formula(f).text(formula), "    number::exact(value())"]
+        args = [
+            f"number::nearest({p.name})" if p.kind == "real" else p.name
+            for p in f.params
+        ]
+        lines += [
+            "    // The plain form checks the range of the inputs.",
+            f"    super::{f.name}({', '.join(args)}){mark};",
+            *Formula(f).text(formula),
+            "    number::exact(value())",
+        ]
         inner = "Fraction"
         text = "gives the exact ratio. No number is rounded"
     else:
         lines.append(f"    super::{f.name}({', '.join(args)}){mark}")
         inner = f.result if f.result.startswith("Result") else f"Result<{inner}, Error>"
-        text = "rounds each ratio one time to `f64` and gives the result of the plain form"
-    return "\n".join([f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. It {text}.", "///", "/// # Errors", "/// As the plain form, and `Invalid` for a ratio with denominator 0.", signature(f, "ratio", params, inner), *lines, "}\n"])
+        text = (
+            "rounds each ratio one time to `f64` and gives the result of the plain form"
+        )
+    return "\n".join(
+        [
+            f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. It {text}.",
+            "///",
+            "/// # Errors",
+            "/// As the plain form, and `Invalid` for a ratio with denominator 0.",
+            signature(f, "ratio", params, inner),
+            *lines,
+            "}\n",
+        ]
+    )
 
 
-def render(module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]) -> str:
+def render(
+    module: str, functions: list[Function], rows: list[dict[str, str]], notes: list[str]
+) -> str:
     forms = []
     for f, row in zip(functions, rows, strict=True):
         if row["f32"] == "rounded":
@@ -525,7 +586,11 @@ def render(module: str, functions: list[Function], rows: list[dict[str, str]], n
     if not forms:
         return ""
     code = "\n".join(forms)
-    names = {n for n in ("Error", "ExactNumber", "Fraction", "number") if re.search(rf"\b{n}\b", code)}
+    names = {
+        n
+        for n in ("Error", "ExactNumber", "Fraction", "number")
+        if re.search(rf"\b{n}\b", code)
+    }
     head = f"// @generated by tools/gen_number_forms.py. Do not edit. Change docs/number-forms/{module}.tsv.\n//! The `_f32` and `_ratio` forms of module `{module}`.\n\n"
     for note in notes:
         if "expect:" in note:
