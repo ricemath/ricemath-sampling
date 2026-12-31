@@ -537,8 +537,10 @@ def f32_form(f: Function) -> str:
     ]
     lines.append(f"    {end}")
     docs = [
-        f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. "
-        "It calculates in `f64` and rounds once."
+        (
+            f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. "
+            "It calculates in `f64` and rounds once."
+        )
     ]
     if result.startswith("Result"):
         docs += [
@@ -577,8 +579,10 @@ def ratio_form(f: Function, formula: str) -> str:
         )
     return "\n".join(
         [
-            f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. "
-            f"It {text}.",
+            (
+                f"/// [`{f.name}`](super::{f.name}) with exact numbers: integers and ratios. "
+                f"It {text}."
+            ),
             "///",
             "/// # Errors",
             "/// As the plain form, and `Invalid` for a ratio with denominator 0.",
