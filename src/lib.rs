@@ -27,6 +27,7 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a sampler
 //! that needs room takes a slice from the caller. All transcendental math goes through
 //! `libm`, so results are the same bits on every platform.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_sampling::{RandomSource, uniform_below, uniform_fine};
@@ -50,6 +51,7 @@
 
 mod error;
 mod float;
+mod number;
 
 // The generated ziggurat table (tools/oracle/gen_fixtures.py; held by tests/fixtures/MANIFEST)
 // is not formatted by rustfmt: the generator writes it.
@@ -70,6 +72,7 @@ pub mod weighted_reservoir;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 // Root-level functions also remain available through their modules.
 pub use alias::{alias_build, alias_sample};
