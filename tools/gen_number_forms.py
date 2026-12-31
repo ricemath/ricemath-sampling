@@ -57,12 +57,7 @@ WHOLE = {
     "i128",
     "isize",
 }
-KNOWN = {"Result", "Option", "Error", "Some", "None", "Self"}
-METHODS = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}
 EXACT = {ast.Add: add, ast.Sub: sub, ast.Mult: mul, ast.Div: truediv}
-BIG = "9_007_199_254_740_993_i64"
-WIDTH = 100
-LIMIT = 2**63
 
 
 class Param(NamedTuple):
