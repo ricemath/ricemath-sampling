@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-gamma	yes	native	-	rounded	yes		1.0, 1.0, &mut Zero	uncertain: the result is not a real number
-beta	yes	native	-	rounded	yes		2.0, 5.0, &mut Zero	uncertain: the result is not a real number
-chi_squared	yes	native	-	rounded	yes		2.0, &mut Zero	uncertain: the result is not a real number
-student_t	yes	native	-	rounded	yes		5.0, &mut Zero	uncertain: the result is not a real number
-dirichlet	yes	native	-	rounded	yes		&[2.0, 2.0], &mut [0.0; 2], &mut Zero	uncertain: the result is not a real number
-fisher_f	yes	native	-	rounded	yes		4.0, 4.0, &mut Zero	uncertain: the result is not a real number
+gamma	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+beta	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+chi_squared	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+student_t	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+dirichlet	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+fisher_f	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do

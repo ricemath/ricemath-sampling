@@ -439,8 +439,3 @@ pub fn fisher_f<T: Float, R: RandomSource>(d1: T, d2: T, rng: &mut R) -> Result<
     let y = chi_squared(d2, rng)?;
     finite_value((x / d1) / (y / d2), "fisher_f result is not finite")
 }
-
-#[rustfmt::skip]
-#[path = "generated/gamma.rs"]
-mod forms;
-pub use forms::*;

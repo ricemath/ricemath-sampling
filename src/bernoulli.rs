@@ -547,10 +547,6 @@ fn multinomial_sum<T: Float>(weights: &[T]) -> T {
     sum
 }
 
-#[rustfmt::skip]
-#[path = "generated/bernoulli.rs"]
-mod forms;
-pub use forms::*;
 
 #[cfg(test)]
 mod tests {

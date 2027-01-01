@@ -3,52 +3,6 @@
 
 use crate::{Error, ExactNumber, number};
 
-/// [`normal`](super::normal) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, and `Invalid` for a ratio with denominator 0.
-pub fn normal_ratio(
-    mean: impl ExactNumber,
-    standard_deviation: impl ExactNumber,
-    rng: &mut R,
-) -> Result<f64, Error> {
-    Ok(super::normal(number::real(mean, "mean")?, number::real(standard_deviation, "standard_deviation")?, rng)?)
-}
-
-/// [`normal_tail`](super::normal_tail) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, and `Invalid` for a ratio with denominator 0.
-pub fn normal_tail_ratio(a: impl ExactNumber, rng: &mut R) -> Result<f64, Error> {
-    Ok(super::normal_tail(number::real(a, "a")?, rng)?)
-}
-
-/// [`normal_truncated`](super::normal_truncated) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, and `Invalid` for a ratio with denominator 0.
-pub fn normal_truncated_ratio(
-    lower: impl ExactNumber,
-    upper: impl ExactNumber,
-    rng: &mut R,
-) -> Result<f64, Error> {
-    Ok(super::normal_truncated(number::real(lower, "lower")?, number::real(upper, "upper")?, rng)?)
-}
-
-/// [`normal_between`](super::normal_between) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, and `Invalid` for a ratio with denominator 0.
-pub fn normal_between_ratio(
-    mean: impl ExactNumber,
-    std_dev: impl ExactNumber,
-    lower: impl ExactNumber,
-    upper: impl ExactNumber,
-    rng: &mut R,
-) -> Result<f64, Error> {
-    Ok(super::normal_between(number::real(mean, "mean")?, number::real(std_dev, "std_dev")?, number::real(lower, "lower")?, number::real(upper, "upper")?, rng)?)
-}
-
 /// [`cholesky_lower`](super::cholesky_lower) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
 /// # Errors
@@ -63,53 +17,9 @@ pub fn cholesky_lower_ratio(
     Ok(super::cholesky_lower(covariance_f64, n, lower)?)
 }
 
-/// [`multivariate_normal`](super::multivariate_normal) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, and `Invalid` for a ratio with denominator 0.
-pub fn multivariate_normal_ratio(
-    mean: &[impl ExactNumber],
-    lower: &[impl ExactNumber],
-    out: &mut [f64],
-    rng: &mut R,
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (mean_f64, work) = number::fill(mean, work, "mean")?;
-    let (lower_f64, _work) = number::fill(lower, work, "lower")?;
-    Ok(super::multivariate_normal(mean_f64, lower_f64, out, rng)?)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn normal_forms() {
-        assert_eq!(normal_ratio(2_i64, 3_i64, &mut Zero), super::super::normal(2.0, 3.0, &mut Zero));
-        let big = normal_ratio(9_007_199_254_740_993_i64, 3_i64, &mut Zero);
-        assert_eq!(big.err(), Some(number::refused("mean")));
-    }
-
-    #[test]
-    fn normal_tail_forms() {
-        assert_eq!(normal_tail_ratio(1_i64, &mut Zero), super::super::normal_tail(1.0, &mut Zero));
-        let big = normal_tail_ratio(9_007_199_254_740_993_i64, &mut Zero);
-        assert_eq!(big.err(), Some(number::refused("a")));
-    }
-
-    #[test]
-    fn normal_truncated_forms() {
-        assert_eq!(normal_truncated_ratio(-1_i64, 1_i64, &mut Zero), super::super::normal_truncated(-1.0, 1.0, &mut Zero));
-        let big = normal_truncated_ratio(9_007_199_254_740_993_i64, 1_i64, &mut Zero);
-        assert_eq!(big.err(), Some(number::refused("lower")));
-    }
-
-    #[test]
-    fn normal_between_forms() {
-        assert_eq!(normal_between_ratio(0_i64, 1_i64, -1_i64, 1_i64, &mut Zero), super::super::normal_between(0.0, 1.0, -1.0, 1.0, &mut Zero));
-        let big = normal_between_ratio(9_007_199_254_740_993_i64, 1_i64, -1_i64, 1_i64, &mut Zero);
-        assert_eq!(big.err(), Some(number::refused("mean")));
-    }
 
     #[test]
     fn cholesky_lower_forms() {
@@ -117,13 +27,5 @@ mod tests {
         assert_eq!(cholesky_lower_ratio(&[4_i64, 2_i64, 2_i64, 3_i64], 2, &mut lower_f64, &mut [0.0; 64]), super::super::cholesky_lower(&[4.0, 2.0, 2.0, 3.0], 2, &mut lower_f64));
         let big = cholesky_lower_ratio(&[9_007_199_254_740_993_i64, 2_i64, 2_i64, 3_i64], 2, &mut lower_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("covariance")));
-    }
-
-    #[test]
-    fn multivariate_normal_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(multivariate_normal_ratio(&[1_i64, 2_i64], &[(1, 1), (0, 1), (1, 2), (1, 1)], &mut out_f64, &mut Zero, &mut [0.0; 64]), super::super::multivariate_normal(&[1.0, 2.0], &[1.0, 0.0, 0.5, 1.0], &mut out_f64, &mut Zero));
-        let big = multivariate_normal_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 1), (0, 1), (1, 2), (1, 1)], &mut out_f64, &mut Zero, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("mean")));
     }
 }

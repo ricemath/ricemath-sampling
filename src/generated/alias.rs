@@ -31,3 +31,22 @@ pub fn alias_build_float_ratio(
     let (weights_f64, _work_f64) = number::fill(weights, work_f64, "weights")?;
     Ok(super::alias_build_float(weights_f64, scaled, threshold, alias, work)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn alias_weights_from_float_forms() {
+        assert_eq!(alias_weights_from_float_ratio(&[1_i64, 3_i64], &mut [0; 2], &mut [0.0; 64]), super::super::alias_weights_from_float(&[1.0, 3.0], &mut [0; 2]));
+        let big = alias_weights_from_float_ratio(&[9_007_199_254_740_993_i64, 3_i64], &mut [0; 2], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("weights")));
+    }
+
+    #[test]
+    fn alias_build_float_forms() {
+        assert_eq!(alias_build_float_ratio(&[1_i64, 3_i64], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0.0; 64]), super::super::alias_build_float(&[1.0, 3.0], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2]));
+        let big = alias_build_float_ratio(&[9_007_199_254_740_993_i64, 3_i64], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("weights")));
+    }
+}
