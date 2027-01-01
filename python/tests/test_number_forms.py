@@ -11,6 +11,8 @@ from pathlib import Path
 import pyrmathsampling as sampling
 import pytest
 from pyrmathsampling._functions import PUBLIC
+from pyrmathsampling._number_forms import FORMS
+from test_replay import fixture_rows, parameters, result_bits
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = list(
@@ -74,8 +76,6 @@ def test_numpy_dispatch_and_float32_range() -> None:
 
 def test_generated_coverage() -> None:
     """Given each table form, when checked, then dispatch or the page explains its absence."""
-    from pyrmathsampling._number_forms import FORMS  # noqa: PLC0415 -- test generated coverage
-
     page = (ROOT / "python/README.md").read_text()
     for row in ROWS:
         name = row["function"]
@@ -86,3 +86,63 @@ def test_generated_coverage() -> None:
             if row["f32"] != "-":
                 assert callable(getattr(sampling, name + "_f32"))
     assert inspect.signature(sampling.normal) == inspect.signature(PUBLIC["normal"])
+
+
+def test_each_float32_form_dispatches() -> None:
+    """Given every native f32 form, when replayed by type or suffix, then its bits agree."""
+    np = pytest.importorskip("numpy")
+    rows, _ = fixture_rows()
+    seen = set()
+    for row in rows:
+        if row.precision != "f32" or row.status or row.name in seen:
+            continue
+        form = FORMS[row.name]
+        params = parameters(row)
+        by_type = bool(form["reals"])
+        for key, many in form["reals"]:
+            params[key] = [np.float32(v) for v in params[key]] if many else np.float32(params[key])
+        function = getattr(sampling, row.name + ("" if by_type else "_f32"))
+        got = function(**params)
+        assert result_bits(row, params, got) == row.results, row.name
+        seen.add(row.name)
+    required = {name for name, form in FORMS.items() if form["f32"] != "-"}
+    assert seen == required
+
+
+def test_plain_form_bits_are_unchanged() -> None:
+    """Given every plain successful fixture, when called, then all observable bits stay equal."""
+    rows, _ = fixture_rows()
+    for row in rows:
+        if row.precision == "f64" and not row.status:
+            params = parameters(row)
+            got = getattr(sampling, row.name)(**params)
+            assert result_bits(row, params, got) == row.results, row.name
+
+
+def test_ratio_backend_receives_the_exact_input(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given Fraction weights, when dispatched, then the C ratio export receives both integers."""
+    from pyrmathsampling import _number_dispatch  # noqa: PLC0415 -- inspect private C boundary
+
+    calls = []
+    original = _number_dispatch.LIB.rm_sampling_alias_weights_from_float_ratio
+
+    def capture(*args: object) -> int:
+        calls.append((args[0][0].num, args[0][0].den))
+        return original(*args)
+
+    monkeypatch.setattr(_number_dispatch.LIB, "rm_sampling_alias_weights_from_float_ratio", capture)
+    sampling.alias_weights_from_float([Fraction(1, 3), Fraction(2, 3)], [0, 0])
+    assert calls == [(1, 3)]
+
+
+def test_boundary_errors_and_legacy_names() -> None:
+    """Given invalid inputs, when called by either name, then errors precede mutation or draws."""
+    for weights in ([Fraction(-1, 3), 1], [2**63, 1], [Fraction(1, 2**63), 1]):
+        out = [0, 0]
+        with pytest.raises((sampling.SamplingError, OverflowError)):
+            sampling.alias_weights_from_float(weights, out)
+        assert out == [0, 0]
+    with pytest.raises(sampling.InvalidInputError):
+        sampling.bernoulli_ratio(1, 0, iter([]))
+    assert not any(name.endswith("_i64") for name in sampling.__all__)
+    assert [name for name in sampling.__all__ if name.endswith("_ratio")] == ["bernoulli_ratio"]

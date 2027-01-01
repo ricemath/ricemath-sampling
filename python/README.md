@@ -1804,12 +1804,12 @@ import pyrmathsampling as sampling
 for weights in ([1.0, 3.0], [1, 3], [Fraction(1, 2), Fraction(3, 2)]):
     scaled = [0, 0]
     sampling.alias_weights_from_float(weights, scaled)
-    print(scaled)
+    print(Fraction(scaled[0], sum(scaled)))
 ```
 ```text
-[1, 3]
-[1, 3]
-[1, 3]
+1/4
+1/4
+1/4
 ```
 
 For single precision, with numpy already imported, `sampling.uniform_open_f32(0)`
