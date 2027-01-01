@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pyrmathsampling as sampling
 import pytest
+from pyrmathsampling import _number_dispatch
 from pyrmathsampling._functions import PUBLIC
 from pyrmathsampling._number_forms import FORMS
 from test_replay import fixture_rows, parameters, result_bits
@@ -106,6 +107,14 @@ def test_each_float32_form_dispatches() -> None:
         assert result_bits(row, params, got) == row.results, row.name
         seen.add(row.name)
     required = {name for name, form in FORMS.items() if form["f32"] != "-"}
+    for name in required - seen:
+        # Directional fixtures are replayed by test_von_mises rather than the shared stream.
+        assert name == "von_mises"
+        args = [np.float32(1), np.float32(1)]
+        got = getattr(sampling, name)(*args, iter([2**63] * 100))
+        expected = PUBLIC[name + "_f32"](*args, iter([2**63] * 100))
+        assert struct.pack("d", got) == struct.pack("d", expected)
+        seen.add(name)
     assert seen == required
 
 
@@ -121,8 +130,6 @@ def test_plain_form_bits_are_unchanged() -> None:
 
 def test_ratio_backend_receives_the_exact_input(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given Fraction weights, when dispatched, then the C ratio export receives both integers."""
-    from pyrmathsampling import _number_dispatch  # noqa: PLC0415 -- inspect private C boundary
-
     calls = []
     original = _number_dispatch.LIB.rm_sampling_alias_weights_from_float_ratio
 
