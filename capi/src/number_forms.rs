@@ -103,4 +103,3 @@ pub unsafe extern "C" fn rm_sampling_alias_build_float_i64(weights: *const i64, 
                         buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len), values)
                 })
 }
-

@@ -119,7 +119,7 @@ pub unsafe extern "C" fn rm_sampling_{name}_{form}({args}) -> i32 {{
 }}
 
 """
-    return text
+    return text.rstrip() + "\n"
 
 
 def main() -> int:
