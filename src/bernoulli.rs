@@ -547,7 +547,6 @@ fn multinomial_sum<T: Float>(weights: &[T]) -> T {
     sum
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::multinomial_sum;
