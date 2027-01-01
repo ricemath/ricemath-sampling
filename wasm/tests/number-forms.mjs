@@ -62,6 +62,7 @@ await test('rounded ratio forms reject unsafe integers, zero denominators and ou
       }
       assert.throws(() => api[name + 'I64']([2n ** 53n + 1n]), SamplingError);
       assert.deepEqual(api[name + 'Ratio']([2n ** 53n, 1n]), m.f64[name]([2 ** 53, 1]));
+      assert.deepEqual(api[name + 'Ratio']([{ num: -(2n ** 63n), den: -1n }, 1n]), m.f64[name]([2 ** 63, 1]));
       assert.deepEqual(api[name + 'Ratio']([{ num: 2n ** 53n + 1n, den: 2n ** 53n + 3n }, 1n]), m.f64[name]([1 - 2 ** -52, 1]));
       assert.deepEqual(api[name + 'Ratio']([{ num: -1n, den: -3n }, 1n]), m.f64[name]([1 / 3, 1]));
       assert.throws(() => api[name + 'I64']([{ num: 1n, den: 1n }]), SamplingError);
