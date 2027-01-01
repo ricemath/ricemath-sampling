@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+exponential	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+weibull	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gumbel	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+logistic	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+cauchy	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+pareto	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do

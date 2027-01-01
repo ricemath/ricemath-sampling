@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+poisson	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+binomial	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+bernoulli	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+geometric	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+hypergeometric	-	-	-	-	-			no real number
+multinomial	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
