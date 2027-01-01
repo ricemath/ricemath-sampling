@@ -273,19 +273,157 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
     let mut total = 77;
     // SAFETY: valid disjoint buffers are supplied; null pointers are deliberate boundary cases.
     unsafe {
-        assert_eq!(rm_sampling_alias_weights_from_float_ratio(weights.as_ptr(), 2, scaled.as_mut_ptr(), 2, scratch.as_mut_ptr(), 1, &mut out, ptr::null_mut()), 1 + 5 * 256);
+        assert_eq!(
+            rm_sampling_alias_weights_from_float_ratio(
+                weights.as_ptr(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                1,
+                &mut out,
+                ptr::null_mut()
+            ),
+            1 + 5 * 256
+        );
         assert_eq!((scaled, out), ([77; 2], 77));
-        assert_eq!(rm_sampling_alias_weights_from_float_i64([1, 3].as_ptr(), 2, scaled.as_mut_ptr(), 2, scratch.as_mut_ptr(), 1, &mut out, ptr::null_mut()), 1);
+        assert_eq!(
+            rm_sampling_alias_weights_from_float_i64(
+                [1, 3].as_ptr(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                1,
+                &mut out,
+                ptr::null_mut()
+            ),
+            1
+        );
         assert_eq!((scaled, out), ([77; 2], 77));
-        assert_eq!(rm_sampling_alias_weights_from_float_ratio(ptr::null(), 2, scaled.as_mut_ptr(), 2, scratch.as_mut_ptr(), 2, &mut out, ptr::null_mut()), 4 + 256);
-        assert_eq!(rm_sampling_alias_build_float_ratio(weights.as_ptr(), 2, scaled.as_mut_ptr(), 2, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 2, work.as_mut_ptr(), 2, scratch.as_mut_ptr(), 1, &mut total, ptr::null_mut()), 1 + 11 * 256);
-        assert_eq!(rm_sampling_alias_build_float_i64([1, 3].as_ptr(), 2, scaled.as_mut_ptr(), 2, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 2, work.as_mut_ptr(), 2, scratch.as_mut_ptr(), 1, &mut total, ptr::null_mut()), 1);
-        assert_eq!(rm_sampling_alias_build_float_i64(ptr::null(), 2, scaled.as_mut_ptr(), 2, threshold.as_mut_ptr(), 2, alias.as_mut_ptr(), 2, work.as_mut_ptr(), 2, scratch.as_mut_ptr(), 2, &mut total, ptr::null_mut()), 4 + 256);
-        assert_eq!(rm_sampling_alias_weights_from_float_ratio(weights.as_ptr(), 2, scaled.as_mut_ptr(), 2, scratch.as_mut_ptr(), 2, &mut out, ptr::null_mut()), 0);
-        assert_eq!(rm_sampling_alias_weights_from_float([1.0 / 3.0, 2.0 / 3.0].as_ptr(), 2, expected.as_mut_ptr(), 2, &mut expected_out, ptr::null_mut()), 0);
+        assert_eq!(
+            rm_sampling_alias_weights_from_float_ratio(
+                ptr::null(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                2,
+                &mut out,
+                ptr::null_mut()
+            ),
+            4 + 256
+        );
+        assert_eq!(
+            rm_sampling_alias_build_float_ratio(
+                weights.as_ptr(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                threshold.as_mut_ptr(),
+                2,
+                alias.as_mut_ptr(),
+                2,
+                work.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                1,
+                &mut total,
+                ptr::null_mut()
+            ),
+            1 + 11 * 256
+        );
+        assert_eq!(
+            rm_sampling_alias_build_float_i64(
+                [1, 3].as_ptr(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                threshold.as_mut_ptr(),
+                2,
+                alias.as_mut_ptr(),
+                2,
+                work.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                1,
+                &mut total,
+                ptr::null_mut()
+            ),
+            1
+        );
+        assert_eq!(
+            rm_sampling_alias_build_float_i64(
+                ptr::null(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                threshold.as_mut_ptr(),
+                2,
+                alias.as_mut_ptr(),
+                2,
+                work.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                2,
+                &mut total,
+                ptr::null_mut()
+            ),
+            4 + 256
+        );
+        assert_eq!(
+            rm_sampling_alias_weights_from_float_ratio(
+                weights.as_ptr(),
+                2,
+                scaled.as_mut_ptr(),
+                2,
+                scratch.as_mut_ptr(),
+                2,
+                &mut out,
+                ptr::null_mut()
+            ),
+            0
+        );
+        assert_eq!(
+            rm_sampling_alias_weights_from_float(
+                [1.0 / 3.0, 2.0 / 3.0].as_ptr(),
+                2,
+                expected.as_mut_ptr(),
+                2,
+                &mut expected_out,
+                ptr::null_mut()
+            ),
+            0
+        );
         assert_eq!((scaled, out), (expected, expected_out));
         let too_large = "1e39".parse::<f32>().unwrap();
-        assert_eq!(rm_sampling_alias_weights_from_float_f32([too_large].as_ptr(), 1, scaled.as_mut_ptr(), 1, &mut out, ptr::null_mut()), 257);
-        assert_eq!(rm_sampling_alias_build_float_f32([too_large].as_ptr(), 1, scaled.as_mut_ptr(), 1, threshold.as_mut_ptr(), 1, alias.as_mut_ptr(), 1, work.as_mut_ptr(), 1, &mut total, ptr::null_mut()), 257);
+        assert_eq!(
+            rm_sampling_alias_weights_from_float_f32(
+                [too_large].as_ptr(),
+                1,
+                scaled.as_mut_ptr(),
+                1,
+                &mut out,
+                ptr::null_mut()
+            ),
+            257
+        );
+        assert_eq!(
+            rm_sampling_alias_build_float_f32(
+                [too_large].as_ptr(),
+                1,
+                scaled.as_mut_ptr(),
+                1,
+                threshold.as_mut_ptr(),
+                1,
+                alias.as_mut_ptr(),
+                1,
+                work.as_mut_ptr(),
+                1,
+                &mut total,
+                ptr::null_mut()
+            ),
+            257
+        );
     }
 }
