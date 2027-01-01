@@ -16,3 +16,4 @@ src/stratified.rs
 src/subset.rs
 src/uniform.rs
 src/weighted_reservoir.rs
+capi/src/number_forms.rs
