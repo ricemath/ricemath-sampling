@@ -11,10 +11,6 @@ that function is written but still in the list.
 | excel | shuffle_u64 | a spreadsheet cell holds a double, which cannot hold each 64-bit integer exactly |
 | excel-xll | shuffle_u64 | a spreadsheet cell holds a double, which cannot hold each 64-bit integer exactly |
 | excel-xll | version | the add-in shows its version in the add-in manager, so it has no function for it |
-| wasm | alias_weights_from_float_ratio | the forms of this language come with its own task |
-| wasm | alias_weights_from_float_i64 | the forms of this language come with its own task |
-| wasm | alias_build_float_ratio | the forms of this language come with its own task |
-| wasm | alias_build_float_i64 | the forms of this language come with its own task |
 | go | alias_weights_from_float_ratio | the forms of this language come with its own task |
 | go | alias_weights_from_float_i64 | the forms of this language come with its own task |
 | go | alias_build_float_ratio | the forms of this language come with its own task |

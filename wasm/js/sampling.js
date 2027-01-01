@@ -1,3 +1,4 @@
+// @generated number-form sections by tools/gen_wasm_number_forms.py; remaining wrapper is maintained here.
 // JavaScript wrapper of the ricemath sampling WebAssembly module (see docs/wasm.md).
 // The wrapper computes nothing: every number comes from the module.
 
@@ -79,8 +80,102 @@ const TABLE = [
   ['vonMises', 'von_mises', 'location concentration R', 'x'],
 ];
 
+// BEGIN GENERATED NUMBER FORMS
+/** @type {ReadonlyArray<readonly [string, string, string, readonly number[]]>} */
+const NUMBER_FORMS = [
+  ['standardNormalF32', 'standard_normal', 'f32', []],
+  ['normalF32', 'normal', 'f32', [0, 1]],
+  ['normalTailF32', 'normal_tail', 'f32', [0]],
+  ['exponentialF32', 'exponential', 'f32', [0]],
+  ['weibullF32', 'weibull', 'f32', [0, 1]],
+  ['gumbelF32', 'gumbel', 'f32', [0, 1]],
+  ['logisticF32', 'logistic', 'f32', [0, 1]],
+  ['cauchyF32', 'cauchy', 'f32', [0, 1]],
+  ['paretoF32', 'pareto', 'f32', [0, 1]],
+  ['gammaF32', 'gamma', 'f32', [0, 1]],
+  ['betaF32', 'beta', 'f32', [0, 1]],
+  ['chiSquaredF32', 'chi_squared', 'f32', [0]],
+  ['studentTF32', 'student_t', 'f32', [0]],
+  ['uniformFineF32', 'uniform_fine', 'f32', []],
+  ['uniformOpenF32', 'uniform_open', 'f32', []],
+  ['bernoulliF32', 'bernoulli', 'f32', [0]],
+  ['geometricF32', 'geometric', 'f32', [0]],
+  ['weightedReservoirOfferF32', 'weighted_reservoir_offer', 'f32', [1, 4]],
+  ['stratifiedF32', 'stratified', 'f32', []],
+  ['latinHypercubeF32', 'latin_hypercube', 'f32', []],
+  ['aliasWeightsFromFloatF32', 'alias_weights_from_float', 'f32', [0]],
+  ['aliasWeightsFromFloatRatio', 'alias_weights_from_float', 'ratio', [0]],
+  ['aliasWeightsFromFloatI64', 'alias_weights_from_float', 'integer', [0]],
+  ['aliasBuildFloatF32', 'alias_build_float', 'f32', [0]],
+  ['aliasBuildFloatRatio', 'alias_build_float', 'ratio', [0]],
+  ['aliasBuildFloatI64', 'alias_build_float', 'integer', [0]],
+  ['poissonF32', 'poisson', 'f32', [0]],
+  ['binomialF32', 'binomial', 'f32', [1]],
+  ['multinomialF32', 'multinomial', 'f32', [1]],
+  ['dirichletF32', 'dirichlet', 'f32', [0]],
+  ['fisherFF32', 'fisher_f', 'f32', [0, 1]],
+  ['normalTruncatedF32', 'normal_truncated', 'f32', [0, 1]],
+  ['normalBetweenF32', 'normal_between', 'f32', [0, 1, 2, 3]],
+  ['choleskyLowerF32', 'cholesky_lower', 'f32', [0]],
+  ['multivariateNormalF32', 'multivariate_normal', 'f32', [0, 1]],
+  ['unitSphereF32', 'unit_sphere', 'f32', []],
+  ['unitBallF32', 'unit_ball', 'f32', []],
+  ['latinHypercubeCenteredF32', 'latin_hypercube_centered', 'f32', []],
+  ['jitteredGridF32', 'jittered_grid', 'f32', []],
+  ['reservoirSkipStartF32', 'reservoir_skip_start', 'f32', []],
+  ['reservoirSkipNextF32', 'reservoir_skip_next', 'f32', [1]],
+  ['vonMisesF32', 'von_mises', 'f32', [0, 1]],
+  ['latinHypercubeCentredF32', 'latin_hypercube_centered', 'f32', []],
+];
+// END GENERATED NUMBER FORMS
+
 /** @param {string} reason */
 const bad = (reason) => new SamplingError(STATUS.BAD_CALL, '', reason);
+
+/** Validate a signed 64-bit integer before any conversion.
+ * @param {unknown} value @returns {bigint}
+ */
+function integer64(value) {
+  if (typeof value !== 'bigint' || value < -(2n ** 63n) || value >= 2n ** 63n) throw bad('expected signed 64-bit bigint');
+  return value;
+}
+
+/** One rounding for a fraction; refuse an integer that a number cannot hold.
+ * @param {unknown} value @param {boolean} integerOnly @returns {number}
+ */
+function realNumber(value, integerOnly) {
+  if (typeof value === 'bigint' || integerOnly) {
+    const n = integer64(value);
+    const result = Number(n);
+    if (BigInt(result) !== n) throw bad('integer cannot be represented exactly as a number');
+    return result;
+  }
+  if (value === null || typeof value !== 'object' || !('num' in value) || !('den' in value)) throw bad('expected bigint or { num, den }');
+  const num = integer64(value.num);
+  const den = integer64(value.den);
+  if (den === 0n) throw bad('denominator must not be zero');
+  if (num % den === 0n) {
+    const whole = num / den;
+    const result = Number(whole);
+    if (BigInt(result) !== whole) throw bad('integer cannot be represented exactly as a number');
+    return result;
+  }
+  // Both parts may exceed 53 bits. Round the rational itself, not its parts.
+  const negative = (num < 0n) !== (den < 0n);
+  const a = num < 0n ? -num : num;
+  const b = den < 0n ? -den : den;
+  if (a === 0n) return 0;
+  let exponent = a.toString(2).length - b.toString(2).length;
+  if (exponent >= 0 ? a < (b << BigInt(exponent)) : (a << BigInt(-exponent)) < b) exponent -= 1;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? a << BigInt(shift) : a;
+  const denominator = shift >= 0 ? b : b << BigInt(-shift);
+  let significand = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (2n * remainder > denominator || (2n * remainder === denominator && significand % 2n !== 0n)) significand += 1n;
+  const result = Number(significand) * 2 ** (exponent - 52);
+  return negative ? -result : result;
+}
 
 /**
  * Flatten positional arguments to slots (numbers or BigInts).
@@ -241,9 +336,26 @@ export async function load(source) {
      * @deprecated Use latinHypercubeCentered.
      */
     api.latinHypercubeCentred = /** @param {...unknown} a */ (...a) => call('latin_hypercube_centered', a);
+    for (const [member, name, form, real] of NUMBER_FORMS) {
+      api[member] = /** @param {...unknown} args */ (...args) => {
+        const converted = args.map((value, i) => {
+          if (!real.includes(i)) return value;
+          /** @param {unknown} x */
+          const convert = (x) => {
+            if (form !== 'f32') return realNumber(x, form === 'integer');
+            if (typeof x !== 'number') throw bad('expected number');
+            return Math.fround(x);
+          };
+          return Array.isArray(value) ? value.map(convert) : convert(value);
+        });
+        return (form === 'f32' ? singleCall : doubleCall)(name, converted);
+      };
+    }
     return Object.freeze(api);
   };
 
+  const doubleCall = precision('rm_sampling_wasm_call').call;
+  const singleCall = precision('rm_sampling_wasm_call_f32').call;
   return Object.freeze({
     version: cstr(e.rm_sampling_wasm_version()),
     exports: e,

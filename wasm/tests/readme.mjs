@@ -70,6 +70,13 @@ test('every declared JavaScript function has a complete reference section', () =
   }
   const declarations = readFileSync(join(js, 'sampling.d.ts'), 'utf8');
   const names = [...declarations.matchAll(/^  (\w+)\([^\n]*\): [^\n]+;/gm)].map((m) => m[1]);
+  // Only generated forms share the checked Number types section.
+  const generated = declarations.split('// BEGIN GENERATED NUMBER FORMS')[1]?.split('// END GENERATED NUMBER FORMS')[0];
+  assert.ok(generated, 'missing generated number-form declarations');
+  const forms = [...generated.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]);
+  const types = readme.split('## Number types\n')[1]?.split('## Accuracy')[0];
+  assert.ok(types?.includes('nameF32') && types.includes('Ratio') && types.includes('I64'));
+  names.splice(0, names.length, ...names.filter((name) => !forms.includes(name)));
   names.push('load');
   for (const name of names) {
     const section = readme.split(`### \`${name}\`\n`)[1]?.split(/\n#{2,3} /)[0];
