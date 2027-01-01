@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+poisson	yes	native	-	rounded	yes		0.0_f64, &mut Zero	uncertain: the result is not a real number
+binomial	yes	native	-	rounded	yes		100, 1.0_f64, &mut Zero	uncertain: the result is not a real number
+bernoulli	yes	native	-	rounded	yes		0.5_f64, &mut Word(0)	uncertain: the result is not a real number
+geometric	yes	native	-	rounded	yes		1.0_f64, &mut NoDraw	uncertain: the result is not a real number
+hypergeometric	-	-	-	-	-			no real number
+multinomial	yes	native	-	rounded	yes		?	?

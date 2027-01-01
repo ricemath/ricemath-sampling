@@ -481,3 +481,8 @@ pub fn alias_build_float<T: crate::float::Float>(
     alias_weights_from_float(weights, scaled)?;
     alias_build(scaled, threshold, alias, work)
 }
+
+#[rustfmt::skip]
+#[path = "generated/alias.rs"]
+mod forms;
+pub use forms::*;

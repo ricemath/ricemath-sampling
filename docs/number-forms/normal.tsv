@@ -1,0 +1,10 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+standard_normal	yes	native	-	-	-			no real parameter
+normal	yes	native	-	rounded	yes		2.0, 3.0, &mut Zero	uncertain: the result is not a real number
+normal_tail	yes	native	-	rounded	yes		?	?
+normal_truncated	yes	native	-	rounded	yes		?	?
+normal_between	yes	native	-	rounded	yes		?	?
+cholesky_lower	yes	native	-	rounded	yes		?	?
+multivariate_normal	yes	native	-	rounded	yes		&[1.0, 2.0], &[1.0, 0.0, 0.5, 1.0], &mut [0.0; 2], &mut Zero	uncertain: the result is not a real number
+unit_sphere	-	native	-	-	-			no real number
+unit_ball	-	native	-	-	-			no real number

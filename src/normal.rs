@@ -761,3 +761,8 @@ pub fn unit_ball<T: Float, R: RandomSource>(out: &mut [T], rng: &mut R) -> Resul
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/normal.rs"]
+mod forms;
+pub use forms::*;
