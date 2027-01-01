@@ -2,7 +2,7 @@
 # Visual Basic: build the example and the test program over the C# assembly, run both, check the page.
 set -euo pipefail
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 
 here="${BASH_SOURCE[0]}"
 case "$here" in */*) cd "${here%/*}/.." ;; *) cd .. ;; esac
