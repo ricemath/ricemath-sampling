@@ -3549,13 +3549,44 @@ and `detail`. This scratch belongs to the caller; the library allocates no memor
 All buffers must be disjoint. Scratch may change on failure; the scalar output changes
 only on success. A short scratch buffer is an input error.
 For example, weights `{1, 3}` passed to `rm_sampling_alias_weights_from_float_i64`
-give scaled weights `{1125899906842624, 3377699720527872}` and exponent `52`.
+give scaled weights `{2305843009213693952, 6917529027641081856}` and discarded count `0`.
 The ratios `{{1, 1}, {3, 1}}` passed to its `_ratio` form give the same output.
 See the indexed coverage check for the indexed forms.
 
 The ratio and integer columns of the index are `-` for the other samplers, so they
 have no added ratio or integer forms. The existing `bernoulli_ratio` is a distinct
 operation with unsigned numerator and denominator and keeps its signature.
+
+The following complete example prints the three forms:
+
+```c
+/* Number forms use caller-owned conversion work. */
+#include "ricemath_sampling.h"
+#include <inttypes.h>
+#include <stdio.h>
+
+int main(void) {
+    float sample = 0;
+    uint64_t scaled[2] = {0, 0};
+    double values[2] = {0, 0};
+    uint32_t lost = 0;
+    const int64_t integers[2] = {1, 3};
+    const rm_ratio ratios[2] = {{1, 1}, {3, 1}};
+    if (rm_sampling_uniform_open_f32(0, &sample, NULL) != 0) { return 1; }
+    (void)printf("f32: %.24f\n", (double)sample);
+    if (rm_sampling_alias_weights_from_float_i64(integers, 2, scaled, 2, values, 2, &lost, NULL) != 0) { return 1; }
+    (void)printf("i64: %" PRIu64 " %" PRIu64 "; discarded=%" PRIu32 "\n", scaled[0], scaled[1], lost);
+    if (rm_sampling_alias_weights_from_float_ratio(ratios, 2, scaled, 2, values, 2, &lost, NULL) != 0) { return 1; }
+    (void)printf("ratio: %" PRIu64 " %" PRIu64 "; discarded=%" PRIu32 "\n", scaled[0], scaled[1], lost);
+    return 0;
+}
+```
+
+```text
+f32: 0.000000059604644775390625
+i64: 2305843009213693952 6917529027641081856; discarded=0
+ratio: 2305843009213693952 6917529027641081856; discarded=0
+```
 
 ### C number form coverage
 
