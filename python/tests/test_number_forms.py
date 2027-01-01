@@ -1,6 +1,7 @@
 """Type-selected number forms retain the binding's existing names and bits."""
 
 import csv
+import ctypes as c
 import inspect
 import struct
 import subprocess
@@ -133,9 +134,9 @@ def test_ratio_backend_receives_the_exact_input(monkeypatch: pytest.MonkeyPatch)
     calls = []
     original = _number_dispatch.LIB.rm_sampling_alias_weights_from_float_ratio
 
-    def capture(*args: object) -> int:
-        calls.append((args[0][0].num, args[0][0].den))
-        return original(*args)
+    def capture(source: c.Array[_number_dispatch._Ratio], *args: object) -> int:
+        calls.append((source[0].num, source[0].den))
+        return original(source, *args)
 
     monkeypatch.setattr(_number_dispatch.LIB, "rm_sampling_alias_weights_from_float_ratio", capture)
     sampling.alias_weights_from_float([Fraction(1, 3), Fraction(2, 3)], [0, 0])
@@ -151,5 +152,5 @@ def test_boundary_errors_and_legacy_names() -> None:
         assert out == [0, 0]
     with pytest.raises(sampling.InvalidInputError):
         sampling.bernoulli_ratio(1, 0, iter([]))
-    assert not any(name.endswith("_i64") for name in sampling.__all__)
-    assert [name for name in sampling.__all__ if name.endswith("_ratio")] == ["bernoulli_ratio"]
+    assert not any(name.endswith("_i64") for name in getattr(sampling, "__all__"))
+    assert [name for name in getattr(sampling, "__all__") if name.endswith("_ratio")] == ["bernoulli_ratio"]

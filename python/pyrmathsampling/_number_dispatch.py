@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from fractions import Fraction
 from functools import wraps
 from inspect import Parameter, Signature
-from typing import Any
+from typing import Any, SupportsFloat, cast
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -33,7 +33,7 @@ def _checked_float(value: object, *, single: bool) -> float:
     ):
         message = "real inputs must be float, int, Fraction or numpy.float32; bool is refused"
         raise TypeError(message)
-    number = float(value)
+    number = float(cast("SupportsFloat", value))
     if (
         isinstance(value, (int, Fraction))
         and (isinstance(value, int) or value.denominator == 1)
@@ -128,7 +128,7 @@ def _wrapper(
             offset += count
         return (single_call if selected_single else plain)(**bound)
 
-    invoke.__signature__ = signature
+    invoke.__dict__["__signature__"] = signature
     return invoke
 
 
