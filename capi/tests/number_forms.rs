@@ -1,6 +1,11 @@
 //! Given indexed number forms, the C boundary preserves exact integer inputs and caller buffers.
 #![cfg(test)]
-use ricemath_sampling_capi::*;
+use ricemath_sampling_capi::{
+    RmRatio, rm_sampling_alias_build_float, rm_sampling_alias_build_float_f32,
+    rm_sampling_alias_build_float_i64, rm_sampling_alias_build_float_ratio,
+    rm_sampling_alias_weights_from_float, rm_sampling_alias_weights_from_float_f32,
+    rm_sampling_alias_weights_from_float_i64, rm_sampling_alias_weights_from_float_ratio,
+};
 use std::{fs, path::Path, ptr};
 
 #[test]
@@ -33,31 +38,38 @@ fn list_examples_match_plain_and_f32() {
     let mut power = 0;
     let mut values = [0.0; 2];
     // SAFETY: all arrays and scalar outputs are live, correctly sized, and disjoint.
-    unsafe {
-        assert_eq!(
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float(
                 [1.0, 3.0].as_ptr(),
                 2,
                 expected.as_mut_ptr(),
                 2,
                 &raw mut expected_power,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_f32(
                 [1.0, 3.0].as_ptr(),
                 2,
                 actual.as_mut_ptr(),
                 2,
                 &raw mut power,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((actual, power), (expected, expected_power));
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((actual, power), (expected, expected_power));
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_i64(
                 [1, 3].as_ptr(),
                 2,
@@ -66,13 +78,16 @@ fn list_examples_match_plain_and_f32() {
                 values.as_mut_ptr(),
                 2,
                 &raw mut power,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((actual, power), (expected, expected_power));
-        let weights = [RmRatio { num: 2, den: 2 }, RmRatio { num: -6, den: -2 }];
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((actual, power), (expected, expected_power));
+    let weights = [RmRatio { num: 2, den: 2 }, RmRatio { num: -6, den: -2 }];
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_ratio(
                 weights.as_ptr(),
                 2,
@@ -81,17 +96,19 @@ fn list_examples_match_plain_and_f32() {
                 values.as_mut_ptr(),
                 2,
                 &raw mut power,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((actual, power), (expected, expected_power));
-    }
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((actual, power), (expected, expected_power));
+
     let (mut scaled, mut threshold, mut alias, mut work) = ([0; 2], [0; 2], [0; 2], [0; 2]);
     let mut total = 0;
     // SAFETY: all buffers and outputs are disjoint live values with the declared sizes.
-    unsafe {
-        assert_eq!(
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float(
                 [1.0, 3.0].as_ptr(),
                 2,
@@ -104,12 +121,15 @@ fn list_examples_match_plain_and_f32() {
                 work.as_mut_ptr(),
                 2,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            0
-        );
-        let expected = (scaled, threshold, alias, total);
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    let expected = (scaled, threshold, alias, total);
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_f32(
                 [1.0, 3.0].as_ptr(),
                 2,
@@ -122,12 +142,15 @@ fn list_examples_match_plain_and_f32() {
                 work.as_mut_ptr(),
                 2,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((scaled, threshold, alias, total), expected);
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((scaled, threshold, alias, total), expected);
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_i64(
                 [1, 3].as_ptr(),
                 2,
@@ -142,13 +165,16 @@ fn list_examples_match_plain_and_f32() {
                 values.as_mut_ptr(),
                 2,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((scaled, threshold, alias, total), expected);
-        let weights = [RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }];
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((scaled, threshold, alias, total), expected);
+    let weights = [RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }];
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_ratio(
                 weights.as_ptr(),
                 2,
@@ -163,12 +189,12 @@ fn list_examples_match_plain_and_f32() {
                 values.as_mut_ptr(),
                 2,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((scaled, threshold, alias, total), expected);
-    }
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((scaled, threshold, alias, total), expected);
 }
 
 #[test]
@@ -188,8 +214,9 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
         let mut values = [0.0];
         let (mut power, mut total) = (77, 77);
         // SAFETY: the invalid numbers are ordinary initialized values; pointers remain valid and disjoint.
-        unsafe {
-            assert_eq!(
+        assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+            unsafe {
                 rm_sampling_alias_weights_from_float_ratio(
                     &raw const bad,
                     1,
@@ -198,11 +225,14 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     values.as_mut_ptr(),
                     1,
                     &raw mut power,
-                    ptr::null_mut()
-                ),
-                257
-            );
-            assert_eq!(
+                    ptr::null_mut(),
+                )
+            },
+            257
+        );
+        assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+            unsafe {
                 rm_sampling_alias_build_float_ratio(
                     &raw const bad,
                     1,
@@ -217,11 +247,14 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     values.as_mut_ptr(),
                     1,
                     &raw mut total,
-                    ptr::null_mut()
-                ),
-                257
-            );
-            assert_eq!(
+                    ptr::null_mut(),
+                )
+            },
+            257
+        );
+        assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+            unsafe {
                 rm_sampling_alias_weights_from_float_i64(
                     [9_007_199_254_740_993].as_ptr(),
                     1,
@@ -230,11 +263,14 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     values.as_mut_ptr(),
                     1,
                     &raw mut power,
-                    ptr::null_mut()
-                ),
-                257
-            );
-            assert_eq!(
+                    ptr::null_mut(),
+                )
+            },
+            257
+        );
+        assert_eq!(
+            // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+            unsafe {
                 rm_sampling_alias_build_float_i64(
                     [9_007_199_254_740_993].as_ptr(),
                     1,
@@ -249,11 +285,12 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     values.as_mut_ptr(),
                     1,
                     &raw mut total,
-                    ptr::null_mut()
-                ),
-                257
-            );
-        }
+                    ptr::null_mut(),
+                )
+            },
+            257
+        );
+
         assert_eq!(
             (scaled, threshold, alias, power, total),
             ([77], [77], [77], 77, 77)
@@ -272,8 +309,9 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
     let (mut threshold, mut alias, mut work) = ([77; 2], [77; 2], [77; 2]);
     let mut total = 77;
     // SAFETY: valid disjoint buffers are supplied; null pointers are deliberate boundary cases.
-    unsafe {
-        assert_eq!(
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_ratio(
                 weights.as_ptr(),
                 2,
@@ -282,12 +320,15 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 1,
                 &raw mut out,
-                ptr::null_mut()
-            ),
-            1 + 5 * 256
-        );
-        assert_eq!((scaled, out), ([77; 2], 77));
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        1 + 5 * 256
+    );
+    assert_eq!((scaled, out), ([77; 2], 77));
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_i64(
                 [1, 3].as_ptr(),
                 2,
@@ -296,12 +337,15 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 1,
                 &raw mut out,
-                ptr::null_mut()
-            ),
-            1 + 5 * 256
-        );
-        assert_eq!((scaled, out), ([77; 2], 77));
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        1 + 5 * 256
+    );
+    assert_eq!((scaled, out), ([77; 2], 77));
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_ratio(
                 ptr::null(),
                 2,
@@ -310,11 +354,14 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 2,
                 &raw mut out,
-                ptr::null_mut()
-            ),
-            4 + 256
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        4 + 256
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_ratio(
                 weights.as_ptr(),
                 2,
@@ -329,11 +376,14 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 1,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            1 + 11 * 256
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        1 + 11 * 256
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_i64(
                 [1, 3].as_ptr(),
                 2,
@@ -348,11 +398,14 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 1,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            1 + 11 * 256
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        1 + 11 * 256
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_i64(
                 ptr::null(),
                 2,
@@ -367,11 +420,14 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 2,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            4 + 256
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        4 + 256
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_ratio(
                 weights.as_ptr(),
                 2,
@@ -380,35 +436,44 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 scratch.as_mut_ptr(),
                 2,
                 &raw mut out,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float(
                 [1.0 / 3.0, 2.0 / 3.0].as_ptr(),
                 2,
                 expected.as_mut_ptr(),
                 2,
                 &raw mut expected_out,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!((scaled, out), (expected, expected_out));
-        let too_large = "1e39".parse::<f32>().unwrap();
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        0
+    );
+    assert_eq!((scaled, out), (expected, expected_out));
+    let too_large = "1e39".parse::<f32>().unwrap();
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_weights_from_float_f32(
                 [too_large].as_ptr(),
                 1,
                 scaled.as_mut_ptr(),
                 1,
                 &raw mut out,
-                ptr::null_mut()
-            ),
-            257
-        );
-        assert_eq!(
+                ptr::null_mut(),
+            )
+        },
+        257
+    );
+    assert_eq!(
+        // SAFETY: buffers are live, sized and disjoint; nulls exercise documented checks.
+        unsafe {
             rm_sampling_alias_build_float_f32(
                 [too_large].as_ptr(),
                 1,
@@ -421,9 +486,9 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 work.as_mut_ptr(),
                 1,
                 &raw mut total,
-                ptr::null_mut()
-            ),
-            257
-        );
-    }
+                ptr::null_mut(),
+            )
+        },
+        257
+    );
 }

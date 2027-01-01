@@ -365,6 +365,16 @@ public enum Sampling {
         return out
     }
 
+    /// Calls `rm_sampling_bernoulli_ratio`.
+    public static func bernoulliRatio(numerator: UInt64, denominator: UInt64, source: RandomSource) throws -> Bool {
+        var out: Int32 = 0
+        let failure = run(source: source) { next, context, detail in
+            rm_sampling_bernoulli_ratio(numerator, denominator, next, context, &out, detail)
+        }
+        if let failure { throw failure }
+        return out != 0
+    }
+
     /// Calls `rm_sampling_uniform_below`.
     public static func uniformBelow(n: UInt64, source: RandomSource) throws -> UInt64 {
         var out: UInt64 = 0

@@ -531,6 +531,20 @@ final class Sampling
     }
 
     /**
+     * Call rm_sampling_bernoulli_ratio.
+     */
+    public static function bernoulliRatio(int $numerator, int $denominator, callable $source): bool
+    {
+        $ffi = Library::ffi();
+        $state = new SourceState($source);
+        $cOut = $ffi->new('int32_t');
+        $detail = $ffi->new('rm_sampling_error_detail');
+        $code = $ffi->rm_sampling_bernoulli_ratio($numerator, $denominator, $state->callback(), null, FFI::addr($cOut), FFI::addr($detail));
+        Library::finish($code, $detail, $state);
+        return $cOut->cdata !== 0;
+    }
+
+    /**
      * Call rm_sampling_uniform_below.
      */
     public static function uniformBelow(int $n, callable $source): int
