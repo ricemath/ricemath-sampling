@@ -89,6 +89,15 @@ await test("every representable f64 R line gives equal bits or the mapped error"
   setEngine(sampling);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(sampling.f64).filter((m) => m !== "call")) {
+    // These generated number forms share the plain custom function; cells hold doubles,
+    // and Office.js cannot carry BigInt ratio parts. Check the base binding still exists.
+    const form = /(?:F32|Ratio|I64)$/.exec(member);
+    if (form && member !== "bernoulliRatio") {
+      const base = member.slice(0, -form[0].length);
+      const custom = base.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
+      assert.equal(typeof funcs[custom], "function", `missing base custom function for ${member}`);
+      continue;
+    }
     const name = member.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
     const check = (bindings: typeof funcs): void => {
       assert.equal(typeof bindings[name], "function", `missing custom function for ${member}`);

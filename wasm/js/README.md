@@ -1876,12 +1876,38 @@ Correct invalid inputs before retrying. Use a source with independent, uniform w
 
 ## Number types
 
-- A `number` is a 64-bit floating-point value. Integer counts passed as numbers must be whole numbers.
-- `bigint` values transport unsigned 64-bit integers. The range is 0n through 18446744073709551615n.
-- Each list has at most 16777216 slots. Counted arguments and combined lists must also fit the module capacity.
-- Float inputs are finite unless a function explicitly accepts infinite interval bounds.
-- Very small positive results can round to zero. A stratum edge can be reached by rounding.
-- Use one module instance per thread. An instance is not safe for concurrent calls.
+Plain calls use JavaScript numbers. `nameF32` rounds each real input with `Math.fround`
+and calls the native single precision function. Its real results are single precision
+numbers. Integer results remain BigInts. The form works on both `m.f64` and `m.f32`.
+
+`aliasWeightsFromFloatRatio` and `aliasBuildFloatRatio` take a list of BigInts or
+`{ num, den }` objects, mixed in the same list. Each part must be a signed 64-bit
+integer, and the denominator must be nonzero. Fractions round once to double precision.
+An integer that a JavaScript number cannot hold exactly, such as `2n ** 53n + 1n`,
+is an error. Their `I64` forms take BigInts only. Both forms use double precision,
+also when accessed through `m.f32`. Their results keep the plain function's structure
+and exact BigInt fields. No inventory row for this package has an exact ratio result.
+
+```js
+import { load } from '@ricemath/sampling';
+
+const m = await load();
+console.log(m.f64.normalF32(1 + 2 ** -30, 0, []));
+console.log(m.f64.aliasWeightsFromFloatRatio([1n, { num: 3n, den: 1n }]).lost);
+console.log(m.f64.aliasWeightsFromFloatI64([1n, 3n]).lost);
+```
+
+```text
+1
+0
+0
+```
+
+The inventory's `-` means there is no such form. The batch functions
+`uniformOpenBatch` and `stratifiedBatch` have no forms here: their Rust API takes
+caller output slices and the current wasm binding has no batch dispatch. Use the
+existing uniform and stratified calls. Other list and structure inputs keep their
+native f32 forms; the alias ratio forms reuse the binding's existing weight buffers.
 
 ## Accuracy
 

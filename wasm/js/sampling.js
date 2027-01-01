@@ -154,6 +154,7 @@ function realNumber(value, integerOnly) {
   const num = integer64(value.num);
   const den = integer64(value.den);
   if (den === 0n) throw bad('denominator must not be zero');
+  if (num % den === 0n) return realNumber(num / den, true);
   // Both parts may exceed 53 bits. Round the rational itself, not its parts.
   const negative = (num < 0n) !== (den < 0n);
   const a = num < 0n ? -num : num;

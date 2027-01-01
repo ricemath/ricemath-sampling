@@ -1,0 +1,1 @@
+- Add generated JavaScript F32, Ratio and I64 forms with TypeScript declarations, indexed coverage and exact integer input checks.
