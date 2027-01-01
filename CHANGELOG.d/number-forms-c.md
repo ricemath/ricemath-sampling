@@ -1,0 +1,1 @@
+- Add generated C ratio and int64 forms for float-weight alias operations, with caller-owned conversion scratch and checked integer inputs.

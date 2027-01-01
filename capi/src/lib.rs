@@ -1428,3 +1428,7 @@ mod tests {
         assert_eq!(size_of::<RmSamplingNextU64>(), size_of::<usize>());
     }
 }
+
+#[rustfmt::skip]
+mod number_forms;
+pub use number_forms::*;

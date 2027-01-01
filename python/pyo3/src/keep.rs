@@ -7,13 +7,17 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions of `capi/`.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 87] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 91] = [
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float_f32 as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_build_float_ratio as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_sample as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_weights_from_float as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_weights_from_float_f32 as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_weights_from_float_i64 as *mut ()),
+    AtomicPtr::new(ricemath_sampling_capi::rm_sampling_alias_weights_from_float_ratio as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_bernoulli as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_bernoulli_f32 as *mut ()),
     AtomicPtr::new(ricemath_sampling_capi::rm_sampling_bernoulli_ratio as *mut ()),

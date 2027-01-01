@@ -249,6 +249,12 @@ fn required_null_pointers() {
     null_case!(rows, calls, source, rm_sampling_stratified_f32(out: ptr(f32s.as_mut_ptr()), out_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
     null_case!(rows, calls, source, rm_sampling_latin_hypercube_centered_f32(n: val(1), out: ptr(f32s.as_mut_ptr()), out_len: val(1), perm: ptr(work.as_mut_ptr()), perm_len: val(1), next_u64: cb(splitmix), ctx: ctx(ctx)));
+    let ratios = [RmRatio { num: 1, den: 1 }];
+    let integers = [1_i64];
+    null_case!(rows, calls, source, rm_sampling_alias_weights_from_float_ratio(weights: ptr(ratios.as_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), values_work: ptr(f64s.as_mut_ptr()), values_work_len: val(1), out: ptr(work.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_alias_build_float_ratio(weights: ptr(ratios.as_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), values_work: ptr(f64s.as_mut_ptr()), values_work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
+    null_case!(rows, calls, source, rm_sampling_alias_weights_from_float_i64(weights: ptr(integers.as_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), values_work: ptr(f64s.as_mut_ptr()), values_work_len: val(1), out: ptr(work.as_mut_ptr())));
+    null_case!(rows, calls, source, rm_sampling_alias_build_float_i64(weights: ptr(integers.as_ptr()), weights_len: val(1), scaled: ptr(items.as_mut_ptr()), scaled_len: val(1), threshold: ptr(threshold.as_mut_ptr()), threshold_len: val(1), alias: ptr(alias.as_mut_ptr()), alias_len: val(1), work: ptr(work.as_mut_ptr()), work_len: val(1), values_work: ptr(f64s.as_mut_ptr()), values_work_len: val(1), out: ptr(ptr::from_mut(&mut out64))));
     let (extra_rows, extra_calls) = extra_null_rows();
     rows.extend(extra_rows);
     calls += extra_calls;

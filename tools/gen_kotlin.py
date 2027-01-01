@@ -277,7 +277,12 @@ def render_tsv(header: str, methods: list[Method]) -> str:
     for cname in header_functions(header):
         if java_name(cname) not in have:
             short = cname.removeprefix("rm_sampling_").removesuffix("_f32")
-            rows.append(f"{cname}\t{REASONS.get(short, DEFAULT_REASON)}")
+            # The number forms of this language come with their own task.
+            base = re.sub(r"_(ratio|i64)$", "", cname)
+            reason = ("the forms of this language come with its own task"
+                      if base != cname and base in header_functions(header)
+                      else REASONS.get(short, DEFAULT_REASON))
+            rows.append(f"{cname}\t{reason}")
     return "\n".join(rows) + "\n"
 
 
