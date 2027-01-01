@@ -65,6 +65,17 @@ PLAIN_TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/(?!sources/).+\.(md|txt))"
 CORE_MARK = "core"
 
 
+def part_owner(name: str) -> str | None:
+    """Return the language named by a gate part file, or None when it names none or several."""
+    base = name.rsplit("/", 1)[-1]
+    found = [
+        lang
+        for lang, (_, _, stems) in LANGUAGES.items()
+        if any(re.search(rf"(?<![a-z0-9]){re.escape(s)}(?![a-z0-9])", base) for s in stems)
+    ]
+    return found[0] if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file.
 
@@ -72,20 +83,11 @@ def owner(name: str) -> str | None:
     """
     if name.startswith(NEUTRAL):
         return ""
-    if name.startswith("tests/") and not name.startswith(("tests/fixtures/", "tests/common/")):
+    skip = ("tests/fixtures/", "tests/common/")
+    if name.startswith("tests/") and not name.startswith(skip):
         return "-"
     if name.startswith(PART_DIRS):
-        base = name.rsplit("/", 1)[-1]
-        found = [
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            if any(re.search(rf"(?<![a-z0-9]){re.escape(s)}(?![a-z0-9])", base) for s in stems)
-        ]
-        return found[0] if len(found) == 1 else None
-    if PLAIN_TEXT.fullmatch(name) and not any(
-        name.startswith(f) for _, (_, fs, _) in LANGUAGES.items() for f in fs
-    ):
-        return "-"
+        return part_owner(name)
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -93,7 +95,10 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    plain = PLAIN_TEXT.fullmatch(name) and not any(
+        name.startswith(f) for _, (_, fs, _) in LANGUAGES.items() for f in fs
+    )
+    return "-" if plain else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -184,7 +189,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and CORE_MARK not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_MARK not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
