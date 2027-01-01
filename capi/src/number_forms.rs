@@ -61,7 +61,13 @@ pub unsafe extern "C" fn rm_sampling_alias_weights_from_float_ratio(weights: *co
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sampling_alias_weights_from_float_i64(weights: *const i64, weights_len: usize, scaled: *mut u64, scaled_len: usize, values_work: *mut f64, values_work_len: usize, out: *mut u32, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [weights, weights_len, scaled, scaled_len, values_work, values_work_len, out], [weights, scaled, values_work, out], out, [], ricemath_sampling::alias::alias_weights_from_float_ratio(buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(values_work, values_work_len)))
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, values_work, values_work_len, out], [weights, scaled, values_work, out], out, [], {
+                    let values = buffer!(values_work, values_work_len).get_mut(..weights_len).ok_or(Error::InvalidInput {
+                        name: "values_work", reason: "must have a place for every weight"
+                    })?;
+                    ricemath_sampling::alias::alias_weights_from_float_ratio(
+                        buffer!(const weights, weights_len), buffer!(scaled, scaled_len), values)
+                })
 }
 
 /// The `ratio` form of `rm_sampling_alias_build_float`.
@@ -89,6 +95,12 @@ pub unsafe extern "C" fn rm_sampling_alias_build_float_ratio(weights: *const RmR
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_sampling_alias_build_float_i64(weights: *const i64, weights_len: usize, scaled: *mut u64, scaled_len: usize, threshold: *mut u64, threshold_len: usize, alias: *mut u32, alias_len: usize, work: *mut u32, work_len: usize, values_work: *mut f64, values_work_len: usize, out: *mut u64, detail: *mut RmSamplingErrorDetail) -> i32 {
-    boundary!(detail, [weights, weights_len, scaled, scaled_len, threshold, threshold_len, alias, alias_len, work, work_len, values_work, values_work_len, out], [weights, scaled, threshold, alias, work, values_work, out], out, [], ricemath_sampling::alias::alias_build_float_ratio(buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len), buffer!(values_work, values_work_len)))
+    boundary!(detail, [weights, weights_len, scaled, scaled_len, threshold, threshold_len, alias, alias_len, work, work_len, values_work, values_work_len, out], [weights, scaled, threshold, alias, work, values_work, out], out, [], {
+                    let values = buffer!(values_work, values_work_len).get_mut(..weights_len).ok_or(Error::InvalidInput {
+                        name: "values_work", reason: "must have a place for every weight"
+                    })?;
+                    ricemath_sampling::alias::alias_build_float_ratio(
+                        buffer!(const weights, weights_len), buffer!(scaled, scaled_len), buffer!(threshold, threshold_len), buffer!(alias, alias_len), buffer!(work, work_len), values)
+                })
 }
 

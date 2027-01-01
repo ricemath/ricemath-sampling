@@ -91,10 +91,13 @@ fn fill_ratios(from: &[RmRatio], work: &mut [f64]) -> Result<(), Error> {
             weights = "buffer!(const weights, weights_len)"
             scratch = "buffer!(values_work, values_work_len)"
             if form == "i64":
-                call = (
-                    f"ricemath_sampling::alias::{name}_ratio("
-                    f"{weights}, {', '.join(lists)}, {scratch})"
-                )
+                call = f"""{{
+                    let values = {scratch}.get_mut(..weights_len).ok_or(Error::InvalidInput {{
+                        name: "values_work", reason: "must have a place for every weight"
+                    }})?;
+                    ricemath_sampling::alias::{name}_ratio(
+                        {weights}, {", ".join(lists)}, values)
+                }}"""
             else:
                 call = f"""{{
                     let weights = {weights};

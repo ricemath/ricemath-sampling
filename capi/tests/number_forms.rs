@@ -40,7 +40,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 expected.as_mut_ptr(),
                 2,
-                &mut expected_power,
+                &raw mut expected_power,
                 ptr::null_mut()
             ),
             0
@@ -51,7 +51,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 actual.as_mut_ptr(),
                 2,
-                &mut power,
+                &raw mut power,
                 ptr::null_mut()
             ),
             0
@@ -65,7 +65,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 values.as_mut_ptr(),
                 2,
-                &mut power,
+                &raw mut power,
                 ptr::null_mut()
             ),
             0
@@ -80,7 +80,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 values.as_mut_ptr(),
                 2,
-                &mut power,
+                &raw mut power,
                 ptr::null_mut()
             ),
             0
@@ -103,7 +103,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 work.as_mut_ptr(),
                 2,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             0
@@ -121,7 +121,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 work.as_mut_ptr(),
                 2,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             0
@@ -141,7 +141,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 values.as_mut_ptr(),
                 2,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             0
@@ -162,7 +162,7 @@ fn list_examples_match_plain_and_f32() {
                 2,
                 values.as_mut_ptr(),
                 2,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             0
@@ -191,20 +191,20 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
         unsafe {
             assert_eq!(
                 rm_sampling_alias_weights_from_float_ratio(
-                    &bad,
+                    &raw const bad,
                     1,
                     scaled.as_mut_ptr(),
                     1,
                     values.as_mut_ptr(),
                     1,
-                    &mut power,
+                    &raw mut power,
                     ptr::null_mut()
                 ),
                 257
             );
             assert_eq!(
                 rm_sampling_alias_build_float_ratio(
-                    &bad,
+                    &raw const bad,
                     1,
                     scaled.as_mut_ptr(),
                     1,
@@ -216,7 +216,7 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     1,
                     values.as_mut_ptr(),
                     1,
-                    &mut total,
+                    &raw mut total,
                     ptr::null_mut()
                 ),
                 257
@@ -229,7 +229,7 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     1,
                     values.as_mut_ptr(),
                     1,
-                    &mut power,
+                    &raw mut power,
                     ptr::null_mut()
                 ),
                 257
@@ -248,7 +248,7 @@ fn invalid_numbers_preserve_outputs_and_report_fields() {
                     1,
                     values.as_mut_ptr(),
                     1,
-                    &mut total,
+                    &raw mut total,
                     ptr::null_mut()
                 ),
                 257
@@ -281,7 +281,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 1,
-                &mut out,
+                &raw mut out,
                 ptr::null_mut()
             ),
             1 + 5 * 256
@@ -295,10 +295,10 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 1,
-                &mut out,
+                &raw mut out,
                 ptr::null_mut()
             ),
-            1
+            1 + 5 * 256
         );
         assert_eq!((scaled, out), ([77; 2], 77));
         assert_eq!(
@@ -309,7 +309,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 2,
-                &mut out,
+                &raw mut out,
                 ptr::null_mut()
             ),
             4 + 256
@@ -328,7 +328,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 1,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             1 + 11 * 256
@@ -347,10 +347,10 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 1,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
-            1
+            1 + 11 * 256
         );
         assert_eq!(
             rm_sampling_alias_build_float_i64(
@@ -366,7 +366,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 2,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             4 + 256
@@ -379,7 +379,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 scratch.as_mut_ptr(),
                 2,
-                &mut out,
+                &raw mut out,
                 ptr::null_mut()
             ),
             0
@@ -390,7 +390,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 2,
                 expected.as_mut_ptr(),
                 2,
-                &mut expected_out,
+                &raw mut expected_out,
                 ptr::null_mut()
             ),
             0
@@ -403,7 +403,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 1,
                 scaled.as_mut_ptr(),
                 1,
-                &mut out,
+                &raw mut out,
                 ptr::null_mut()
             ),
             257
@@ -420,7 +420,7 @@ fn scratch_nulls_fraction_rounding_and_f32_range() {
                 1,
                 work.as_mut_ptr(),
                 1,
-                &mut total,
+                &raw mut total,
                 ptr::null_mut()
             ),
             257
