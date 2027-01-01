@@ -1,3 +1,4 @@
+// @generated number-form sections by tools/gen_wasm_number_forms.py; remaining declarations are maintained here.
 // Declarations of sampling.js (see docs/wasm.md). Random words are u64 values as BigInt.
 export const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;
@@ -12,6 +13,8 @@ export class SamplingError extends Error {
   input: string;
   reason: string;
 }
+export interface Ratio { readonly num: bigint; readonly den: bigint }
+export type ExactInput = bigint | Ratio;
 export type Words = readonly bigint[];
 export interface AliasTable { readonly total: bigint; readonly threshold: readonly bigint[]; readonly alias: readonly number[]; readonly work: readonly number[] }
 export interface AliasTableFloat extends AliasTable { readonly scaled: readonly bigint[] }
@@ -20,6 +23,51 @@ export interface ReservoirState { readonly items: readonly bigint[]; readonly se
 export interface WeightedReservoirState { readonly items: readonly bigint[]; readonly keys: readonly number[]; readonly len: number }
 export interface ReservoirSkip { readonly w: number; readonly skip: bigint; readonly slot: bigint }
 export interface Functions {
+// BEGIN GENERATED NUMBER FORMS
+  standardNormalF32(words: Words): number;
+  normalF32(mean: number, standardDeviation: number, words: Words): number;
+  normalTailF32(a: number, words: Words): number;
+  exponentialF32(rate: number, words: Words): number;
+  weibullF32(shape: number, scale: number, words: Words): number;
+  gumbelF32(location: number, scale: number, words: Words): number;
+  logisticF32(location: number, scale: number, words: Words): number;
+  cauchyF32(location: number, scale: number, words: Words): number;
+  paretoF32(shape: number, scale: number, words: Words): number;
+  gammaF32(shape: number, scale: number, words: Words): number;
+  betaF32(a: number, b: number, words: Words): number;
+  chiSquaredF32(degreesOfFreedom: number, words: Words): number;
+  studentTF32(degreesOfFreedom: number, words: Words): number;
+  uniformFineF32(words: Words): number;
+  uniformOpenF32(bits: bigint): number;
+  bernoulliF32(p: number, words: Words): number;
+  geometricF32(p: number, words: Words): bigint;
+  weightedReservoirOfferF32(items: Words, keys: readonly number[], len: number, item: bigint, weight: number, words: Words): WeightedReservoirState;
+  stratifiedF32(count: number, words: Words): readonly number[];
+  latinHypercubeF32(n: number, count: number, words: Words): readonly number[];
+  aliasWeightsFromFloatF32(weights: readonly number[]): AliasWeights;
+  aliasWeightsFromFloatRatio(weights: readonly ExactInput[]): AliasWeights;
+  aliasWeightsFromFloatI64(weights: readonly bigint[]): AliasWeights;
+  aliasBuildFloatF32(weights: readonly number[]): AliasTableFloat;
+  aliasBuildFloatRatio(weights: readonly ExactInput[]): AliasTableFloat;
+  aliasBuildFloatI64(weights: readonly bigint[]): AliasTableFloat;
+  poissonF32(mean: number, words: Words): bigint;
+  binomialF32(n: bigint, p: number, words: Words): bigint;
+  multinomialF32(n: bigint, weights: readonly number[], count: number, words: Words): readonly bigint[];
+  dirichletF32(alpha: readonly number[], words: Words): readonly number[];
+  fisherFF32(d1: number, d2: number, words: Words): number;
+  normalTruncatedF32(lower: number, upper: number, words: Words): number;
+  normalBetweenF32(mean: number, stdDev: number, lower: number, upper: number, words: Words): number;
+  choleskyLowerF32(covariance: readonly number[], n: number): readonly number[];
+  multivariateNormalF32(mean: readonly number[], lower: readonly number[], count: number, words: Words): readonly number[];
+  unitSphereF32(count: number, words: Words): readonly number[];
+  unitBallF32(count: number, words: Words): readonly number[];
+  latinHypercubeCenteredF32(n: number, count: number, words: Words): readonly number[];
+  jitteredGridF32(k: number, d: number, words: Words): readonly number[];
+  reservoirSkipStartF32(k: bigint, words: Words): number;
+  reservoirSkipNextF32(k: bigint, w: number, words: Words): ReservoirSkip;
+  vonMisesF32(location: number, concentration: number, words: Words): number;
+  latinHypercubeCentredF32(n: number, count: number, words: Words): readonly number[];
+// END GENERATED NUMBER FORMS
   call(name: string, args: readonly (number | bigint)[]): unknown;
   standardNormal(words: Words): number;
   normal(mean: number, standardDeviation: number, words: Words): number;

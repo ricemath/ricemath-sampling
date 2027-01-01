@@ -5,6 +5,7 @@ package samplingcgo
 import (
 	"errors"
 	"math"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -377,5 +378,33 @@ func TestBufferAndIntegerAgreement(t *testing.T) {
 		if !reflect.DeepEqual(a, c) || !reflect.DeepEqual(b, d) {
 			t.Errorf("%T: %v %v / %v %v", tc.native, a, b, c, d)
 		}
+	}
+}
+
+// TestD510CgoFreshWordsEqualRust runs the fresh uniform_below points of
+// tests/sverif/generated/fresh_points.tsv through the cgo UniformBelow; the Rust test
+// fresh_exact_points checks Rust against the same rows, so equal values mean equal bits.
+func TestD510CgoFreshWordsEqualRust(t *testing.T) {
+	text, err := os.ReadFile("../../tests/sverif/generated/fresh_points.tsv")
+	if err != nil {
+		t.Skipf("fresh_points.tsv is absent (%v): not a full repository checkout", err)
+	}
+	count := 0
+	for _, line := range strings.Split(string(text), "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) < 6 || f[0] != "uniform_below" {
+			continue
+		}
+		seed := must(strconv.ParseUint(f[2], 10, 64))
+		n := must(strconv.ParseUint(f[3], 10, 64))
+		want := must(strconv.ParseUint(f[5], 10, 64))
+		got := must(UniformBelow(n, &source{seed}))
+		if got != want {
+			t.Errorf("uniform_below seed %d n %d: %d, want %d", seed, n, got, want)
+		}
+		count++
+	}
+	if count == 0 {
+		t.Error("no fresh uniform_below rows")
 	}
 }
