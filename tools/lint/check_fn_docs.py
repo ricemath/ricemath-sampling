@@ -1,4 +1,4 @@
-"""Check that every public function in src/ keeps its rustdoc sections.
+"""Check that every handwritten public function in src/ keeps its rustdoc sections.
 
 Required: `# Usage`, `# Examples`, `# See also`, and `# Errors` when the function returns Result.
 Prints file:line and the missing sections; exit 1 when any is missing. Standard library only.
@@ -26,6 +26,9 @@ def signature(lines: list[str], start: int) -> str:
 
 def check_text(text: str, name: str) -> list[str]:
     """Return a list of problem strings for one source text."""
+    # Generated number forms inherit their documentation from the plain function.
+    if Path(name).parts[:2] == ("src", "generated"):
+        return []
     lines = text.splitlines()
     problems = []
     for i, line in enumerate(lines):
@@ -57,11 +60,19 @@ def check_text(text: str, name: str) -> list[str]:
 
 
 def self_test() -> int:
-    """Check the checker on one good and one bad sample."""
+    """Check required sections and the generated number-form exemption."""
     secs = "/// # Usage\n/// # Errors\n/// # Examples\n/// # See also\n"
     good = secs + "pub fn a() -> Result<(), E> {\n"
     bad = "/// # Usage\npub fn b() -> Result<(), E> {\n"
-    ok = check_text(good, "g") == [] and len(check_text(bad, "b")) == 1
+    ok = (
+        check_text(good, "g") == []
+        and len(check_text(bad, "b")) == 1
+        and check_text(bad, "src/generated/alias.rs") == []
+        and len(check_text(bad, "src/alias.rs")) == 1
+        and len(check_text(bad.replace("fn b", "fn b_f32"), "src/alias.rs")) == 1
+        and len(check_text(bad.replace("fn b", "fn b_ratio"), "src/alias.rs")) == 1
+        and len(check_text(bad, "src/generated_other/alias.rs")) == 1
+    )
     print("self-test ok" if ok else "self-test FAILED")
     return 0 if ok else 1
 
