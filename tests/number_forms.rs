@@ -1,6 +1,5 @@
 //! Exact integer conversion and the repository number-form generator.
 #![cfg(test)]
-mod common;
 mod tool_present;
 
 use ricemath_sampling::{ExactNumber, Fraction};
