@@ -10,3 +10,5 @@ CRITERIA:
 1. Given the uniform_below rows of tests/sverif/generated/fresh_points.tsv, when the new Go cgo test runs under `CGO_ENABLED=1 go test -race -count=1 ./...`, then each cgo value equals the value of the row and the test counts at least one row.
 2. Given the rows, when `cargo test --offline --test sverif fresh_exact_points` runs, then Rust gives the same values.
 3. Given docs/sverif/report.md, when D5.10 is read, then it is yes and names the new Go cgo test.
+
+STATUS SVERIF-FIX-R4-1-GO-CGO-FRESH-WORDS: repaired. Test: go/cgo/samplingcgo_test.go TestD510CgoFreshWordsEqualRust (`CGO_ENABLED=1 go test -tags ricemath_capi -count=1 -run D510 ./cgo` passes; it counts the rows and fails on a wrong value or no rows). D5.10 is yes in docs/sverif/report.md. Open items that need a page fetch or a mutation run: none named in this file.
