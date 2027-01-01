@@ -50,7 +50,7 @@ def _checked_float(value: object, *, single: bool) -> float:
 def _ratio_call(name: str, bound: dict[str, Any]) -> object:
     """Marshal generated alias forms with private conversion scratch; C allocates nothing."""
     weights = bound["weights"]
-    integers = all(isinstance(value, int) for value in weights)
+    integers = FORMS[name]["integer"] != "-" and all(isinstance(value, int) for value in weights)
     suffix = "_i64" if integers else "_ratio"
     scalar = c.c_int64 if integers else _Ratio
     values = []

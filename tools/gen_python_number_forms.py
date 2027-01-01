@@ -72,9 +72,8 @@ def render() -> str:
             "f32": row["f32"],
             "ratio": row["ratio"],
             "integer": row["integer"],
-            "c_forms": [name + ending for ending in ("_ratio", "_i64")]
-            if row["ratio"] != "-"
-            else [],
+            "c_forms": ([name + "_ratio"] if row["ratio"] != "-" else [])
+            + ([name + "_i64"] if row["integer"] != "-" else []),
         }
         if row["ratio"] != "-" and (row["module"] != "alias" or row["ratio"] != "rounded"):
             message = f"{name}: add a C marshalling policy for this form"
