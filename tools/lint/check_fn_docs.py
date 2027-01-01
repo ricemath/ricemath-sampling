@@ -68,10 +68,11 @@ def self_test() -> int:
         check_text(good, "g") == []
         and len(check_text(bad, "b")) == 1
         and check_text(bad, "src/generated/alias.rs") == []
-        and len(check_text(bad, "src/alias.rs")) == 1
-        and len(check_text(bad.replace("fn b", "fn b_f32"), "src/alias.rs")) == 1
-        and len(check_text(bad.replace("fn b", "fn b_ratio"), "src/alias.rs")) == 1
-        and len(check_text(bad, "src/generated_other/alias.rs")) == 1
+        and len(check_text(bad, "src/alias.rs"))
+        == len(check_text(bad.replace("fn b", "fn b_f32"), "src/alias.rs"))
+        == len(check_text(bad.replace("fn b", "fn b_ratio"), "src/alias.rs"))
+        == len(check_text(bad, "src/generated_other/alias.rs"))
+        == 1
     )
     print("self-test ok" if ok else "self-test FAILED")
     return 0 if ok else 1
