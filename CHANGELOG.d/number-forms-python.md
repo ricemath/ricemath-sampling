@@ -1,0 +1,1 @@
+- Python selects existing f32 forms from numpy.float32 inputs and generated C integer or ratio forms for alias weights, with checked integer conversion and unchanged plain float results.

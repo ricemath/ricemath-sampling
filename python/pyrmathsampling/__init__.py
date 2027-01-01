@@ -19,6 +19,7 @@ from ._errors import (
 from ._functions import PUBLIC as CTYPES_PUBLIC
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._number_dispatch import _install
 
 # The exception classes that the backend module must give, as _errors.py does.
 ERROR_NAMES = ("SamplingError", *(cls.__name__ for cls in _errors.ERRORS))
@@ -61,7 +62,7 @@ __all__ = [
 ]
 # The generated function names are added at run time; pyright cannot follow this operation.
 __all__ += list(PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]
-globals().update(PUBLIC)
+globals().update(_install(PUBLIC))
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(ERROR_SOURCE, name) for name in ERROR_NAMES})
 

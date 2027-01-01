@@ -18,7 +18,7 @@ from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
-FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
+FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64")
 FIELDS = {  # each field of an entry and its type
     "function": str,
     "summary": str,
@@ -61,7 +61,8 @@ def public(package: ModuleType) -> dict[str, Function]:
         if inspect.isfunction(f) and n[0] != "_" and n in names
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
-    return {n: f for n, f in every.items() if bases[n] not in every}
+    # bernoulli_ratio is an independent probability API, not a generated input form.
+    return {n: f for n, f in every.items() if n == "bernoulli_ratio" or bases[n] not in every}
 
 
 def stream(seed: int) -> Iterator[int]:
