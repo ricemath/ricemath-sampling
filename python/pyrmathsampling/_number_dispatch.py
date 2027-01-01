@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from fractions import Fraction
 from functools import wraps
 from inspect import Parameter, Signature
-from typing import Any, SupportsFloat, cast
+from typing import Any, SupportsFloat, TypeGuard
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -20,7 +20,7 @@ class _Ratio(c.Structure):
     _fields_ = [("num", c.c_int64), ("den", c.c_int64)]
 
 
-def _is_float32(value: object) -> bool:
+def _is_float32(value: object) -> TypeGuard[SupportsFloat]:
     """Recognize numpy's scalar only when numpy is already loaded by the caller."""
     numpy = sys.modules.get("numpy")
     return numpy is not None and type(value) is getattr(numpy, "float32", None)
@@ -33,7 +33,7 @@ def _checked_float(value: object, *, single: bool) -> float:
     ):
         message = "real inputs must be float, int, Fraction or numpy.float32; bool is refused"
         raise TypeError(message)
-    number = float(cast("SupportsFloat", value))
+    number = float(value)
     if (
         isinstance(value, (int, Fraction))
         and (isinstance(value, int) or value.denominator == 1)

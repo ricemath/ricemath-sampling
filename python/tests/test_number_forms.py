@@ -152,5 +152,6 @@ def test_boundary_errors_and_legacy_names() -> None:
         assert out == [0, 0]
     with pytest.raises(sampling.InvalidInputError):
         sampling.bernoulli_ratio(1, 0, iter([]))
-    assert not any(name.endswith("_i64") for name in getattr(sampling, "__all__"))
-    assert [name for name in getattr(sampling, "__all__") if name.endswith("_ratio")] == ["bernoulli_ratio"]
+    exports = vars(sampling)["__all__"]
+    assert not any(name.endswith("_i64") for name in exports)
+    assert [name for name in exports if name.endswith("_ratio")] == ["bernoulli_ratio"]
