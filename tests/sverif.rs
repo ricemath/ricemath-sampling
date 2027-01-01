@@ -1923,7 +1923,8 @@ fn c_function_names() -> Vec<String> {
         // The number forms of other languages come with their own task.
         .filter(|n| {
             !["_ratio", "_i64"].iter().any(|ending| {
-                n.strip_suffix(ending).is_some_and(|base| header.contains(&format!("rm_sampling_{base}(")))
+                n.strip_suffix(ending)
+                    .is_some_and(|base| header.contains(&format!("rm_sampling_{base}(")))
             })
         })
         .map(|n| {

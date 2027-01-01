@@ -163,8 +163,9 @@ def main() -> int:
         print("usage: python3 -I tools/gen_capi.py [--check]", file=sys.stderr)
         return 2
     try:
-        output = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
-                          + (ROOT / "capi/src/number_forms.rs").read_text(encoding="utf-8"))
+        source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
+        forms = (ROOT / "capi/src/number_forms.rs").read_text(encoding="utf-8")
+        output = generate(source.split("#[cfg(test)]", 1)[0] + forms)
     except (ValueError, KeyError, StopIteration) as error:
         print(f"gen_capi: {error}", file=sys.stderr)
         return 2

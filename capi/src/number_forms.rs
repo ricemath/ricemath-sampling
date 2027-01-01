@@ -41,7 +41,8 @@ fn fill_ratios(from: &[RmRatio], work: &mut [f64]) -> Result<(), Error> {
     Ok(())
 }
 
-/// The `ratio` form of `rm_sampling_alias_weights_from_float`; values_work has one f64 per weight.
+/// The `ratio` form of `rm_sampling_alias_weights_from_float`.
+/// values_work has one f64 per weight.
 /// # Safety
 /// All buffers must be aligned, valid for their lengths and disjoint, including out and detail.
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
@@ -82,7 +83,8 @@ pub unsafe extern "C" fn rm_sampling_alias_weights_from_float_ratio(
     )
 }
 
-/// The `i64` form of `rm_sampling_alias_weights_from_float`; values_work has one f64 per weight.
+/// The `i64` form of `rm_sampling_alias_weights_from_float`.
+/// values_work has one f64 per weight.
 /// # Safety
 /// All buffers must be aligned, valid for their lengths and disjoint, including out and detail.
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
@@ -119,7 +121,8 @@ pub unsafe extern "C" fn rm_sampling_alias_weights_from_float_i64(
     )
 }
 
-/// The `ratio` form of `rm_sampling_alias_build_float`; values_work has one f64 per weight.
+/// The `ratio` form of `rm_sampling_alias_build_float`.
+/// values_work has one f64 per weight.
 /// # Safety
 /// All buffers must be aligned, valid for their lengths and disjoint, including out and detail.
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
@@ -175,7 +178,8 @@ pub unsafe extern "C" fn rm_sampling_alias_build_float_ratio(
     )
 }
 
-/// The `i64` form of `rm_sampling_alias_build_float`; values_work has one f64 per weight.
+/// The `i64` form of `rm_sampling_alias_build_float`.
+/// values_work has one f64 per weight.
 /// # Safety
 /// All buffers must be aligned, valid for their lengths and disjoint, including out and detail.
 /// A null detail is allowed. Required pointers must be valid even for zero lengths.
