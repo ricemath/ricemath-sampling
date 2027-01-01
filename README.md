@@ -1195,6 +1195,8 @@ Functions return `ricemath_sampling::Error`, a `#[non_exhaustive]` enum. The fie
 
 ## Number types
 
+- For functions with number forms, `name` takes `f64`. `name_f32` takes `f32` and rounds once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when the function's formula is exact; an integer that `f64` cannot hold is an error instead of being rounded. The full list is in `docs/number-forms.tsv`.
+- Examples of the input forms: `name(0.5)` gives the `f64` value `0.5`; `name_f32(0.5)` gives the `f32` value `0.5`; `name_u(3)` uses measured value `3`; `name_ratio((1, 2))` uses the exact ratio `1/2`.
 - **`f32` and `f64`:** the float functions are generic over the sealed trait `Float`. Only `f32` and `f64` implement it. The type of your parameters or of your output variable selects it.
 - **`no_std`:** turn off the default feature `std` (see [Install](#install)). The crate allocates nothing. You give the slices.
 - **Integers:** counts and weights are `u64`, `u32` or `usize`, as the signatures show.

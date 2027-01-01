@@ -52,6 +52,8 @@ The numbers are exact. A function that cannot give a valid result returns an err
 
 ## Words to know
 
+For functions with number forms, `name` takes `f64`, `name_f32` takes `f32` and rounds once, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. For example, `name(0.5)` gives `0.5` as an `f64`; `name_f32(0.5)` gives `0.5` as an `f32`; `name_u(3)` uses measured value `3`; and `name_ratio((1, 2))` uses the exact ratio `1/2`. A ratio result is exact when the function's formula is exact. An integer that `f64` cannot hold is an error instead of being rounded. The complete list is in `docs/number-forms.tsv`.
+
 Each term has a link to its article, or a hover definition (hold the mouse over the dotted word).
 
 - **<abbr title="The part of your program that gives raw random bits. You write it or take it from another library. This library has no source of its own.">Random source</abbr>:** the part that gives raw random bits. You supply it. The library turns the bits into useful numbers. See [pseudo-random number generator](https://en.wikipedia.org/wiki/Pseudorandom_number_generator).
