@@ -34,11 +34,7 @@ def _checked_float(value: object, *, single: bool) -> float:
         message = "real inputs must be float, int, Fraction or numpy.float32; bool is refused"
         raise TypeError(message)
     number = float(value)
-    if (
-        isinstance(value, (int, Fraction))
-        and (isinstance(value, int) or value.denominator == 1)
-        and number != value
-    ):
+    if isinstance(value, (int, Fraction)) and value.denominator == 1 and number != value:
         message = "integer must be represented exactly by float"
         raise ValueError(message)
     if single and math.isfinite(number) and abs(number) > float.fromhex("0x1.fffffep+127"):
