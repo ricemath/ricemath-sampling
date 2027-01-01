@@ -8,13 +8,14 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-import pytest
-
 import pyrmathsampling as sampling
+import pytest
 from pyrmathsampling._functions import PUBLIC
 
 ROOT = Path(__file__).resolve().parents[2]
-ROWS = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"))
+ROWS = list(
+    csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+)
 
 
 def test_integer_is_checked_before_rounding() -> None:

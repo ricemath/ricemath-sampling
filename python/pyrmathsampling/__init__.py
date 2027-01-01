@@ -17,6 +17,7 @@ from ._errors import (
     UnknownError,
 )
 from ._functions import PUBLIC as CTYPES_PUBLIC
+from ._number_dispatch import _install
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
@@ -61,7 +62,7 @@ __all__ = [
 ]
 # The generated function names are added at run time; pyright cannot follow this operation.
 __all__ += list(PUBLIC)  # pyright: ignore[reportUnsupportedDunderAll]
-globals().update(PUBLIC)
+globals().update(_install(PUBLIC))
 globals().update({name: getattr(_errors, name) for name in __all__ if hasattr(_errors, name)})
 globals().update({name: getattr(ERROR_SOURCE, name) for name in ERROR_NAMES})
 
