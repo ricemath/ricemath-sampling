@@ -17,9 +17,9 @@ from ._errors import (
     UnknownError,
 )
 from ._functions import PUBLIC as CTYPES_PUBLIC
-from ._number_dispatch import _install
 from ._native import LIB
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._number_dispatch import _install
 
 # The exception classes that the backend module must give, as _errors.py does.
 ERROR_NAMES = ("SamplingError", *(cls.__name__ for cls in _errors.ERRORS))
