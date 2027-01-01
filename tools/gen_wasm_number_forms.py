@@ -12,6 +12,9 @@ END = "// END GENERATED NUMBER FORMS"
 
 def replace(text: str, content: str) -> str:
     """Replace the generated region, leaving the original binding intact."""
+    if text.count(BEGIN) != 1 or text.count(END) != 1:
+        message = "expected exactly one generated number-form region"
+        raise ValueError(message)
     return re.sub(
         re.escape(BEGIN) + r".*?" + re.escape(END),
         lambda _: BEGIN + "\n" + content + "\n" + END,

@@ -1892,7 +1892,8 @@ and exact BigInt fields. No inventory row for this package has an exact ratio re
 import { load } from '@ricemath/sampling';
 
 const m = await load();
-console.log(m.f64.normalF32(1 + 2 ** -30, 0, []));
+const words = [0x9e3779b97f4a7c15n];
+console.log(m.f64.normalF32(1 + 2 ** -30, 0, words));
 console.log(m.f64.aliasWeightsFromFloatRatio([1n, { num: 3n, den: 1n }]).lost);
 console.log(m.f64.aliasWeightsFromFloatI64([1n, 3n]).lost);
 ```
