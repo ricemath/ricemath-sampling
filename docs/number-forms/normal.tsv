@@ -4,7 +4,7 @@ normal	yes	native	-	-	-			ratio form off: the tool writes no random source type 
 normal_tail	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
 normal_truncated	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
 normal_between	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
-cholesky_lower	yes	native	-	rounded	yes		&[4.0, 2.0, 2.0, 3.0], 2, &mut [0.0; 4]	uncertain: the result is not a real number
+cholesky_lower	yes	native	-	-	-			ratio form off: the generated test has an unused output array and does not pass lint; uncertain: to do
 multivariate_normal	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
 unit_sphere	-	native	-	-	-			no real number
 unit_ball	-	native	-	-	-			no real number

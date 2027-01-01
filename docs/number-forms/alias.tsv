@@ -1,4 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
+# expect: clippy::needless_question_mark
 alias_build	-	-	-	-	-			no real number
 alias_sample	-	-	-	-	-			no real number
 alias_weights_from_float	yes	native	-	rounded	yes		&[1.0, 3.0], &mut [0; 2]	uncertain: the result is not a real number
