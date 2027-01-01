@@ -107,8 +107,8 @@ def prelude(source: str) -> list[str]:
         array = re.fullmatch(r"\[c_char; (32|128)\]", typ)
         lines.append(f"    char {name}[{array[1]}];" if array else
                      f"    {c_type(typ, field)} {name};")
-    lines.append("} rm_sampling_error_detail;")
-    lines.append("typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;")
+    lines.extend(("} rm_sampling_error_detail;",
+                  "typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;"))
     return lines
 
 
