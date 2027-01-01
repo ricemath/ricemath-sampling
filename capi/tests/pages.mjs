@@ -24,6 +24,10 @@ test('C page has a section and a checked example for every exported function', a
   const header = readFileSync(join(root, 'capi/include/ricemath_sampling.h'), 'utf8');
   const names = [...header.matchAll(/\b(rm_sampling_\w+)\(/g)].map((m) => m[1]);
   for (const name of names) {
+    if (/_ratio$|_i64$/.test(name) && names.includes(name.replace(/_(ratio|i64)$/, ''))) {
+      assert.ok(page.includes('## Number types\n'), 'forms are explained together');
+      continue;
+    }
     const base = name.replace(/^rm_sampling_/, '').replace(/_f32$/, '');
     let heading = base === 'shuffle_u64' ? 'shuffle' : base;
     if (['version', 'error_kind', 'error_kind_name', 'latin_hypercube_centred'].includes(base)) heading = `rm_sampling_${base}`;

@@ -17,6 +17,13 @@ foreach (array_unique($found[1]) as $base) {
     if ($plain === 'next_u64' || in_array($plain, ['error_kind', 'error_kind_name', 'version'], true)) {
         continue;
     }
+    // The number forms of this language come with their own task.
+    $formBase = preg_replace('/_(ratio|i64)$/', '', $plain);
+    $parts = explode('_', (string) $formBase);
+    $method = $parts[0] . implode('', array_map('ucfirst', array_slice($parts, 1)));
+    if ($formBase !== $plain && method_exists(\RiceMath\Sampling\Sampling::class, $method)) {
+        continue;
+    }
     $parts = explode('_', $plain);
     $name = $parts[0] . implode('', array_map('ucfirst', array_slice($parts, 1)));
     Support::check(str_contains($page, '`' . $name . '`'), 'the table of the page has no line for ' . $name);

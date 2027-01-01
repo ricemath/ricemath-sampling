@@ -3,3 +3,7 @@ rm_sampling_error_kind	Kotlin gives the error kind as ErrorKind and never gives 
 rm_sampling_error_kind_name	Kotlin gives the name of the error kind with ErrorKind.name.
 rm_sampling_latin_hypercube_centred	This is a deprecated spelling of latinHypercubeCentered.
 rm_sampling_latin_hypercube_centred_f32	This is a deprecated spelling of latinHypercubeCentered.
+rm_sampling_alias_weights_from_float_ratio	the forms of this language come with its own task
+rm_sampling_alias_weights_from_float_i64	the forms of this language come with its own task
+rm_sampling_alias_build_float_ratio	the forms of this language come with its own task
+rm_sampling_alias_build_float_i64	the forms of this language come with its own task

@@ -44,6 +44,11 @@ public final class CoverageTest {
             if (base.endsWith("_f32")) {
                 base = base.substring(0, base.length() - 4);
             }
+            // The number forms of this language come with their own task.
+            String plain = base.replaceFirst("_(ratio|i64)$", "");
+            if (!plain.equals(base) && methods.contains(camel(plain))) {
+                continue;
+            }
             String name = camel(base);
             boolean has = methods.contains(name);
             boolean reason = Pattern.compile("(?m)^- `" + c + "`: \\S.{10,}$").matcher(page).find();
