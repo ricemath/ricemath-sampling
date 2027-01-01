@@ -49,7 +49,7 @@ def test_ratio_examples_and_mixed_float() -> None:
         with pytest.raises((ValueError, OverflowError)):
             getattr(sampling, name)([1.0, 2**53 + 1], *out)
         with pytest.raises(ZeroDivisionError):
-            getattr(sampling, name)([Fraction(1, 0), 3], *out)
+            getattr(sampling, name)([Fraction("1/0"), 3], *out)
 
 
 def test_no_eager_numpy_import() -> None:
