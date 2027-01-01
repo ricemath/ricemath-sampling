@@ -47,7 +47,6 @@ int32_t rm_sampling_bernoulli(double p, rm_sampling_next_u64 next_u64, void *ctx
 int32_t rm_sampling_geometric(double p, rm_sampling_next_u64 next_u64, void *ctx, uint64_t *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_bernoulli_f32(float p, rm_sampling_next_u64 next_u64, void *ctx, int32_t *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_geometric_f32(float p, rm_sampling_next_u64 next_u64, void *ctx, uint64_t *out, rm_sampling_error_detail *detail);
-int32_t rm_sampling_bernoulli_ratio(uint64_t numerator, uint64_t denominator, rm_sampling_next_u64 next_u64, void *ctx, int32_t *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_uniform_below(uint64_t n, rm_sampling_next_u64 next_u64, void *ctx, uint64_t *out, rm_sampling_error_detail *detail);
 int32_t rm_sampling_shuffle_u64(uint64_t *items, size_t items_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 int32_t rm_sampling_choose_sorted(uint64_t n, uint64_t *out, size_t out_len, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);

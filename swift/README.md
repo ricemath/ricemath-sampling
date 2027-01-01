@@ -123,7 +123,6 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 | `Sampling.uniformOpen`, `Sampling.uniformOpenF32` | `bits` (64 random bits, any value) | A number strictly between 0 and 1. |
 | `Sampling.bernoulli` | `p` (chance, no unit) | true or false. |
 | `Sampling.geometric` | `p` (chance, no unit) | A whole number, 0 or more. |
-| `Sampling.bernoulliRatio` | `numerator` (whole number), `denominator` (whole number) | true or false. The chance of true is exactly numerator divided by denominator. |
 | `Sampling.uniformBelow` | `n` (a count, whole number) | A whole number from 0 to n minus 1. Each value has the same chance. |
 | `Sampling.shuffleU64` | `items` (a list that you own) | Nothing. The list is changed in place. Each order has the same chance. |
 | `Sampling.chooseSorted` | `n` (a count), `out` (a list that you own) | The list `out` holds k different numbers in increasing order. |
@@ -319,16 +318,6 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 - `p` (chance, no unit): the chance of success in one try. Allowed: finite, above 0, up to 1.
 - `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
 
-### bernoulliRatio
-
-**In plain words:** Gives you true or false, where the chance is a fraction of two whole numbers. Use it when the chance is exact, such as 3 in 7.
-
-**Inputs:**
-
-- `numerator` (whole number): the top of the fraction. Allowed: 0 up to the denominator.
-- `denominator` (whole number): the bottom. Allowed: 1 or more.
-- `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
-
 ### uniformBelow
 
 **In plain words:** Gives you a random whole number from 0 up to, but not including, n. Use it to roll a die or to pick a random position in a list.
@@ -458,6 +447,8 @@ Every function is a static function of `Sampling`. Each one throws a `SamplingEr
 
 - `out`: your space for the result. Its length is the number of dimensions. Allowed: 1 or more.
 - `rng` (random source): gives 64 random bits each time you ask. You choose it. The library does not check its quality.
+
+Not in this language: bernoulli_ratio
 
 <!-- swift-functions:end -->
 

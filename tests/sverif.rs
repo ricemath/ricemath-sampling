@@ -1920,6 +1920,12 @@ fn c_function_names() -> Vec<String> {
             let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))?;
             rest[end..].starts_with('(').then(|| rest[..end].to_owned())
         })
+        // The number forms of other languages come with their own task.
+        .filter(|n| {
+            !["_ratio", "_i64"].iter().any(|ending| {
+                n.strip_suffix(ending).is_some_and(|base| header.contains(&format!("rm_sampling_{base}(")))
+            })
+        })
         .map(|n| {
             n.strip_suffix("_f32")
                 .map_or_else(|| n.clone(), str::to_owned)

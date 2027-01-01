@@ -28,6 +28,13 @@ internal static class CoverageTest
 
             string b = c["rm_sampling_".Length..];
             string baseName = b.EndsWith("_f32", StringComparison.Ordinal) ? b[..^4] : b;
+            // The number forms of this language come with their own task.
+            string plain = Regex.Replace(baseName, "_(ratio|i64)$", "");
+            if (plain != baseName && methods.Contains(Pascal(plain)))
+            {
+                continue;
+            }
+
             bool has = methods.Contains(Pascal(baseName));
             bool reason = Regex.IsMatch(page, "(?m)^- `" + c + @"`: \S.{10,}$");
             Support.Check(has || reason, $"{c} has no C# method {Pascal(baseName)} and no reason in csharp/README.md");

@@ -76,6 +76,10 @@ def parse_header(text: str) -> list[Func]:
         m = FUNC.match(line)
         if not m or m.group(2) in seen:
             continue
+        # The number forms of this language come with their own task.
+        base = re.sub(r"_(ratio|i64)$", "", m.group(2))
+        if base != m.group(2) and re.search(rf"\b{base}\(", text):
+            continue
         seen.add(m.group(2))
         args = m.group(3)
         params = [] if args == "void" else [parse_param(a.strip()) for a in args.split(",")]

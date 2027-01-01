@@ -164,6 +164,11 @@ int32_t rm_sampling_reservoir_skip_start_f32(uint64_t k, float *out, rm_sampling
 int32_t rm_sampling_reservoir_skip_next_f32(uint64_t k, float *w, uint64_t *out, uint64_t *slot, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
 /* bernoulli */
 int32_t rm_sampling_hypergeometric(uint64_t population, uint64_t successes, uint64_t draws, uint64_t *out, rm_sampling_next_u64 next_u64, void *ctx, rm_sampling_error_detail *detail);
+/* alias */
+int32_t rm_sampling_alias_weights_from_float_ratio(const rm_ratio *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, double *values_work, size_t values_work_len, uint32_t *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_alias_weights_from_float_i64(const int64_t *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, double *values_work, size_t values_work_len, uint32_t *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_alias_build_float_ratio(const rm_ratio *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint64_t *threshold, size_t threshold_len, uint32_t *alias, size_t alias_len, uint32_t *work, size_t work_len, double *values_work, size_t values_work_len, uint64_t *out, rm_sampling_error_detail *detail);
+int32_t rm_sampling_alias_build_float_i64(const int64_t *weights, size_t weights_len, uint64_t *scaled, size_t scaled_len, uint64_t *threshold, size_t threshold_len, uint32_t *alias, size_t alias_len, uint32_t *work, size_t work_len, double *values_work, size_t values_work_len, uint64_t *out, rm_sampling_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
