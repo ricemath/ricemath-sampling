@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+uniform_open_batch	-	native	-	-	-			no real number
+stratified_batch	-	native	-	-	-			no real number
+with_scalar_kernel	yes	-	-	-	-			no real number

@@ -1,0 +1,51 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+alias	alias_build	-	-	-	-	-			no real number
+alias	alias_sample	-	-	-	-	-			no real number
+alias	alias_weights_from_float	yes	native	-	rounded	yes		&[1.0, 3.0], &mut [0; 2]	uncertain: the result is not a real number
+alias	alias_build_float	yes	native	-	rounded	yes		&[1.0, 3.0], &mut [0; 2], &mut [0; 2], &mut [0; 2], &mut [0; 2]	uncertain: the result is not a real number
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	uniform_open_batch	-	native	-	-	-			no real number
+batch	stratified_batch	-	native	-	-	-			no real number
+batch	with_scalar_kernel	yes	-	-	-	-			no real number
+bernoulli	poisson	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+bernoulli	binomial	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+bernoulli	bernoulli	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+bernoulli	geometric	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+bernoulli	hypergeometric	-	-	-	-	-			no real number
+bernoulli	multinomial	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+directional	von_mises	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	gamma	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	beta	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	chi_squared	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	student_t	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	dirichlet	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+gamma	fisher_f	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	exponential	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	weibull	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	gumbel	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	logistic	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	cauchy	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+inversion	pareto	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	standard_normal	yes	native	-	-	-			no real parameter
+normal	normal	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	normal_tail	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	normal_truncated	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	normal_between	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	cholesky_lower	yes	native	-	-	-			ratio form off: the generated test has an unused output array and does not pass lint; uncertain: to do
+normal	multivariate_normal	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
+normal	unit_sphere	-	native	-	-	-			no real number
+normal	unit_ball	-	native	-	-	-			no real number
+stratified	stratified	-	native	-	-	-			no real number
+stratified	latin_hypercube	-	native	-	-	-			no real number
+stratified	latin_hypercube_centered	-	native	-	-	-			no real number
+stratified	latin_hypercube_centred	-	native	-	-	-			no real number
+stratified	jittered_grid	-	native	-	-	-			no real number
+subset	choose_sorted	-	-	-	-	-			no real number
+subset	reservoir_offer	-	-	-	-	-			no real number
+subset	reservoir_skip_start	yes	native	-	-	-			no real parameter
+subset	reservoir_skip_next	yes	native	-	-	-			uncertain: the result is not a real number
+uniform	uniform_open	yes	native	-	-	-			no real parameter
+uniform	uniform_fine	yes	native	-	-	-			no real parameter
+uniform	uniform_below	-	-	-	-	-			no real number
+uniform	shuffle	-	-	-	-	-			no real number
+weighted_reservoir	weighted_reservoir_offer	yes	native	-	-	-			ratio form off: the tool writes no random source type (R) and no test source for it, so the code does not compile; uncertain: to do
