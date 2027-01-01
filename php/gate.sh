@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PHP package: declarations check, build of the C library, tests and the example of the page.
 set -euo pipefail
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "error: PHP is older than 8.2"; exit 1; }

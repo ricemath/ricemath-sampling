@@ -1,0 +1,2 @@
+- Make the Kotlin, PHP, Swift, and Visual Basic gate scripts fail with a named error when their required tool is missing.
+- Add a focused check that exercises each script with an isolated PATH.
