@@ -1429,5 +1429,6 @@ mod tests {
     }
 }
 
+#[rustfmt::skip]
 mod number_forms;
 pub use number_forms::*;
