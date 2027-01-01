@@ -69,7 +69,7 @@ def test_numpy_dispatch_and_float32_range() -> None:
     with pytest.raises((ValueError, OverflowError)):
         sampling.normal_f32(1e40, 1.0, iter([2**63] * 100))
     with pytest.raises(TypeError):
-        sampling.normal(True, 1.0, iter([2**63] * 100))
+        sampling.normal(mean=True, standard_deviation=1.0, rng=iter([2**63] * 100))
 
 
 def test_generated_coverage() -> None:

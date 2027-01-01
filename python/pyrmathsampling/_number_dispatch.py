@@ -107,7 +107,11 @@ def _wrapper(
         )
         if ratio and not single:
             return _ratio_call(name, bound)
-        if any(isinstance(v, Fraction) for v in values) and form["ratio"] == "-":
+        if (
+            any(isinstance(v, Fraction) for v in values)
+            and not any(isinstance(v, float) for v in values)
+            and form["ratio"] == "-"
+        ):
             message = f"{name} has no ratio form; pass a float explicitly"
             raise TypeError(message)
         offset = 0

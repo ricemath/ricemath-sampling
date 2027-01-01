@@ -1781,11 +1781,58 @@ Your random source can raise errors too. An exception that it raises passes thro
 
 ## Number types
 
-- Float inputs are Python `float` values. A function without the suffix works in double precision (64 bits). A function with the suffix `_f32` rounds float inputs to single precision (32 bits) and returns a Python `float`.
-- Integer inputs must fit their C types. The limits are in the table of each function.
-- A random source is a callable or an iterator that gives unsigned 64-bit whole numbers. The package has no random generator.
-- A list that you own is a mutable sequence of the right length, for example a `list`. Make it before the call. The function changes it in place.
-- A true or false result is the whole number `1` or `0`.
+The function name stays the same. With Python `float` inputs it uses double precision
+and gives the same bits as before. With `numpy.float32` in every real input it uses
+single precision and returns a Python `float`. The package does not import numpy.
+The existing `_f32` names remain available; they reject finite inputs above the f32 range.
+Mixed float32 and Python float inputs use double precision. Booleans are refused as real inputs.
+
+For `alias_weights_from_float` and `alias_build_float`, a list of `int` or
+`fractions.Fraction` values selects the C integer or rounded ratio form. The binding
+supplies the private scratch buffer; the C library allocates nothing. Each numerator
+and denominator must fit a signed 64-bit integer. A denominator of zero is invalid
+(`Fraction` rejects it when constructed). A list with a Python float uses the plain form.
+Every integral input must be exactly representable as a double, including integral
+Fractions, so `2**53 + 1` raises `ValueError` before buffers change. These two functions
+return integer metadata, rather than an exact real result. No exact real result form
+is available in this package's current number-form table; such a result would be a `Fraction`.
+
+```python
+from fractions import Fraction
+import pyrmathsampling as sampling
+
+for weights in ([1.0, 3.0], [1, 3], [Fraction(1, 2), Fraction(3, 2)]):
+    scaled = [0, 0]
+    sampling.alias_weights_from_float(weights, scaled)
+    print(scaled)
+```
+```text
+[1, 3]
+[1, 3]
+[1, 3]
+```
+
+For single precision, with numpy already imported, `sampling.uniform_open_f32(0)`
+gives `5.960464477539063e-08`. A type-selected example is
+`sampling.normal(numpy.float32(0), numpy.float32(1), iter([2**63] * 100))`,
+which gives `1.9553790092468262`. Without numpy, the `_f32` name selects the same form.
+For a plain double example, `sampling.uniform_open(0)` gives `1.1102230246251565e-16`.
+
+Other samplers and real list functions have no ratio or integer form in the current
+table: their random-source or mutable-output interfaces have no generated ratio
+conversion. Exactly representable integer inputs to their plain forms remain accepted;
+convert a Fraction explicitly to a float when no ratio form exists. Input arrays keep
+the forms their existing binding can carry; output-only arrays use the explicit `_f32`
+name because they have no real input from which to select a precision. Integer-only
+functions keep their existing integer arguments. There are no uncertain-number forms
+in the current table.
+
+`batch_kernel`, `uniform_open_batch`, `stratified_batch` and `with_scalar_kernel`
+are Rust kernel interfaces; Python has no callable kernel type for these forms.
+
+A random source is a callable or iterator of unsigned 64-bit integers. A caller-owned
+output list must have the right length and is changed in place. True or false results
+are the integers `1` and `0`.
 
 ## Accuracy
 
