@@ -3,7 +3,12 @@
 
 FORMS = {
     "alias_build": {
-        "parameters": ["weights", "threshold", "alias", "work"],
+        "parameters": [
+            "weights",
+            "threshold",
+            "alias",
+            "work",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -11,7 +16,12 @@ FORMS = {
         "c_forms": [],
     },
     "alias_sample": {
-        "parameters": ["threshold", "alias", "total", "rng"],
+        "parameters": [
+            "threshold",
+            "alias",
+            "total",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -19,55 +29,118 @@ FORMS = {
         "c_forms": [],
     },
     "alias_weights_from_float": {
-        "parameters": ["weights", "scaled"],
-        "reals": [("weights", True)],
+        "parameters": [
+            "weights",
+            "scaled",
+        ],
+        "reals": [
+            (
+                "weights",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "rounded",
         "integer": "yes",
-        "c_forms": ["alias_weights_from_float_ratio", "alias_weights_from_float_i64"],
+        "c_forms": [
+            "alias_weights_from_float_ratio",
+            "alias_weights_from_float_i64",
+        ],
     },
     "alias_build_float": {
-        "parameters": ["weights", "scaled", "threshold", "alias", "work"],
-        "reals": [("weights", True)],
+        "parameters": [
+            "weights",
+            "scaled",
+            "threshold",
+            "alias",
+            "work",
+        ],
+        "reals": [
+            (
+                "weights",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "rounded",
         "integer": "yes",
-        "c_forms": ["alias_build_float_ratio", "alias_build_float_i64"],
+        "c_forms": [
+            "alias_build_float_ratio",
+            "alias_build_float_i64",
+        ],
     },
     "poisson": {
-        "parameters": ["mean", "rng"],
-        "reals": [("mean", False)],
+        "parameters": [
+            "mean",
+            "rng",
+        ],
+        "reals": [
+            (
+                "mean",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "binomial": {
-        "parameters": ["n", "p", "rng"],
-        "reals": [("p", False)],
+        "parameters": [
+            "n",
+            "p",
+            "rng",
+        ],
+        "reals": [
+            (
+                "p",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "bernoulli": {
-        "parameters": ["p", "rng"],
-        "reals": [("p", False)],
+        "parameters": [
+            "p",
+            "rng",
+        ],
+        "reals": [
+            (
+                "p",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "geometric": {
-        "parameters": ["p", "rng"],
-        "reals": [("p", False)],
+        "parameters": [
+            "p",
+            "rng",
+        ],
+        "reals": [
+            (
+                "p",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "hypergeometric": {
-        "parameters": ["population", "successes", "draws", "rng"],
+        "parameters": [
+            "population",
+            "successes",
+            "draws",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -75,119 +148,281 @@ FORMS = {
         "c_forms": [],
     },
     "multinomial": {
-        "parameters": ["n", "weights", "out", "rng"],
-        "reals": [("weights", True)],
+        "parameters": [
+            "n",
+            "weights",
+            "out",
+            "rng",
+        ],
+        "reals": [
+            (
+                "weights",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "von_mises": {
-        "parameters": ["location", "concentration", "rng"],
-        "reals": [("location", False), ("concentration", False)],
+        "parameters": [
+            "location",
+            "concentration",
+            "rng",
+        ],
+        "reals": [
+            (
+                "location",
+                False,
+            ),
+            (
+                "concentration",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "gamma": {
-        "parameters": ["shape", "scale", "rng"],
-        "reals": [("shape", False), ("scale", False)],
+        "parameters": [
+            "shape",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "shape",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "beta": {
-        "parameters": ["a", "b", "rng"],
-        "reals": [("a", False), ("b", False)],
+        "parameters": [
+            "a",
+            "b",
+            "rng",
+        ],
+        "reals": [
+            (
+                "a",
+                False,
+            ),
+            (
+                "b",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "chi_squared": {
-        "parameters": ["degrees_of_freedom", "rng"],
-        "reals": [("degrees_of_freedom", False)],
+        "parameters": [
+            "degrees_of_freedom",
+            "rng",
+        ],
+        "reals": [
+            (
+                "degrees_of_freedom",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "student_t": {
-        "parameters": ["degrees_of_freedom", "rng"],
-        "reals": [("degrees_of_freedom", False)],
+        "parameters": [
+            "degrees_of_freedom",
+            "rng",
+        ],
+        "reals": [
+            (
+                "degrees_of_freedom",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "dirichlet": {
-        "parameters": ["alpha", "out", "rng"],
-        "reals": [("alpha", True)],
+        "parameters": [
+            "alpha",
+            "out",
+            "rng",
+        ],
+        "reals": [
+            (
+                "alpha",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "fisher_f": {
-        "parameters": ["d1", "d2", "rng"],
-        "reals": [("d1", False), ("d2", False)],
+        "parameters": [
+            "d1",
+            "d2",
+            "rng",
+        ],
+        "reals": [
+            (
+                "d1",
+                False,
+            ),
+            (
+                "d2",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "exponential": {
-        "parameters": ["rate", "rng"],
-        "reals": [("rate", False)],
+        "parameters": [
+            "rate",
+            "rng",
+        ],
+        "reals": [
+            (
+                "rate",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "weibull": {
-        "parameters": ["shape", "scale", "rng"],
-        "reals": [("shape", False), ("scale", False)],
+        "parameters": [
+            "shape",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "shape",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "gumbel": {
-        "parameters": ["location", "scale", "rng"],
-        "reals": [("location", False), ("scale", False)],
+        "parameters": [
+            "location",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "location",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "logistic": {
-        "parameters": ["location", "scale", "rng"],
-        "reals": [("location", False), ("scale", False)],
+        "parameters": [
+            "location",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "location",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "cauchy": {
-        "parameters": ["location", "scale", "rng"],
-        "reals": [("location", False), ("scale", False)],
+        "parameters": [
+            "location",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "location",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "pareto": {
-        "parameters": ["shape", "scale", "rng"],
-        "reals": [("shape", False), ("scale", False)],
+        "parameters": [
+            "shape",
+            "scale",
+            "rng",
+        ],
+        "reals": [
+            (
+                "shape",
+                False,
+            ),
+            (
+                "scale",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "standard_normal": {
-        "parameters": ["rng"],
+        "parameters": [
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -195,55 +430,138 @@ FORMS = {
         "c_forms": [],
     },
     "normal": {
-        "parameters": ["mean", "standard_deviation", "rng"],
-        "reals": [("mean", False), ("standard_deviation", False)],
+        "parameters": [
+            "mean",
+            "standard_deviation",
+            "rng",
+        ],
+        "reals": [
+            (
+                "mean",
+                False,
+            ),
+            (
+                "standard_deviation",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "normal_tail": {
-        "parameters": ["a", "rng"],
-        "reals": [("a", False)],
+        "parameters": [
+            "a",
+            "rng",
+        ],
+        "reals": [
+            (
+                "a",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "normal_truncated": {
-        "parameters": ["lower", "upper", "rng"],
-        "reals": [("lower", False), ("upper", False)],
+        "parameters": [
+            "lower",
+            "upper",
+            "rng",
+        ],
+        "reals": [
+            (
+                "lower",
+                False,
+            ),
+            (
+                "upper",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "normal_between": {
-        "parameters": ["mean", "std_dev", "lower", "upper", "rng"],
-        "reals": [("mean", False), ("std_dev", False), ("lower", False), ("upper", False)],
+        "parameters": [
+            "mean",
+            "std_dev",
+            "lower",
+            "upper",
+            "rng",
+        ],
+        "reals": [
+            (
+                "mean",
+                False,
+            ),
+            (
+                "std_dev",
+                False,
+            ),
+            (
+                "lower",
+                False,
+            ),
+            (
+                "upper",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "cholesky_lower": {
-        "parameters": ["covariance", "n", "lower"],
-        "reals": [("covariance", True)],
+        "parameters": [
+            "covariance",
+            "n",
+            "lower",
+        ],
+        "reals": [
+            (
+                "covariance",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "multivariate_normal": {
-        "parameters": ["mean", "lower", "out", "rng"],
-        "reals": [("mean", True), ("lower", True)],
+        "parameters": [
+            "mean",
+            "lower",
+            "out",
+            "rng",
+        ],
+        "reals": [
+            (
+                "mean",
+                True,
+            ),
+            (
+                "lower",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "unit_sphere": {
-        "parameters": ["out", "rng"],
+        "parameters": [
+            "out",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -251,7 +569,10 @@ FORMS = {
         "c_forms": [],
     },
     "unit_ball": {
-        "parameters": ["out", "rng"],
+        "parameters": [
+            "out",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -259,7 +580,10 @@ FORMS = {
         "c_forms": [],
     },
     "stratified": {
-        "parameters": ["out", "rng"],
+        "parameters": [
+            "out",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -267,7 +591,12 @@ FORMS = {
         "c_forms": [],
     },
     "latin_hypercube": {
-        "parameters": ["n", "out", "perm", "rng"],
+        "parameters": [
+            "n",
+            "out",
+            "perm",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -275,7 +604,12 @@ FORMS = {
         "c_forms": [],
     },
     "latin_hypercube_centered": {
-        "parameters": ["n", "out", "perm", "rng"],
+        "parameters": [
+            "n",
+            "out",
+            "perm",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -283,7 +617,12 @@ FORMS = {
         "c_forms": [],
     },
     "jittered_grid": {
-        "parameters": ["k", "d", "out", "rng"],
+        "parameters": [
+            "k",
+            "d",
+            "out",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -291,7 +630,11 @@ FORMS = {
         "c_forms": [],
     },
     "choose_sorted": {
-        "parameters": ["n", "out", "rng"],
+        "parameters": [
+            "n",
+            "out",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -299,7 +642,12 @@ FORMS = {
         "c_forms": [],
     },
     "reservoir_offer": {
-        "parameters": ["items", "seen", "item", "rng"],
+        "parameters": [
+            "items",
+            "seen",
+            "item",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -307,7 +655,10 @@ FORMS = {
         "c_forms": [],
     },
     "reservoir_skip_start": {
-        "parameters": ["k", "rng"],
+        "parameters": [
+            "k",
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -315,15 +666,26 @@ FORMS = {
         "c_forms": [],
     },
     "reservoir_skip_next": {
-        "parameters": ["k", "w", "rng"],
-        "reals": [("w", True)],
+        "parameters": [
+            "k",
+            "w",
+            "rng",
+        ],
+        "reals": [
+            (
+                "w",
+                True,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
         "c_forms": [],
     },
     "uniform_open": {
-        "parameters": ["bits"],
+        "parameters": [
+            "bits",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -331,7 +693,9 @@ FORMS = {
         "c_forms": [],
     },
     "uniform_fine": {
-        "parameters": ["rng"],
+        "parameters": [
+            "rng",
+        ],
         "reals": [],
         "f32": "native",
         "ratio": "-",
@@ -339,7 +703,10 @@ FORMS = {
         "c_forms": [],
     },
     "uniform_below": {
-        "parameters": ["n", "rng"],
+        "parameters": [
+            "n",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -347,7 +714,10 @@ FORMS = {
         "c_forms": [],
     },
     "shuffle": {
-        "parameters": ["items", "rng"],
+        "parameters": [
+            "items",
+            "rng",
+        ],
         "reals": [],
         "f32": "-",
         "ratio": "-",
@@ -355,8 +725,24 @@ FORMS = {
         "c_forms": [],
     },
     "weighted_reservoir_offer": {
-        "parameters": ["items", "keys", "len", "item", "weight", "rng"],
-        "reals": [("keys", True), ("weight", False)],
+        "parameters": [
+            "items",
+            "keys",
+            "len",
+            "item",
+            "weight",
+            "rng",
+        ],
+        "reals": [
+            (
+                "keys",
+                True,
+            ),
+            (
+                "weight",
+                False,
+            ),
+        ],
         "f32": "native",
         "ratio": "-",
         "integer": "-",
