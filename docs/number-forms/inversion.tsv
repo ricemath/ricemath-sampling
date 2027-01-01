@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-exponential	yes	native	-	rounded	yes		2.0, &mut Bits	?
-weibull	yes	native	-	rounded	yes		2.0, 3.0, &mut Bits	?
-gumbel	yes	native	-	rounded	yes		10.0, 2.0, &mut Bits	?
-logistic	yes	native	-	rounded	yes		10.0, 2.0, &mut Bits	?
-cauchy	yes	native	-	rounded	yes		0.0, 1.0, &mut Bits	?
-pareto	yes	native	-	rounded	yes		2.0, 3.0, &mut Bits	?
+exponential	yes	native	-	rounded	yes		2.0, &mut Bits	uncertain: the result is not a real number
+weibull	yes	native	-	rounded	yes		2.0, 3.0, &mut Bits	uncertain: the result is not a real number
+gumbel	yes	native	-	rounded	yes		10.0, 2.0, &mut Bits	uncertain: the result is not a real number
+logistic	yes	native	-	rounded	yes		10.0, 2.0, &mut Bits	uncertain: the result is not a real number
+cauchy	yes	native	-	rounded	yes		0.0, 1.0, &mut Bits	uncertain: the result is not a real number
+pareto	yes	native	-	rounded	yes		2.0, 3.0, &mut Bits	uncertain: the result is not a real number

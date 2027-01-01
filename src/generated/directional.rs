@@ -14,3 +14,15 @@ pub fn von_mises_ratio(
 ) -> Result<f64, Error> {
     Ok(super::von_mises(number::real(location, "location")?, number::real(concentration, "concentration")?, rng)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn von_mises_forms() {
+        assert_eq!(von_mises_ratio(0_i64, 1_i64, &mut Zero), super::super::von_mises(0.0, 1.0, &mut Zero));
+        let big = von_mises_ratio(9_007_199_254_740_993_i64, 1_i64, &mut Zero);
+        assert_eq!(big.err(), Some(number::refused("location")));
+    }
+}

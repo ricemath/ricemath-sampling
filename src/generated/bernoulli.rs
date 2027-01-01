@@ -81,4 +81,11 @@ mod tests {
         let big = geometric_ratio(9_007_199_254_740_993_i64, &mut NoDraw);
         assert_eq!(big.err(), Some(number::refused("p")));
     }
+
+    #[test]
+    fn multinomial_forms() {
+        assert_eq!(multinomial_ratio(10, &[1_i64, 1_i64], &mut [0; 2], &mut Zero, &mut [0.0; 64]), super::super::multinomial(10, &[1.0, 1.0], &mut [0; 2], &mut Zero));
+        let big = multinomial_ratio(10, &[9_007_199_254_740_993_i64, 1_i64], &mut [0; 2], &mut Zero, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("weights")));
+    }
 }
