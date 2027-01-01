@@ -15,10 +15,6 @@ that function is written but still in the list.
 | wasm | alias_weights_from_float_i64 | the forms of this language come with its own task |
 | wasm | alias_build_float_ratio | the forms of this language come with its own task |
 | wasm | alias_build_float_i64 | the forms of this language come with its own task |
-| python | alias_weights_from_float_ratio | the forms of this language come with its own task |
-| python | alias_weights_from_float_i64 | the forms of this language come with its own task |
-| python | alias_build_float_ratio | the forms of this language come with its own task |
-| python | alias_build_float_i64 | the forms of this language come with its own task |
 | go | alias_weights_from_float_ratio | the forms of this language come with its own task |
 | go | alias_weights_from_float_i64 | the forms of this language come with its own task |
 | go | alias_build_float_ratio | the forms of this language come with its own task |
